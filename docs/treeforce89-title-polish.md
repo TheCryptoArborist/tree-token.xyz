@@ -17,3 +17,15 @@ node tests/treeforce-title-polish-browser.cjs
 ```
 
 Screenshots: [desktop](treeforce89-title-polish/title-1440.png), [phone](treeforce89-title-polish/title-390.png), [narrow phone](treeforce89-title-polish/title-320.png).
+
+## Owner-approved visuals; release preparation completed
+
+The owner approved the screenshots and asked to continue. Prepared an immutable r25 static payload using new module filenames so an eventual release will not overwrite cached r24 modules. This remains local; publication has not occurred.
+
+`node scripts/treeforce-local/prepare-title-release.mjs` creates `release/treeforce-title-r25/`: six files totaling 2,011,906 bytes, consisting of one replacement main HTML and five new static paths. No artwork, SDK, wallet, backend or schedule rebuild. The payload is explicitly partial and not a complete deployable website; it must be merged with a freshly captured complete live inventory at publication time, preserving concurrent work from other chats.
+
+Four source-preservation checks passed: wallet/GraphQL application code exact after module-reference normalization; authenticated title and gameplay byte-exact; main HTML only changes entry reference and adds scoped stylesheet; payload remains explicitly non-publishable by itself.
+
+Packaged browser checks passed at 1440×900, 390×844, 320×568 and 844×390. Correct 2:3 canvas ratio and uniform hero scale, no horizontal overflow or clipped panel text, wallet picker opens/closes, and no page errors. Reduced-motion checks confirm the new hero hover is disabled when requested. Evidence: [release checks](treeforce89-title-polish/release-checks.json). No actual wallet authorization/payment or physical-phone performance claim.
+
+Next publication step: capture fresh live inventory, validate main r24 entry and dependencies still match, compose preserved candidate, then publish only after owner authorization. No GitHub workflow trigger or Netlify deployment was run for this work.
