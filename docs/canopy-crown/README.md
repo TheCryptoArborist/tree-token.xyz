@@ -8,7 +8,7 @@ Branch: `dev/canopy-crown-89`, based on `c5a4e72829716236a6c3896bb7e41cacaef6ff6
 
 `node scripts/treeforce-local/prepare-title-release.mjs` reproduced the r25 engine SHA256 `50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a` and entry SHA256 `46906d897fc2c1260bedcfc72a6d4e8a2ff82156f5dc49af46c762f06569a1fc`. A fresh GET of the live engine matched. Version `0.7.3` alone is not used as the identity.
 
-Existing game, wallet, Profile Studio, release tools, dependency manifests and lockfiles are unchanged. Original frame hashes still match the handoff. New proposed SVG badge icons are explicitly marked for review. There was no Netlify deployment, production migration, wallet transaction, organizer grant, or community message. A complete live Netlify inventory was not captured: there is no release payload to publish yet, and the r25 six-file payload must never replace the whole website.
+Existing game, wallet, Profile Studio, release tools, dependency manifests and lockfiles are unchanged. Original frame hashes still match the handoff. The illustrated bronze Contender and gold trophy Champion badge designs were approved by Peter on November 28, 2026. There was no Netlify deployment, production migration, wallet transaction, organizer grant, or community message. A complete live Netlify inventory was not captured: there is no release payload to publish yet, and the r25 six-file payload must never replace the whole website.
 
 ## Hosted interactive review demo
 
@@ -95,6 +95,17 @@ The proposed deployment scope is a separate event-page route, its new assets, on
 
 - Choose the management wallet explicitly: a fresh read-only database query found zero enabled organizers. The receiving wallet is not automatically an organizer.
 - Verify control of the stated recipient and the 25 USDC reserve. No reserve balance or control proof has been established.
-- Review the two proposed badge icons and batch the unresolved public-policy defaults: no eligible scores; promotion/unfilled places; cancelled cosmetics; withdrawal/disqualification refunds; receipt reconciliation boundary.
+- Badge artwork is approved. Batch the unresolved public-policy defaults: no eligible scores; promotion/unfilled places; cancelled cosmetics; withdrawal/disqualification refunds; receipt reconciliation boundary.
 - Confirm target dates only after readiness. The stated December 6/7/11/13 dates have not been changed.
 - Production publication and paid registration remain separate final steps after the concrete complete candidate is ready.
+
+
+## Approved rewards cabinet — November 28, 2026
+
+The review now mounts an earned-rewards cabinet using the existing entitlement adapter and a new reusable selection module. Each identity can equip one earned frame and one earned badge independently; the selection restores after reload. Stored preferences contain only grant IDs, scoped by event and wallet. Every restoration revalidates those IDs against current entitlement records, so preferences cannot grant rewards or substitute artwork URLs. Switching identities clears the old display immediately and invalidates pending image loads. Missing, revoked, wrong-wallet and unrecognized-asset grants cannot be equipped.
+
+This is mounted in the isolated server fixture and hosted browser demo, not the live Profile Studio. The demo explicitly labels simulated rewards and browser-local selection preferences. Official grants still require the production integration described above; neither this UI nor downloaded artwork establishes ownership.
+
+Verification: `node --test tests/canopy-crown-selection.test.mjs tests/canopy-crown-wallet.test.mjs` — 5 passed, including mixed frame/badge restoration, identity isolation, removal, forged preferences, revoked grants, asset substitution and unavailable/corrupt storage. Cabinet module syntax and Git whitespace checks passed. Managed browser preview could not open its relay on port 4173; visual and interactive browser checks of this cabinet remain unverified.
+
+Next engineering milestone remains the real r25 gameplay/evidence path and trusted validation, followed by wallet and production Studio integration. No paid registration, production migration or money movement was enabled.

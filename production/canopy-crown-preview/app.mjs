@@ -1,5 +1,7 @@
+import { mountCrownCabinet } from "/crown/cabinet.mjs";
 import { drawCrownProfile } from "/scripts/arcade-events/profile-cosmetics.mjs";
 const $ = (id) => document.getElementById(id);
+const cabinet = mountCrownCabinet($("reward-cabinet"));
 let view,
   epoch = 0,
   intent = null,
@@ -71,6 +73,7 @@ const click = (id, fn) =>
     }
   });
 function render() {
+  cabinet.update(view);
   const me = view.me,
     admin = view.organizer,
     e = view.economics;
@@ -274,6 +277,7 @@ function render() {
 }
 $("identity").onchange = async () => {
   epoch++;
+  cabinet.clear();
   identity = $("identity").value;
   intent = null;
   run = null;
