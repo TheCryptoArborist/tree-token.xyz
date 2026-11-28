@@ -270,3 +270,21 @@ tween motion/callback ordering, frame/update-time inputs and rendering separatio
 remain unfinished; S1 is still open. See the recovered-source README for commands.
 
 Verification: all 53 Canopy Crown tests passed, zero failures.
+
+## S1 motion boundary — November 28, 2026
+
+Added the released TweenManager/CubicBezier/Vector2 dependency closure with 230
+verbatim module bodies and per-module source hashes. Each runtime has a private
+Date.now provider; process/browser globals remain untouched. An isolated candidate
+redirects 33 scene tween accesses after the existing clock redirection. Defaults
+still use the original scene manager; the hosted preview is unchanged.
+
+Seven new tests cover module provenance, exact edit scope, baseline manager
+pause/lag semantics, actual r25 entry paths across waves/patterns, dive/return/fire
+and captor-raid callback behavior, destroyed enemies, and binding/timestamp checks.
+These are step-by-step motion comparisons using minimal sprite objects and the
+released flight-facing helper, not a rendered game or full physics simulation.
+Physics/collision ordering, integrated boss/capture/bonus behavior, input scheduling
+and complete server replay remain unfinished. S1 stays open.
+
+Verification: all 60 Canopy Crown tests passed, zero failures.

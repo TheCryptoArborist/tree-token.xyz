@@ -67,3 +67,38 @@ The clock driver does not advance physics, tweens or gameplay updates. Those
 phases and their order remain the next simulation work. The tests of capture and
 captor-raid callbacks use real recovered methods and timers with stubbed visual
 objects; they are not evidence of complete gameplay or collision parity.
+
+## Experimental motion boundary
+
+Build in order (each stage consumes the previous local candidate):
+
+```sh
+node scripts/canopy-crown/consolidate-source.mjs
+node scripts/canopy-crown/prepare-simulation-time.mjs
+node scripts/canopy-crown/prepare-simulation-motion.mjs
+node --test tests/canopy-crown-motion.test.mjs
+```
+
+`phaser-motion.mjs` contains 230 verbatim released module bodies: TweenManager,
+CubicBezier, Vector2 and their dependencies. Each runtime instance has a private
+`Date.now` provider and module cache. It does not patch the process or browser's
+Date. `simulation-motion.mjs` supplies monotonic integer milliseconds to the
+original manager; easing, startup, callback dispatch, pause/resume, and lag
+smoothing remain the released implementation. Integer milliseconds reflect the
+resolution of the original wall clock; selecting the complete simulation's
+sampling and phase order remains unfinished.
+
+The generated `r25-motion-game.mjs` redirects 33 scene tween accesses, on top of
+the clock candidate. All other expressions are unchanged. All tween accesses
+are redirected, including visual effects; this is a dependency boundary, not a
+completed separation of visual and gameplay work. Binding is explicit, and no
+hosted-game factory currently uses it. Phaser Arcade physics is not driven here.
+
+Tests execute recovered r25 flyEntry, executeDive and returnToFormation methods
+with the released curves/tweens and actual flight-facing helper. Original and
+redirected methods match at every sampled step for multiple waves, entry patterns,
+and dive types, including firing and captor-raid continuation. Separate cases
+cover destroyed enemies and direct manager pause/lag behavior. Sprite objects are
+minimal data objects in these tests: no complete collision or rendered gameplay
+parity is claimed. Remaining motion cases include boss/capture/bonus interactions
+in the integrated full-run harness, followed by physics phase ordering.
