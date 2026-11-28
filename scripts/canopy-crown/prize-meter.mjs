@@ -1,9 +1,9 @@
 import { economics } from '../arcade-events/core.mjs';
-const milestones = [7, 25, 50, 100];
+const milestones = [7, 25, 50, 100, 150, 250, 500, 1000];
 export function prizeProgress(entries) {
   if (!Number.isSafeInteger(entries) || entries < 0) throw new RangeError('Invalid entry count');
-  const target = milestones.find(n => n > entries) || (Math.floor(entries / 100) + 1) * 100;
-  const points = [...milestones, ...(target > 100 ? [target] : [])].map(n => {
+  const target = milestones.find(n => n > entries) || (Math.floor(entries / 1000) + 1) * 1000;
+  const points = [...milestones, ...(target > 1000 ? [target] : [])].map(n => {
     const result = economics(n);
     return { entries: n, pool: Number(result.prizePoolUnits) / 1e6, places: result.paidPlaces, reached: entries >= n };
   });
@@ -24,10 +24,10 @@ export function renderPrizeMeter(root, view) {
   list.replaceChildren();
   for (const m of p.points) {
     const item = document.createElement('li');
-    item.className = m.reached ? 'reached' : '';
+    item.className = [m.reached ? 'reached' : '', m.entries === 250 ? 'major-goal' : ''].filter(Boolean).join(' ');
     const heading = document.createElement('b'); heading.textContent = `${m.entries.toLocaleString()} entries · ${m.pool.toLocaleString()} USDC`;
     const caption = document.createElement('span');
-    caption.textContent = `${m.reached ? 'Reached · ' : ''}${m.entries === 7 ? 'Pool exceeds the minimum' : m.entries === 25 ? '2 paid places unlock' : m.entries === 50 ? '3 paid places unlock' : 'Pool keeps growing'}`;
+    caption.textContent = `${m.reached ? 'Reached · ' : ''}${m.entries === 7 ? 'Pool exceeds the minimum' : m.entries === 25 ? '2 paid places unlock' : m.entries === 50 ? '3 paid places unlock' : m.entries === 250 ? 'Major goal · 1,000 USDC pool' : 'Pool keeps growing'}`;
     item.append(heading, caption); list.append(item);
   }
 }

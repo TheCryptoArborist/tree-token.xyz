@@ -530,3 +530,6 @@ input, select { background: #071b12; border-color: #93b78c88; color: #edf5df; bo
 .meter-milestones .reached { border-color: var(--lime); background: #c5e64c12; }
 .meter-note { font-size: 11px; margin: 12px 0 0; }
 @media (max-width: 380px) { .meter-milestones { grid-template-columns: 1fr; } }
+
+.meter-milestones .major-goal { border-color: var(--gold); background: #f1cd6510; }
+.meter-milestones .major-goal.reached { border-color: var(--lime); background: #c5e64c12; }
