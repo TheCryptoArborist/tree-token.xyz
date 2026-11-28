@@ -1,52 +1,234 @@
-import {createHash,randomBytes,randomUUID} from 'node:crypto';
-import {CrownError,requireThat,initialState,transition,publicView} from './domain.mjs';
-const sha=value=>createHash('sha256').update(value).digest('hex');
-const adminActions=['review','disqualify','finalize','settle','retry-awards','incident','cancel','review-notice'];
-const fields={intent:[],confirm:['intentId','digest'],start:['build'],evidence:['runId','capability','evidence'],review:['runId','decision','reason','expectedVersion'],disqualify:['wallet','reason','expectedVersion'],finalize:['expectedVersion','reconciled'],settle:['obligationId','digest','expectedVersion'],'retry-awards':['expectedVersion'],incident:['incidentId','start','end','reason','registration','competition','expectedVersion'],cancel:['reason','expectedVersion'],'review-notice':['reason','target','expectedVersion']};
-export function createService(deps){return async function handle(req){try{
- const url=new URL(req.url),action=url.searchParams.get('action')||'status';
- requireThat(action==='status'||Object.hasOwn(fields,action),'unknown-action',404);
- requireThat(req.method===(action==='status'?'GET':'POST'),'method-not-allowed',405);
- const origin=req.headers.get('origin')||url.origin;
- requireThat(deps.origins.includes(origin)&&req.headers.get('sec-fetch-site')!=='cross-site','origin-not-allowed',403);
- let b={};if(action!=='status'){
-  requireThat(req.headers.get('content-type')?.startsWith('application/json'),'json-required');
-  const reader=req.body.getReader();let size=0,chunks=[];for(;;){const {value,done}=await reader.read();if(done)break;size+=value.length;requireThat(size<=256000,'request-too-large',413);chunks.push(value);}try{b=JSON.parse(Buffer.concat(chunks).toString());}catch{throw new CrownError('invalid-json');}
-  requireThat(b&&typeof b==='object'&&!Array.isArray(b)&&Object.keys(b).every(k=>fields[action].includes(k)),'unsupported-fields');
- }
- // Public view never exposes full payout destinations, pending intents or evidence.
- const state=await deps.store.read()||initialState(),now=deps.clock();
- let auth=null;
- if(action==='evidence'){
-  requireThat(typeof b.capability==='string'&&/^[a-f0-9]{64}$/.test(b.capability),'invalid-capability');
-  const ticket=state.runs.find(r=>r.id===b.runId&&r.origin===origin&&r.capabilityHash===sha(b.capability));
-  requireThat(ticket,'run-capability-required',403);
-  // A short-lived Arcade session can expire during play. The per-run secret
-  // authorizes evidence for this wallet/run/origin only, never payment or another run.
-  auth={wallet:ticket.wallet,runOnly:true};
- }else if(req.headers.has('authorization'))auth=await deps.authenticate(req,origin);
- if(action!=='status')requireThat(auth,'invalid-session',401);
- const organizer=auth&&!auth.runOnly?await deps.isOrganizer(auth,origin):false;
- if(adminActions.includes(action))requireThat(organizer,'organizer-required',403);
- if(action==='status')return json({preview:deps.preview===true,capabilities:deps.capabilities,...publicView(state,now,auth?.wallet,organizer)});
- if(['intent','confirm'].includes(action))requireThat(deps.capabilities.payments,'paid-registration-closed',409);
- if(['start','evidence','review'].includes(action))requireThat(deps.capabilities.scoring,'score-validation-not-ready',409);
- if(action==='retry-awards')requireThat(deps.capabilities.awards,'award-delivery-closed',409);
- const ctx={wallet:auth.wallet,now,id:randomUUID(),organizer,origin};let capability;
- if(['intent','confirm','start'].includes(action))ctx.eligible=await deps.eligibility(auth,origin);
- if(action==='confirm'){const intent=state.intents.find(i=>i.id===b.intentId&&i.wallet===auth.wallet);requireThat(intent,'intent-not-found',404);ctx.payment=await deps.verifyPayment(intent,state,b.digest);}
- if(action==='start'){capability=randomBytes(32).toString('hex');ctx.capabilityHash=sha(capability);}
- if(action==='evidence'){
-  requireThat(typeof b.capability==='string'&&/^[a-f0-9]{64}$/.test(b.capability),'invalid-capability');ctx.capabilityHash=sha(b.capability);ctx.evidenceHash=sha(JSON.stringify(b.evidence));
-  const run=state.runs.find(r=>r.id===b.runId&&r.wallet===auth.wallet);requireThat(run&&run.capabilityHash===ctx.capabilityHash,'run-capability-required',403);
-  ctx.validation=await deps.validateRun(run,b.evidence,ctx.evidenceHash);
- }
- if(action==='settle'){const p=state.settlements.find(p=>p.id===b.obligationId);requireThat(p,'obligation-not-found');ctx.settlement=await deps.verifySettlement(p,state,b.digest);}
- if(action==='finalize')ctx.pendingResolved=await deps.reconcilePending(state);
- if(action==='retry-awards')ctx.delivered=await deps.deliverAwards(state.grants.filter(g=>g.status==='pending'));
- const out=transition(state,action,b,ctx);
- if(out.state!==state)await deps.store.commit(state,out.state,out.receipts,auth.wallet,action);
- // Strip secrets from action results; run capabilities are issued once to this authenticated caller.
- const {run,...rest}=out.result;return json({...rest,...(run?{runId:run.id}:{}),...(capability?{capability}:{}),view:publicView(out.state,now,auth.wallet,organizer),preview:deps.preview===true});
- }catch(e){return json({error:e.code||'service-unavailable',message:e.code==='version-conflict'?'State changed. Refresh and retry; no second payment is needed.':e.message||'Unavailable'},e.status||503);}};}
-function json(body,status=200){return Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
+import { createHash, randomBytes, randomUUID } from "node:crypto";
+import {
+  CrownError,
+  requireThat,
+  initialState,
+  transition,
+  publicView,
+} from "./domain.mjs";
+const sha = (value) => createHash("sha256").update(value).digest("hex");
+const adminActions = [
+  "review",
+  "disqualify",
+  "finalize",
+  "settle",
+  "retry-awards",
+  "incident",
+  "cancel",
+  "review-notice",
+];
+const fields = {
+  intent: [],
+  confirm: ["intentId", "digest"],
+  start: ["build"],
+  evidence: ["runId", "capability", "evidence"],
+  review: ["runId", "decision", "reason", "expectedVersion"],
+  disqualify: ["wallet", "reason", "expectedVersion"],
+  finalize: ["expectedVersion", "reconciled"],
+  settle: ["obligationId", "digest", "expectedVersion"],
+  "retry-awards": ["expectedVersion"],
+  incident: [
+    "incidentId",
+    "start",
+    "end",
+    "reason",
+    "registration",
+    "competition",
+    "expectedVersion",
+  ],
+  cancel: ["reason", "expectedVersion"],
+  "review-notice": ["reason", "target", "expectedVersion"],
+};
+export function createService(deps) {
+  return async function handle(req) {
+    try {
+      const url = new URL(req.url),
+        action = url.searchParams.get("action") || "status";
+      requireThat(
+        action === "status" || Object.hasOwn(fields, action),
+        "unknown-action",
+        404,
+      );
+      requireThat(
+        req.method === (action === "status" ? "GET" : "POST"),
+        "method-not-allowed",
+        405,
+      );
+      const origin = req.headers.get("origin") || url.origin;
+      requireThat(
+        deps.origins.includes(origin) &&
+          req.headers.get("sec-fetch-site") !== "cross-site",
+        "origin-not-allowed",
+        403,
+      );
+      let b = {};
+      if (action !== "status") {
+        requireThat(
+          req.headers.get("content-type")?.startsWith("application/json"),
+          "json-required",
+        );
+        const reader = req.body.getReader();
+        let size = 0,
+          chunks = [];
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          size += value.length;
+          requireThat(size <= 256000, "request-too-large", 413);
+          chunks.push(value);
+        }
+        try {
+          b = JSON.parse(Buffer.concat(chunks).toString());
+        } catch {
+          throw new CrownError("invalid-json");
+        }
+        requireThat(
+          b &&
+            typeof b === "object" &&
+            !Array.isArray(b) &&
+            Object.keys(b).every((k) => fields[action].includes(k)),
+          "unsupported-fields",
+        );
+      }
+      // Public view never exposes full payout destinations, pending intents or evidence.
+      const state = (await deps.store.read()) || initialState(),
+        now = deps.clock();
+      let auth = null;
+      if (action === "evidence") {
+        requireThat(
+          typeof b.capability === "string" &&
+            /^[a-f0-9]{64}$/.test(b.capability),
+          "invalid-capability",
+        );
+        const ticket = state.runs.find(
+          (r) =>
+            r.id === b.runId &&
+            r.origin === origin &&
+            r.capabilityHash === sha(b.capability),
+        );
+        requireThat(ticket, "run-capability-required", 403);
+        // A short-lived Arcade session can expire during play. The per-run secret
+        // authorizes evidence for this wallet/run/origin only, never payment or another run.
+        auth = { wallet: ticket.wallet, runOnly: true };
+      } else if (req.headers.has("authorization"))
+        auth = await deps.authenticate(req, origin);
+      if (action !== "status") requireThat(auth, "invalid-session", 401);
+      const organizer =
+        auth && !auth.runOnly ? await deps.isOrganizer(auth, origin) : false;
+      if (adminActions.includes(action))
+        requireThat(organizer, "organizer-required", 403);
+      if (action === "status")
+        return json({
+          preview: deps.preview === true,
+          capabilities: deps.capabilities,
+          ...publicView(state, now, auth?.wallet, organizer),
+        });
+      if (["intent", "confirm"].includes(action))
+        requireThat(
+          deps.capabilities.payments,
+          "paid-registration-closed",
+          409,
+        );
+      if (["start", "evidence", "review"].includes(action))
+        requireThat(
+          deps.capabilities.scoring,
+          "score-validation-not-ready",
+          409,
+        );
+      if (action === "retry-awards")
+        requireThat(deps.capabilities.awards, "award-delivery-closed", 409);
+      const ctx = {
+        wallet: auth.wallet,
+        now,
+        id: randomUUID(),
+        organizer,
+        origin,
+      };
+      let capability;
+      if (["intent", "confirm", "start"].includes(action))
+        ctx.eligible = await deps.eligibility(auth, origin);
+      if (action === "confirm") {
+        const intent = state.intents.find(
+          (i) => i.id === b.intentId && i.wallet === auth.wallet,
+        );
+        requireThat(intent, "intent-not-found", 404);
+        ctx.payment = await deps.verifyPayment(intent, state, b.digest);
+      }
+      if (action === "start") {
+        capability = randomBytes(32).toString("hex");
+        ctx.capabilityHash = sha(capability);
+      }
+      if (action === "evidence") {
+        requireThat(
+          typeof b.capability === "string" &&
+            /^[a-f0-9]{64}$/.test(b.capability),
+          "invalid-capability",
+        );
+        ctx.capabilityHash = sha(b.capability);
+        ctx.evidenceHash = sha(JSON.stringify(b.evidence));
+        const run = state.runs.find(
+          (r) => r.id === b.runId && r.wallet === auth.wallet,
+        );
+        requireThat(
+          run && run.capabilityHash === ctx.capabilityHash,
+          "run-capability-required",
+          403,
+        );
+        ctx.validation = await deps.validateRun(
+          run,
+          b.evidence,
+          ctx.evidenceHash,
+        );
+      }
+      if (action === "settle") {
+        const p = state.settlements.find((p) => p.id === b.obligationId);
+        requireThat(p, "obligation-not-found");
+        ctx.settlement = await deps.verifySettlement(p, state, b.digest);
+      }
+      if (action === "finalize")
+        ctx.pendingResolved = await deps.reconcilePending(state);
+      if (action === "retry-awards")
+        ctx.delivered = await deps.deliverAwards(
+          state.grants.filter((g) => g.status === "pending"),
+        );
+      const out = transition(state, action, b, ctx);
+      if (out.state !== state)
+        await deps.store.commit(
+          state,
+          out.state,
+          out.receipts,
+          auth.wallet,
+          action,
+        );
+      // Strip secrets from action results; run capabilities are issued once to this authenticated caller.
+      const { run, ...rest } = out.result;
+      return json({
+        ...rest,
+        ...(run ? { runId: run.id } : {}),
+        ...(capability ? { capability } : {}),
+        view: publicView(out.state, now, auth.wallet, organizer),
+        preview: deps.preview === true,
+      });
+    } catch (e) {
+      return json(
+        {
+          error: e.code || "service-unavailable",
+          message:
+            e.code === "version-conflict"
+              ? "State changed. Refresh and retry; no second payment is needed."
+              : e.message || "Unavailable",
+        },
+        e.status || 503,
+      );
+    }
+  };
+}
+function json(body, status = 200) {
+  return Response.json(body, {
+    status,
+    headers: {
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}

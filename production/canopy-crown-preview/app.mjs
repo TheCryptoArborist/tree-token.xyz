@@ -1,47 +1,404 @@
-import {drawCrownProfile} from '/scripts/arcade-events/profile-cosmetics.mjs';
-const $=id=>document.getElementById(id);let view,epoch=0,intent=null,run=null,identity='alice';
-const money=s=>(Number(s)/1e6).toLocaleString('en-US',{maximumFractionDigits:6});
-const date=s=>new Intl.DateTimeFormat('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(new Date(s));
-const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
-function notice(text){$('message').textContent=text;}
-async function api(action,b){const current=epoch;const r=await fetch('/api/canopy-crown?action='+action,{method:b?'POST':'GET',headers:{Authorization:'Bearer fixture-'+identity,...(b?{'Content-Type':'application/json'}:{})},...(b?{body:JSON.stringify(b)}:{})});const data=await r.json();if(current!==epoch)return null;if(!r.ok)throw Error(data.message||data.error);return data;}
-async function refresh(){const d=await api('status');if(d){view=d;render();}}
-async function mutate(action,b){const d=await api(action,b);if(d){view=d.view;render();}return d;}
-const click=(id,fn)=>$(id).addEventListener('click',async()=>{const current=epoch;$(id).disabled=true;try{await fn();}catch(e){if(current===epoch)notice(e.message);}finally{if(current===epoch){$(id).disabled=false;if(view)render();}}});
-function render(){const me=view.me,admin=view.organizer,e=view.economics;
- $('pool').replaceChildren(document.createTextNode(money(e.prizePoolUnits||'25000000')+' '),el('small','USDC'));if(e.entries===0&&view.projected)$('pool').firstChild.textContent='25 ';
- $('entries').textContent=e.entries;$('places').textContent=e.paidPlaces||(view.projected?1:0);$('pool-label').textContent=view.projected?'PROJECTED POOL · MINIMUM GUARANTEE':'FINAL FUNDED POOL';
- $('phase').textContent=view.status==='finalized'?'Finalized':view.status==='cancelled'?'Cancelled':view.windows.competition?'Competition live':view.windows.registration?'Registration open':'Outside event window';
- $('wallet').textContent=me.wallet;$('recipient').textContent='Recipient: '+view.recipient;$('coin').textContent='Coin: '+view.terms.coinType;
- $('registration-end').textContent=date(view.registrationEnds);$('competition-end').textContent=date(view.endsAt);
- $('register').hidden=!!me.entry;$('register').disabled=!view.windows.registration;$('pay').hidden=!intent||!!me.entry;$('reconcile').hidden=!intent||!!me.entry;
- $('entry-status').textContent=me.entry?'Registered · one entry confirmed. Reconnecting this identity restores your record.':view.windows.registration?'Check eligibility before approving a simulated payment.':'Registration is closed at the current fixture time.';
- $('play-panel').hidden=!me.entry;$('start').disabled=!view.windows.competition;$('finish').disabled=!run||!view.windows.competition;
- $('my-runs').replaceChildren(...me.runs.map(r=>el('p',`${r.review==='verified'?r.score?.toLocaleString()+' points':r.status} · ${r.review}${r.validation?.reason?' · '+r.validation.reason:''}`,'muted')));
- $('standings-state').textContent=view.status==='finalized'?'Final':view.windows.competition?'Provisional':'Results review';
- const board=$('leaderboard');board.replaceChildren();if(!view.standings.length)board.append(el('p','No verified runs yet. Your first fresh attempt could lead the canopy.','empty'));else{const table=el('table'),head=el('tr');['Place','Pilot','Best score','Completion (CST)'].forEach(x=>head.append(el('th',x)));table.append(head);for(const r of view.standings){const row=el('tr');[r.rank,r.alias+(r.you?' · you':''),r.score.toLocaleString(),date(r.completedAt)].forEach(x=>row.append(el('td',x)));table.append(row);}board.append(table);}
- $('earned').replaceChildren(...me.rewards.map(g=>el('p',g.label+' · '+(g.status==='granted'?'Available in preview cabinet':'Delivery pending; entitlement saved'),'record earned')));
- $('admin').hidden=!admin;$('admin-lock').hidden=!!admin;if(!admin){for(const id of ['reviews','settlements','admin-records','accounting'])$(id).replaceChildren();return;}
- $('accounting').textContent=`${e.entries} paid entries · ${money(e.revenueUnits)} USDC fees · ${money(e.prizePoolUnits)} pool · ${money(e.guaranteeTopUpUnits)} reserve contribution · ${money(e.organizerNetBeforeCostsUnits)} organizer net before costs`;
- $('reviews').replaceChildren();for(const r of admin.runs.filter(r=>r.status==='received')){const box=el('div',undefined,'record');box.append(el('p',r.wallet,'wallet'),el('p',`${r.validation?.score??'Unverified'} points · ${r.review} · ${r.validation?.valid?'server fixture validated':'evidence rejected by validator'}`));const reason=el('input');reason.placeholder='Review reason';reason.value='Reviewed controlled fixture evidence';reason.setAttribute('aria-label','Review reason');box.append(reason);for(const decision of ['verified','rejected']){const btn=el('button',decision==='verified'?'Approve run':'Reject run');btn.disabled=view.status!=='scheduled'||decision==='verified'&&!r.validation?.valid;btn.onclick=async()=>{try{await mutate('review',{runId:r.id,decision,reason:reason.value,expectedVersion:view.version});notice('Review decision saved.');}catch(e){notice(e.message);}};box.append(btn);}$('reviews').append(box);}
- $('finalize').disabled=view.status!=='scheduled'||view.windows.competition||Date.parse(view.serverNow)<Date.parse(view.endsAt);
- $('settlements').replaceChildren();if(!admin.settlements.length)$('settlements').append(el('p','Payout obligations appear after finalization; refunds appear after cancellation.','empty'));
- for(const p of admin.settlements){const box=el('div',undefined,'record');box.append(el('p',`${p.kind} · ${money(p.amountUnits)} USDC · ${p.status}`),el('p',p.wallet,'wallet'));if(p.digest)box.append(el('p',p.digest,'wallet'));else{const btn=el('button','Verify simulated manual transfer');btn.onclick=async()=>{try{const {digest}=await (await fetch('/fixture/digest?id='+encodeURIComponent(p.id))).json();await mutate('settle',{obligationId:p.id,digest,expectedVersion:view.version});notice('Manual settlement fixture verified and recorded. No funds moved.');}catch(e){notice(e.message);}};box.append(btn);}$('settlements').append(box);}
- $('admin-records').textContent=JSON.stringify({entries:admin.entries,intents:admin.intents,grants:admin.grants,incidents:view.incidents},null,2);
+import { drawCrownProfile } from "/scripts/arcade-events/profile-cosmetics.mjs";
+const $ = (id) => document.getElementById(id);
+let view,
+  epoch = 0,
+  intent = null,
+  run = null,
+  identity = "alice";
+const money = (s) =>
+  (Number(s) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 });
+const date = (s) =>
+  new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Chicago",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  }).format(new Date(s));
+const el = (tag, text, cls) => {
+  const n = document.createElement(tag);
+  if (text !== undefined) n.textContent = text;
+  if (cls) n.className = cls;
+  return n;
+};
+function notice(text) {
+  $("message").textContent = text;
 }
-$('identity').onchange=async()=>{epoch++;identity=$('identity').value;intent=null;run=null;notice('Restoring this wallet’s server records…');await refresh();notice('Identity restored.');};
-click('register',async()=>{const d=await mutate('intent',{});if(d){intent=d.intent;notice('NFTree fixture verified. Review the amount, then approve the simulated payment.');render();}});
-async function pay(){if(!intent)return;const current=epoch;const {digest}=await (await fetch('/fixture/digest?id='+intent.id)).json();if(current!==epoch)return;await mutate('confirm',{intentId:intent.id,digest});intent=null;notice('Entry confirmed once. Contender frame and badge entitlements are saved.');}
-click('pay',pay);click('reconcile',pay);
-click('start',async()=>{const d=await mutate('start',{build:view.build.engine});if(d){run={id:d.runId,capability:d.capability};notice('Fresh fixture run ticket issued: three lives, zero continues.');}});
-click('finish',async()=>{await mutate('evidence',{runId:run.id,capability:run.capability,evidence:{fixture:$('outcome').value}});run=null;notice('Evidence recorded on the server. Organizer review is pending.');});
-click('refresh',refresh);click('finalize',async()=>{await mutate('finalize',{expectedVersion:view.version,reconciled:true});notice('Final standings preserved. Manual obligations and Champion rewards created.');});
-click('awards',async()=>{await mutate('retry-awards',{expectedVersion:view.version});notice('Pending grants delivered to the preview cabinet. Retry is idempotent.');});
-click('incident',async()=>{const d=await mutate('incident',{expectedVersion:view.version,incidentId:crypto.randomUUID(),start:new Date($('incident-start').value+'Z').toISOString(),end:new Date($('incident-end').value+'Z').toISOString(),registration:true,competition:true,reason:$('reason').value});if(d)notice(d.announcement);});
-click('cancel',async()=>{await mutate('cancel',{expectedVersion:view.version,reason:$('reason').value});notice('Event cancelled; full entry-fee refund obligations recorded. Contender rewards retained.');});
-for(const b of document.querySelectorAll('[data-clock]'))b.onclick=async()=>{await fetch('/fixture/clock',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phase:b.dataset.clock})});await refresh();notice('Fixture clock changed.');};
-let photo=null,frame=new Image();frame.onload=draw;function loadFrame(){frame.src='/assets/profile-studio/canopy-crown-89/'+$('frame').value+'.png';}loadFrame();
-$('photo').onchange=async()=>{const file=$('photo').files[0];if(!file)return;photo=await createImageBitmap(file);draw();};$('frame').onchange=loadFrame;['zoom','photo-x','photo-y'].forEach(id=>$(id).oninput=draw);
-function draw(){if(frame.complete&&frame.naturalWidth)drawCrownProfile($('portrait'),{overlay:frame,photo,zoom:Number($('zoom').value),offsetX:Number($('photo-x').value),offsetY:Number($('photo-y').value)});}
-$('export').onclick=()=>{const a=document.createElement('a');a.download='canopy-crown-'+$('frame').value+'.png';a.href=$('portrait').toDataURL('image/png');a.click();};
-await refresh();notice('Review preview ready. Start with Alice or Birch; switch to Organizer to review results.');
+async function api(action, b) {
+  const current = epoch;
+  const r = await fetch("/api/canopy-crown?action=" + action, {
+    method: b ? "POST" : "GET",
+    headers: {
+      Authorization: "Bearer fixture-" + identity,
+      ...(b ? { "Content-Type": "application/json" } : {}),
+    },
+    ...(b ? { body: JSON.stringify(b) } : {}),
+  });
+  const data = await r.json();
+  if (current !== epoch) return null;
+  if (!r.ok) throw Error(data.message || data.error);
+  return data;
+}
+async function refresh() {
+  const d = await api("status");
+  if (d) {
+    view = d;
+    render();
+  }
+}
+async function mutate(action, b) {
+  const d = await api(action, b);
+  if (d) {
+    view = d.view;
+    render();
+  }
+  return d;
+}
+const click = (id, fn) =>
+  $(id).addEventListener("click", async () => {
+    const current = epoch;
+    $(id).disabled = true;
+    try {
+      await fn();
+    } catch (e) {
+      if (current === epoch) notice(e.message);
+    } finally {
+      if (current === epoch) {
+        $(id).disabled = false;
+        if (view) render();
+      }
+    }
+  });
+function render() {
+  const me = view.me,
+    admin = view.organizer,
+    e = view.economics;
+  $("pool").replaceChildren(
+    document.createTextNode(money(e.prizePoolUnits || "25000000") + " "),
+    el("small", "USDC"),
+  );
+  if (e.entries === 0 && view.projected)
+    $("pool").firstChild.textContent = "25 ";
+  $("entries").textContent = e.entries;
+  $("places").textContent = e.paidPlaces || (view.projected ? 1 : 0);
+  $("pool-label").textContent = view.projected
+    ? "PROJECTED POOL · MINIMUM GUARANTEE"
+    : "FINAL FUNDED POOL";
+  $("phase").textContent =
+    view.status === "finalized"
+      ? "Finalized"
+      : view.status === "cancelled"
+        ? "Cancelled"
+        : view.windows.competition
+          ? "Competition live"
+          : view.windows.registration
+            ? "Registration open"
+            : "Outside event window";
+  $("wallet").textContent = me.wallet;
+  $("recipient").textContent = "Recipient: " + view.recipient;
+  $("coin").textContent = "Coin: " + view.terms.coinType;
+  $("registration-end").textContent = date(view.registrationEnds);
+  $("competition-end").textContent = date(view.endsAt);
+  $("register").hidden = !!me.entry;
+  $("register").disabled = !view.windows.registration;
+  $("pay").hidden = !intent || !!me.entry;
+  $("reconcile").hidden = !intent || !!me.entry;
+  $("entry-status").textContent = me.entry
+    ? "Registered · one entry confirmed. Reconnecting this identity restores your record."
+    : view.windows.registration
+      ? "Check eligibility before approving a simulated payment."
+      : "Registration is closed at the current fixture time.";
+  $("play-panel").hidden = !me.entry;
+  $("start").disabled = !view.windows.competition;
+  $("finish").disabled = !run || !view.windows.competition;
+  $("my-runs").replaceChildren(
+    ...me.runs.map((r) =>
+      el(
+        "p",
+        `${r.review === "verified" ? r.score?.toLocaleString() + " points" : r.status} · ${r.review}${r.validation?.reason ? " · " + r.validation.reason : ""}`,
+        "muted",
+      ),
+    ),
+  );
+  $("standings-state").textContent =
+    view.status === "finalized"
+      ? "Final"
+      : view.windows.competition
+        ? "Provisional"
+        : "Results review";
+  const board = $("leaderboard");
+  board.replaceChildren();
+  if (!view.standings.length)
+    board.append(
+      el(
+        "p",
+        "No verified runs yet. Your first fresh attempt could lead the canopy.",
+        "empty",
+      ),
+    );
+  else {
+    const table = el("table"),
+      head = el("tr");
+    ["Place", "Pilot", "Best score", "Completion (CST)"].forEach((x) =>
+      head.append(el("th", x)),
+    );
+    table.append(head);
+    for (const r of view.standings) {
+      const row = el("tr");
+      [
+        r.rank,
+        r.alias + (r.you ? " · you" : ""),
+        r.score.toLocaleString(),
+        date(r.completedAt),
+      ].forEach((x) => row.append(el("td", x)));
+      table.append(row);
+    }
+    board.append(table);
+  }
+  $("earned").replaceChildren(
+    ...me.rewards.map((g) =>
+      el(
+        "p",
+        g.label +
+          " · " +
+          (g.status === "granted"
+            ? "Available in preview cabinet"
+            : "Delivery pending; entitlement saved"),
+        "record earned",
+      ),
+    ),
+  );
+  $("admin").hidden = !admin;
+  $("admin-lock").hidden = !!admin;
+  if (!admin) {
+    for (const id of ["reviews", "settlements", "admin-records", "accounting"])
+      $(id).replaceChildren();
+    return;
+  }
+  $("accounting").textContent =
+    `${e.entries} paid entries · ${money(e.revenueUnits)} USDC fees · ${money(e.prizePoolUnits)} pool · ${money(e.guaranteeTopUpUnits)} reserve contribution · ${money(e.organizerNetBeforeCostsUnits)} organizer net before costs`;
+  $("reviews").replaceChildren();
+  for (const r of admin.runs.filter((r) => r.status === "received")) {
+    const box = el("div", undefined, "record");
+    box.append(
+      el("p", r.wallet, "wallet"),
+      el(
+        "p",
+        `${r.validation?.score ?? "Unverified"} points · ${r.review} · ${r.validation?.valid ? "server fixture validated" : "evidence rejected by validator"}`,
+      ),
+    );
+    const reason = el("input");
+    reason.placeholder = "Review reason";
+    reason.value = "Reviewed controlled fixture evidence";
+    reason.setAttribute("aria-label", "Review reason");
+    box.append(reason);
+    for (const decision of ["verified", "rejected"]) {
+      const btn = el(
+        "button",
+        decision === "verified" ? "Approve run" : "Reject run",
+      );
+      btn.disabled =
+        view.status !== "scheduled" ||
+        (decision === "verified" && !r.validation?.valid);
+      btn.onclick = async () => {
+        try {
+          await mutate("review", {
+            runId: r.id,
+            decision,
+            reason: reason.value,
+            expectedVersion: view.version,
+          });
+          notice("Review decision saved.");
+        } catch (e) {
+          notice(e.message);
+        }
+      };
+      box.append(btn);
+    }
+    $("reviews").append(box);
+  }
+  $("finalize").disabled =
+    view.status !== "scheduled" ||
+    view.windows.competition ||
+    Date.parse(view.serverNow) < Date.parse(view.endsAt);
+  $("settlements").replaceChildren();
+  if (!admin.settlements.length)
+    $("settlements").append(
+      el(
+        "p",
+        "Payout obligations appear after finalization; refunds appear after cancellation.",
+        "empty",
+      ),
+    );
+  for (const p of admin.settlements) {
+    const box = el("div", undefined, "record");
+    box.append(
+      el("p", `${p.kind} · ${money(p.amountUnits)} USDC · ${p.status}`),
+      el("p", p.wallet, "wallet"),
+    );
+    if (p.digest) box.append(el("p", p.digest, "wallet"));
+    else {
+      const btn = el("button", "Verify simulated manual transfer");
+      btn.onclick = async () => {
+        try {
+          const { digest } = await (
+            await fetch("/fixture/digest?id=" + encodeURIComponent(p.id))
+          ).json();
+          await mutate("settle", {
+            obligationId: p.id,
+            digest,
+            expectedVersion: view.version,
+          });
+          notice(
+            "Manual settlement fixture verified and recorded. No funds moved.",
+          );
+        } catch (e) {
+          notice(e.message);
+        }
+      };
+      box.append(btn);
+    }
+    $("settlements").append(box);
+  }
+  $("admin-records").textContent = JSON.stringify(
+    {
+      entries: admin.entries,
+      intents: admin.intents,
+      grants: admin.grants,
+      incidents: view.incidents,
+    },
+    null,
+    2,
+  );
+}
+$("identity").onchange = async () => {
+  epoch++;
+  identity = $("identity").value;
+  intent = null;
+  run = null;
+  notice("Restoring this wallet’s server records…");
+  await refresh();
+  notice("Identity restored.");
+};
+click("register", async () => {
+  const d = await mutate("intent", {});
+  if (d) {
+    intent = d.intent;
+    notice(
+      "NFTree fixture verified. Review the amount, then approve the simulated payment.",
+    );
+    render();
+  }
+});
+async function pay() {
+  if (!intent) return;
+  const current = epoch;
+  const { digest } = await (
+    await fetch("/fixture/digest?id=" + intent.id)
+  ).json();
+  if (current !== epoch) return;
+  await mutate("confirm", { intentId: intent.id, digest });
+  intent = null;
+  notice(
+    "Entry confirmed once. Contender frame and badge entitlements are saved.",
+  );
+}
+click("pay", pay);
+click("reconcile", pay);
+click("start", async () => {
+  const d = await mutate("start", { build: view.build.engine });
+  if (d) {
+    run = { id: d.runId, capability: d.capability };
+    notice("Fresh fixture run ticket issued: three lives, zero continues.");
+  }
+});
+click("finish", async () => {
+  await mutate("evidence", {
+    runId: run.id,
+    capability: run.capability,
+    evidence: { fixture: $("outcome").value },
+  });
+  run = null;
+  notice("Evidence recorded on the server. Organizer review is pending.");
+});
+click("refresh", refresh);
+click("finalize", async () => {
+  await mutate("finalize", { expectedVersion: view.version, reconciled: true });
+  notice(
+    "Final standings preserved. Manual obligations and Champion rewards created.",
+  );
+});
+click("awards", async () => {
+  await mutate("retry-awards", { expectedVersion: view.version });
+  notice(
+    "Pending grants delivered to the preview cabinet. Retry is idempotent.",
+  );
+});
+click("incident", async () => {
+  const d = await mutate("incident", {
+    expectedVersion: view.version,
+    incidentId: crypto.randomUUID(),
+    start: new Date($("incident-start").value + "Z").toISOString(),
+    end: new Date($("incident-end").value + "Z").toISOString(),
+    registration: true,
+    competition: true,
+    reason: $("reason").value,
+  });
+  if (d) notice(d.announcement);
+});
+click("cancel", async () => {
+  await mutate("cancel", {
+    expectedVersion: view.version,
+    reason: $("reason").value,
+  });
+  notice(
+    "Event cancelled; full entry-fee refund obligations recorded. Contender rewards retained.",
+  );
+});
+for (const b of document.querySelectorAll("[data-clock]"))
+  b.onclick = async () => {
+    await fetch("/fixture/clock", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phase: b.dataset.clock }),
+    });
+    await refresh();
+    notice("Fixture clock changed.");
+  };
+let photo = null,
+  frame = new Image();
+frame.onload = draw;
+function loadFrame() {
+  frame.src =
+    "/assets/profile-studio/canopy-crown-89/" + $("frame").value + ".png";
+}
+loadFrame();
+$("photo").onchange = async () => {
+  const file = $("photo").files[0];
+  if (!file) return;
+  photo = await createImageBitmap(file);
+  draw();
+};
+$("frame").onchange = loadFrame;
+["zoom", "photo-x", "photo-y"].forEach((id) => ($(id).oninput = draw));
+function draw() {
+  if (frame.complete && frame.naturalWidth)
+    drawCrownProfile($("portrait"), {
+      overlay: frame,
+      photo,
+      zoom: Number($("zoom").value),
+      offsetX: Number($("photo-x").value),
+      offsetY: Number($("photo-y").value),
+    });
+}
+$("export").onclick = () => {
+  const a = document.createElement("a");
+  a.download = "canopy-crown-" + $("frame").value + ".png";
+  a.href = $("portrait").toDataURL("image/png");
+  a.click();
+};
+await refresh();
+notice(
+  "Review preview ready. Start with Alice or Birch; switch to Organizer to review results.",
+);

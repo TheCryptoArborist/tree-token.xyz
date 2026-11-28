@@ -48,7 +48,7 @@ A fresh read-only Supabase check of the connected project `lehswszuekjqottolmsf`
 
 See [test-results.txt](test-results.txt), [browser-checks.json](browser-checks.json), [package.json](package.json), and [mount-comparison.json](mount-comparison.json).
 
-46 tests passed, covering existing event suites plus new domain, database, HTTP-boundary and renderer tests. Database tests execute SQL, including receipt-conflict rollback, stale-version rejection, private grants/RLS, preserved legacy drafts and audit cardinality. Existing canonical ownership tests cover direct/Kiosk ownership, wrong collection/network and provider failure.
+48 tests passed, covering existing event suites plus new domain, database, HTTP-boundary and renderer tests. Database tests execute SQL, including receipt-conflict rollback, stale-version rejection, private grants/RLS, preserved legacy drafts and audit cardinality. Existing canonical ownership tests cover direct/Kiosk ownership, wrong collection/network and provider failure.
 
 The browser suite exercised registration → two identities → recorded fixture outcomes → organizer review → finalization → simulated manual settlement → award retry → restoration of four winning-wallet rewards. Desktop 1440px, 390px and 375px checks passed without horizontal overflow or page errors. An actual PNG file was uploaded through the preview and exported at 1024×1024. This does not establish real wallet checkout, physical-phone input or genuine game evidence.
 
