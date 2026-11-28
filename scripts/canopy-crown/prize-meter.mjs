@@ -5,7 +5,7 @@ export function prizeProgress(entries) {
   const target = milestones.find(n => n > entries) || (Math.floor(entries / 1000) + 1) * 1000;
   const points = [...milestones, ...(target > 1000 ? [target] : [])].map(n => {
     const result = economics(n);
-    return { entries: n, pool: Number(result.prizePoolUnits) / 1e6, places: result.paidPlaces, reached: entries >= n };
+    return { entries: n, pool: Number(result.prizePoolUnits) / 1e6, places: result.paidPlaces, prizes: [result.firstPrizeUnits, result.secondPrizeUnits, result.thirdPrizeUnits].map(units => Number(units) / 1e6), reached: entries >= n };
   });
   return { entries, target, remaining: target - entries, targetPool: Number(economics(target).prizePoolUnits) / 1e6, points };
 }
@@ -28,6 +28,10 @@ export function renderPrizeMeter(root, view) {
     const heading = document.createElement('b'); heading.textContent = `${m.entries.toLocaleString()} entries · ${m.pool.toLocaleString()} USDC`;
     const caption = document.createElement('span');
     caption.textContent = `${m.reached ? 'Reached · ' : ''}${m.entries === 7 ? 'Pool exceeds the minimum' : m.entries === 25 ? '2 paid places unlock' : m.entries === 50 ? '3 paid places unlock' : m.entries === 250 ? 'Major goal · 1,000 USDC pool' : 'Pool keeps growing'}`;
-    item.append(heading, caption); list.append(item);
+    const payouts = document.createElement('span');
+    payouts.className = 'milestone-payouts';
+    payouts.setAttribute('aria-label', 'Prize breakdown at this entry milestone');
+    payouts.textContent = m.prizes.map((amount, index) => `${['1st', '2nd', '3rd'][index]}: ${index < m.places ? amount.toLocaleString('en-US', {maximumFractionDigits: 6}) + ' USDC' : 'not paid'}`).join(' · ');
+    item.append(heading, caption, payouts); list.append(item);
   }
 }

@@ -533,3 +533,5 @@ input, select { background: #071b12; border-color: #93b78c88; color: #edf5df; bo
 
 .meter-milestones .major-goal { border-color: var(--gold); background: #f1cd6510; }
 .meter-milestones .major-goal.reached { border-color: var(--lime); background: #c5e64c12; }
+
+.meter-milestones .milestone-payouts { margin-top: 8px; padding-top: 7px; border-top: 1px solid #bed89526; color: var(--ink); font-size: 11px; line-height: 1.65; }
