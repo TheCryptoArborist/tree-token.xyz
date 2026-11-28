@@ -1,0 +1,92 @@
+# Canopy Crown ’89 — implementation review, November 28, 2026
+
+**Working fixture review, not a completed paid tournament or launch candidate.** The registration/review/settlement/reward lifecycle is implemented and exercised against persistent local Postgres-compatible storage. The actual r25 game-to-trusted-evidence integration is not implemented. Do not open paid registration with this candidate.
+
+## Baseline and preservation
+
+Branch: `dev/canopy-crown-89`, based on `c5a4e72829716236a6c3896bb7e41cacaef6ff67` from `dev/treeforce-title-polish`. The prior “Tree Force 89” chat’s latest completed publication agrees with the handoff; its separate filesystem is not mounted in this chat. No unpublished files from that separate workspace were accessible. This checkout starts from its pushed release record.
+
+`node scripts/treeforce-local/prepare-title-release.mjs` reproduced the r25 engine SHA256 `50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a` and entry SHA256 `46906d897fc2c1260bedcfc72a6d4e8a2ff82156f5dc49af46c762f06569a1fc`. A fresh GET of the live engine matched. Version `0.7.3` alone is not used as the identity.
+
+Existing game, wallet, Profile Studio, release tools, dependency manifests and lockfiles are unchanged. Original frame hashes still match the handoff. New proposed SVG badge icons are explicitly marked for review. There was no Netlify deployment, production migration, wallet transaction, organizer grant, or community message. A complete live Netlify inventory was not captured: there is no release payload to publish yet, and the r25 six-file payload must never replace the whole website.
+
+## Run the review
+
+```sh
+npm ci --prefix vendor/arcade-events
+npm ci --prefix vendor/arcade-monthly
+node scripts/canopy-crown/preview-server.mjs
+```
+
+The default review runs at port 4319 in this Cloud computer; its tab is kept open in the shared browser. `CROWN_PORT` selects another port. `CROWN_DATABASE` selects a separate local PGlite database directory (default `/tmp/canopy-crown-preview-db`). Localhost URLs are not public hosted links. This environment advertises HTTP preview port 3000 but has not returned a hosted URL; no shareable link is claimed.
+
+The fixture server is a development harness and **must never be published**. It accepts named fake identities and lets the reviewer advance time. Production packages cannot import it. Every page carries a fixture notice. It does not hold signing keys or transfer money.
+
+1. Select Alice (direct-owner fixture) or Birch (Kiosk-owner fixture).
+2. Prepare entry, then explicitly approve the simulated 5 USDC payment. A server receipt creates one entry and two Contender grant obligations in the same transaction.
+3. Start a fresh fixture run, choose a server-defined outcome, and record evidence. An arbitrary browser score is not accepted as proof.
+4. Switch to Organizer, review each run with a reason, and advance the fixture clock after closing.
+5. Finalize reviewed results. Inspect the preserved standings, manual prize/refund obligations and Champion grants.
+6. Verify a simulated manual transfer and retry grant delivery. Return to the winning identity: it has all four rewards, including after reload.
+7. The incident controls exercise interval-union extensions and cancellation/refund obligations. Rules identify unapproved policy defaults.
+
+A fresh read-only Supabase check of the connected project `lehswszuekjqottolmsf` found no event drafts, zero enabled organizers, and RLS enabled on all three existing event tables. The proposed December event ID is unused. No database data was changed. The public event API still reports payments/scoring/awards disabled.
+
+## Implemented boundaries
+
+- Independent inclusive registration/play starts and exclusive ends; full final 11:59 p.m. minute. Successful pre-cutoff receipts may reconcile later.
+- Integer USDC arithmetic and all tier boundaries. Reserve is not added twice. Final funded count does not shrink when an entry is later disqualified.
+- Pinned-SDK transaction builder uses exact native USDC, recipient, amount and checkout-specific on-chain `string::utf8` memo. Separate mainnet gRPC receipt reader verifies effects, checkpoint time, sender, balance deltas and memo. Wallet approval is explicit. Builder packaged, but **not exercised with a real wallet or connected to a production event page**.
+- Existing Arcade session and canonical direct/Kiosk ownership guard reused in the production handler. Session-independent run capability is bound to wallet/run/origin, so session expiry does not prompt during play. It authorizes evidence only, not a new run or payment.
+- Trusted server adapters supply receipt and validation facts; request schemas reject client `trust`, `validation`, `organizer` and other extra fields. Review cannot approve a run with no valid adapter evidence. Production scoring is hard-closed because the r25 validator is absent.
+- Best-run/earliest-completion ranking, stable wallet fallback, and immutable final snapshot. Completion ordering is server receipt time, not the administrator’s review time or browser clock.
+- Private transactional aggregate, globally unique receipt index within the new ledger, optimistic version checks, organizer recheck inside admin transactions, append-only audit snapshots, RLS and no browser-role grants. Entries, tickets, evidence, grants and obligations live in the same transactional event state, not localStorage or a file ledger.
+- All four edition-specific grants. The additive Profile Studio adapter accepts only authenticated server entitlements and discards stale wallet responses. It has **not been mounted in the current live Studio**. Existing photo/badge/ribbon code remains unchanged; preview exports reuse the original flood-fill frame-mask compositor.
+- Manual settlement accepts only verified transfer facts; no paid checkbox or automated transfer. Fixture settlement verifies simulated chain evidence. Live settlement adapter is packaged but untested with real payout digests.
+
+## Verification
+
+See [test-results.txt](test-results.txt), [browser-checks.json](browser-checks.json), [package.json](package.json), and [mount-comparison.json](mount-comparison.json).
+
+46 tests passed, covering existing event suites plus new domain, database, HTTP-boundary and renderer tests. Database tests execute SQL, including receipt-conflict rollback, stale-version rejection, private grants/RLS, preserved legacy drafts and audit cardinality. Existing canonical ownership tests cover direct/Kiosk ownership, wrong collection/network and provider failure.
+
+The browser suite exercised registration → two identities → recorded fixture outcomes → organizer review → finalization → simulated manual settlement → award retry → restoration of four winning-wallet rewards. Desktop 1440px, 390px and 375px checks passed without horizontal overflow or page errors. An actual PNG file was uploaded through the preview and exported at 1024×1024. This does not establish real wallet checkout, physical-phone input or genuine game evidence.
+
+The r25 fallback mount discrepancy is confirmed in inspected executable code: vertical origin deltas are about 38–54 logical pixels after stage scaling. No exploit or score advantage was measured. `prepare-game.mjs` replaces only `branchMount` with renderer-independent approved-HD values. Tests execute the real r25 `weaponPoints` method across five stages, five weapons and both alternating volleys. Collision/scoring code is byte-identical. A complete WebGL/Canvas gameplay and visual playtest is still required; the patched engine is not connected to the preview or deployed.
+
+Reproduce:
+
+```sh
+node scripts/treeforce-local/prepare-title-release.mjs
+node scripts/canopy-crown/prepare-game.mjs
+node --test tests/canopy-crown*.test.mjs tests/arcade-event-*.test.mjs tests/arcade-event-access.test.ts
+# With Playwright 1.56.1 available (system Chromium /usr/bin/chromium):
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tests/canopy-crown-browser.cjs
+node scripts/canopy-crown/package.mjs
+```
+
+The isolated package uses existing `vendor/arcade-monthly` pinned dependencies. It creates only `canopy-crown` and its checkout bundle under `.netlify/canopy-crown-functions`. No other backend is rebuilt. Runtime is Node 22, streaming invocation, route `/api/canopy-crown`.
+
+## Database candidate and deployment instructions
+
+`schema-candidate.sql` is executable, tested additive SQL, **not applied production migration history**. Attempts to use the Supabase CLI to create a migration failed because it tries to write `/home/agent/.supabase` on a read-only mount; the same failure remained with an additional filesystem grant. No automatic approval rejection occurred. SQL was retained as a candidate rather than inventing an applied migration or modifying existing migrations.
+
+Before applying: compare current private schema/constraints/RPC privileges to the tested fixtures, generate a migration with the supported CLI in a writable environment, run it in a staging branch, and run security advisors. The production RPC caller needs the existing `ARCADE_GROWTH_SUPABASE_URL` and secret-key binding; never expose it to the client. Do not seed the live event from fake preview identities or receipt records. Do not repurpose a paid or legacy draft.
+
+The proposed deployment scope is a separate event-page route, its new assets, one isolated function, additive schema/RPCs and narrowly scoped game/Studio integration once completed. A final release must capture fresh complete static/backend/provider/runtime/schedule inventory; compose an explicit allowlist candidate; wait for all queued Git builds; verify candidate before publication and verify the live ID/lock/inventory afterward. Existing workshop publishers and their closed-entry assertions are untouched.
+
+## Remaining engineering blockers (not requests for Peter to solve)
+
+1. Reconcile the historical TypeScript base and all later r25 layers into a reproducible gameplay/evidence path. Implement and test authoritative replay or an equivalent game-specific validator. The production adapter deliberately returns `valid:false`. Signed start tickets, client run-end events and manual clicks are insufficient.
+2. Connect the reviewed game mode to the service and frozen tournament engine hash; exclude continues/debug/test tools in actual runtime. Test five-stage WebGL/Canvas gameplay, rendering and collision consistency on desktop/mobile. Do not substitute the old standalone main.
+3. Connect the real entry page to the existing wallet/session bridge and checkout module, exercise wallet cancellation, success, delayed indexing and reconciliation with explicit wallet approval. Resolve any actual SDK/GraphQL/gRPC differences without a blanket dependency migration.
+4. Mount the authenticated entitlement adapter in the current Profile Studio and verify cross-browser restoration against staging data. Implement and test pending-payment reconciliation against chain data before finalizing the tier.
+5. Apply and validate the additive schema in staging, validate grants/advisors and isolate a review deployment before preparing any production preservation release.
+
+## Remaining owner / launch inputs
+
+- Choose the management wallet explicitly: a fresh read-only database query found zero enabled organizers. The receiving wallet is not automatically an organizer.
+- Verify control of the stated recipient and the 25 USDC reserve. No reserve balance or control proof has been established.
+- Review the two proposed badge icons and batch the unresolved public-policy defaults: no eligible scores; promotion/unfilled places; cancelled cosmetics; withdrawal/disqualification refunds; receipt reconciliation boundary.
+- Confirm target dates only after readiness. The stated December 6/7/11/13 dates have not been changed.
+- Production publication and paid registration remain separate final steps after the concrete complete candidate is ready.
