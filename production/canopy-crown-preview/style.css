@@ -447,3 +447,8 @@ li {
 .cabinet-badge { position: absolute; right: 0; bottom: 35px; width: 80px; height: 80px; object-fit: contain; }
 .cabinet-status { font-size: 14px; color: var(--muted); }
 @media (max-width: 600px) { .cabinet-layout { grid-template-columns: 1fr; } .cabinet-card { max-width: 230px; width: 100%; margin: auto; } #reward-cabinet { padding: 16px; } }
+
+.pool-growth { font-size: 15px; line-height: 1.55; }
+.pool-examples { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.pool-examples span { flex: 1 1 130px; padding: 12px; border: 1px solid #4c603e; border-radius: 8px; font-size: 12px; color: var(--muted); }
+.pool-examples b { display: block; margin-top: 4px; color: var(--gold); font-size: 17px; }
