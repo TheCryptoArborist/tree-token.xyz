@@ -10,7 +10,15 @@ Branch: `dev/canopy-crown-89`, based on `c5a4e72829716236a6c3896bb7e41cacaef6ff6
 
 Existing game, wallet, Profile Studio, release tools, dependency manifests and lockfiles are unchanged. Original frame hashes still match the handoff. New proposed SVG badge icons are explicitly marked for review. There was no Netlify deployment, production migration, wallet transaction, organizer grant, or community message. A complete live Netlify inventory was not captured: there is no release payload to publish yet, and the r25 six-file payload must never replace the whole website.
 
-## Run the review
+## Hosted interactive review demo
+
+Owner-private HTTPS demo: https://canopy-crown-89-review.arborist63.chatgpt.site
+
+Published separately through Sites after the Cloud localhost preview was inaccessible to the owner. The hosted demo uses the same domain state machine with simulated wallets/outcomes and browser-local IndexedDB storage. It is not the transactional server preview, does not connect to production, and cannot issue official entries or rewards. Its full entry → review → finalization → simulated settlement → four rewards → reload flow passed before publication; Sites confirmed deployment succeeded.
+
+Source checkout: `/workspace/sites/canopy-crown-review`; Site ID `appgprj_6b0b4e458c208191a9a5acd8a9dc9b62`; deployed source `618b80070b09dc903b199233ba3fc4bb01fdb234`; deployment `appgdep_6b0b4ec292ac8191a783626460eedd9a`.
+
+## Run the server-backed local review
 
 ```sh
 npm ci --prefix vendor/arcade-events
