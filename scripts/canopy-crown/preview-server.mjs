@@ -265,6 +265,11 @@ http
           route.slice(7),
         );
       else if (
+        route.startsWith("/play/treeforce89/assets/") ||
+        route.startsWith("/assets/arborwing-r23/") ||
+        route === "/scripts/treeforce-season-r18.mjs"
+      ) file = path.join(root, "release/canopy-crown-playable", route);
+      else if (
         route.startsWith("/scripts/canopy-crown/") ||
         route.startsWith("/scripts/arcade-events/") ||
         route.startsWith("/assets/profile-studio/canopy-crown-89/")

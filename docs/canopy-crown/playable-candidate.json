@@ -1,0 +1,155 @@
+{
+  "payload": {
+    "/assets/arborwing-r23/proportions-hd.png": {
+      "sha256": "fcee07642b935ec53031edb9fe88cba206f718d3223e07f7649d41162a5bf394",
+      "bytes": 2028338
+    },
+    "/bundle-interop.mjs": {
+      "sha256": "27943bdd55a7d6d5fbea0fe36d7258291a3ec0897a8adf01aae3cae9aa19ad67",
+      "bytes": 688
+    },
+    "/play/treeforce89/assets/arborwing/tree-hero-arborwing-stages-v2.png": {
+      "sha256": "8b83fae07ba54ff7a2b1d535e7116ff54232e5aa75cad90b5c820898b9a52f89",
+      "bytes": 55137
+    },
+    "/play/treeforce89/assets/arborwing-hd-review-r24.mjs": {
+      "sha256": "dae36ce1dde68ef3df98f3f24f6df9fe1d158588a9c6e8a30ad2f4d2792d4286",
+      "bytes": 2127
+    },
+    "/play/treeforce89/assets/arborwing-mounts-r23.mjs": {
+      "sha256": "476db3da772559d512e398f4bc93b71ccaea3b373cd2d753aca27c424c7253cf",
+      "bytes": 562
+    },
+    "/play/treeforce89/assets/arcade-review-r25.js": {
+      "sha256": "db8c0a3797be279a9e562b9db18da7278826eee156d4a5ccf37d1157937838e7",
+      "bytes": 1288834
+    },
+    "/play/treeforce89/assets/audio-lifecycle-r8.js": {
+      "sha256": "849afabe65c40d93fdf38db7270adc7c2b6f05c066484e3d96068eec07594f4a",
+      "bytes": 4722
+    },
+    "/play/treeforce89/assets/backgrounds/first-canopy-backdrop.png": {
+      "sha256": "e6b2806036604c57bb98ed4721e135744bba4ecf6f0522f84b0ebf83f431362c",
+      "bytes": 594554
+    },
+    "/play/treeforce89/assets/backgrounds/first-canopy-foreground.png": {
+      "sha256": "230f349e93bc493568dc4a939341d3080dafc998db07fd911de975c729ed9999",
+      "bytes": 142735
+    },
+    "/play/treeforce89/assets/backgrounds/first-canopy-midground.png": {
+      "sha256": "d190a000775330893693c1cd933f718d11be9c9eba169135ba7d34f8fa803b2a",
+      "bytes": 375040
+    },
+    "/play/treeforce89/assets/bundle-interop.mjs": {
+      "sha256": "27943bdd55a7d6d5fbea0fe36d7258291a3ec0897a8adf01aae3cae9aa19ad67",
+      "bytes": 688
+    },
+    "/play/treeforce89/assets/christmas-audio-r16.js": {
+      "sha256": "f0d4d5bf426ee09eb777b1620fab6a65919b332061615f8189894bb61bdfa366",
+      "bytes": 490
+    },
+    "/play/treeforce89/assets/christmas-look-r16.js": {
+      "sha256": "0be574d6a5588be14b3a9010e4073f70cae2689ea0c74a02b19cb4e774057528",
+      "bytes": 2181
+    },
+    "/play/treeforce89/assets/combat-feedback-r6.js": {
+      "sha256": "94dcc3a48bda486324177ff2e112fda5de2977a3b695987fc4128d0ab8ac2e8a",
+      "bytes": 6382
+    },
+    "/play/treeforce89/assets/combat-visuals-r11.js": {
+      "sha256": "822ee1649b04133e0433cfb644526890935e52b8fbe1ff607a0d42331b5c3447",
+      "bytes": 2853
+    },
+    "/play/treeforce89/assets/desktop-render-review-r24.mjs": {
+      "sha256": "2950cd15032b0b4cab9613b3bfd90e01120e66e55893203c998999a13fff5c5c",
+      "bytes": 3113
+    },
+    "/play/treeforce89/assets/enemy-animation-r14.js": {
+      "sha256": "3139d1390da18ca8774b2246739472ea520c75d5230a05ab611dd578d024437b",
+      "bytes": 3433
+    },
+    "/play/treeforce89/assets/enemy-feedback-r7.js": {
+      "sha256": "552eda26f2201d24b3edcd0487be769c47c614f6371f4d21e6c98028d0ea9ebd",
+      "bytes": 1565
+    },
+    "/play/treeforce89/assets/game-runtime.mjs": {
+      "sha256": "c0c4ec70ec0755ec332bb6d4e7baeee0b11039e0f7bf0f50f9d60529d8b5ef84",
+      "bytes": 3792
+    },
+    "/play/treeforce89/assets/hero/tree-hero-canonical.jpg": {
+      "sha256": "ce6f88004b784e024e5c4d78b67cae4da3e44d741965d9ca4a49cb2e71265a98",
+      "bytes": 2283
+    },
+    "/play/treeforce89/assets/holiday-mode-r21.js": {
+      "sha256": "e90283804080fe03fa056246325aae63664c380fe1d019cb20d173425383ac79",
+      "bytes": 4718
+    },
+    "/play/treeforce89/assets/impact-effects-r15.js": {
+      "sha256": "aa4a3e81df82c7c74cd1a585fe11d78ce1d4447689b339aac45ad97336792a1a",
+      "bytes": 2237
+    },
+    "/play/treeforce89/assets/powerups/boom-token.png": {
+      "sha256": "7edcb74821052b4bdc2e3409f6f9d10b66342edc723ba071334f6aa809989d98",
+      "bytes": 75277
+    },
+    "/play/treeforce89/assets/powerups/dex-reward-token.jpeg": {
+      "sha256": "ac5ace425daae04e86d9b9596fb1a3bf77f4c55665ad61c7ec0ca0a615ff28a5",
+      "bytes": 36626
+    },
+    "/play/treeforce89/assets/render-quality-r21.mjs": {
+      "sha256": "889c07e9c97625a8c05ebd26ef648d378df5bdd7b57871d113cce1c4857c6b59",
+      "bytes": 690
+    },
+    "/play/treeforce89/assets/round-presentation-r12.js": {
+      "sha256": "b4ad61a098912fa66a9825175e95207c4b57a95541431b9e64a43389e6cd3cd0",
+      "bytes": 1007
+    },
+    "/play/treeforce89/assets/sound-identity-r21.js": {
+      "sha256": "e3099896b0990be31be847882a824e24376bbce4bfe0e111fbf0846addc50772",
+      "bytes": 4817
+    },
+    "/play/treeforce89/assets/title-polish-r25.mjs": {
+      "sha256": "ccc45c1a75267d48cbc37b6a2a1c2fe9d1e568ab2baf7cfc3aa664a4dc42cfb4",
+      "bytes": 1922
+    },
+    "/play/treeforce89/assets/touchbar-input-r13.js": {
+      "sha256": "c27fade88be3fee5d4bc1b27fff73625c83b194daf4997b4979cc92672b8a1ba",
+      "bytes": 1001
+    },
+    "/play/treeforce89/assets/tournament-mounts.mjs": {
+      "sha256": "c27a356d013ef3babb5fbe3ab0586008940df87f3fc8190aceb6a4114128aa07",
+      "bytes": 1195
+    },
+    "/scripts/treeforce-season-r18.mjs": {
+      "sha256": "2490af1986b844c77df6038a4702ee9a9cdc0ef5936908bd5ded9a724f418265",
+      "bytes": 961
+    }
+  },
+  "packageSha256": "c6146be66be05f64bf4c50d80145d396a204d1ca360faa338c350fc536a19047",
+  "reviewOnly": true,
+  "publishable": false,
+  "baseEngineSha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+  "candidateEngineSha256": "db8c0a3797be279a9e562b9db18da7278826eee156d4a5ccf37d1157937838e7",
+  "patches": [
+    "Remove regular wallet-entry side effects; preserve exact bundler helpers",
+    "Require fresh tournament options",
+    "Bind review ticket and diagnostic callback",
+    "Reject resumes and ticket reuse",
+    "Ticket-bound random seed",
+    "Ticket run identity",
+    "Separate mode identifier",
+    "Always start at wave one",
+    "Disable debug shortcut",
+    "Remove debug actions from candidate",
+    "Replace paid-continue report with tournament-only report",
+    "Diagnostic completion only; no regular score events",
+    "Freeze normal presentation; remove seasonal selector",
+    "Use reviewed renderer-independent firing origins"
+  ],
+  "blocked": [
+    "Authoritative game-specific evidence validation",
+    "Real wallet bridge",
+    "WebGL/Canvas and mobile gameplay verification",
+    "Full production preservation release"
+  ]
+}

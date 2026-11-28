@@ -1,3 +1,4 @@
+import { mountGameReview } from "/crown/game-bridge.mjs";
 import { renderPrizeMeter } from "/scripts/canopy-crown/prize-meter.mjs";
 import { mountCrownCabinet } from "/crown/cabinet.mjs";
 import { drawCrownProfile } from "/scripts/arcade-events/profile-cosmetics.mjs";
@@ -8,6 +9,12 @@ let view,
   intent = null,
   run = null,
   identity = "alice";
+const gameReview = mountGameReview({
+  frame: $("actual-game"), button: $("play-actual"), status: $("actual-game-status"),
+  getEpoch: () => epoch,
+  start: () => mutate("start", {build: view.build.engine}),
+  submit: body => mutate("evidence", body),
+});
 const money = (s) =>
   (Number(s) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 6 });
 const date = (s) =>
@@ -120,6 +127,7 @@ function render() {
       : "Registration is closed at the current fixture time.";
   $("play-panel").hidden = !me.entry;
   $("start").disabled = !view.windows.competition;
+  $("play-actual").disabled = !view.windows.competition;
   $("finish").disabled = !run || !view.windows.competition;
   $("my-runs").replaceChildren(
     ...me.runs.map((r) =>
@@ -284,6 +292,7 @@ function render() {
 $("identity").onchange = async () => {
   epoch++;
   cabinet.clear();
+  gameReview.clear();
   identity = $("identity").value;
   intent = null;
   run = null;

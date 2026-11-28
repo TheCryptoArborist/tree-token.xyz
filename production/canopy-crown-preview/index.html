@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Canopy Crown ’89 · Tournament review</title>
-    <link rel="stylesheet" href="/crown/style.css?v=milestone-prizes-9" />
+    <link rel="stylesheet" href="/crown/style.css?v=playable-10" />
   </head>
   <body>
     <div class="review-bar">
@@ -113,7 +113,14 @@
         </div>
         <div id="play-panel" hidden>
           <hr />
-          <h3>Your tournament runs</h3>
+          <section class="actual-game-review" aria-labelledby="actual-game-heading">
+            <h3 id="actual-game-heading">Play the tournament gameplay review</h3>
+            <p>The actual r25 game, with fresh three-life attempts and no continues. Scores from this review are unverified and do not enter the prize standings.</p>
+            <button id="play-actual">Start actual gameplay review</button>
+            <p id="actual-game-status" role="status"></p>
+            <iframe id="actual-game" title="TreeForce 89 tournament gameplay review" src="/crown/game.html" hidden allow="autoplay; gamepad"></iframe>
+          </section>
+          <h3>Simulated runs for lifecycle testing</h3>
           <p>
             Each attempt starts with three lives. Paid continues never qualify.
             The controls below exercise server fixtures; they are not gameplay

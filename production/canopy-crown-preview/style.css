@@ -535,3 +535,7 @@ input, select { background: #071b12; border-color: #93b78c88; color: #edf5df; bo
 .meter-milestones .major-goal.reached { border-color: var(--lime); background: #c5e64c12; }
 
 .meter-milestones .milestone-payouts { margin-top: 8px; padding-top: 7px; border-top: 1px solid #bed89526; color: var(--ink); font-size: 11px; line-height: 1.65; }
+
+.actual-game-review { margin: 20px 0; padding: 20px; border: 1px solid var(--gold); border-radius: 12px; }
+#actual-game { display: block; width: min(100%, 500px); height: 850px; max-height: 90vh; margin: 18px auto; border: 1px solid var(--line); border-radius: 8px; background: #06110d; }
+@media(max-width:600px){.actual-game-review{padding:10px}#actual-game{height:720px}}
