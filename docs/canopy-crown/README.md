@@ -216,3 +216,17 @@ still confirm unchanged collision/damage/scoring methods. The managed browser
 relay again failed to open port 4173. Full browser/mobile gameplay, download UX,
 and server replay parity remain unverified. The private Sites review is updated;
 Netlify production and paid registration remain unchanged.
+
+## Hero layout balance — November 28, 2026
+
+Moved the growing milestone list out of the narrow hero prize card. The title/art
+and compact prize summary now share the hero; a full-width progress panel follows.
+Its native details control reveals all milestone payouts in four desktop columns,
+two tablet/mobile columns, and one below 380px. Entry counts, progress, next target
+and pool-growth explanation remain visible when details are closed. Polling only
+rebuilds the list, so it does not close an expanded disclosure. Clarified the
+4 USDC player / 1 USDC project allocation. Smaller mobile artwork reduces scroll.
+Prize calculations and gameplay are unchanged; both prize-meter tests passed.
+HTML checks confirm unique IDs and preserved meter hooks across both hosted entry
+paths and the local preview. Cloud browser inspection reached the private sign-in
+screen; visual desktop/mobile acceptance remains pending.

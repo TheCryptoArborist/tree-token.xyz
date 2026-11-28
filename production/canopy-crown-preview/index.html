@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Canopy Crown ’89 · Tournament review</title>
-    <link rel="stylesheet" href="/crown/style.css?v=playable-10" />
+    <link rel="stylesheet" href="/crown/style.css?v=balanced-11" />
   </head>
   <body>
     <div class="review-bar">
@@ -35,14 +35,7 @@
         <div class="prize">
           <span class="eyebrow" id="pool-label">PROJECTED PRIZE POOL</span
           ><strong id="pool">25 <small>USDC</small></strong>
-          <p class="pool-growth">More players, bigger prizes. <b>4 USDC of every 5 USDC entry</b> goes toward the prize pool, with a 25 USDC minimum.</p>
-          <div id="prize-meter" class="prize-meter">
-            <div class="meter-heading"><b class="meter-count">Loading verified entries…</b><span class="meter-goal">Entry milestones</span></div>
-            <progress value="0" max="7" aria-label="Verified paid entries toward the next prize pool milestone"></progress>
-            <p class="meter-next" aria-live="polite"></p>
-            <ul class="meter-milestones" aria-label="Entry and prize pool milestones"></ul>
-            <p class="meter-note">The pool grows with every paid entry above the minimum—not just at milestones. At 50+ entries, three places share 60% / 25% / 15%. The pool has no cap. Preview counts are simulated.</p>
-          </div>
+          <p class="pool-growth">More players, bigger prizes. <b>4 USDC of every 5 USDC entry</b> goes toward player prizes; 1 USDC supports the project. Minimum prize pool: 25 USDC.</p>
           <div class="statline">
             <span><b id="entries">0</b> verified entries</span
             ><span><b id="places">1</b> paid places</span>
@@ -53,6 +46,15 @@
           </p>
         </div>
       </section>
+          <div id="prize-meter" class="prize-meter pool-progress">
+            <div class="meter-heading"><b class="meter-count">Loading verified entries…</b><span class="meter-goal">Entry milestones</span></div>
+            <progress value="0" max="7" aria-label="Verified paid entries toward the next prize pool milestone"></progress>
+            <p class="meter-next" aria-live="polite"></p>
+            <details class="milestone-details"><summary>View prize milestones and payouts</summary>
+            <ul class="meter-milestones" aria-label="Entry and prize pool milestones"></ul>
+            </details>
+            <p class="meter-note">The pool grows with every paid entry above the minimum—not just at milestones. At 50+ entries, three places share 60% / 25% / 15%. The pool has no cap. Preview counts are simulated.</p>
+          </div>
       <nav class="event-nav" aria-label="Tournament sections">
         <a href="#enter">Your entry</a><a href="#standings">Standings</a
         ><a href="#rewards">Rewards</a><a href="#rules">Rules</a

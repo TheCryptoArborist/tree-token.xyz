@@ -539,3 +539,18 @@ input, select { background: #071b12; border-color: #93b78c88; color: #edf5df; bo
 .actual-game-review { margin: 20px 0; padding: 20px; border: 1px solid var(--gold); border-radius: 12px; }
 #actual-game { display: block; width: min(100%, 500px); height: 850px; max-height: 90vh; margin: 18px auto; border: 1px solid var(--line); border-radius: 8px; background: #06110d; }
 @media(max-width:600px){.actual-game-review{padding:10px}#actual-game{height:720px}}
+
+/* Keep the hero balanced; put detailed growth scenarios across the page. */
+.hero { align-items: center; }
+.hero > .prize { align-self: center; }
+.pool-progress { margin: 0 0 24px; padding: 20px 24px; border: 1px solid #e1c47055; border-radius: 12px; background: linear-gradient(125deg,#182a23f5,#111c1df5); }
+.pool-progress .meter-next { margin-bottom: 0; }
+.milestone-details { margin-top: 16px; border-top: 1px solid #bed89533; }
+.milestone-details summary { cursor: pointer; min-height: 44px; padding: 14px 0 8px; color: var(--gold); font-size: 13px; font-weight: 700; }
+.milestone-details summary:focus-visible { outline: 2px solid var(--lime); outline-offset: 4px; }
+.pool-progress .meter-milestones { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; margin-top: 12px; }
+.pool-progress .meter-milestones li { padding: 14px; }
+.pool-progress .meter-note { max-width: 90ch; line-height: 1.6; }
+@media (max-width: 1000px) { .pool-progress .meter-milestones { grid-template-columns: repeat(2,minmax(0,1fr)); } .event-intro { width: 100%; } }
+@media (max-width: 600px) { .pool-progress { padding: 18px; } .pool-progress .meter-milestones { gap: 8px; } .pool-progress .meter-milestones li { padding: 10px; } .game-brand-art { width: min(100%,190px); } }
+@media (max-width: 380px) { .pool-progress .meter-milestones { grid-template-columns: 1fr; } }

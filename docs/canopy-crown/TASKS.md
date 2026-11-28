@@ -8,6 +8,10 @@ Review: https://canopy-crown-89-review.arborist63.chatgpt.site/
 Source review: https://github.com/TheCryptoArborist/tree-token.xyz/pull/356
 Implementation notes and verification history: [README.md](README.md).
 
+**Current focus:** review-page desktop/mobile balance, ahead of S1. Compact hero
+summary and a separate progress/disclosure panel are implemented; visual acceptance
+is still pending.
+
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
 41 distinct automated tests pass. Trusted score replay, real-wallet staging,
