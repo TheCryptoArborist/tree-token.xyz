@@ -27,9 +27,11 @@ const end=engine.slice(engine.indexOf('endRun(e=!1){'),engine.indexOf('updateHud
 replace(end,'endRun(e=!1){endTournamentRun(this,e)}','Diagnostic completion only; no regular score events');
 replace('if(!t?.homeOnly)installHolidaySelector(game,e,t);','', 'Freeze normal presentation; remove seasonal selector');
 replace('branchMount(){const mount=arborwingMount(this);if(mount)return mount;return[{x:9,y:15},{x:14,y:13},{x:18,y:8},{x:21,y:1},{x:25,y:-8}][this.stage]}','branchMount(){return tournamentMount(this)}','Use reviewed renderer-independent firing origins');
-engine='import {validateTournamentOptions,initTournamentScene,endTournamentRun,renderTournamentReport} from "./game-runtime.mjs";\nimport {tournamentMount} from "./tournament-mounts.mjs";\n'+engine;
+replace('i=T(this,r);if(this.paused||i.pausePressed)return;', 'i=(observeFrame(this,e,t,r),T(this,r));if(this.paused||i.pausePressed)return;', 'Observe actual frame clock and keyboard/gamepad state without changing controls');
+replace('this.player.x=n.Math.Clamp(this.player.x+t,35,445),this.dragLast=e.x', 'observeInput(this,"drag",[t]),this.player.x=n.Math.Clamp(this.player.x+t,35,445),this.dragLast=e.x', 'Record direct touch drag deltas before existing clamp');
+engine='import {observeFrame,observeInput} from "./input-journal.mjs";\nimport {validateTournamentOptions,initTournamentScene,endTournamentRun,renderTournamentReport} from "./game-runtime.mjs";\nimport {tournamentMount} from "./tournament-mounts.mjs";\n'+engine;
 fs.writeFileSync(out+enginePath,engine);
-for(const name of ['game-runtime.mjs','tournament-mounts.mjs'])fs.copyFileSync('scripts/canopy-crown/'+name,out+'/play/treeforce89/assets/'+name);
+for(const name of ['game-runtime.mjs','tournament-mounts.mjs','input-journal.mjs'])fs.copyFileSync('scripts/canopy-crown/'+name,out+'/play/treeforce89/assets/'+name);
 fs.copyFileSync(source+'/bundle-interop.mjs',out+'/play/treeforce89/assets/bundle-interop.mjs');
 // Enable the approved render/art helpers at the isolated review route only.
 for(const name of ['desktop-render-review-r24.mjs','arborwing-hd-review-r24.mjs']){
@@ -42,3 +44,5 @@ function inventory(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:tru
 inventory(out);
 const report={payload,packageSha256:sha(JSON.stringify(payload)),reviewOnly:true,publishable:false,baseEngineSha256:BASE_ENGINE,candidateEngineSha256:sha(engine),patches,blocked:['Authoritative game-specific evidence validation','Real wallet bridge','WebGL/Canvas and mobile gameplay verification','Full production preservation release']};
 fs.writeFileSync(out+'/manifest.json',JSON.stringify(report,null,2)+'\n');fs.writeFileSync('docs/canopy-crown/playable-candidate.json',JSON.stringify(report,null,2)+'\n');console.log(report);
+
+fs.writeFileSync("production/canopy-crown-preview/game-package.json", JSON.stringify({baseEngineSha256:report.baseEngineSha256,candidateEngineSha256:report.candidateEngineSha256,packageSha256:report.packageSha256})+"\n");

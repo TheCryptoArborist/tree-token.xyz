@@ -180,3 +180,37 @@ They are **not** game-parity evidence. See `tests/canopy-crown-replay.test.mjs`.
 Verification for this change: all 35 Canopy Crown tests passed (zero failures),
 including seven new replay-boundary/service tests. No real game replay or browser
 parity test has passed yet; no hosted or production deployment was made.
+
+## Actual-game input journal — November 28, 2026
+
+The isolated r25 game now observes keyboard/gamepad state and frame/lifecycle
+clocks, direct touch-drag deltas, fire-call mode (including mouse fast fire),
+shield, auto-fire, pause and clear-input calls. Existing gameplay methods still
+execute unchanged; two hash-guarded engine hooks observe frame sampling and touch
+movement. This is an observation journal, **not** the fixed-tick replay protocol
+and **not** evidence that can qualify a score. No deterministic simulation or
+server replay executor has been completed.
+
+After completing an actual gameplay review attempt, `Download input journal`
+appears inside the game panel. The JSON includes the run seed and captured game
+package fingerprints. Captures remain in the browser tab, are not uploaded with
+scores, and contain no wallet, capability secret, arbitrary typing, or controller
+identifier. Only gameplay key states are sampled. Starting a new attempt revokes
+the old download URL. Capture limits are 25,000 events / 2,000,000 row characters;
+exceeding either explicitly marks the journal incomplete and counts dropped rows.
+These are diagnostic-memory limits, not gameplay limits. They do not stop a run.
+
+Source inspection found that the draft fixed-tick protocol cannot represent the
+existing direct touch drags or distinct mouse fire cadence. Do not wire that
+protocol into gameplay without extending/versioning it and testing behavioral
+parity. Journal observation allows these paths and actual timing to be measured
+before replacing scheduling. It does not remove Phaser's frame/physics/tween
+ordering dependencies.
+
+Verification: the 40-test suite passed, followed by a sixth new journal test for
+local-download and parent-message isolation (41 distinct passing tests total).
+Tests exercise the emitted touch handler and its clamp behavior; the prior tests
+still confirm unchanged collision/damage/scoring methods. The managed browser
+relay again failed to open port 4173. Full browser/mobile gameplay, download UX,
+and server replay parity remain unverified. The private Sites review is updated;
+Netlify production and paid registration remain unchanged.

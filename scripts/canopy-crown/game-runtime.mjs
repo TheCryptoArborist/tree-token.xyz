@@ -1,3 +1,4 @@
+import {beginInputJournal,finishInputJournal} from "./input-journal.mjs";
 // Isolated r25 tournament review runtime. Browser results are diagnostics, not proof.
 export const BASE_ENGINE = '50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a';
 export function validateTournamentOptions(options, search = '') {
@@ -19,6 +20,7 @@ export function initTournamentScene(scene, data) {
   const ticket = scene.game.registry.get('tournamentTicket');
   if (!ticket || scene.game.registry.get('tournamentStarted')) throw Error('A fresh ticket is required for each attempt.');
   scene.game.registry.set('tournamentStarted', true);
+  beginInputJournal(scene,ticket);
   scene.resumeRun = undefined;
   scene.debug = false; scene.invincible = false; scene.hitboxes = false;
 }
@@ -34,7 +36,7 @@ export function endTournamentRun(scene, cleared) {
     startingLives: 3, continues: 0, terminal: cleared ? 'campaign-complete' : 'game-over',
     trusted: false, reviewOnly: true,
   };
-  scene.game.registry.get('onTournamentEnd')(result);
+  scene.game.registry.get('onTournamentEnd')(result,finishInputJournal(scene));
   scene.scene.start('gameover', {result});
 }
 export function renderTournamentReport(scene, {result}) {

@@ -21,8 +21,8 @@
       "bytes": 562
     },
     "/play/treeforce89/assets/arcade-review-r25.js": {
-      "sha256": "db8c0a3797be279a9e562b9db18da7278826eee156d4a5ccf37d1157937838e7",
-      "bytes": 1288834
+      "sha256": "821afde86feb9182f62c0b6aa45dcc5f2447b25e1c65e5c5c7d162208a6688d9",
+      "bytes": 1288954
     },
     "/play/treeforce89/assets/audio-lifecycle-r8.js": {
       "sha256": "849afabe65c40d93fdf38db7270adc7c2b6f05c066484e3d96068eec07594f4a",
@@ -73,8 +73,8 @@
       "bytes": 1565
     },
     "/play/treeforce89/assets/game-runtime.mjs": {
-      "sha256": "c0c4ec70ec0755ec332bb6d4e7baeee0b11039e0f7bf0f50f9d60529d8b5ef84",
-      "bytes": 3792
+      "sha256": "e4456a47ecda594a476edbd7fceeb5bd799121f2ee9f9a3d0e7b9fd850e1e0ad",
+      "bytes": 3927
     },
     "/play/treeforce89/assets/hero/tree-hero-canonical.jpg": {
       "sha256": "ce6f88004b784e024e5c4d78b67cae4da3e44d741965d9ca4a49cb2e71265a98",
@@ -87,6 +87,10 @@
     "/play/treeforce89/assets/impact-effects-r15.js": {
       "sha256": "aa4a3e81df82c7c74cd1a585fe11d78ce1d4447689b339aac45ad97336792a1a",
       "bytes": 2237
+    },
+    "/play/treeforce89/assets/input-journal.mjs": {
+      "sha256": "98482ade69f494feabce9b0762d60fcb04b27a20dd8b2a7d9fc3c2955d23f946",
+      "bytes": 2849
     },
     "/play/treeforce89/assets/powerups/boom-token.png": {
       "sha256": "7edcb74821052b4bdc2e3409f6f9d10b66342edc723ba071334f6aa809989d98",
@@ -125,11 +129,11 @@
       "bytes": 961
     }
   },
-  "packageSha256": "c6146be66be05f64bf4c50d80145d396a204d1ca360faa338c350fc536a19047",
+  "packageSha256": "073cb88e9857c6df216121080eede36cdd4136b97ee7837a670673b1a1589367",
   "reviewOnly": true,
   "publishable": false,
   "baseEngineSha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
-  "candidateEngineSha256": "db8c0a3797be279a9e562b9db18da7278826eee156d4a5ccf37d1157937838e7",
+  "candidateEngineSha256": "821afde86feb9182f62c0b6aa45dcc5f2447b25e1c65e5c5c7d162208a6688d9",
   "patches": [
     "Remove regular wallet-entry side effects; preserve exact bundler helpers",
     "Require fresh tournament options",
@@ -144,7 +148,9 @@
     "Replace paid-continue report with tournament-only report",
     "Diagnostic completion only; no regular score events",
     "Freeze normal presentation; remove seasonal selector",
-    "Use reviewed renderer-independent firing origins"
+    "Use reviewed renderer-independent firing origins",
+    "Observe actual frame clock and keyboard/gamepad state without changing controls",
+    "Record direct touch drag deltas before existing clamp"
   ],
   "blocked": [
     "Authoritative game-specific evidence validation",
