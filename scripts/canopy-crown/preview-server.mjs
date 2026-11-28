@@ -10,8 +10,14 @@ import { CrownError, initialState } from "./domain.mjs";
 import { verifyEntry, verifyTransfer } from "./payments.mjs";
 import { TERMS } from "../arcade-events/core.mjs";
 const root = path.resolve(import.meta.dirname, "../.."),
-  port = Number(process.env.CROWN_PORT || 4319),
+  port = Number(process.env.CROWN_PORT || 3000),
   origin = `http://127.0.0.1:${port}`;
+const origins = [origin, `http://localhost:${port}`];
+if (process.env.CROWN_PUBLIC_ORIGIN) {
+  const publicOrigin = new URL(process.env.CROWN_PUBLIC_ORIGIN);
+  if (publicOrigin.protocol !== "https:") throw Error("Preview origin must use HTTPS");
+  origins.push(publicOrigin.origin);
+}
 const wallets = {
   alice: "0x" + "a".repeat(64),
   birch: "0x" + "b".repeat(64),
@@ -103,7 +109,7 @@ function fixtureTx({ digest: d, sender, recipient, amount, memo, at }) {
   };
 }
 const service = createService({
-  origins: [origin],
+  origins,
   clock: () => now,
   preview: true,
   capabilities: { payments: true, scoring: true, awards: true },
@@ -212,7 +218,7 @@ http
         bytes = Buffer.concat([bytes, chunk]);
         if (bytes.length > 256000) throw new CrownError("too-large", 413);
       }
-      if (req.method === "POST" && req.headers.origin !== origin)
+      if (req.method === "POST" && !origins.includes(req.headers.origin))
         throw new CrownError("origin-not-allowed", 403);
       if (url.pathname === "/fixture/clock" && req.method === "POST") {
         const b = JSON.parse(bytes);

@@ -18,7 +18,7 @@ npm ci --prefix vendor/arcade-monthly
 node scripts/canopy-crown/preview-server.mjs
 ```
 
-The default review runs at port 4319 in this Cloud computer; its tab is kept open in the shared browser. `CROWN_PORT` selects another port. `CROWN_DATABASE` selects a separate local PGlite database directory (default `/tmp/canopy-crown-preview-db`). Localhost URLs are not public hosted links. This environment advertises HTTP preview port 3000 but has not returned a hosted URL; no shareable link is claimed.
+The default review runs at port 3000 in this Cloud computer; its tab is kept open in the shared browser. `CROWN_PORT` selects another port. The default matches this environment’s configured HTTP preview port. `CROWN_PUBLIC_ORIGIN` can allow the exact HTTPS portal origin once the platform supplies its URL; localhost and 127.0.0.1 are both supported. `CROWN_DATABASE` selects a separate local PGlite database directory (default `/tmp/canopy-crown-preview-db`). Localhost URLs are not public hosted links. This environment advertises HTTP preview port 3000 but has not returned a hosted URL; no shareable link is claimed.
 
 The fixture server is a development harness and **must never be published**. It accepts named fake identities and lets the reviewer advance time. Production packages cannot import it. Every page carries a fixture notice. It does not hold signing keys or transfer money.
 
