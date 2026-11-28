@@ -1,0 +1,42 @@
+{
+  "id": "6b0b32405c4857e5a6fe90df",
+  "baseline": "6b0b2f6f72939559805c273f",
+  "url": "https://tree-token.xyz/play/treeforce89/",
+  "published": true,
+  "locked": true,
+  "existingPathsPreserved": 842,
+  "addedPaths": 5,
+  "changedExistingPaths": 1,
+  "totalPaths": 848,
+  "backendRecords": 62,
+  "schedules": 5,
+  "uploads": [
+    {
+      "path": "/play/treeforce89/index.html",
+      "bytes": 4755
+    },
+    {
+      "path": "/play/treeforce89/assets/index-review-r25.js",
+      "bytes": 653814
+    },
+    {
+      "path": "/play/treeforce89/assets/arcade-review-r25.js",
+      "bytes": 1295364
+    },
+    {
+      "path": "/play/treeforce89/assets/graphql-review-r25.js",
+      "bytes": 54746
+    },
+    {
+      "path": "/play/treeforce89/assets/title-polish-r25.mjs",
+      "bytes": 1922
+    },
+    {
+      "path": "/play/treeforce89/title-polish-r25.css",
+      "bytes": 1305
+    }
+  ],
+  "planSha256": "eb1c4167010e2042a706f44a163a57bab42fb1d63b66ccc05c286f96968fb23e",
+  "checkedAt": "2026-11-28T19:58:31.325Z",
+  "slushWarningClearance": "Owner verification pending"
+}

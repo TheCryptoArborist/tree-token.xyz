@@ -1,3 +1,9 @@
+# Approved title-screen polish — published November 28, 2026
+
+Current ready, locked deploy `6b0b32405c4857e5a6fe90df`: **848 static paths, 62 backend records, five schedules**. Main game: https://tree-token.xyz/play/treeforce89/ . Larger approved hero, crisp title, subtle motion and readable responsive wallet panel. One main HTML changed; five static paths added; all 842 other prior paths and complete backend/runtime preserved. Six uploads (2,011,906 bytes) in one deployment; existing art reused. Source `fe94139f`; [workflow 46183820431](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/46183820431), [release evidence](../docs/treeforce89-title-polish.md). Four candidate/live viewport checks passed, including reduced motion. Capture a fresh complete inventory before later releases.
+
+---
+
 # Approved Arborwing update — main game published November 28, 2026
 
 Current ready, locked deploy `6b0b2f6f72939559805c273f`: **843 static paths, 62 backend records, five schedules**. Main game: https://tree-token.xyz/play/treeforce89/ . Owner-approved reference proportions across all five hero stages, glider-origin firing and adaptive desktop rendering are now active on the main route. One main entry changed, five code files added, all 837 other prior paths and complete backend/runtime preserved. Existing artwork reused; six files uploaded in one deployment. Source `12fb2ff2`; [workflow 46182800962](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/46182800962), [release evidence](../docs/treeforce89-main-r24.md). Candidate and canonical checks passed at mobile and desktop viewport sizes. Capture a fresh complete live inventory before later releases.

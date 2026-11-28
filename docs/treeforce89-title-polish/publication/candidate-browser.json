@@ -1,0 +1,67 @@
+{
+  "origin": "https://6b0b32405c4857e5a6fe90df--tree-token.netlify.app",
+  "localOnly": false,
+  "payments": false,
+  "results": [
+    {
+      "width": 1440,
+      "height": 900,
+      "reducedMotion": "no-preference",
+      "ratio": 0.6666734573308616,
+      "scale": [
+        2.4,
+        2.4
+      ],
+      "moving": true,
+      "overflow": false,
+      "clipped": false,
+      "walletPicker": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "reducedMotion": "no-preference",
+      "ratio": 0.6666666666666666,
+      "scale": [
+        2.4,
+        2.4
+      ],
+      "moving": true,
+      "overflow": false,
+      "clipped": false,
+      "walletPicker": true,
+      "errors": []
+    },
+    {
+      "width": 320,
+      "height": 568,
+      "reducedMotion": "reduce",
+      "ratio": 0.6666666666666666,
+      "scale": [
+        2.4,
+        2.4
+      ],
+      "moving": false,
+      "overflow": false,
+      "clipped": false,
+      "walletPicker": true,
+      "errors": []
+    },
+    {
+      "width": 844,
+      "height": 390,
+      "reducedMotion": "reduce",
+      "ratio": 0.6666666666666666,
+      "scale": [
+        2.4,
+        2.4
+      ],
+      "moving": false,
+      "overflow": false,
+      "clipped": false,
+      "walletPicker": true,
+      "errors": []
+    }
+  ]
+}
