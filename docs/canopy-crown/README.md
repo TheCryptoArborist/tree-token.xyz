@@ -1,5 +1,7 @@
 # Canopy Crown ’89 — implementation review, November 28, 2026
 
+Working priorities and remaining launch work: [Task list](TASKS.md).
+
 **Working fixture review, not a completed paid tournament or launch candidate.** The registration/review/settlement/reward lifecycle is implemented and exercised against persistent local Postgres-compatible storage. An isolated r25 gameplay review is now connected to fixture run tickets and unverified report storage; authoritative score validation is not implemented. Do not open paid registration with this candidate.
 
 ## Baseline and preservation

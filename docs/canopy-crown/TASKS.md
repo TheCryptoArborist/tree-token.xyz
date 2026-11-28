@@ -1,0 +1,153 @@
+# Canopy Crown ’89 — remaining task list
+
+Updated November 28, 2026 (Central Time). This is the working checklist; update
+statuses and attach verification evidence as tasks finish. An unchecked task is
+not complete even when supporting code or fixture tests exist.
+
+Review: https://canopy-crown-89-review.arborist63.chatgpt.site/
+Source review: https://github.com/TheCryptoArborist/tree-token.xyz/pull/356
+Implementation notes and verification history: [README.md](README.md).
+
+**Current state:** private fixture review, not a launch-ready paid tournament.
+Actual r25 gameplay and downloadable diagnostic input journals are available.
+41 distinct automated tests pass. Trusted score replay, real-wallet staging,
+full browser gameplay verification, and production launch remain incomplete.
+
+## 1. Trustworthy scoring — next engineering priority
+
+Owner: Codex. Required before official scoring can open.
+
+- [ ] **S1 — Preserve and consolidate the r25 simulation.** Separate gameplay
+  scheduling from rendering while preserving approved combat, scoring, art,
+  sound, mobile controls and renderer-independent firing origins.
+- [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
+  controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
+  Extend/version the draft format; the diagnostic journal is not score proof.
+- [ ] **S3 — Implement the isolated server replay executor.** Recompute the first
+  legitimate terminal state and score from the server-bound seed, pinned game
+  package and inputs. Enforce CPU/memory limits and prevent network access.
+- [ ] **S4 — Prove gameplay/replay parity.** Match real runs across all five stages,
+  bonus modes, pickups, capture/rescue, shields, deaths and campaign completion;
+  cover varying frame rates, desktop/mobile and WebGL/Canvas.
+- [ ] **S5 — Finish adversarial and resource testing.** Reject altered scores,
+  mismatched seeds/builds, reused attempts, continues/debug paths, malformed or
+  oversized traces and concurrent conflicts. Measure full-run evidence sizes and
+  replay cost before approving limits; do not treat provisional limits as rules.
+- [ ] **S6 — Connect the authenticated game to scoring.** Pin the approved complete
+  package, replace fixture tickets with real service tickets and verify best-run
+  selection/tie ordering. Keep scoring disabled until S1–S5 pass.
+
+## 2. Registration, storage and payments — can progress alongside scoring
+
+Owner: Codex; Peter supplies wallet approvals where actual signing is needed.
+
+- [ ] **R1 — Stage the additive database changes.** Verify access controls,
+  organizer permissions, transactions and concurrency without changing live data.
+- [ ] **R2 — Connect the existing wallet/session bridge.** Verify NFTree eligibility
+  at the required entry/attempt checks, session expiry during play and returning
+  wallets. Preserve the working wallet integration and pinned SDK.
+- [ ] **R3 — Exercise the exact 5 USDC checkout.** Test cancellation, success,
+  duplicate clicks, wrong amount/asset/recipient/memo, delayed indexing and retries.
+  One paid entry per eligible wallet permits fresh three-life attempts; no paid
+  continues. Real transfers require explicit wallet approval.
+- [ ] **R4 — Complete chain reconciliation.** Resolve pending receipts and cutoff
+  edge cases, handle duplicate/extra transfers, and freeze prize tiers only after
+  relevant receipts are reconciled.
+
+## 3. Results, manual payouts and permanent rewards
+
+Owner: Codex. Depends on real validated runs and staging integration.
+
+- [ ] **O1 — Verify organizer results review.** Exercise review, rejection,
+  disqualification, ties, finalization and immutable published results using
+  staging data; confirm manual clicks cannot approve untrusted scores.
+- [ ] **O2 — Verify manual payout/refund records.** Check destination, amount and
+  on-chain transaction; prevent duplicate settlement and retain an audit trail.
+  Finalized obligations must match the approved prize pool and refund rules.
+- [ ] **O3 — Connect permanent rewards to Profile Studio.** Persist Contender and
+  Champion grants; verify earned-only access, frame/badge selection, restoration
+  across devices, and retry-safe delivery. Browser-local preferences are not grants.
+
+## 4. Player experience and discovery
+
+Owner: Codex; unresolved promotional choices go to Peter as a concrete proposal.
+
+- [ ] **U1 — Complete the tournament entry route.** Confirm the canonical tournament
+  URL and dedicated tournament mode; clearly distinguish it from regular Arcade
+  play and its payment/continue rules. Test entry, return and navigation links.
+- [ ] **U2 — Clarify prize-pool accounting on the panel.** Explain that each 5 USDC
+  entry contributes 4 USDC to prizes and 1 USDC to the project, with a minimum
+  guaranteed 25 USDC player pool. Verify all milestone payouts and projected vs.
+  finalized labels, including milestones above 100 entries.
+- [ ] **U3 — Finish full browser/mobile acceptance testing.** Resolve the testing
+  relay issue or use an available supported environment; verify loading, controls,
+  audio, responsive layout, reload/recovery, journal download and all user flows.
+  Previous relay failures mean this is not signed off.
+- [ ] **U4 — Prepare sharing capability for review.** Proposed: native device share
+  (including messaging where supported), X, Telegram and copy link, with editable
+  prewritten copy distinguishing guaranteed and projected prizes. Confirm scope
+  and wording before treating this as a launch requirement.
+- [ ] **U5 — Prepare the Tree Arcade homepage tournament card.** Use approved
+  Arcade/TreeForce branding, accurate status/dates and the canonical tournament URL.
+  Preview the card first; publish it when the event destination is ready.
+
+## 5. Hosting capacity and operating readiness
+
+Owner: Codex investigates and models; Peter confirms account/budget choices.
+
+- [ ] **H1 — Confirm Netlify billing headroom.** Record credits remaining, billing
+  reset, plan and recharge settings. Current connected-tool reads have not verified
+  the remaining credit balance. Do not change billing settings without authorization.
+- [ ] **H2 — Estimate and test tournament load.** Include visitors as well as paid
+  entrants, first-load assets, repeat play, polling, requests, replay compute and
+  database load. Account for other sites sharing the team allowance; model normal
+  and surge scenarios and recommend headroom from measured sizes/costs.
+- [ ] **H3 — Optimize and rehearse operations.** Review asset caching/compression,
+  polling and rate limits; test concurrent registration, scoring and review in
+  staging. Establish monitoring, outage handling and recovery procedures.
+
+## 6. Peter’s remaining launch inputs
+
+Collect these together once concrete options/evidence are ready. They need not
+interrupt independent engineering work.
+
+- [ ] **P1 — Choose the organizer/management wallet.** Receiving funds does not
+  automatically grant organizer access.
+- [ ] **P2 — Verify recipient control and the 25 USDC guarantee funding.** Record
+  evidence before making the guarantee live.
+- [ ] **P3 — Approve unresolved policy defaults.** No eligible scores, unfilled
+  places/promotion, cancellation cosmetics, withdrawal/disqualification refunds,
+  and the receipt reconciliation boundary. Publish consistent final rules.
+- [ ] **P4 — Confirm dates after readiness.** December 6/7/11/13 remain target
+  milestones, not a readiness commitment; publish exact Central Time cutoffs.
+- [ ] **P5 — Confirm the hosting budget/recharge choice** after H1–H2 provide a
+  concrete forecast.
+
+## 7. Final rehearsal and launch
+
+Owner: Codex prepares; Peter authorizes public production launch and paid opening.
+
+- [ ] **L1 — Run the complete staging rehearsal.** Entry → valid fresh attempts →
+  results review → finalization → manual payout record → permanent rewards.
+  Also exercise no-score/refund and outage/cancellation cases.
+- [ ] **L2 — Produce the release checklist and evidence.** Link tests, gameplay
+  comparisons, capacity findings, final rules and remaining known limitations.
+  Capture the fresh complete production inventory; preserve existing static
+  assets, backend functions, schedules and runtime configuration. Wait for queued
+  Git builds to finish; prepare recovery without restoring an older live snapshot.
+- [ ] **L3 — Obtain final launch authorization.** Present the finished candidate,
+  dates, rules, funding evidence and operating budget for review.
+- [ ] **L4 — Publish and verify.** Release the approved tournament destination and
+  homepage card, enable only approved capabilities, verify live deployment identity
+  and inventory, smoke-test the public flow and monitor launch traffic.
+
+## Already completed groundwork
+
+- [x] Approved badge artwork and Arcade/TreeForce branding in the review.
+- [x] Prize-growth meter and milestone payout breakdowns in the review.
+- [x] Registration/results/settlement/reward lifecycle implementation with fixtures.
+- [x] Isolated r25 gameplay review with fresh three-life attempts and no paid continues.
+- [x] Fail-closed validation boundary, replay ticket binding and duplicate protection.
+- [x] Downloadable actual-game diagnostic input journals.
+
+These completed items do not substitute for the integration and acceptance tasks above.
