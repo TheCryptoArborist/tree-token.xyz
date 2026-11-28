@@ -230,3 +230,25 @@ Prize calculations and gameplay are unchanged; both prize-meter tests passed.
 HTML checks confirm unique IDs and preserved meter hooks across both hosted entry
 paths and the local preview. Cloud browser inspection reached the private sign-in
 screen; visual desktop/mobile acceptance remains pending.
+
+## S1 source consolidation — November 28, 2026
+
+Peter approved the rebalanced preview and resumed the engineering task list.
+`consolidate-source.mjs` now recovers a readable r25 game module separately from
+Phaser and extracts 24 rule bindings into `r25-rules.mjs`, usable without a DOM.
+Both come from the verified engine digest, not the historical standalone game.
+The generated report records source offsets and hashes. Formatting must preserve
+the parsed AST; tests compare all recovered declarations and the complete Phaser
+initializer to the original. Seed/range/integer output matches over 10,000
+iterations for each of six boundary seeds. Further comparisons cover all wave,
+stage and weapon data, bonus scoring, weapon upgrades (including rejection),
+attack trajectories and controller edges.
+
+This is the first source-consolidation portion of S1, not its completion. Phaser
+clocks, timers, physics/tweens, rendering effects and input actions still need
+separation. The recovered regular-game baseline also retains regular debug and
+continue paths; it must not be deployed as tournament mode. The approved private
+preview and production remain unchanged. See the recovered-source README for
+reproduction instructions and the next simulation work.
+
+Verification for S1 source recovery: all 46 Canopy Crown tests passed, zero failures.

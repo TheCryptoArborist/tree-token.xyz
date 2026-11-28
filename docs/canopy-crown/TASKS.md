@@ -8,13 +8,14 @@ Review: https://canopy-crown-89-review.arborist63.chatgpt.site/
 Source review: https://github.com/TheCryptoArborist/tree-token.xyz/pull/356
 Implementation notes and verification history: [README.md](README.md).
 
-**Current focus:** review-page desktop/mobile balance, ahead of S1. Compact hero
-summary and a separate progress/disclosure panel are implemented; visual acceptance
-is still pending.
+**Current focus:** S1 — source consolidation and simulation separation.
+Peter approved the rebalanced review layout. Mobile/browser verification remains
+part of U3. The recovered r25 baseline and shared rules module pass source-parity
+checks; timing/physics separation is still unfinished.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-41 distinct automated tests pass. Trusted score replay, real-wallet staging,
+46 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -24,6 +25,10 @@ Owner: Codex. Required before official scoring can open.
 - [ ] **S1 — Preserve and consolidate the r25 simulation.** Separate gameplay
   scheduling from rendering while preserving approved combat, scoring, art,
   sound, mobile controls and renderer-independent firing origins.
+  Progress: recovered the complete game module apart from Phaser; extracted 24
+  rule bindings into an independently importable module. Original declarations,
+  random sequences and key rule outcomes match the verified release. Remaining:
+  simulation scheduling, physics/presentation separation and full-run parity.
 - [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
   controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
   Extend/version the draft format; the diagnostic journal is not score proof.
