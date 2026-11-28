@@ -35,3 +35,35 @@ Next: separate simulation from Phaser clocks, physics/tweens, rendering callback
 and direct input actions, retaining this baseline for comparisons. Do not regenerate
 over a hand-edited simulation: make deliberate simulation modules alongside these
 baseline files, and preserve the equivalence tests as the reference.
+
+## Experimental simulation clock
+
+After source consolidation, run:
+
+```sh
+node scripts/canopy-crown/prepare-simulation-time.mjs
+node --test tests/canopy-crown-time.test.mjs
+```
+
+`phaser-time.mjs` preserves the released Clock and TimerEvent module bodies plus
+30 total transitive modules, each pinned in `docs/canopy-crown/simulation-time.json`.
+It imports in Node without a browser or DOM. `simulation-time.mjs` provides a
+manually stepped driver and per-scene clock binding. It defaults to the scene's
+original clock unless explicitly bound. The driver invokes the released
+preUpdate/update phases and does not emulate their implementation.
+
+The generated `r25-timed-game.mjs` in the local consolidated release package
+redirects 46 gameplay-scene references from `this.time` to the clock boundary.
+No other expressions are changed. This includes both gameplay and lesson timers;
+it is a clock-dependency boundary, not a completed separation of presentation.
+No runtime factory currently binds this driver into the hosted game.
+
+Preserved timing semantics include insertion order, next-update activation of
+nested timers, repeats, scaling, cancellation, and paused timers. In the released
+Clock, `now` advances even when paused while event elapsed times freeze. The
+candidate intentionally preserves that distinction; deciding different pause
+rules requires full gameplay evaluation, not an incidental scheduler rewrite.
+The clock driver does not advance physics, tweens or gameplay updates. Those
+phases and their order remain the next simulation work. The tests of capture and
+captor-raid callbacks use real recovered methods and timers with stubbed visual
+objects; they are not evidence of complete gameplay or collision parity.

@@ -11,11 +11,12 @@ Implementation notes and verification history: [README.md](README.md).
 **Current focus:** S1 — source consolidation and simulation separation.
 Peter approved the rebalanced review layout. Mobile/browser verification remains
 part of U3. The recovered r25 baseline and shared rules module pass source-parity
-checks; timing/physics separation is still unfinished.
+checks; clock references now have a tested simulation boundary; physics/tween separation
+is still unfinished.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-46 automated tests pass. Trusted score replay, real-wallet staging,
+53 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -28,7 +29,11 @@ Owner: Codex. Required before official scoring can open.
   Progress: recovered the complete game module apart from Phaser; extracted 24
   rule bindings into an independently importable module. Original declarations,
   random sequences and key rule outcomes match the verified release. Remaining:
-  simulation scheduling, physics/presentation separation and full-run parity.
+  physics/tween scheduling, presentation separation and full-run parity.
+  Clock progress: extracted the exact released Phaser Clock/TimerEvent dependency
+  closure; redirected 46 scene clock references in an isolated candidate. Timer
+  ordering and real capture/raid callbacks pass comparison checks. No full replay
+  executor or hosted-game clock binding exists yet.
 - [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
   controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
   Extend/version the draft format; the diagnostic journal is not score proof.

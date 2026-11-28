@@ -252,3 +252,21 @@ preview and production remain unchanged. See the recovered-source README for
 reproduction instructions and the next simulation work.
 
 Verification for S1 source recovery: all 46 Canopy Crown tests passed, zero failures.
+
+## S1 simulation clock boundary — November 28, 2026
+
+Recovered the exact released Phaser Clock, TimerEvent and transitive dependency
+modules (30 total), with source hashes, rather than approximating timer semantics.
+The Node-compatible fixed-step driver runs the released preUpdate/update phases.
+An isolated generated candidate redirects 46 scene clock references to a bound
+clock; every other gameplay/physics expression is preserved. The default binding
+still returns the original scene clock. No hosted or production behavior changed.
+
+Seven targeted tests cover source hashes and exact edit scope, nested dispatch,
+pausing, repeats/scaling/cancellation, binding lifecycle, and actual r25 captor raid
+and reserve/final-life callbacks. Real callbacks execute against the extracted
+clock with stubbed visual objects. This is not full gameplay parity. Physics,
+tween motion/callback ordering, frame/update-time inputs and rendering separation
+remain unfinished; S1 is still open. See the recovered-source README for commands.
+
+Verification: all 53 Canopy Crown tests passed, zero failures.
