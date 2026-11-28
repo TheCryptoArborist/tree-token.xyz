@@ -1,3 +1,9 @@
+# Approved Arborwing update — main game published November 28, 2026
+
+Current ready, locked deploy `6b0b2f6f72939559805c273f`: **843 static paths, 62 backend records, five schedules**. Main game: https://tree-token.xyz/play/treeforce89/ . Owner-approved reference proportions across all five hero stages, glider-origin firing and adaptive desktop rendering are now active on the main route. One main entry changed, five code files added, all 837 other prior paths and complete backend/runtime preserved. Existing artwork reused; six files uploaded in one deployment. Source `12fb2ff2`; [workflow 46182800962](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/46182800962), [release evidence](../docs/treeforce89-main-r24.md). Candidate and canonical checks passed at mobile and desktop viewport sizes. Capture a fresh complete live inventory before later releases.
+
+---
+
 # Tree Hero reference proportions — published November 27, 2026
 
 Current locked deploy `6b09dff50becff09e73a838c`: **838 static paths, 62 backend records, five schedules**. Review: https://tree-token.xyz/play/treeforce89/review/arborwing/ . r23 corrects all five hero stages to the broader reference build and recalibrates glider firing anchors. One review HTML changed, six paths added, all other 831 previous paths and full backend/runtime preserved. Main game unchanged. Source `03174f22`; [workflow 46059853445](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/46059853445), [evidence](../docs/treeforce89-proportions-publication.md). Capture a fresh complete live inventory before later releases.
