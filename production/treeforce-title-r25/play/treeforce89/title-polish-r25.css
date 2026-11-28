@@ -1,0 +1,17 @@
+/* Scope all adjustments to the existing entry wallet panel. */
+.nftree-home-access{top:57%;left:7%;right:7%;max-height:39%;gap:8px}
+.nftree-home-access .home-wallet-hint,
+.nftree-home-access .home-access-note,
+.nftree-home-access .home-continue-note,
+.nftree-home-access .home-nftree-link{font-size:11px;line-height:1.45}
+.nftree-home-access .home-access-warning{font-size:10px;line-height:1.4}
+.nftree-home-access h2{font-size:14px}
+.nftree-home-access .home-connect,.nftree-home-access .home-play{font-size:15px}
+@media(max-width:420px){.nftree-home-access{gap:6px;padding:10px 12px}.nftree-home-access h2{font-size:12px}}
+/* Let access copy grow naturally on narrow screens, without a nested scroll box.
+   The canvas keeps its original 2:3 display ratio and 480×720 logical world. */
+.game-viewport:has(.nftree-home){height:auto;aspect-ratio:auto;max-height:none;overflow:visible}
+.nftree-home{height:auto;padding-top:90%;padding-bottom:24px;box-sizing:border-box;overflow:hidden}
+.nftree-home .phaser-mount{inset:0 0 auto;width:100%;height:auto;aspect-ratio:2/3}
+.nftree-home-access{position:relative;top:auto;left:auto;right:auto;max-height:none;overflow:visible;margin:0 7%}
+.nftree-home .phaser-mount canvas{width:100%!important;height:auto!important;aspect-ratio:2/3;max-height:none!important}

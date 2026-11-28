@@ -1,0 +1,23 @@
+{
+  "mode": "capture",
+  "result": "passed",
+  "checkedAt": "2026-11-28T19:56:23.231Z",
+  "deployId": "6b0b2f6f72939559805c273f",
+  "baselineSha256": "183aedf9cce5723eef9382cc9ae44510f08e8163a9b5f99b4d95d1c85f0169b7",
+  "functions": 62,
+  "schedules": 5,
+  "staticFiles": 843,
+  "completeFunctionRecordsMatch": true,
+  "runtimeMatch": true,
+  "environmentRecordsMatch": true,
+  "siteFunctionEnvironmentEntries": 54,
+  "locked": true,
+  "remoteMethods": [
+    "GET"
+  ],
+  "productionChanged": false,
+  "limitations": [
+    "API-visible records and value IDs only; masked secret bytes are not readable",
+    "Deploy-specific overrides are not exposed by these GET endpoints"
+  ]
+}
