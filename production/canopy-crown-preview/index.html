@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Canopy Crown ’89 · Tournament review</title>
-    <link rel="stylesheet" href="/crown/style.css?v=arcade-brand-6" />
+    <link rel="stylesheet" href="/crown/style.css?v=entry-meter-7" />
   </head>
   <body>
     <div class="review-bar">
@@ -36,9 +36,12 @@
           <span class="eyebrow" id="pool-label">PROJECTED PRIZE POOL</span
           ><strong id="pool">25 <small>USDC</small></strong>
           <p class="pool-growth">More players, bigger prizes. <b>4 USDC of every 5 USDC entry</b> goes toward the prize pool, with a 25 USDC minimum.</p>
-          <div class="pool-examples" aria-label="Example total prize pools">
-            <span>25 paid entries <b>100 USDC pool</b></span>
-            <span>100 paid entries <b>400 USDC pool</b></span>
+          <div id="prize-meter" class="prize-meter">
+            <div class="meter-heading"><b class="meter-count">Loading verified entries…</b><span class="meter-goal">Entry milestones</span></div>
+            <progress value="0" max="7" aria-label="Verified paid entries toward the next prize pool milestone"></progress>
+            <p class="meter-next" aria-live="polite"></p>
+            <ul class="meter-milestones" aria-label="Entry and prize pool milestones"></ul>
+            <p class="meter-note">The pool grows with every paid entry above the minimum—not just at milestones. No cap at 100 entries. Preview counts are simulated.</p>
           </div>
           <div class="statline">
             <span><b id="entries">0</b> verified entries</span

@@ -1,3 +1,4 @@
+import { renderPrizeMeter } from "/scripts/canopy-crown/prize-meter.mjs";
 import { mountCrownCabinet } from "/crown/cabinet.mjs";
 import { drawCrownProfile } from "/scripts/arcade-events/profile-cosmetics.mjs";
 const $ = (id) => document.getElementById(id);
@@ -72,11 +73,9 @@ const click = (id, fn) =>
       }
     }
   });
-function render() {
-  cabinet.update(view);
-  const me = view.me,
-    admin = view.organizer,
-    e = view.economics;
+function renderPrizeSummary(view) {
+  const e = view.economics;
+  renderPrizeMeter($("prize-meter"), view);
   $("pool").replaceChildren(
     document.createTextNode(money(e.prizePoolUnits || "25000000") + " "),
     el("small", "USDC"),
@@ -88,6 +87,13 @@ function render() {
   $("pool-label").textContent = view.projected
     ? "PROJECTED POOL · MINIMUM GUARANTEE"
     : "FINAL FUNDED POOL";
+}
+function render() {
+  cabinet.update(view);
+  renderPrizeSummary(view);
+  const me = view.me,
+    admin = view.organizer,
+    e = view.economics;
   $("phase").textContent =
     view.status === "finalized"
       ? "Finalized"
@@ -406,3 +412,16 @@ await refresh();
 notice(
   "Review preview ready. Start with Alice or Birch; switch to Organizer to review results.",
 );
+
+// Refresh only the entry display so open forms and equipment choices stay intact.
+let meterRefreshPending = false;
+setInterval(async () => {
+  if (document.hidden || meterRefreshPending) return;
+  meterRefreshPending = true;
+  try {
+    const latest = await api("status");
+    if (latest) renderPrizeSummary(latest);
+  } catch {
+    $("prize-meter").querySelector(".meter-next").textContent = "Entry count refresh unavailable. Showing the last verified count.";
+  } finally { meterRefreshPending = false; }
+}, 30000);

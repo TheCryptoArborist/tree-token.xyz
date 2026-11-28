@@ -513,3 +513,20 @@ input, select { background: #071b12; border-color: #93b78c88; color: #edf5df; bo
   .prize { padding: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+.prize-meter { margin: 20px 0; padding: 16px 0; border-block: 1px solid #bed89533; }
+.meter-heading { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; }
+.meter-count { color: var(--gold); }
+.meter-goal, .meter-note { color: var(--muted); }
+.prize-meter progress { display: block; appearance: none; width: 100%; height: 14px; margin: 12px 0; border: 1px solid #bed89555; border-radius: 20px; overflow: hidden; background: #07140e; accent-color: var(--lime); }
+.prize-meter progress::-webkit-progress-bar { background: #07140e; }
+.prize-meter progress::-webkit-progress-value { background: linear-gradient(90deg,#89ae3d,#f1cd65); border-radius: 20px; }
+.prize-meter progress::-moz-progress-bar { background: linear-gradient(90deg,#89ae3d,#f1cd65); }
+.meter-next { font-size: 13px; margin: 8px 0 14px; }
+.meter-milestones { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.meter-milestones li { border: 1px solid #bed89533; padding: 10px; border-radius: 5px; background: #07140e55; }
+.meter-milestones b { display: block; font-size: 12px; color: var(--gold); }
+.meter-milestones span { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; }
+.meter-milestones .reached { border-color: var(--lime); background: #c5e64c12; }
+.meter-note { font-size: 11px; margin: 12px 0 0; }
+@media (max-width: 380px) { .meter-milestones { grid-template-columns: 1fr; } }
