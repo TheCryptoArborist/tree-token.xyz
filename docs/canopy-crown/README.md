@@ -109,3 +109,9 @@ This is mounted in the isolated server fixture and hosted browser demo, not the 
 Verification: `node --test tests/canopy-crown-selection.test.mjs tests/canopy-crown-wallet.test.mjs` — 5 passed, including mixed frame/badge restoration, identity isolation, removal, forged preferences, revoked grants, asset substitution and unavailable/corrupt storage. Cabinet module syntax and Git whitespace checks passed. Managed browser preview could not open its relay on port 4173; visual and interactive browser checks of this cabinet remain unverified.
 
 Next engineering milestone remains the real r25 gameplay/evidence path and trusted validation, followed by wallet and production Studio integration. No paid registration, production migration or money movement was enabled.
+
+## Arcade branding continuity — November 28, 2026
+
+Matched the currently served `https://tree-token.xyz/play/` and `/styles/tree-arcade-suite.css`: original forest-world background, lime `#c5e64c`, gold `#f1cd65`, muted text `#b8c6ac`, system sans/monospace stacks, gold heading/button treatments, green panels and compact shared navigation. Added the same `/assets/arcade/tree-force-89-poster.webp` used by the live Arcade, showing Tree Hero and the TreeForce ’89 logo. Artwork is copied unchanged into the isolated review package; no new logo was generated. Navigation points to the canonical Home/App/Arcade pages and the local tournament entry. The review label stays visible.
+
+The hero stacks below 1000px and artwork/text stack below 600px. Interactive IDs and image references were checked in all three review HTML entrypoints; approved badges remained byte-identical. The managed preview relay again timed out on port 4173, so desktop/mobile visual verification is incomplete. No live Arcade styles, game code, wallet flow or dependency locks changed.
