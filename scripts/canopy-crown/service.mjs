@@ -157,6 +157,9 @@ export function createService(deps) {
       if (action === "start") {
         capability = randomBytes(32).toString("hex");
         ctx.capabilityHash = sha(capability);
+        if (deps.replayProfile) ctx.replay = {
+          ...deps.replayProfile, seed: randomBytes(4).readUInt32BE(0),
+        };
       }
       if (action === "evidence") {
         requireThat(
@@ -165,6 +168,7 @@ export function createService(deps) {
           "invalid-capability",
         );
         ctx.capabilityHash = sha(b.capability);
+        requireThat(Object.hasOwn(b, "evidence") && b.evidence !== null, "evidence-required");
         ctx.evidenceHash = sha(JSON.stringify(b.evidence));
         const run = state.runs.find(
           (r) => r.id === b.runId && r.wallet === auth.wallet,
@@ -174,11 +178,18 @@ export function createService(deps) {
           "run-capability-required",
           403,
         );
-        ctx.validation = await deps.validateRun(
-          run,
-          b.evidence,
-          ctx.evidenceHash,
-        );
+        // Reject conflicting retries and closed/late attempts before expensive replay.
+        // Exact retries return the stored result without invoking the executor again.
+        if (run.status === "received") {
+          requireThat(run.evidenceHash === ctx.evidenceHash, "evidence-conflict", 409);
+          ctx.validation = run.validation;
+        } else {
+          requireThat(run.status === "started" && state.status === "scheduled" &&
+            now >= Date.parse(run.startedAt) && now < Date.parse(state.endsAt), "evidence-late", 409);
+          ctx.validation = await deps.validateRun(
+            structuredClone(run), structuredClone(b.evidence), ctx.evidenceHash,
+          );
+        }
       }
       if (action === "settle") {
         const p = state.settlements.find((p) => p.id === b.obligationId);
@@ -205,7 +216,7 @@ export function createService(deps) {
       return json({
         ...rest,
         ...(run ? { runId: run.id } : {}),
-        ...(capability ? { capability } : {}),
+        ...(capability ? { capability, ...(run?.replay ? { replay: run.replay } : {}) } : {}),
         view: publicView(out.state, now, auth.wallet, organizer),
         preview: deps.preview === true,
       });

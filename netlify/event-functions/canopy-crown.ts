@@ -1,3 +1,4 @@
+import { createReplayValidator } from "../../scripts/canopy-crown/replay-validation.mjs";
 import { createHash } from "node:crypto";
 import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { bcs } from "@mysten/sui/bcs";
@@ -94,10 +95,8 @@ export default createService({
       Date.now(),
       decode,
     ),
-  validateRun: async () => ({
-    valid: false,
-    reason: "r25-authoritative-validator-not-implemented",
-  }),
+  // No approved deterministic package or isolated executor is configured yet.
+  validateRun: createReplayValidator(),
   verifySettlement: async (p: any, s: any, d: string) => ({
     digest: d,
     wallet: p.wallet,

@@ -286,12 +286,20 @@ export function transition(input, action, b, ctx) {
       continues: 0,
       status: "started",
       capabilityHash: ctx.capabilityHash,
+      ...(ctx.replay ? { replay: { ...ctx.replay } } : {}),
       review: "pending",
     };
     requireThat(
       typeof run.capabilityHash === "string" &&
         /^[a-f0-9]{64}$/.test(run.capabilityHash),
       "invalid-run-capability",
+    );
+    if (run.replay) requireThat(
+      run.replay.protocol === "canopy-input-replay-v1" &&
+      /^[a-f0-9]{64}$/.test(run.replay.packageSha256 || "") &&
+      /^[a-f0-9]{64}$/.test(run.replay.engineSha256 || "") &&
+      Number.isSafeInteger(run.replay.seed) && run.replay.seed >= 0 && run.replay.seed <= 0xffffffff,
+      "invalid-replay-ticket",
     );
     s.runs.push(run);
     result = { run };
@@ -362,6 +370,12 @@ export function transition(input, action, b, ctx) {
           Number.isSafeInteger(v.score) &&
           v.score >= 0,
         "authentic-evidence-required",
+      );
+      if (r.replay) requireThat(
+        v.method === r.replay.protocol && v.packageSha256 === r.replay.packageSha256 &&
+        v.engineSha256 === r.replay.engineSha256 && v.seed === r.replay.seed &&
+        Number.isSafeInteger(v.ticks) && v.ticks > 0 && v.fixture !== true,
+        "authoritative-replay-required",
       );
       r.score = v.score;
     }

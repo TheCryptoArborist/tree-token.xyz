@@ -126,3 +126,57 @@ A second path in the review entry panel now starts the actual r25 Phaser game in
 The editable runtime rejects resume/checkout options and test-wave/debug parameters, binds a ticket-derived seed, starts wave one with three lives, and prevents reusing an initialized scene ticket. Debug actions are removed, seasonal selection is frozen to normal presentation for this review, and the game-over scene offers a fresh attempt without paid continues. Client-side restrictions are usability controls, not anti-cheat proof. The candidate uses the existing reviewed renderer-independent projectile mount helper. Collision, damage and score methods remain byte-identical to r25; approved HD-art/adaptive-render helper route guards are extended only for `/crown/game.html`. Browser input, sound and pause code are preserved. Importing the ordinary wallet entry is avoided by extracting only its bundler interop; no production wallet APIs are called by this game iframe.
 
 Verification: focused tests execute the emitted factory and cover ticket rejection, resume/debug rejection, one-time diagnostic completion, unchanged combat/scoring methods, removed continue/debug UI and isolated bundler imports. Existing service tests still reject forged trust and keep production scoring closed. All captured module imports and literal image dependencies resolve, including the JPEG turbo pickup. All 28 Canopy Crown tests passed (zero failures). The managed preview relay remains unavailable; no full WebGL/Canvas/mobile gameplay or visual pass is claimed. Trusted replay, real wallet integration and full staging/production preservation remain launch blockers.
+
+## Replay validation boundary — November 28, 2026
+
+Implemented server-side `replay-validation.mjs` and service/domain integration. This
+is a validation boundary, **not an implemented r25 replay engine**. Production
+still has payments/scoring/awards hard-coded off, and its validator has neither
+an approved replay profile nor an executor. The hosted review remains unchanged.
+
+A configured server issues the package/engine digests and cryptographically random
+32-bit seed with each attempt; clients cannot select those fields. Existing
+fixture attempts remain supported separately. Replay-bound attempts require a
+matching replay attestation at organizer review; legacy fixture validation cannot
+approve them. Evidence admission rejects closed/late attempts and conflicting
+retries before expensive validation. Identical retries reuse stored validation.
+
+The candidate input protocol accepts only ordered control changes at fixed ticks
+(axis, fire, shield, auto-fire). It rejects client score/position/kill claims and
+extra fields. Both the executor identity and its result must match the pinned
+package and engine. The validator derives score only from that server executor,
+not the submitted transcript. Missing workers, exceptions, incomplete terminals,
+continues, debugging, and invalid result shapes fail closed. This does not prove
+human play; replay alone cannot distinguish a bot producing legal controls.
+
+The protocol's 60 Hz, 216,000-tick, 8,000-change, and 240 KB limits are provisional
+engineering budgets, **not approved tournament limits**. Actual full campaign and
+mobile traces must establish suitable budgets before rollout. Do not enable the
+protocol for players before that validation.
+
+### Work required to accept a real gameplay score
+
+1. Consolidate the exact r25 simulation and separate presentation effects from
+   gameplay timing. The preserved game currently calls fire/prune directly from
+   input handlers, moves the player directly in touch handlers, advances Phaser
+   physics/timers/tweens, and consumes variable frame deltas. Seed binding alone
+   does not make those paths reproducible.
+2. Route keyboard, touch and controller controls through one tick-indexed input
+   path; preserve their approved behavior. Record those controls in the candidate.
+   The currently published diagnostic report is not a replay transcript.
+3. Execute the same pinned simulation in an isolated server worker, with enforced
+   CPU/memory limits, no network, and deterministic scheduling. Return the first
+   genuine terminal state and its computed score. A Promise timeout is not worker
+   isolation and must not be substituted for it.
+4. Compare real desktop/mobile runs and server replays across all stages, bonus
+   modes, pickups, capture/rescue, shields, deaths, pause/resume and campaign end.
+   Exercise frame-rate variation and rendering paths; preserve scoring/collisions.
+5. Test abuse/cost limits and concurrent submissions in staging, then pin the
+   approved complete package. No environment toggle substitutes for these checks.
+
+The replay tests use an explicitly labeled stub executor to test the boundary.
+They are **not** game-parity evidence. See `tests/canopy-crown-replay.test.mjs`.
+
+Verification for this change: all 35 Canopy Crown tests passed (zero failures),
+including seven new replay-boundary/service tests. No real game replay or browser
+parity test has passed yet; no hosted or production deployment was made.
