@@ -66,3 +66,10 @@ test('BNB lookup accepts only checkout/hash and hashes the current bearer',async
  assert.equal((await handler(request(input,{headers:{origin:'https://evil.test'}}))).status,403);
  assert.equal(calls,0);assert.equal((await handler(request(input))).status,200);assert.equal(calls,1);
 });
+test('BNB discovery only accepts empty authenticated same-origin request',async()=>{
+ let calls=0;const handler=createRestoreHttpHandler({action:'bnb-discover',authorization:{'bnb-discover':async input=>{calls++;assert.deepEqual(input,{sessionHash:createHash('sha256').update(token).digest('hex')});return {status:'review-required',restoreAuthorized:false};}}});
+ for(const body of [{wallet:'0x'+'b'.repeat(64)},{runId:randomUUID()},{checkoutId:'c'.repeat(64)},[],null])assert.equal((await handler(request(body))).status,400);
+ assert.equal((await handler(request({},{headers:{authorization:''}}))).status,401);
+ assert.equal((await handler(request({},{headers:{origin:'https://evil.test'}}))).status,403);
+ assert.equal(calls,0);assert.equal((await handler(request({}))).status,200);assert.equal(calls,1);
+});

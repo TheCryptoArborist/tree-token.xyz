@@ -12,6 +12,17 @@ export function createBnbPaymentJournal({getSession,transport,storage,legacyStor
  const load=s=>{const p=JSON.parse(storage.getItem(key(s))||'null');if(!p||!hash(p.checkoutId)||!uuid(p.runId)||!/^0x[a-f0-9]{40}$/.test(p.payer||'')||(p.txHash&&!tx(p.txHash))||(p.paymentId&&!uuid(p.paymentId)))throw Error('receipt-review-required');return p;};
  const locked=fn=>{const s=actor();return locks.request(continuePaymentLock(s.wallet),{mode:'exclusive'},()=>{same(s);return fn(s);});};
  return Object.freeze({
+  discover(){return locked(async s=>{
+   if(other(s))throw Error('recover-existing-payment');
+   const marker=JSON.stringify({source:'bnb-usdt',status:'discovery-pending'}),original=storage.getItem(key(s));
+   if(original!==null&&original!==marker)throw Error('recover-existing-payment');
+   // Persist uncertainty before the request, including on missing or invalid evidence.
+   save(key(s),JSON.parse(marker));
+   const r=await transport['bnb-discover']({});same(s);
+   if(r?.source!=='bnb-usdt'||r.status!=='located'||r.restoreAuthorized!==false||r.requiresPayment!==false||r.paymentEnabled!==false||r.continueAuthorized!==false||r.gameplayAuthorized!==false||!hash(r.checkoutId)||!uuid(r.paymentId)||!uuid(r.runId)||!/^grove-[a-f0-9]{32}$/.test(r.nativeRunId||'')||!/^0x[a-f0-9]{40}$/.test(r.payer||'')||!tx(r.txHash)||!new RegExp('^56:'+r.txHash+':[0-9]+$').test(r.receiptId||'')||storage.getItem(key(s))!==marker||other(s)||storage.getItem(key(s)+':completed:'+r.paymentId)!==null)throw Error('payment-review-required');
+   save(key(s),{source:'bnb-usdt',checkoutId:r.checkoutId,payer:r.payer,runId:r.runId,nativeRunId:r.nativeRunId,txHash:r.txHash,receiptId:r.receiptId,paymentId:r.paymentId,status:'recorded'});
+   return r;
+  });},
   pending(){try{const s=actor();if(other(s))return {kind:'other',canPay:false};if(storage.getItem(key(s))===null)return {kind:'none',canPay:true};const p=load(s);return {kind:'bnb',canPay:false,hasHash:!!p.txHash,canRecover:!!p.paymentId};}catch{return {kind:'review',canPay:false};}},
   begin({checkoutId,payer}){return locked(async s=>{if(storage.getItem(key(s))!==null||other(s))throw Error('recover-existing-payment');if(!hash(checkoutId)||!/^0x[a-f0-9]{40}$/.test(payer||''))throw Error('invalid-checkout');save(key(s),{source:'bnb-usdt',checkoutId,payer,runId:s.runId,nativeRunId:s.nativeRunId,status:'pending'});});},
   record({txHash}={}){return locked(async s=>{const p=load(s),hashValue=p.txHash||txHash;if(!tx(hashValue)||(p.txHash&&txHash&&p.txHash!==txHash))throw Error('receipt-review-required');

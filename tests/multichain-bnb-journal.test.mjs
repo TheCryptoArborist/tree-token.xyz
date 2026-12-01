@@ -27,3 +27,38 @@ test('fresh login locates the old run without overwriting its saved identity',as
  const j=createBnbPaymentJournal({...f.options,getSession:()=>fresh,transport:{'bnb-lookup':async()=>({...await f.options.transport['bnb-record'](),status:'located'})}});
  const found=await j.locate(f);assert.notEqual(found.runId,fresh.runId);assert.equal(j.pending().canRecover,true);assert.equal(j.pending().canPay,false);
 });
+
+function discoveryFixture(reply){
+ const f=fixture();let calls=0;
+ const j=createBnbPaymentJournal({...f.options,transport:{...f.options.transport,'bnb-discover':async input=>{calls++;assert.deepEqual(input,{});return reply?reply(f):{...await f.options.transport['bnb-record'](),status:'located',paymentEnabled:false,continueAuthorized:false,gameplayAuthorized:false};}}});
+ return {...f,j,calls:()=>calls};
+}
+test('discovery reconstructs missing journal and concurrent attempts cannot overwrite it',async()=>{
+ const f=discoveryFixture();const result=await Promise.allSettled([f.j.discover(),f.j.discover()]);
+ assert.equal(result.filter(r=>r.status==='fulfilled').length,1);assert.equal(f.calls(),1);assert.equal(f.j.pending().canRecover,true);assert.equal(f.j.pending().canPay,false);
+});
+test('uncertain discovery durably blocks payment and can retry without identifiers',async()=>{
+ let fail=true;const f=discoveryFixture(async f=>{if(fail)throw Error('lost response');return {...await f.options.transport['bnb-record'](),status:'located',paymentEnabled:false,continueAuthorized:false,gameplayAuthorized:false};});
+ await assert.rejects(f.j.discover());assert.equal(f.j.pending().canPay,false);await assert.rejects(f.j.begin(f));fail=false;await f.j.discover();assert.equal(f.j.pending().canRecover,true);
+});
+test('missing or malformed discovery evidence never clears uncertainty',async()=>{
+ for(const patch of [{status:'review-required'},{paymentId:'bad'},{nativeRunId:'bad'},{receiptId:'bad'},{paymentEnabled:true},{restoreAuthorized:true},{requiresPayment:true},{continueAuthorized:true},{gameplayAuthorized:true}]){
+  const f=discoveryFixture(async f=>({...await f.options.transport['bnb-record'](),status:'located',paymentEnabled:false,continueAuthorized:false,gameplayAuthorized:false,...patch}));
+  await assert.rejects(f.j.discover());assert.equal(f.j.pending().canPay,false);assert.equal(f.values.size,1);
+ }
+});
+test('discovery refuses existing or corrupt local journal before lookup',async()=>{
+ for(const stored of ['bad json',JSON.stringify({source:'bnb-usdt',status:'pending'})]){
+  const f=discoveryFixture();f.storage.setItem('tree-bnb-continue.v2:'+'0x'+'a'.repeat(64),stored);
+  await assert.rejects(f.j.discover());assert.equal(f.calls(),0);assert.equal([...f.values.values()][0],stored);
+ }
+});
+test('session or storage changes during discovery cannot overwrite evidence',async()=>{
+ for(const change of ['session','storage','other-chain']){
+  const f=discoveryFixture(async f=>{if(change==='session')f.switch();else if(change==='other-chain')f.storage.setItem('tree-shared-native-checkout.v1:'+'0x'+'a'.repeat(64),'native pending');else f.storage.setItem('tree-bnb-continue.v2:'+'0x'+'a'.repeat(64),'other evidence');return {...await f.options.transport['bnb-record'](),status:'located',paymentEnabled:false,continueAuthorized:false,gameplayAuthorized:false};});
+  await assert.rejects(f.j.discover());assert.equal(f.j.pending().canPay,false);if(change==='storage')assert.equal([...f.values.values()][0],'other evidence');
+ }
+});
+test('discovery cannot resurrect an already archived payment',async()=>{
+ const f=discoveryFixture();await f.j.discover();await f.j.archive();await assert.rejects(f.j.discover());assert.equal(f.j.pending().canPay,false);assert.equal(f.values.size,2);
+});

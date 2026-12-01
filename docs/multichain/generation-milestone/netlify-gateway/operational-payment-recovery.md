@@ -49,11 +49,31 @@ search chain history, reverify an RPC receipt or infer ownership from a BNB addr
 No bearer, signature or checkpoint is returned. Both requiresPayment and
 restoreAuthorized are always false. It creates no payment, claim or resolution.
 
-This service is not wired into HTTP or the browser yet. Next add a strict
-authenticated empty-body discovery action, then recover a missing browser journal
-from the returned original references without erasing conflicting local state.
-Browser recovery must still validate every response and use the existing
-completion or claim process. Do not add a send/reset button.
+## Authenticated browser integration
+
+The undeployed host now exposes shared-continue-bnb-discover through the same
+canonical-origin, fresh bearer, cutover policy and strict POST guards. Its body
+must be an empty object; wallet/run/checkout overrides are rejected. The response
+is allowlisted and denies payment, restoration and gameplay permission.
+
+The browser journal's discover() takes no receipt identifiers. It uses the shared
+wallet Web Lock, rejects other-chain pending markers and refuses to overwrite
+any existing or corrupt BNB journal. With no journal, it durably writes a
+discovery-pending marker before the request. Missing evidence, network failure,
+invalid fields or changed session keeps payment blocked. That exact uncertainty
+marker can retry discovery; it cannot begin another payment.
+
+A valid result must contain the original run, checkout, transaction, receipt,
+payment ID and payer with valid formats and all authority flags false. Before
+saving, the journal rechecks its session, unchanged marker, other-chain pending
+state and existing archive for the payment. It stores only receipt fields,
+never the server response wholesale. Existing known-reference recovery remains
+available for a valid journal. Discovery cannot resurrect an archived payment.
+
+This is source integration, not a mounted public recovery control. Next add a
+review-only recovery control to the candidate interface and test its wording,
+loading/retry states and conflict handling before any preservation release.
+No send, reset or cancellation button is authorized by this milestone.
 
 ## Validation and setup
 
@@ -73,6 +93,9 @@ BNB_JOURNAL_BROWSER=1 CHROMIUM_PATH=/usr/bin/chromium BNB_PG_BIN=/path/to/postgr
 node --test tests/multichain-bnb-journal.test.mjs tests/multichain-native-host.test.mjs tests/multichain-native-composition.test.mjs tests/multichain-payment-reservation.test.mjs
 ```
 
-Set BNB_PG_SHARE for relocated binaries. Exact results are recorded in
-operational-payment-recovery-tests.json. Existing live Sui authentication,
+Set BNB_PG_SHARE for relocated binaries. Backend-only results are in operational-payment-recovery-tests.json; current
+HTTP/browser integration results are in browser-discovery-tests.json. Passed
+90 focused unit tests and 52 Netlify-role / 50 restricted-role checks, including
+Chromium reconstruction of a missing journal before consumption and the existing
+lost-completion/reload recovery scenarios. Existing live Sui authentication,
 payments, games, scoring, tournaments and NFT custody/artwork remain unchanged.

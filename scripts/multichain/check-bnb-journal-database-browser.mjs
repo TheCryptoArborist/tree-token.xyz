@@ -20,7 +20,7 @@ export async function checkBnbJournalDatabaseBrowser({gateway,session,checkoutId
     const module=url.pathname.slice(prefix.length);
     if(url.pathname.startsWith(prefix)&&modules.includes(module))return route.fulfill({contentType:'text/javascript',body:fs.readFileSync('scripts/multichain/browser/'+module)});
     const action=url.pathname.replace('/play/treeforce89/api/shared-continue-','');
-    if(req.method()==='POST'&&['bnb-lookup','complete'].includes(action)){
+    if(req.method()==='POST'&&['bnb-discover','bnb-lookup','complete'].includes(action)){
      assert.equal(req.headers().authorization,'Bearer '+current.sessionToken);
      const response=await gateway(new Request(url.href,{method:'POST',headers:req.headers(),body:req.postData()}));
      const body=await response.text(),result=JSON.parse(body);calls.push({action,status:response.status,result});
@@ -39,7 +39,10 @@ export async function checkBnbJournalDatabaseBrowser({gateway,session,checkoutId
     },current);
    };
    await page.goto(origin+prefix);await mount();
-   await page.evaluate(async input=>{await journal.begin(input);await journal.locate({txHash:input.txHash});},{checkoutId,payer,txHash});
+   if(!consumed){
+    const found=await page.evaluate(()=>journal.discover());
+    assert.equal(found.checkoutId,checkoutId);assert.equal(found.txHash,txHash);assert.equal(found.runId,session.runId);
+   }else await page.evaluate(async input=>{await journal.begin(input);await journal.locate({txHash:input.txHash});},{checkoutId,payer,txHash});
    const stored=await page.evaluate(()=>JSON.stringify({...localStorage}));
    if(!consumed){
     assert.equal(await page.evaluate(async()=>{try{await journal.archive();return 'unsafe';}catch{return 'blocked';}}),'blocked');

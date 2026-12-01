@@ -1,7 +1,7 @@
 import {createHash,randomUUID} from 'node:crypto';
 import {createContinuePaymentReservation,createReservedContinueAttempt} from './continue-payment-reservation.mjs';
 import {createContinueReservationResolver} from './resolve-continue-reservation.mjs';
-import {createNativeBnbPaymentLookup} from './native-bnb-payment-lookup.mjs';
+import {createNativeBnbPaymentLookup,createNativeBnbPaymentDiscovery} from './native-bnb-payment-lookup.mjs';
 // Undeployed host assembly. The caller supplies verified native services, never
 // browser configuration. No SDK client, secret lookup or route registration.
 import {createNativeBnbCheckout} from './native-bnb-checkout.mjs';
@@ -30,6 +30,7 @@ export function createNativeContinueHost({pool,legacyHandler,nativePaidService,v
  return createNativeContinueComposition({legacyHandler,readMode,authorization,
   bnbCheckout:readBnbPayment?createNativeBnbCheckout({pool,verifyRuntime:verified,checkOwnership,readReviewedCheckpoint,readPayment:readBnbPayment,reserve}):undefined,
   recordBnbPayment:({sessionHash,runId,checkoutId,txHash})=>delivery.importPayment({sessionHash,runId,source:'bnb-usdt',sourceId:checkoutId,txHash}),
+  discoverBnbPayment:createNativeBnbPaymentDiscovery({pool,verifyRuntime:verified}),
   lookupBnbPayment:createNativeBnbPaymentLookup({pool,verifyRuntime:verified}),
   completePayment:async input=>{
    const result=await complete(input);

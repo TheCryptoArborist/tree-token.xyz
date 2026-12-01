@@ -446,7 +446,7 @@ try{
  await createContinuePaymentReservation({pool,sessionAdapter:bnbAdapter})({...bnbActor,source:'bnb-usdt',requestId:bnbReservationId});
  const resolutionInput={sessionHash:bnbActor.sessionHash,requestId:bnbReservationId,paymentId:bnbPayment.paymentId};
  const discoveryBefore=(await owner.query('select count(*)::int n from private.arcade_continue_resolutions_v2')).rows[0].n;
- const discovered=await discoverPendingBnb({sessionHash:bnbActor.sessionHash});
+ const discovered=await throughGateway('bnb-discover',bnbActor.token,{});
  assert.equal(discovered.paymentId,bnbPayment.paymentId);assert.equal(discovered.checkoutId,bnbId);assert.equal(discovered.txHash,bnbHash);
  assert.equal(discovered.restoreAuthorized,false);assert.equal(discovered.requiresPayment,false);
  const discoveryTerms=(await owner.query('select payment from private.arcade_continue_payments_v2 where id=$1',[bnbPayment.paymentId])).rows[0].payment;

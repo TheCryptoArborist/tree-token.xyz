@@ -1,3 +1,14 @@
+# Authenticated browser receipt discovery — December 1, 2026
+
+Connected pending BNB discovery to the strict authenticated host and browser
+journal. Missing receipts can be reconstructed; uncertainty stays blocked and
+conflicting journals are never overwritten. Passed 90 focused unit tests and
+52/50 database/browser checks. No public UI control, deployment or live change.
+Next: candidate recovery controls and conflict/retry UX tests.
+Details: docs/multichain/generation-milestone/netlify-gateway/operational-payment-recovery.md.
+
+---
+
 # Pending-payment identifier discovery — December 1, 2026
 
 Added a source-only authenticated read-only lookup for lost BNB identifiers.
