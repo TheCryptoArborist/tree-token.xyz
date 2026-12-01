@@ -1,3 +1,15 @@
+## Latest: browser consumed-payment recovery (November 30, 2026)
+
+The browser journal now has offline host/database coverage for lost completion
+responses, reloads, fresh same-wallet login and concurrent archival. One consumed
+continue and one reservation resolution survive every retry. Passed 58 unit tests
+and combined database/browser checks (53 Netlify-role, 50 restricted-role),
+including native bundle and Phaser checks. No live change.
+Next: define evidence-based operational recovery for unresolved/missing-ID cases.
+Setup/results: docs/multichain/generation-milestone/netlify-gateway/browser-journal-completion.md.
+
+---
+
 ## Latest: browser reservation recovery (November 30, 2026)
 
 The preserved phone/desktop browser now tests a lost committed-open response,

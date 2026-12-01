@@ -13,7 +13,7 @@ import {createCredentialRevoker} from '../../docs/multichain/generation-mileston
 const netlifyMode=process.env.NETLIFY_CONTINUE_SCHEMA==='1';
 const bin=process.env.BNB_PG_BIN;assert(bin,'Set BNB_PG_BIN');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mixed-continue-pg-')),data=path.join(dir,'data');
-const port=5432,exe=n=>path.join(bin,n),checks=[];let started=false,owner,pool,preservedBnbBrowser;
+const port=5432,exe=n=>path.join(bin,n),checks=[];let started=false,owner,pool,preservedBnbBrowser,journalBrowser;
 const hex=()=>randomBytes(32).toString('hex'),sha=s=>createHash('sha256').update(s).digest('hex');
 const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('PG')));
 try{
@@ -447,7 +447,24 @@ try{
  await assert.rejects(reserve({...bnbFreshPending,source:'sui-native-tree',requestId:randomUUID()}),/pending-payment/);
  const bnbClient=hex(),bnbLease=await bnbDelivery.prepare({...bnbInput,paymentId:bnbPayment.paymentId,clientKey:bnbClient});
  assert.equal((await throughGateway('complete',bnbActor.token,{paymentId:bnbPayment.paymentId})).archiveAllowed,false);
- await bnbDelivery.activate({...bnbInput,paymentId:bnbPayment.paymentId,clientKey:bnbClient,leaseId:bnbLease.leaseId,checkpointHash:bnbLease.checkpointHash,requestId:randomUUID()});
+ const consumeBnb=()=>bnbDelivery.activate({...bnbInput,paymentId:bnbPayment.paymentId,clientKey:bnbClient,leaseId:bnbLease.leaseId,checkpointHash:bnbLease.checkpointHash,requestId:randomUUID()});
+ if(process.env.BNB_JOURNAL_BROWSER==='1'){
+  const {checkBnbJournalDatabaseBrowser}=await import('./check-bnb-journal-database-browser.mjs');
+  const browserSession=async actor=>{
+   const mapping=await tx(db=>adapter.bind(db,actor));
+   return {wallet:actor.wallet,sessionToken:actor.token,nativeRunId:actor.nativeRunId,runId:mapping.runId,accountId:mapping.accountId,epoch:hex(),expiresAt:new Date((await owner.query('select expires_at from public.tree_game_sessions where session_id=$1',[actor.id])).rows[0].expires_at).getTime()};
+  };
+  const journalReport=await checkBnbJournalDatabaseBrowser({gateway,session:await browserSession(bnbActor),checkoutId:bnbId,payer,txHash:bnbHash,consume:consumeBnb,
+   freshSession:async()=>browserSession(await fixture(bnbActor.wallet)),
+   verify:async()=>{
+    assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[bnbActor.id])).rows[0].continuation_number,1);
+    assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_resolutions_v2 where payment_id=$1',[bnbPayment.paymentId])).rows[0].n,1);
+    assert.equal((await owner.query("select count(*)::int n from private.arcade_continue_claims_v2 where payment_id=$1 and state='started'",[bnbPayment.paymentId])).rows[0].n,1);
+    assert.equal((await owner.query('select count(*)::int n from private.arcade_bnb_continue_receipts where checkout_id=$1',[bnbId])).rows[0].n,1);
+   }});
+  journalBrowser=journalReport;
+  checks.push(...journalReport.checks.map(c=>'browser payment journal: '+c));
+ }else await consumeBnb();
  assert.equal((await owner.query('select status from private.arcade_bnb_continue_checkouts where id=$1',[bnbId])).rows[0].status,'consumed');
  assert.equal((await bnbDelivery.activate({...bnbInput,paymentId:bnbPayment.paymentId,clientKey:bnbClient,leaseId:bnbLease.leaseId,checkpointHash:bnbLease.checkpointHash,requestId:randomUUID()})).status,'review-required');
  const bnbComplete=await throughGateway('complete',bnbActor.token,{paymentId:bnbPayment.paymentId});assert.equal(bnbComplete.archiveAllowed,true);assert.equal(bnbComplete.source,'bnb-usdt');assert.equal(bnbComplete.txHash,bnbHash);assert.equal(bnbComplete.receiptId,receiptId);assert.equal(bnbComplete.payer,payer);
@@ -496,14 +513,17 @@ try{
    let transaction,signatures=0;
    const client={network:'mainnet',core:{getCoinMetadata:async()=>({coinMetadata:{decimals:6}}),getTransaction:async()=>transaction},ledgerService:{getCheckpoint:async()=>({response:{checkpoint:{sequenceNumber:'10'}}})}};
    const nativePaidService=bundle.module.createPaidContinueService({pool,client,enabled:true,ownershipChecker:async()=>true});
-   const packagedHost=bundle.module.createNativeContinueHost({pool,nativePaidService,legacyHandler:()=>assert.fail(),verifyRuntime:async()=>({...runtime,runtimeDigest:hostDigest}),checkOwnership:options.checkOwnership,readTransaction:createMainnetTransactionReader(client),runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,readMode:async()=> 'shared',readCutover:async()=>({legacyWritersDrained:true,paymentsPaused:true,runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,checkedAt:Date.now(),expiresAt:Date.now()+30000})});
-   const call=async(action,input)=>{const response=await packagedHost(new Request('https://tree-token.xyz/play/treeforce89/api/shared-continue-'+action,{method:'POST',headers:{origin:'https://tree-token.xyz',authorization:'Bearer '+player.token,'content-type':'application/json'},body:JSON.stringify(input)}));assert.equal(response.status,200);return response.json();};
+   const packagedHost=bundle.module.createNativeContinueHost({pool,nativePaidService,legacyHandler:()=>assert.fail(),verifyRuntime:async()=>({...runtime,runtimeDigest:hostDigest}),checkOwnership:options.checkOwnership,readReviewedCheckpoint:async(db,{runId,nativeRunId})=>{
+    const text=JSON.stringify({format:'treeforce89.checkpoint.v1',ruleset:'treeforce89.v1',runId,lives:0,continuesUsed:0,nativeSnapshot:{...snapshot,runId:nativeRunId}});
+    return {validated:true,snapshotText:text,hash:sha(text)};
+   },readTransaction:createMainnetTransactionReader(client),runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,readMode:async()=> 'shared',readCutover:async()=>({legacyWritersDrained:true,paymentsPaused:true,runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,checkedAt:Date.now(),expiresAt:Date.now()+30000})});
+   const call=async(action,input)=>{const response=await packagedHost(new Request('https://tree-token.xyz/play/treeforce89/api/shared-continue-'+action,{method:'POST',headers:{origin:'https://tree-token.xyz',authorization:'Bearer '+player.token,'content-type':'application/json'},body:JSON.stringify(input)}));if(response.status!==200)throw Error('host-http-'+response.status);return response.json();};
    const values=new Map(),storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};
    class Transaction {pure={address:v=>v};coin(input){assert.equal(input.balance,20000000000n);return input;}transferObjects(coins,to){assert.equal(to,policy.recipient);}}
    const checkout=createSharedNativeCheckout({getSession:()=>({wallet:player.wallet,nativeRunId:player.nativeRunId,sessionToken:player.token,epoch:'fixture'}),transport:{offer:i=>call('offer',i),record:i=>call('record',i),recover:i=>call('recover',i)},Transaction,storage,legacyStorage:storage,locks:{request:async(k,o,fn)=>fn()},signAndExecute:async()=>{
     signatures++;const digest='D'+hex().replaceAll('0','1').slice(0,43);transaction={$kind:'Transaction',Transaction:{digest,status:{success:true},effects:{status:{success:true}},checkpoint:'11',timestampMs:Date.now(),transaction:{sender:player.wallet},balanceChanges:[{coinType:policy.token,address:policy.recipient,amount:policy.amount}]}};return transaction;
    }});
-   const offer=await checkout.review(snapshot),again=await checkout.review(snapshot);assert.equal(offer.offerId,again.offerId);
+   const offer=await checkout.review(snapshot);await assert.rejects(checkout.review(snapshot),/host-http-503/);
    const receipt=await checkout.pay(offer);assert.equal(receipt.status,'recorded');assert.equal(receipt.restoreAuthorized,false);
    await assert.rejects(checkout.pay(offer),/recover-existing-payment/);assert.equal((await checkout.reconcile()).paymentId,receipt.paymentId);assert.equal(signatures,1);assert.equal((await checkout.recoverPending()).status,'recovered');assert.equal(checkout.pending().canPay,false);
    assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[player.id])).rows[0].continuation_number,0);
@@ -529,5 +549,5 @@ try{
   checks.push('Sui and BNB typed payments each traverse real shared PostgreSQL consumption and actual Phaser restore once');
   console.log(JSON.stringify({phaserResults:browserResults,localOnly:true,releasePolicy:'isolated fixture only'},null,2));
  }
- console.log(JSON.stringify({localOnly:true,netlifyMode,preservedBnbBrowser,passed:checks.length,checks,nativeSourceCommit:provenance.commit,productionParityVerified:false,liveRestorationEnabled:false},null,2));
+ console.log(JSON.stringify({localOnly:true,netlifyMode,preservedBnbBrowser,journalBrowser,passed:checks.length,checks,nativeSourceCommit:provenance.commit,productionParityVerified:false,liveRestorationEnabled:false},null,2));
 }catch(error){if(!started&&fs.existsSync(path.join(dir,'log')))process.stderr.write(fs.readFileSync(path.join(dir,'log'),'utf8'));throw error;}finally{await pool?.end();await owner?.end();if(started)execFileSync(exe('pg_ctl'),['-D',data,'-m','immediate','-w','stop'],{env,stdio:'pipe'});fs.rmSync(dir,{recursive:true,force:true});}

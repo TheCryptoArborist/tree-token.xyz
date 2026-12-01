@@ -1,3 +1,5 @@
+Current follow-up: [consumed-payment browser recovery](../netlify-gateway/browser-journal-completion.md) now covers lost completion responses, reload and concurrent archival in a standalone journal harness. Preserved game UI evidence below remains separate.
+
 # Durable continue reservation foundation
 
 November 30, 2026. Source and disposable tests only. Integrated into the undeployed host; not live.

@@ -1,3 +1,5 @@
+Current follow-up: [consumed-payment browser recovery](browser-journal-completion.md) now covers lost completion responses, reload and concurrent archival in a standalone journal harness. Preserved game UI evidence below remains separate.
+
 # Preserved browser review through the real host and database
 
 November 30, 2026 (America/Chicago). Source and disposable local tests only.

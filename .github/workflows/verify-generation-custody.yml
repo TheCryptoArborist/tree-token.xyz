@@ -85,6 +85,7 @@ on:
       - 'scripts/multichain/native-bnb-checkout.mjs'
       - 'scripts/multichain/native-paid-run-recovery.mjs'
       - 'scripts/multichain/check-native-sui-session-postgres.mjs'
+      - 'scripts/multichain/check-bnb-journal-database-browser.mjs'
       - 'scripts/multichain/shared-continue-delivery.mjs'
       - 'scripts/multichain/check-shared-delivery-postgres.mjs'
       - 'vendor/bnb-continue-store/**'
@@ -194,6 +195,7 @@ on:
       - 'scripts/multichain/native-bnb-checkout.mjs'
       - 'scripts/multichain/native-paid-run-recovery.mjs'
       - 'scripts/multichain/check-native-sui-session-postgres.mjs'
+      - 'scripts/multichain/check-bnb-journal-database-browser.mjs'
       - 'scripts/multichain/shared-continue-delivery.mjs'
       - 'scripts/multichain/check-shared-delivery-postgres.mjs'
       - 'vendor/bnb-continue-store/**'
@@ -316,7 +318,7 @@ jobs:
           git fetch --no-tags origin bf4537220bb9a9b096cfaab9598fa2cd13556db9
           node --test tests/multichain-payment-reservation.test.mjs tests/multichain-shared-checkout.test.mjs tests/multichain-bnb-journal.test.mjs tests/multichain-payment-coordination.test.mjs
           node --test tests/multichain-native-gateway.test.mjs tests/multichain-native-composition.test.mjs tests/multichain-native-host.test.mjs
-          NETLIFY_CONTINUE_SCHEMA=1 NATIVE_BUNDLE_CHECK=1 CONTINUE_PHASER_CHECK=1 BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-native-sui-session-postgres.mjs
+          BNB_JOURNAL_BROWSER=1 NETLIFY_CONTINUE_SCHEMA=1 NATIVE_BUNDLE_CHECK=1 CONTINUE_PHASER_CHECK=1 BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-native-sui-session-postgres.mjs
           node --test tests/multichain-bnb-checkout-review.test.mjs tests/multichain-bnb-review-wallets.test.mjs
           node scripts/multichain/check-bnb-checkout-review-browser.mjs
           git fetch --no-tags origin 4cd2119a3fefc3b6078befd01ad4f63fb74a695a
@@ -329,7 +331,7 @@ jobs:
           node scripts/multichain/check-bnb-provider-picker-browser.mjs
           node scripts/multichain/check-checkout-recovery-browser.mjs
           node scripts/multichain/check-continue-browser.mjs
-          CONTINUE_PHASER_CHECK=1 BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-native-sui-session-postgres.mjs
+          BNB_JOURNAL_BROWSER=1 CONTINUE_PHASER_CHECK=1 BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-native-sui-session-postgres.mjs
 
       - name: Test and package disabled isolated review endpoint
         run: |
