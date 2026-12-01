@@ -1,3 +1,15 @@
+# Pending-payment identifier discovery — December 1, 2026
+
+Added a source-only authenticated read-only lookup for lost BNB identifiers.
+It returns only one verified imported payment matching an unresolved reservation;
+unknown evidence never permits reset or repayment. Operational recovery rules
+are documented. Passed 58 unit tests, 48 Netlify-role and 50 restricted-role
+checks (including browser recovery). Not wired to HTTP or browser; no live change.
+Next: strict authenticated discovery endpoint and conflict-safe journal recovery.
+Setup/evidence: docs/multichain/generation-milestone/netlify-gateway/operational-payment-recovery.md.
+
+---
+
 # Browser consumed-payment recovery — November 30, 2026
 
 The browser journal now has offline host/database coverage for lost completion

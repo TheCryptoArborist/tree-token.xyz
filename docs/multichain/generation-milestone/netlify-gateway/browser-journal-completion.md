@@ -1,3 +1,5 @@
+Follow-up (December 1, 2026): [operational recovery rules and pending BNB identifier discovery](operational-payment-recovery.md) are now implemented and tested as a backend-only read-only service. HTTP/browser integration is next.
+
 # Browser payment-journal completion recovery
 
 November 30, 2026. Local source/tests only. No deployment, hosted migration,

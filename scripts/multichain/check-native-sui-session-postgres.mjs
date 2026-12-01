@@ -439,9 +439,29 @@ try{
  assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[bnbActor.id])).rows[0].continuation_number,0);
  checks.push('read-only BNB lookup finds imported payment after fresh same-wallet login; foreign/expired credentials and wrong hash reveal no payment ID or restoration');
  const bnbPayment=await bnbJournal.locate({txHash:bnbHash});assert.equal((await bnbJournal.record()).paymentId,bnbPayment.paymentId);assert.equal((await bnbJournal.recover()).status,'recovered');await assert.rejects(bnbJournal.archive());
+ const {createNativeBnbPaymentDiscovery}=await import('./native-bnb-payment-lookup.mjs');
+ const discoverPendingBnb=createNativeBnbPaymentDiscovery({pool,verifyRuntime:options.verifyRuntime});
+ assert.equal((await discoverPendingBnb({sessionHash:bnbActor.sessionHash})).status,'review-required');
  const bnbReservationId=randomUUID();
  await createContinuePaymentReservation({pool,sessionAdapter:bnbAdapter})({...bnbActor,source:'bnb-usdt',requestId:bnbReservationId});
  const resolutionInput={sessionHash:bnbActor.sessionHash,requestId:bnbReservationId,paymentId:bnbPayment.paymentId};
+ const discoveryBefore=(await owner.query('select count(*)::int n from private.arcade_continue_resolutions_v2')).rows[0].n;
+ const discovered=await discoverPendingBnb({sessionHash:bnbActor.sessionHash});
+ assert.equal(discovered.paymentId,bnbPayment.paymentId);assert.equal(discovered.checkoutId,bnbId);assert.equal(discovered.txHash,bnbHash);
+ assert.equal(discovered.restoreAuthorized,false);assert.equal(discovered.requiresPayment,false);
+ const discoveryTerms=(await owner.query('select payment from private.arcade_continue_payments_v2 where id=$1',[bnbPayment.paymentId])).rows[0].payment;
+ await owner.query('update private.arcade_continue_payments_v2 set payment=$2 where id=$1',[bnbPayment.paymentId,{...discoveryTerms,amount:'1'}]);
+ assert.equal((await discoverPendingBnb({sessionHash:bnbActor.sessionHash})).status,'review-required');
+ await owner.query('update private.arcade_continue_payments_v2 set payment=$2 where id=$1',[bnbPayment.paymentId,discoveryTerms]);
+
+ const discoveryLogin=await fixture(bnbActor.wallet);
+ assert.equal((await discoverPendingBnb({sessionHash:discoveryLogin.sessionHash})).paymentId,bnbPayment.paymentId);
+ assert.equal((await discoverPendingBnb({sessionHash:(await fixture()).sessionHash})).status,'review-required');
+ await owner.query("update public.tree_game_sessions set expires_at=clock_timestamp()-interval '1 second' where session_id=$1",[discoveryLogin.id]);
+ assert.equal((await discoverPendingBnb({sessionHash:discoveryLogin.sessionHash})).status,'review-required');
+ await assert.rejects(discoverPendingBnb({sessionHash:bnbActor.sessionHash,checkoutId:bnbId}),/lookup-reference-required/);
+ assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_resolutions_v2')).rows[0].n,discoveryBefore);
+
  await assert.rejects(resolveReservation(resolutionInput),/evidence-required/);
  const bnbFreshPending=await fixture(bnbActor.wallet);
  await assert.rejects(reserve({...bnbFreshPending,source:'sui-native-tree',requestId:randomUUID()}),/pending-payment/);
@@ -469,6 +489,8 @@ try{
  assert.equal((await bnbDelivery.activate({...bnbInput,paymentId:bnbPayment.paymentId,clientKey:bnbClient,leaseId:bnbLease.leaseId,checkpointHash:bnbLease.checkpointHash,requestId:randomUUID()})).status,'review-required');
  const bnbComplete=await throughGateway('complete',bnbActor.token,{paymentId:bnbPayment.paymentId});assert.equal(bnbComplete.archiveAllowed,true);assert.equal(bnbComplete.source,'bnb-usdt');assert.equal(bnbComplete.txHash,bnbHash);assert.equal(bnbComplete.receiptId,receiptId);assert.equal(bnbComplete.payer,payer);
  assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_resolutions_v2 where payment_id=$1',[bnbPayment.paymentId])).rows[0].n,1);
+ assert.equal((await discoverPendingBnb({sessionHash:bnbActor.sessionHash})).status,'review-required');
+ checks.push('identifier-free BNB discovery finds only verified imported payment on unresolved reservation; fresh same-wallet allowed, foreign/expired/input overrides denied, resolved history excluded, no resolution write');
  const bnbStranger=await fixture();assert.equal((await throughGateway('complete',bnbStranger.token,{paymentId:bnbPayment.paymentId})).archiveAllowed,false);
  const bnbFresh=await fixture(bnbActor.wallet);assert.equal((await throughGateway('complete',bnbFresh.token,{paymentId:bnbPayment.paymentId})).archiveAllowed,true);
  const savedPayment=(await owner.query('select payment from private.arcade_continue_payments_v2 where id=$1',[bnbPayment.paymentId])).rows[0].payment;
