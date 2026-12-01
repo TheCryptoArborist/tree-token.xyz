@@ -238,6 +238,7 @@ try{
  assert.equal((await owner.query('select digest from public.tree_continue_redemptions where offer_id=$1',[payCase.offerId])).rows[0].digest,payCase.digest);
  assert.equal((await nativeShared.importPayment(sharedInput)).paymentId,paidNative.paymentId);
  const completed=await throughGateway('complete',payCase.native.token,{paymentId:paidNative.paymentId});assert.equal(completed.archiveAllowed,true);assert.equal(completed.digest,payCase.digest);
+ assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_resolutions_v2 where payment_id=$1',[paidNative.paymentId])).rows[0].n,1);
  assert.equal((await resolveReservation({sessionHash:payCase.native.sessionHash,requestId:nativeReservationId,paymentId:paidNative.paymentId})).status,'resolved');
  checks.push('Sui reservation cannot resolve before native redemption and resolves after verified consumption');
  const outsider=await fixture();assert.equal((await throughGateway('complete',outsider.token,{paymentId:paidNative.paymentId})).archiveAllowed,false);
@@ -313,6 +314,48 @@ try{
  assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[linked.id])).rows[0].continuation_number,0);
  checks.push('native v2 host/HTTP sessions and reviewed checkpoint support real wallet-link signatures, synthetic receipt verification and idempotent shared import without restoration');
  checks.push('native BNB quote/open reject missing checkpoint, lost entitlement and replay; paid receipt remains reconcilable after access loss');
+
+ // Both real HTTP offer paths share admission, including ambiguous downstream failure.
+ for(const order of ['sui-first','bnb-first','race','uncertain-native','failed-bnb-open']){
+  const sk=new Ed25519Keypair(),ek=privateKeyToAccount('0x'+hex());
+  const a=await fixture(sk.toSuiAddress()),m=await tx(db=>adapter.bind(db,a));
+  const snapshot={runId:a.nativeRunId,seed:1,score:0,wave:1,kills:0,perfect:0,maxStage:1,shotsFired:0,shotsHit:0,start:1,mode:'ARCADE'};
+  const checkpoint=JSON.stringify({format:'treeforce89.checkpoint.v1',ruleset:'treeforce89.v1',runId:m.runId,lives:0,continuesUsed:0,nativeSnapshot:snapshot});
+  let nativeCalls=0;
+  const h=createNativeContinueHost({pool,legacyHandler:()=>assert.fail(),nativePaidService:{offer:async()=>{
+   nativeCalls++;if(order==='uncertain-native')throw Error('response lost after offer');
+   return {enabled:true};
+  }},verifyRuntime:async()=>({...runtime,runtimeDigest:hostDigest}),checkOwnership:options.checkOwnership,
+  readReviewedCheckpoint:async()=>({validated:true,snapshotText:checkpoint,hash:sha(checkpoint)}),
+  readBnbPayment:()=>assert.fail(),readTransaction:reader,runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,
+  readMode:async()=> 'shared',readCutover:async()=>({legacyWritersDrained:true,paymentsPaused:true,runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,checkedAt:Date.now(),expiresAt:Date.now()+30000})});
+  const call=(action,body)=>h(new Request('https://tree-token.xyz/play/treeforce89/api/shared-continue-'+action,{method:'POST',headers:{origin:'https://tree-token.xyz',authorization:'Bearer '+a.token,'content-type':'application/json'},body:JSON.stringify(body)}));
+  const ch=await (await call('bnb-challenge',{payer:ek.address.toLowerCase()})).json();
+  const signed={id:ch.id,suiSignature:(await sk.signPersonalMessage(new TextEncoder().encode(ch.message))).signature,bnbSignature:await ek.signMessage({message:ch.message})};
+  // An invalid signature must not reserve the account.
+  assert.equal((await call('bnb-open',{...signed,bnbSignature:'0x'+'00'.repeat(65)})).status,503);
+  assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_reservations_v2 where account_id=$1',[m.accountId])).rows[0].n,0);
+  if(order==='failed-bnb-open')await owner.query("create function private.fail_reserved_open() returns trigger language plpgsql as $$ begin if new.status='open' then raise exception 'checkout write interrupted'; end if; return new; end $$;create trigger fail_reserved_open before update on private.arcade_bnb_continue_checkouts for each row execute function private.fail_reserved_open();");
+  const sui=()=>call('offer',{runId:a.nativeRunId,snapshot,lives:0}),bnb=()=>call('bnb-open',signed);
+  if(order==='race'){
+   const responses=await Promise.all(Array.from({length:12},(_,i)=>i%2?sui():bnb()));
+   assert.equal(responses.filter(r=>r.status===200).length,1);
+  }else{
+   const bnbFirst=['bnb-first','failed-bnb-open'].includes(order);
+   const first=bnbFirst?bnb:sui,second=bnbFirst?sui:bnb;
+   assert.equal((await first()).status,['uncertain-native','failed-bnb-open'].includes(order)?503:200);
+   // Also simulates discarding the successful response and retrying it.
+   assert.equal((await first()).status,503);assert.equal((await second()).status,503);
+  }
+  if(order==='failed-bnb-open')await owner.query('drop trigger fail_reserved_open on private.arcade_bnb_continue_checkouts;drop function private.fail_reserved_open()');
+  const rows=(await owner.query('select source from private.arcade_continue_reservations_v2 where account_id=$1',[m.accountId])).rows;
+  assert.equal(rows.length,1);
+  const state=(await owner.query('select status from private.arcade_bnb_continue_checkouts where id=$1',[ch.id])).rows[0].status;
+  assert.equal(nativeCalls,rows[0].source==='sui-native-tree'?1:0);
+  assert.equal(state,rows[0].source==='bnb-usdt'&&order!=='failed-bnb-open'?'open':'challenge');
+  assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[a.id])).rows[0].continuation_number,0);
+ }
+ checks.push('actual host HTTP admission: both chain-first orders, twelve mixed requests, invalid signatures, aborted BNB checkout and lost native offer response preserve one reservation and never call a second offer');
  if(process.env.PRESERVED_BNB_REVIEW_ROOT){
  const {checkPreservedBnbDatabase}=await import('./check-preserved-bnb-database-browser.mjs');
  const browserReport=await checkPreservedBnbDatabase({root:process.env.PRESERVED_BNB_REVIEW_ROOT,createCase:async()=>{
@@ -381,12 +424,15 @@ try{
  await createContinuePaymentReservation({pool,sessionAdapter:bnbAdapter})({...bnbActor,source:'bnb-usdt',requestId:bnbReservationId});
  const resolutionInput={sessionHash:bnbActor.sessionHash,requestId:bnbReservationId,paymentId:bnbPayment.paymentId};
  await assert.rejects(resolveReservation(resolutionInput),/evidence-required/);
+ const bnbFreshPending=await fixture(bnbActor.wallet);
+ await assert.rejects(reserve({...bnbFreshPending,source:'sui-native-tree',requestId:randomUUID()}),/pending-payment/);
  const bnbClient=hex(),bnbLease=await bnbDelivery.prepare({...bnbInput,paymentId:bnbPayment.paymentId,clientKey:bnbClient});
  assert.equal((await throughGateway('complete',bnbActor.token,{paymentId:bnbPayment.paymentId})).archiveAllowed,false);
  await bnbDelivery.activate({...bnbInput,paymentId:bnbPayment.paymentId,clientKey:bnbClient,leaseId:bnbLease.leaseId,checkpointHash:bnbLease.checkpointHash,requestId:randomUUID()});
  assert.equal((await owner.query('select status from private.arcade_bnb_continue_checkouts where id=$1',[bnbId])).rows[0].status,'consumed');
  assert.equal((await bnbDelivery.activate({...bnbInput,paymentId:bnbPayment.paymentId,clientKey:bnbClient,leaseId:bnbLease.leaseId,checkpointHash:bnbLease.checkpointHash,requestId:randomUUID()})).status,'review-required');
  const bnbComplete=await throughGateway('complete',bnbActor.token,{paymentId:bnbPayment.paymentId});assert.equal(bnbComplete.archiveAllowed,true);assert.equal(bnbComplete.source,'bnb-usdt');assert.equal(bnbComplete.txHash,bnbHash);assert.equal(bnbComplete.receiptId,receiptId);assert.equal(bnbComplete.payer,payer);
+ assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_resolutions_v2 where payment_id=$1',[bnbPayment.paymentId])).rows[0].n,1);
  const bnbStranger=await fixture();assert.equal((await throughGateway('complete',bnbStranger.token,{paymentId:bnbPayment.paymentId})).archiveAllowed,false);
  const bnbFresh=await fixture(bnbActor.wallet);assert.equal((await throughGateway('complete',bnbFresh.token,{paymentId:bnbPayment.paymentId})).archiveAllowed,true);
  const savedPayment=(await owner.query('select payment from private.arcade_continue_payments_v2 where id=$1',[bnbPayment.paymentId])).rows[0].payment;
@@ -409,7 +455,7 @@ try{
  await assert.rejects(resolveReservation({...resolutionInput,requestId:randomUUID()}),/reservation-mismatch/);
  await assert.rejects(resolveReservation({...resolutionInput,paymentId:paidNative.paymentId}),/evidence-required/);
  const freshReservation={...bnbFresh,source:'sui-native-tree',requestId:randomUUID()};
- await assert.rejects(reserve(freshReservation),/pending-payment/);
+
  const resolved=await Promise.all(Array.from({length:8},()=>resolveReservation({...resolutionInput,sessionHash:bnbFresh.sessionHash})));
  assert(resolved.every(x=>x.status==='resolved'&&x.requiresPayment===false&&x.restoreAuthorized===false));
  assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_resolutions_v2 where payment_id=$1',[bnbPayment.paymentId])).rows[0].n,1);

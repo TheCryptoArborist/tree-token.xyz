@@ -1,3 +1,6 @@
+import {createHash,randomUUID} from 'node:crypto';
+import {createContinuePaymentReservation,createReservedContinueAttempt} from './continue-payment-reservation.mjs';
+import {createContinueReservationResolver} from './resolve-continue-reservation.mjs';
 import {createNativeBnbPaymentLookup} from './native-bnb-payment-lookup.mjs';
 // Undeployed host assembly. The caller supplies verified native services, never
 // browser configuration. No SDK client, secret lookup or route registration.
@@ -18,16 +21,24 @@ export function createNativeContinueHost({pool,legacyHandler,nativePaidService,v
   return proof;
  };
  const sessionAdapter=createNativeSuiSessionAdapter({verifyRuntime:verified,checkOwnership,readReviewedCheckpoint});
+ const reserve=createContinuePaymentReservation({pool,sessionAdapter});
+ const resolve=createContinueReservationResolver({pool,sessionAdapter,verifyRuntime:verified});
+ const complete=createNativePaymentCompletion({pool,verifyRuntime:verified});
+ const reservedNative=createReservedContinueAttempt({reserve,openOffer:input=>nativePaidService.offer(input)});
  const delivery=createSharedContinueDelivery({pool,lockSessionAndFlight:sessionAdapter.lockSessionAndFlight,consumeRun:sessionAdapter.consumeRun});
  const authorization=createRestoreAuthorization({delivery,readReleasePolicy});
  return createNativeContinueComposition({legacyHandler,readMode,authorization,
-  bnbCheckout:readBnbPayment?createNativeBnbCheckout({pool,verifyRuntime:verified,checkOwnership,readReviewedCheckpoint,readPayment:readBnbPayment}):undefined,
+  bnbCheckout:readBnbPayment?createNativeBnbCheckout({pool,verifyRuntime:verified,checkOwnership,readReviewedCheckpoint,readPayment:readBnbPayment,reserve}):undefined,
   recordBnbPayment:({sessionHash,runId,checkoutId,txHash})=>delivery.importPayment({sessionHash,runId,source:'bnb-usdt',sourceId:checkoutId,txHash}),
   lookupBnbPayment:createNativeBnbPaymentLookup({pool,verifyRuntime:verified}),
-  completePayment:createNativePaymentCompletion({pool,verifyRuntime:verified}),
+  completePayment:async input=>{
+   const result=await complete(input);
+   if(result.archiveAllowed===true)await resolve(input);
+   return result;
+  },
   recordPayment:createNativeSuiPaymentRecorder({pool,verifyRuntime:verified,readTransaction}),
   recoverPayment:createNativePaidRunRecovery({pool,verifyRuntime:verified,checkOwnership}),
-  nativeOffer:createNativeSharedOffer({pool,sessionAdapter,nativeOffer:input=>nativePaidService.offer(input)}),
+  nativeOffer:createNativeSharedOffer({pool,sessionAdapter,nativeOffer:input=>reservedNative({sessionHash:createHash('sha256').update(input.sessionToken).digest('hex'),nativeRunId:input.runId,source:'sui-native-tree',requestId:randomUUID()},input)}),
   readCutover:async()=>{
    const proof=await readCutover();
    if(proof?.runtimeDigest!==runtimeDigest||proof?.databaseIdentity!==databaseIdentity)return null;

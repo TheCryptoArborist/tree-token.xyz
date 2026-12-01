@@ -1,6 +1,6 @@
 # Durable continue reservation foundation
 
-November 30, 2026. Source and disposable tests only. Not connected to live offers.
+November 30, 2026. Source and disposable tests only. Integrated into the undeployed host; not live.
 
 `createContinuePaymentReservation` binds the authenticated native session to its
 runtime-scoped wallet account, verifies fresh entitlement and a hash-checked
@@ -29,8 +29,8 @@ for callers that adopt the wrapper; it does not claim old writers use it.
 
 ## Validation
 
-38 unit/journal/coordination tests, 46 Netlify-role checks and 44 restricted-role
-checks passed. Database tests in both existing role
+82 host/composition/unit/journal/coordination tests, 47 Netlify-role checks and
+45 restricted-role checks passed. Database tests in both existing role
 models cover twelve simultaneous mixed-chain requests (one winner), eight exact
 retries, both chain-first orders, different request IDs, fresh same-wallet runs,
 missing checkpoint denial, unchanged native counters, and immutable records.
@@ -40,16 +40,33 @@ without a second offer call. Exact database results are in `tests.json`.
 Run the existing locked dependencies and disposable PostgreSQL setup:
 
 ```sh
-node --test tests/multichain-payment-reservation.test.mjs tests/multichain-payment-coordination.test.mjs tests/multichain-bnb-journal.test.mjs tests/multichain-shared-checkout.test.mjs
+node --test tests/multichain-native-host.test.mjs tests/multichain-native-composition.test.mjs tests/multichain-payment-reservation.test.mjs tests/multichain-payment-coordination.test.mjs tests/multichain-bnb-journal.test.mjs tests/multichain-shared-checkout.test.mjs
 NETLIFY_CONTINUE_SCHEMA=1 BNB_PG_BIN=/path/to/postgresql/17/bin BNB_PG_SHARE=/path/to/postgresql/17/share node scripts/multichain/check-native-sui-session-postgres.mjs
 BNB_PG_BIN=/path/to/postgresql/17/bin BNB_PG_SHARE=/path/to/postgresql/17/share node scripts/multichain/check-native-sui-session-postgres.mjs
 ```
 
 ## Integration boundary and next work
 
-The host's native offer and BNB open paths do **not yet invoke this primitive**.
-They must be integrated together using the tested completion resolution. Do not
-partially deploy it or describe existing production requests as protected.
+The undeployed host now requires reservation admission for both its native Sui
+offer callback and BNB checkout open. BNB verifies the wallet-link signatures and
+fresh session before reservation; an invalid signature leaves no reservation.
+The native service continues to revalidate its offer under its own transaction.
+Each attempt gets a server-generated UUID; repeated calls cannot invoke a second
+offer callback. A reservation commits before the downstream service transaction.
+A crash, returned error or lost response retains it, even if no payable offer was
+created. Challenge/context/reconciliation do not create a new payment reservation.
+
+The authenticated completion endpoint resolves from its verified payment ID.
+It derives the reservation ID from matching server records, then rechecks
+consumption in the resolution transaction before returning archive permission.
+No HTTP fields or browser wallet flow changed. A consumed historical payment with
+no matching reservation fails closed and requires cutover reconciliation.
+
+Host/database tests cover Sui-first, BNB-first, twelve racing requests, invalid
+wallet-link signatures, a lost native offer response and an aborted BNB checkout
+write. Exactly one reservation survives; failed requests never cause a second
+offer call or increment the game counter. Both chain completion paths append their
+resolution through the actual HTTP host.
 
 Completion resolution now uses the existing verified-consumption queries inside
 the resolver transaction. It derives the account from a fresh authenticated native
@@ -66,8 +83,8 @@ Runtime table access remains trusted backend-only; no browser database role is
 granted INSERT. Verified chain/payment ledger writers remain part of the trust
 boundary.
 
-Next wire both offer paths and authenticated completion resolution together, then
-test full host races, crash windows and fresh-login recovery. An uncertain offer
+Next exercise these host reservations through the assembled browser/database
+recovery flow, including fresh-login and interrupted-response cases. An uncertain offer
 or payment remains blocked indefinitely. A failed/non-submitted outcome needs
 separate reviewed evidence; elapsed time, wallet rejection text, expired quotes
 and lost HTTP responses never authorize release. No manual browser reset or TTL

@@ -1,3 +1,15 @@
+# Continue reservation host integration — November 30, 2026
+
+Both offer paths in the undeployed host now require durable admission. Verified
+completion resolves the matching reservation from server records. Concurrent
+cross-chain requests, lost native responses and aborted BNB writes retain one
+reservation without a second offer. 82 unit tests and 47/45 disposable database
+checks passed. No live deployment, hosted migration or payment activation.
+Next: assembled browser/database recovery coverage.
+Setup and evidence: `docs/multichain/generation-milestone/payment-reservations/README.md`.
+
+---
+
 # Continue reservation completion resolution — November 30, 2026
 
 Source-only completion resolution now appends immutable evidence for the exact

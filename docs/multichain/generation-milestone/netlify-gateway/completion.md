@@ -1,3 +1,12 @@
+Current update (November 30, 2026): the undeployed host now supports both Sui
+and BNB completion and appends an immutable reservation resolution before
+returning archive permission. The standalone evidence reader remains read-only;
+the composed completion endpoint is no longer read-only. No payment or game
+counter changes occur here. See [current setup and tests](../payment-reservations/README.md).
+The November 24 notes below describe the earlier milestone.
+
+---
+
 # Verified native payment completion
 
 November 24, 2026. Source and disposable tests only. Prior CI 45543920674 passed

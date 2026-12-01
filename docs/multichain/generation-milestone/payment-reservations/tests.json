@@ -1,13 +1,13 @@
 {
   "checkedDate": "2026-11-30",
   "localOnly": true,
-  "hostIntegrated": false,
+  "hostIntegrated": true,
   "published": false,
-  "unitTestsPassed": 38,
+  "unitTestsPassed": 82,
   "netlify": {
     "localOnly": true,
     "netlifyMode": true,
-    "passed": 46,
+    "passed": 47,
     "checks": [
       "all recovered native source hashes match pinned provenance",
       "proposal preserves native columns and relation grants; reapplication fails and rolls back",
@@ -51,6 +51,7 @@
       "authenticated BNB context returns native mapping without bearer and rejects lost ownership",
       "native v2 host/HTTP sessions and reviewed checkpoint support real wallet-link signatures, synthetic receipt verification and idempotent shared import without restoration",
       "native BNB quote/open reject missing checkpoint, lost entitlement and replay; paid receipt remains reconcilable after access loss",
+      "actual host HTTP admission: both chain-first orders, twelve mixed requests, invalid signatures, aborted BNB checkout and lost native offer response preserve one reservation and never call a second offer",
       "read-only BNB lookup finds imported payment after fresh same-wallet login; foreign/expired credentials and wrong hash reveal no payment ID or restoration",
       "consumed BNB evidence resolves exact reservation once across eight retries; foreign/mismatched evidence and pending payments denied; fresh run allowed only after resolution; old replay retains new block and counters",
       "real BNB loader/settlement consumes ledger once; completion rejects unconsumed, foreign-wallet, mismatched terms and counter evidence",
@@ -63,7 +64,7 @@
   "restricted": {
     "localOnly": true,
     "netlifyMode": false,
-    "passed": 44,
+    "passed": 45,
     "checks": [
       "all recovered native source hashes match pinned provenance",
       "durable reservations admit one of 12 competing chain requests; exact retries are existing, fresh runs and opposite-chain attempts remain blocked without counter changes",
@@ -105,6 +106,7 @@
       "authenticated BNB context returns native mapping without bearer and rejects lost ownership",
       "native v2 host/HTTP sessions and reviewed checkpoint support real wallet-link signatures, synthetic receipt verification and idempotent shared import without restoration",
       "native BNB quote/open reject missing checkpoint, lost entitlement and replay; paid receipt remains reconcilable after access loss",
+      "actual host HTTP admission: both chain-first orders, twelve mixed requests, invalid signatures, aborted BNB checkout and lost native offer response preserve one reservation and never call a second offer",
       "read-only BNB lookup finds imported payment after fresh same-wallet login; foreign/expired credentials and wrong hash reveal no payment ID or restoration",
       "consumed BNB evidence resolves exact reservation once across eight retries; foreign/mismatched evidence and pending payments denied; fresh run allowed only after resolution; old replay retains new block and counters",
       "real BNB loader/settlement consumes ledger once; completion rejects unconsumed, foreign-wallet, mismatched terms and counter evidence",
@@ -114,5 +116,6 @@
     "productionParityVerified": false,
     "liveRestorationEnabled": false
   },
-  "completionResolutionImplemented": true
+  "completionResolutionImplemented": true,
+  "hostIntegrationScope": "Undeployed source host only; no production routing or hosted migration"
 }

@@ -1,3 +1,11 @@
+## Latest: host reservation integration (November 30, 2026)
+
+Both native Sui offers and BNB checkout opens now require durable reservation in
+the undeployed host. Authenticated completion resolves matching server records.
+Host races and interrupted writes are tested; assembled browser recovery is next.
+See [setup and evidence](payment-reservations/README.md).
+No live publication, hosted migration, payment or game activation occurred.
+
 ## Latest: consumed reservation resolution (November 30, 2026)
 
 The undeployed reservation proposal now supports append-only resolution from
