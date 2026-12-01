@@ -1,3 +1,14 @@
+# BNB integration milestone review — November 30, 2026
+
+Consolidated frontend/backend evidence and launch gates. Next: the preserved
+browser review through the actual host/HTTP composition and disposable database,
+with real disposable-key signatures and payments still disabled. Re-ran 89
+boundary tests successfully. No live deployment, migration or state change.
+Acceptance checks and superseded historical notes:
+`docs/multichain/generation-milestone/netlify-gateway/integration-milestones.md`.
+
+---
+
 # BNB candidate native restoration regression — November 27, 2026
 
 Five local browser checks passed: integrity and valid/invalid native payment

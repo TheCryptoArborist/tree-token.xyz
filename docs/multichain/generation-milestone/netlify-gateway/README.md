@@ -1,5 +1,8 @@
 # Netlify schema and gateway boundary rehearsal
 
+Current roadmap: [integration milestones and launch gates](integration-milestones.md).
+This consolidates later evidence and supersedes historical next-step notes below.
+
 Latest: [isolated r19 preservation candidate](preserved-review.md).
 
 Latest: [reconciled frontend observations and CSS-check correction](frontend-reconciliation.md).
