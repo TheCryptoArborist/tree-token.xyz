@@ -20,7 +20,7 @@ export function createSimulationScene({catalog,width=480,height=720,update=()=>{
  events.on(Events.UPDATE,physics.world.update,physics.world);
  events.on(Events.POST_UPDATE,physics.world.postUpdate,physics.world);
  let tick=0,closed=false,stepping=false,failed=false;
- return {scene,objects,clock:time.clock,motion:motion.manager,world:physics.world,
+ return {scene,objects,Vector2:motion.Vector2,CubicBezier:motion.CubicBezier,clock:time.clock,motion:motion.manager,world:physics.world,
   get tick(){return tick;},
   step(input){
    if(closed||failed)throw Error('Simulation scene closed or failed');

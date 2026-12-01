@@ -1,0 +1,49 @@
+{
+  "gameSha256": "bc63ee83d3c33bb39fb369848799535c1cb9f42f93b16f93a534d5d647735b77",
+  "baseEngineSha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+  "outputSha256": "5bbd9a16409d6dec92f7034fa15d1a24f787db3edb0a1001261807b19ede2142",
+  "angleSha256": "bf68db85c95d7e8b9bf7bc855088894f85c841d38f094141c2363297b3869abb",
+  "methods": [
+    {
+      "name": "waveData",
+      "sha256": "f191d0fa785ccbc59d8fe1f9f9aafaf21d3da2a17ef7820b748b375fc31d521f"
+    },
+    {
+      "name": "isCanopyRush",
+      "sha256": "27f113aad37b6cadeb69a0ba9871df8c2fcaa71f823af1937d507b9009de2718"
+    },
+    {
+      "name": "startWave",
+      "sha256": "b2c494b44d5f3cd77e12a6d07c14dd14623e0ef49231d651ef0875447163bfbf"
+    },
+    {
+      "name": "updateWaves",
+      "sha256": "8cfd63cce0d5bcd4eb9b826bb6b0e43190493114a296296d6df7e8a6245b47e5"
+    },
+    {
+      "name": "spawn",
+      "sha256": "8d6f586816cd6471a4e73f77c1b549b9c31c53c9945a85f7b252ad4471965b2f"
+    },
+    {
+      "name": "spawnCanopyTyrant",
+      "sha256": "8e0ad45f012e787c3b1618472be0b6f3241513842485012707fd103af61699e6"
+    },
+    {
+      "name": "flyEntry",
+      "sha256": "954c3fc457d5a8d8399116a2e354df92115c38eac024d68dadbc406211edb967"
+    },
+    {
+      "name": "enemyFire",
+      "sha256": "992b6bb2d7a0be59cddf81acfb0a54cd5d1ffe72629534395fd9ec3b6e48fc04"
+    },
+    {
+      "name": "launchHostile",
+      "sha256": "7083ffbda6ef8d140224c9308abb6993a0bef7008eabdcf62398b3b8a54eb29c"
+    },
+    {
+      "name": "updateHostileBullets",
+      "sha256": "d617c5595b482d353e6f28dc944dcfd5c790903a4fa419644ee9a642b09b9b5a"
+    }
+  ],
+  "published": false
+}

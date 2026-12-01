@@ -411,3 +411,36 @@ input replay or terminal lifecycle is connected yet. Next: integrate seeded wave
 creation and gameplay callbacks, then compare complete runs to the browser game.
 S1 remains open, paid scoring remains disabled, and neither the approved private
 preview nor production changed.
+
+
+## S1 seeded wave and callback integration — November 30, 2026
+
+`prepare-wave-runtime.mjs` generates `r25-wave-methods.mjs` with ten verbatim
+methods: waveData, isCanopyRush, startWave, updateWaves, spawn, spawnCanopyTyrant,
+flyEntry, enemyFire, launchHostile and updateHostileBullets. It also recovers the
+original aim-angle function, world-bound cleanup callback and per-instance wave
+state initializers. `wave-runtime.json` records source and output hashes. The scene
+driver now exposes its already-recovered Vector2 and CubicBezier classes for these
+methods; the original geometry, clock, tween and physics implementations are reused.
+
+`r25-wave-probe.mjs` is an explicit diagnostic integration, requiring a uint32 seed,
+valid wave index, presentation services, flight-facing helper and completion
+callback. It runs spawn schedules and hostile bullet updates, including timer-driven
+entry fire. It does not invent a round/bonus/terminal implementation. Tests supply
+inert text/audio services and the captured flight-facing helper. Both art profiles
+retain the tournament firing-origin override from the preceding step.
+
+Six new tests verify exact-source provenance and required dependencies, all ten
+spawn schedules at their first eligible 60 Hz tick, completion of entry tweens,
+guardian and boss setup/body geometry, identical seeded traces (including mutation
+deadlines and projectiles), changed traces for a different seed, destroyed-enemy
+callback cancellation, projectile body sizes/cap/world-bound cleanup, and the
+spawn/enemy/pickup conditions for an explicit wave-clear callback. Repeated-seed
+traces cover 900 ticks of wave six. All 92 Canopy Crown tests pass with zero failures.
+
+These are isolated wave runs, not a completed campaign or browser replay comparison.
+The probe does not yet execute formation hovering/dives/fire, mutation activation,
+player collision/scoring, root capture, bonuses or terminal results. Next integrate
+those gameplay updates and callbacks with this source-backed scene. S1 remains
+open; authoritative replay and device-input parity are still outstanding. No
+preview/production deployment occurred and paid scoring remains disabled.
