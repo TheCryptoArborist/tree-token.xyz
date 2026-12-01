@@ -478,3 +478,42 @@ round transitions and final results remain unfinished. Next integrate those real
 callbacks before full-run comparisons. All 99 Canopy Crown tests passed, zero
 failures. S1 stays open; paid scoring remains disabled. No preview or production
 deployment changed.
+
+
+## S1 real pickup/drop and shield callbacks — November 30, 2026
+
+Extended the source-preserving combat extraction from 14 to 31 methods: growth,
+all four drop paths, pickup glow/decoration, pickup movement/expiry and collection,
+weapon/core upgrades, turbo, BOOM, growth-stage changes, shield deployment, delayed
+shield scoring and shield update/expiry. The original distance function and text
+style helper accompany these methods. The diagnostic adapter no longer accepts
+substitute callbacks for these systems; their original implementations attach
+with combat. Pickup banners and visual objects remain explicit presentation
+services. Capture, bonuses and terminal lifecycle still fail when unintegrated.
+
+Moved the shared combat fixture to `tests/helpers/canopy-combat-fixture.mjs` and
+removed its no-op drop, pickup and shield callbacks. Existing 25-second seeded
+combat comparisons now include real drop probability/pity decisions, RNG draws,
+pickup physics, collection and expiry. Presentation objects support explicit
+lifecycle events for the original halo/tween destruction callbacks; they do not
+render pixels.
+
+Seven new tests cover physical growth collection and max-growth score conversion,
+all weapon upgrades and duplicate-collection prevention, guaranteed drop geometry
+and single-active-core behavior, repeatable RNG/velocity/pity traces, timed turbo,
+expired pickup/halo/tween cleanup, BOOM clearing and diver-only damage, and shield
+growth/charge consumption, delayed perfect scoring, invulnerability and expiry.
+All 106 Canopy Crown tests pass with zero failures.
+
+Observed baseline behavior retained: prune iterates the live bullet group while
+removing entries. Sixteen adjacent in-range bullets yield eight immediate removals,
+not sixteen. The test records that exact behavior (400 immediate points, then the
+original delayed perfect-shield bonus); remaining overlapping bullets are processed
+by normal collision handling during invulnerability. Changing this would be a game
+rule/behavior change requiring a matching browser and replay revision, so it is not
+silently corrected in source recovery.
+
+S1 remains open. Next connect real capture/rescue and bonus/round transitions,
+then terminal results and complete browser/run parity. Device input recording and
+authoritative server replay remain incomplete. The approved preview and production
+are unchanged, and paid scoring remains disabled.

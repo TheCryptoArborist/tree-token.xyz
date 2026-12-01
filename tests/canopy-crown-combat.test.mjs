@@ -1,23 +1,8 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import crypto from 'node:crypto';
-import {createR25WaveProbe} from '../treeforce89/frontend/tournament/r25-wave-probe.mjs';
 import {attachR25Combat} from '../treeforce89/frontend/tournament/r25-combat-probe.mjs';
-import {faceFlightPath,animateEnemy} from '../production/canopy-crown-game-source/play/treeforce89/assets/enemy-animation-r14.js';
-import {applyEnemyFeedback,setDiveWarning,flashEnemyHit} from '../production/canopy-crown-game-source/play/treeforce89/assets/enemy-feedback-r7.js';
-import {arborwingMount} from '../treeforce89/frontend/tournament/r25-scene-geometry.mjs';
 const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
-function visual(){const data=new Map();return {active:true,x:0,y:0,alpha:1,scale:1,setText(){return this},setY(y){this.y=y;return this},setVisible(){return this},setSize(){return this},setDepth(){return this},setStrokeStyle(){return this},setAngle(){return this},setPosition(x,y){this.x=x;this.y=y;return this},setData(k,v){data.set(k,v);return this},getData:k=>data.get(k),destroy(){this.active=false}};}
-function fixture({wave=0,seed=123,missing}={}){
- const log=[],presentation={lessonText:visual(),waveText:visual(),badgeText:visual(),bossHpText:visual(),bossHpFill:visual(),notice:visual(),children:{getByName(){}},banner(){},setLesson(){},clearTouchState(){},sound(){},tone(){}};
- const p=createR25WaveProbe({seed,wave,presentation,faceFlightPath,onWaveCleared(){this.waveClearing=true;log.push(['clear',this.time.now]);}});
- const callbacks={};
- for(const name of ['updateShield','updateCapture','updatePickups','drawMeters','updateHud','rescueCapturedWing','maybeDropGrowthSeed','maybeDropWeaponCore','maybeDropVictoryTurbo','maybeDropBoom'])callbacks[name]=function(){log.push([name,this.time.now]);};
- callbacks.endRun=function(){log.push(['terminal',this.time.now]);this.player.setActive(false);this.waveClearing=true;};
- if(missing)delete callbacks[missing];
- const services={add:{rectangle:visual,circle:visual},cameras:{main:{shake(){},flash(){}}},input:{manager:{pointers:[]},keyboard:{createCursorKeys:()=>({left:{},right:{}}),addKeys:()=>({A:{},D:{}})}},game:{loop:{actualFps:60}},stageText:visual(),powerText:visual(),turboText:visual(),fpsText:visual(),coordText:visual(),fireText:visual()};
- const effects={faceFlightPath,animateEnemy,applyEnemyFeedback,setDiveWarning,flashEnemyHit,arborwingMount,sound(){},tone(){},particles(){},enemyDeathFx(){}};
- attachR25Combat(p,{effects,services,callbacks});return {p,s:p.scene,log,effects,services,callbacks};
-}
-test('all fourteen integrated combat methods retain exact released source and dependencies',()=>{
+import {fixture} from './helpers/canopy-combat-fixture.mjs';
+test('all integrated combat methods retain exact released source and dependencies',()=>{
  const report=JSON.parse(fs.readFileSync('docs/canopy-crown/combat-runtime.json')),game=fs.readFileSync('treeforce89/frontend/tournament/r25-game.mjs','utf8');
  assert.equal(sha(game),report.gameSha256);assert.equal(sha(fs.readFileSync('treeforce89/frontend/tournament/r25-combat-methods.mjs')),report.outputSha256);
  assert.equal(sha(fs.readFileSync('production/canopy-crown-game-source/play/treeforce89/assets/arcade-review-r25.js')),report.baseEngineSha256);
@@ -54,5 +39,5 @@ test('simultaneous hazards cost one life and terminal callback follows three sep
  assert.equal(f.log.filter(e=>e[0]==='terminal').length,1);f.p.close();
 });
 test('unintegrated gameplay callback stops the probe and prevents subsequent stepping',()=>{
- const f=fixture({missing:'updateShield'});assert.throws(()=>f.p.step(),/Unintegrated gameplay callback: updateShield/);assert.throws(()=>f.p.step(),/failed/);f.p.close();
+ const f=fixture({missing:'updateCapture'});assert.throws(()=>f.p.step(),/Unintegrated gameplay callback: updateCapture/);assert.throws(()=>f.p.step(),/failed/);f.p.close();
 });

@@ -1,13 +1,14 @@
 // Generated exact r25 combat methods; missing lifecycle callbacks must fail closed.
-import {attackPath as b,combatRules as M,enemyRules as N,growthStages as A,weapons as j,canopyRushRules as o,heldFireInterval as v,controllerState as w} from "./r25-rules.mjs";
+import {attackPath as b,combatRules as M,enemyRules as N,growthStages as A,weapons as j,canopyRushRules as o,heldFireInterval as v,controllerState as w,coreDropPity as _,upgradeWeapon as g} from "./r25-rules.mjs";
 const D={ RUN_STARTED: `RUN_STARTED`, WAVE_STARTED: `WAVE_STARTED`, ENEMY_KILLED: `ENEMY_KILLED`, WEAPON_UPGRADED: `WEAPON_UPGRADED`, PLAYER_GREW: `PLAYER_GREW`, PLAYER_PRUNED: `PLAYER_PRUNED`, PLAYER_DAMAGED: `PLAYER_DAMAGED`, PERFECT_PRUNE: `PERFECT_PRUNE`, CHAIN_CHANGED: `CHAIN_CHANGED`, RUN_ENDED: `RUN_ENDED` };
 const palette={ css: { bg: `#06110d`, bgSoft: `#0c2017`, panel: `#09170f`, cyan: `#9a68ff`, gold: `#f2c94c`, green: `#65dc79`, text: `#fff7df`, muted: `#b9c9b6`, danger: `#ff6b62` }, hex: { bg: 397581, bgSoft: 794647, panel: 595727, cyan: 10119423, gold: 15911244, green: 6675577, text: 16775135, muted: 12175798, danger: 16739170 } };
 const I=palette.css,L=palette.hex;
+const R=(e = 12, t = I.text) => ({ fontFamily: `Verdana, Arial, sans-serif`, fontSize: `${Math.max(e, 11)}px`, fontStyle: `bold`, color: t, stroke: `#020906`, strokeThickness: e >= 15 ? 3 : 2 });
 function T(e, t) { let n = w(t, e.controllerState); return e.controllerState = n, e.controllerFireHeld = n.fire, n.pausePressed ? (e.togglePause(), n) : (e.paused || (n.shieldPressed && e.prune(), n.firePressed && e.fire(!0)), n); }
 export function createCombatState(){return {stage:0,weaponLevel:0,growth:0,pruneCharge:0,lives:3,chain:0,chainUntil:0,lastShot:0,lastAutoShot:0,turboUntil:0,invulnUntil:0,pruneKills:0,waveSpawned:0,waveStart:0,waveKillsStart:0,waveClearing:!1,waveDamage:!1,nextDiveAt:0,nextEnemyFireAt:0,captureUsed:!1,capturedStage:0,grafted:!1,paused:!1,dragging:!1,dragLast:0,dragPointerId:-1,firePointerId:-1,fireHeld:!1,controllerFireHeld:!1,controllerState:w(void 0),gamepadTaught:!1,autoFire:!1,invincible:!1,hitboxes:!1,debug:!1,coords:!1,showFps:!1,pruneTaught:!1,pruneReadyAnnounced:!1,seedTaught:!1,coreTaught:!1,turboTaught:!1,boomTaught:!1,killsSinceSeed:0,killsSinceCore:0,killsSinceTurbo:0,killsSinceBoom:0,volley:0,attackSerial:0,rushTargets:0,rushDestroyed:0,rushShotsFired:0,rushShotsHit:0,wingSide:1,bossDamageFx:[],clearedRows:new Set,escortKills:new Map,escortTargets:new Map,shieldUntil:0,weaponCharge:0,attackPatternSerial:0};}
 export function createCombatMethods({Vector2,CubicBezier,faceFlightPath,animateEnemy,applyEnemyFeedback,setDiveWarning,flashEnemyHit,enemyDeathFx,arborwingMount,sound:W,tone:$,particles:Q}){
 for(const value of [Vector2,CubicBezier,faceFlightPath,animateEnemy,applyEnemyFeedback,setDiveWarning,flashEnemyHit,enemyDeathFx,arborwingMount,W,$,Q])if(typeof value!=="function")throw Error("Combat runtime dependency required");
-const n={Math:{Vector2,Clamp:function(e,t,n){return Math.max(t,Math.min(n,e))}},Curves:{CubicBezier}};
+const n={Math:{Vector2,Clamp:function(e,t,n){return Math.max(t,Math.min(n,e))},Distance:{Between:function(e,t,n,r){var i=e-n,a=t-r;return Math.sqrt(i*i+a*a)}}},BlendModes:{ADD:1},GameObjects:{Events:{DESTROY:"destroy"}},Curves:{CubicBezier}};
 return {
 update(e, t) {
         let r = typeof navigator < `u` ? Array.from(navigator.getGamepads?.() || []).find(e => !!e) : void 0, i = T(this, r);
@@ -153,5 +154,94 @@ BONUS`);
             return;
         let e = this.grafted && this.rescuedWing?.active ? 2 : 1, t = j[this.weaponLevel].activeCap * e;
         this.fireText.setText(`FIRE\n${this.shots.countActive()} / ${t}`);
-    }
+    },
+addGrowth(e) { this.stage !== 4 && (this.growth += e, this.growth >= A[this.stage].need && this.grow(), this.updateHud()); },
+maybeDropGrowthSeed(e, t, n) { this.killsSinceSeed++; let r = { bat: .24, borer: .72, spore: .58, small: .12 }[n]; if (!(this.killsSinceSeed >= 4) && this.rng.next() > r)
+        return; this.killsSinceSeed = 0; let i = { bat: 5, borer: 10, spore: 8, small: 3 }[n], a = this.pickups.create(e, t, `growthSeed`); a.setDepth(5).setData(`pickupType`, `growth`).setData(`growthValue`, i).setData(`spin`, this.rng.range(-.12, .12)).setVelocity(this.rng.range(-24, 24), 78), a.body.setSize(15, 19, !0), this.decoratePickup(a, 21), this.seedTaught || (this.seedTaught = !0, this.setLesson(`GROWTH SEED // EXPANDS ARBORWING`, 2800)); },
+maybeDropWeaponCore(e, t, n) { if (this.weaponLevel === j.length - 1 || (this.killsSinceCore++, this.pickups.getChildren().some(e => e.active && e.getData(`pickupType`) === `weapon`)))
+        return; let r = { bat: .1, borer: .4, spore: .3, small: .02, boss: 1 }[n]; if (this.killsSinceCore < _(this.weaponLevel) && this.rng.next() > r)
+        return; this.killsSinceCore = 0; let i = this.pickups.create(e, t, `weaponCore`); i.setDepth(6).setData(`pickupType`, `weapon`).setData(`spin`, this.rng.range(-.18, .18)).setVelocity(this.rng.range(-18, 18), 68), i.body.setSize(19, 19, !0), this.decoratePickup(i, 23), this.coreTaught || (this.coreTaught = !0, this.setLesson(`VIOLET CORE // BUILD YOUR NEXT WEAPON`, 3e3)); },
+pickupGlow(e, t, r) { let i = [1, .72, .43].map((e, t) => this.add.circle(0, 0, r * e, 6619035, [.035, .065, .11][t]).setBlendMode(n.BlendModes.ADD)); return this.add.container(e, t, i); },
+decoratePickup(e, t) { let r = this.pickupGlow(e.x, e.y, t).setDepth(e.depth - .5); e.setData(`halo`, r), this.tweens.add({ targets: r, alpha: .6, scale: 1.08, duration: 900, yoyo: !0, repeat: -1 }), r.once(n.GameObjects.Events.DESTROY, () => this.tweens.killTweensOf(r)), e.once(n.GameObjects.Events.DESTROY, () => r.destroy(!0)); },
+maybeDropVictoryTurbo(e, t, r) { this.killsSinceTurbo++; let i = { bat: .018, borer: .09, spore: .07, small: .006 }[r]; if (!(this.killsSinceTurbo >= M.turboPity) && this.rng.next() > i)
+        return; this.killsSinceTurbo = 0; let a = this.pickups.create(e, t, `victoryTurbo`); a.setScale(.115).setBlendMode(n.BlendModes.ADD).setDepth(6).setData(`pickupType`, `turbo`).setData(`spin`, this.rng.range(-.15, .15)).setVelocity(this.rng.range(-14, 14), 58), a.body?.setCircle(160), this.decoratePickup(a, 34), this.turboTaught || (this.turboTaught = !0, this.setLesson(`VICTORY TURBO // FASTER FLIGHT + FIRE, SHOT CAP UNCHANGED`, 3200)); },
+maybeDropBoom(e, t, r) { this.killsSinceBoom++; let i = { bat: .03, borer: .12, spore: .09, small: .008 }[r]; if (!(this.killsSinceBoom >= 15) && this.rng.next() > i)
+        return; this.killsSinceBoom = 0; let a = this.pickups.create(e, t, `boomLogo`); a.setScale(.23).setBlendMode(n.BlendModes.ADD).setDepth(6).setData(`pickupType`, `boom`).setData(`spin`, this.rng.range(-.22, .22)).setVelocity(this.rng.range(-16, 16), 62), a.body?.setCircle(104), this.decoratePickup(a, 33), this.boomTaught || (this.boomTaught = !0, this.setLesson(`$BOOM BLAST // CLEAR FIRE + STRIKE DIVERS`, 3e3)); },
+updatePickups(e) { this.pickups.getChildren().forEach(e => { let t = e; if (!t.active)
+        return; let n = t.getData(`halo`); n?.active && n.setPosition(t.x, t.y).setAngle(-t.angle), t.setAngle(0), t.y > 635 && (n?.destroy(), t.destroy()); }), this.enemies.getChildren().forEach(e => { let t = e; t.active && t.kind === `small` && (t.y > 635 || t.x < -40 || t.x > 520) && t.destroy(); }); },
+collectPickup(e) { if (!e.active)
+        return; e.getData(`halo`)?.destroy(); let t = e.getData(`pickupType`); t === `weapon` ? this.collectWeaponCore(e) : t === `turbo` ? this.collectVictoryTurbo(e) : t === `boom` ? this.collectBoom(e) : this.collectGrowthSeed(e); },
+collectGrowthSeed(e) {
+        if (!e.active)
+            return;
+        let t = e.getData(`growthValue`) || 5, n = e.x, r = e.y;
+        e.destroy(), this.stage === 4 ? (this.run.score += 250, this.pickupBanner(`GROWTH SEED
+SCORE +250`, I.green), this.setLesson(`ANCIENT CANOPY // SEED BONUS +250`, 2200)) : (this.addGrowth(t), this.pickupBanner(`GROWTH SEED\n+${t} GROWTH`, I.green), this.setLesson(`GROWTH SEED +${t}`, 2050)), Q(this, n, r, 12), W(`seed`), this.updateHud();
+    },
+collectWeaponCore(e) {
+        if (!e.active)
+            return;
+        let { x: t, y: n } = e;
+        e.destroy();
+        let r = g(this.weaponLevel, this.weaponCharge);
+        this.weaponLevel = r.level, this.weaponCharge = r.charge, this.run.score += r.score, r.upgraded ? (this.events.emit(D.WEAPON_UPGRADED, { level: this.weaponLevel }), this.pickupBanner(`WEAPON UPGRADE\n${j[this.weaponLevel].name}`, I.gold), this.setLesson(this.weaponLevel === 4 ? `TRIPLE CANNON // TWO VOLLEYS PER WING` : `FIREPOWER ${this.weaponLevel + 1}/5 // ${j[this.weaponLevel].name}`, 3700)) : r.score ? this.pickupBanner(`MAX WEAPON
+SCORE +500`, I.gold) : (this.pickupBanner(`WEAPON CORE ${this.weaponCharge}/${j[this.weaponLevel].coresToNext}\nNEXT: ${j[this.weaponLevel + 1].short}`, I.cyan), this.setLesson(`COLLECT VIOLET CORES TO COMPLETE THE NEXT UPGRADE`, 3200)), Q(this, t, n, 18), W(r.upgraded ? `upgrade` : `core`), this.updateHud();
+    },
+collectVictoryTurbo(e) {
+        if (!e.active)
+            return;
+        this.run.turboPickups = (this.run.turboPickups || 0) + 1;
+        let { x: t, y: n } = e;
+        e.destroy(), this.turboUntil = this.time.now + M.turboMs, this.pickupBanner(`VICTORY TURBO
+7 SECOND BOOST`, I.gold), this.setLesson(`FASTER FLIGHT + FASTER SAP FIRE // SHOT CAP UNCHANGED`, 3400), Q(this, t, n, 22), W(`turbo`);
+    },
+collectBoom(e) {
+        if (!e.active)
+            return;
+        this.run.boomPickups = (this.run.boomPickups || 0) + 1;
+        let { x: t, y: n } = e;
+        e.destroy();
+        let r = this.enemies.getChildren().filter(e => e.active && e.diving);
+        this.bullets.clear(!0, !0), r.forEach(e => this.hitEnemy(e, 2, !0));
+        let i = this.add.rectangle(240, 360, 480, 720, 16738816, .26).setDepth(24), a = this.add.circle(240, 360, 24, 16767037, .12).setStrokeStyle(7, 16769131, .96).setDepth(25), o = this.add.image(240, 360, `boomLogo`).setScale(.12).setDepth(26), s = this.add.text(240, 458, `$BOOM BLAST
+ENEMY FIRE CLEARED`, R(16, I.gold)).setOrigin(.5).setAlign(`center`).setDepth(27).setAlpha(0);
+        this.tweens.add({ targets: i, alpha: 0, duration: 420, onComplete: () => i.destroy() }), this.tweens.add({ targets: a, scale: 10, alpha: 0, duration: 620, ease: `Cubic.out`, onComplete: () => a.destroy() }), this.tweens.add({ targets: o, scale: .72, alpha: 0, duration: 700, ease: `Back.out`, onComplete: () => o.destroy() }), this.tweens.add({ targets: s, alpha: { from: 0, to: 1 }, scale: { from: .7, to: 1 }, duration: 150, yoyo: !0, hold: 1460, onComplete: () => s.destroy() }), this.pickupBanner(`$BOOM BLAST
+ENEMY FIRE CLEARED`, I.gold), this.setLesson(`$BOOM // SHOT WIPE + DIVING BLIGHT DAMAGED`, 3400), Q(this, t, n, 28), this.cameras.main.flash(120, 255, 145, 35, !1), W(`boom`), this.updateHud();
+    },
+grow() { this.growth = 0, this.stage++, this.run.maxStage = Math.max(this.run.maxStage, this.stage), this.applyStage(), this.events.emit(D.PLAYER_GREW, { stage: this.stage }), this.banner(`${A[this.stage].name}\nARBORWING EXPANDED`, I.green), Q(this, this.player.x, this.player.y, 26), W(`growth`), this.cameras.main.flash(180, 60, 190, 80, !1), this.pruneTaught || (this.pruneTaught = !0, this.time.delayedCall(1900, () => this.setLesson(`GROWTH = SCORE + SHIELD RANGE + LARGER TARGET`, 3300))); },
+prune() {
+        if (this.bonusIntro || this.paused || this.time.now < this.invulnUntil)
+            return;
+        if (this.challenge) {
+            this.setLesson(`CANOPY CHALLENGE // SHOOT TARGETS · LIVES SAFE`, 1600);
+            return;
+        }
+        if (this.windfall) {
+            this.setLesson(`WINDFALL // DODGE LIMBS + COLLECT GOLD SEEDS`, 1600);
+            return;
+        }
+        if (this.stage === 0) {
+            this.setLesson(`TREE SHIELD NEEDS GROWTH // REACH SAPLING`, 1600);
+            return;
+        }
+        if (this.pruneCharge < M.pruneChargeMax) {
+            this.setLesson(`TREE SHIELD ${this.pruneCharge}% // DESTROY BLIGHT TO CHARGE`, 1600);
+            return;
+        }
+        let e = this.stage;
+        this.stage--, this.growth = 0, this.pruneCharge = 0, this.pruneReadyAnnounced = !1, this.invulnUntil = this.time.now + M.pruneInvuln, this.shieldUntil = this.invulnUntil, this.shieldRing?.destroy(), this.shieldRing = this.add.circle(this.player.x, this.player.y, 40, L.green, .08).setStrokeStyle(3, L.green, .85).setDepth(6), this.pruneKills = 0, this.applyStage(!1), this.events.emit(D.PLAYER_PRUNED, { from: e, to: this.stage }), this.cameras.main.shake(170, .014), this.cameras.main.flash(90, 80, 255, 115, !1), this.banner(`TREE SHIELD DEPLOYED
+3s PROTECTION · GROWTH -1`, I.gold), W(`shieldOn`);
+        let t = 150 + e * 24;
+        this.bullets.getChildren().forEach(e => { let r = e; r.active && n.Math.Distance.Between(this.player.x, this.player.y, r.x, r.y) < t + 45 && (this.pruneKills++, this.run.score += 50, Q(this, r.x, r.y, 3), r.destroy()); }), this.enemies.getChildren().map(e => e).filter(e => e.active && n.Math.Distance.Between(this.player.x, this.player.y, e.x, e.y) < t).sort((e, t) => n.Math.Distance.Between(this.player.x, this.player.y, e.x, e.y) - n.Math.Distance.Between(this.player.x, this.player.y, t.x, t.y)).slice(0, 3).forEach(e => { e.setData(`shieldStunUntil`, this.time.now + 450), this.hitEnemy(e, 1, !0); });
+        let r = this.add.circle(this.player.x, this.player.y, 22, L.green, .12).setStrokeStyle(6, L.cyan, .9).setDepth(6);
+        this.tweens.add({ targets: r, scale: t / 22, alpha: 0, duration: 360, ease: `Cubic.out`, onComplete: () => r.destroy() }), Q(this, this.player.x, this.player.y, 34), this.time.delayedCall(420, () => this.scorePrune()), this.time.delayedCall(900, () => this.setLesson(`SHIELD ACTIVE // 3 SECONDS TOTAL`, 1900)), this.updateHud();
+    },
+scorePrune() { let e = ``, t = 0; this.pruneKills >= 8 ? (e = `PERFECT SHIELD`, t = 3e3, this.run.perfect++, this.events.emit(D.PERFECT_PRUNE, { kills: this.pruneKills })) : this.pruneKills >= 5 ? (e = `GREAT SHIELD`, t = 1200) : this.pruneKills >= 3 ? (e = `GOOD SHIELD`, t = 500) : this.pruneKills === 1 && (e = `TIMELY SHIELD`, t = 250), e && (this.run.score += t, this.banner(`${e}\n${this.pruneKills} SHOTS · +${t.toLocaleString()}`, e.startsWith(`PERFECT`) ? I.gold : I.green), $(this, 190, .35, .09)), this.updateHud(); },
+updateShield(e) { if (this.shieldRing) {
+        if (e >= this.shieldUntil) {
+            this.shieldRing.destroy(), this.shieldRing = void 0, this.shieldUntil = 0, W(`shieldOff`), this.updateHud();
+            return;
+        }
+        this.shieldRing.setPosition(this.player.x, this.player.y).setAlpha(e > this.shieldUntil - 700 ? Math.floor(e / 100) % 2 ? .3 : .9 : .85), this.pruneText.setText(`SHIELD ${(Math.max(0, this.shieldUntil - e) / 1e3).toFixed(1)}s`).setColor(I.gold);
+    } }
 };}

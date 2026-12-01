@@ -1,7 +1,7 @@
 {
   "gameSha256": "bc63ee83d3c33bb39fb369848799535c1cb9f42f93b16f93a534d5d647735b77",
   "baseEngineSha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
-  "outputSha256": "160cc0f246f6d4cae6611f0dc9c5ded344090ee35d1479817807e3a673f6c9df",
+  "outputSha256": "d3d906bd6643ec7fb6c28914065a9dfc2644ab22fae59d64e0db7f625d99951c",
   "methods": [
     {
       "name": "update",
@@ -58,6 +58,74 @@
     {
       "name": "updateFireHud",
       "sha256": "2001f67439164dcc76a5e995b695e37d0306b2e9e6e86dc33d91741f922d381e"
+    },
+    {
+      "name": "addGrowth",
+      "sha256": "941ab70e18a6dec71248df2419e42098c9ef1a4b308de9a406c34336ac61cd94"
+    },
+    {
+      "name": "maybeDropGrowthSeed",
+      "sha256": "29ca06ab40c730c6a8d13272f86b69f38ee7b8a56a118650e610cdb7f1906c15"
+    },
+    {
+      "name": "maybeDropWeaponCore",
+      "sha256": "cdc7b5b5f1ac7f3b29cff9e8dadc573d91d7f4fee6e9a37a393050a8723e00a1"
+    },
+    {
+      "name": "pickupGlow",
+      "sha256": "463fe545b0a09359a9e71aedbc27c28d016cad66823f87cd7e3cc4cb98b5061e"
+    },
+    {
+      "name": "decoratePickup",
+      "sha256": "18cd79b3d97371a10ebac09824a5710d936466f77e12cb692b11d520763c2b3b"
+    },
+    {
+      "name": "maybeDropVictoryTurbo",
+      "sha256": "fb9139c7912b3092f1b052883db5e825b842daa5a54aa69235097c5cbcfce7bb"
+    },
+    {
+      "name": "maybeDropBoom",
+      "sha256": "7acd43f4384f8f15263bf35cc6cdfa52e4f6148891b1de8b4ca16ede61933ea3"
+    },
+    {
+      "name": "updatePickups",
+      "sha256": "38f8ccee11b2a7cd0728afc51068c249900dfc6ef052cea9c0ff0dff310e263d"
+    },
+    {
+      "name": "collectPickup",
+      "sha256": "9a92da224c2608442abcf11df9b1319cf23a91d31f0447f14898e2e230d5155c"
+    },
+    {
+      "name": "collectGrowthSeed",
+      "sha256": "05e1fcf1900b0ce149b1cfcebaa65752e7870f5f0d71b7494f35b8fd93e5b6ab"
+    },
+    {
+      "name": "collectWeaponCore",
+      "sha256": "168760b98b81bacef459e63e0d0c2214c73728e576756d3fe46c178f1f25546a"
+    },
+    {
+      "name": "collectVictoryTurbo",
+      "sha256": "b6e659b805cf300c0dd0c00b7add6056fabd7a40d17022505ffb45f5d4f97b06"
+    },
+    {
+      "name": "collectBoom",
+      "sha256": "34319ee6a0103670060f02521b47716fde944eb53a5f232873a8be16803c915d"
+    },
+    {
+      "name": "grow",
+      "sha256": "4a95ad2e8260012ba4e6bd566eea30a21b19f2be60f922fad487e3533ae5aa76"
+    },
+    {
+      "name": "prune",
+      "sha256": "2169df4b38ca5de2cd737b283cbdb08621d44395a258b54edbb8856343c06eac"
+    },
+    {
+      "name": "scorePrune",
+      "sha256": "fb744194c2ac4773805bfc30c479f5ebe3105848d2a8a57f2a2f8dd2eef7c22b"
+    },
+    {
+      "name": "updateShield",
+      "sha256": "0007a6820efd63e09f425a191687aad73e49bfed5a20828da493ab25633150a0"
     }
   ],
   "published": false

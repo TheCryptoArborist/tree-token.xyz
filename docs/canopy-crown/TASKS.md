@@ -16,12 +16,12 @@ Integrated scene-phase checks now pass with the released update dispatcher and
 object queue. Source-backed texture metadata, hero layouts and player/group setup
 now run together. Seeded spawn/entry/projectile integration now passes for all ten isolated waves.
 Formation combat, firing and collision scoring now pass integrated seeded checks.
-Pickup/shield/capture/bonus callbacks, device-input timing and full-run browser
-comparison remain unfinished.
+Real drop/pickup and shield methods are now integrated. Capture/bonus callbacks,
+device-input timing and full-run browser comparison remain unfinished.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-99 automated tests pass. Trusted score replay, real-wallet staging,
+106 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -78,6 +78,13 @@ Owner: Codex. Required before official scoring can open.
   and row bonuses, invulnerability and missing-callback failure. Pickup/drop,
   capture, shield and bonus callbacks are still explicit dependencies; tests use
   declared fixture callbacks for some of these, not complete-game implementations.
+  Pickup/shield progress: seventeen additional original methods now handle drops,
+  collection, growth, weapon cores, turbo, BOOM, shield deployment/scoring/expiry
+  and pickup decoration cleanup (31 recovered combat methods total). Seeded combat
+  fixtures now use real drop RNG instead of no-op drop callbacks. Seven additional
+  tests verify collection, pity/caps, repeatable drops, BOOM and shield timing.
+  Existing live-array shield removal behavior is retained; capture/bonus/terminal
+  integration and complete-game parity remain open.
 - [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
   controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
   Extend/version the draft format; the diagnostic journal is not score proof.
