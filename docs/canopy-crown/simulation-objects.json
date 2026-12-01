@@ -1985,8 +1985,60 @@
       "id": 35072,
       "sha256": "6c326970529f8b89ac125988dd05166e6a783515d2acbce96b346b142dce7d4f",
       "bytes": 1688
+    },
+    {
+      "id": 45027,
+      "sha256": "625b0d737599326f4cdae48d5c832736eef83d7c6f20ba57c57f6e95d071954e",
+      "bytes": 1204
+    },
+    {
+      "id": 25774,
+      "sha256": "e9d4dc98ae7a8f09d87a888bc7dbdff7cf211e6b9f7ba7f6e93857063b8edee6",
+      "bytes": 1421
+    },
+    {
+      "id": 82348,
+      "sha256": "18249b3c91f5b1cf17ce5409aad4357ce4c0f4d62cd337b924d5255c1fa09d3e",
+      "bytes": 79
+    },
+    {
+      "id": 15238,
+      "sha256": "f191ea62ffbc16061b7ba76088355643514c735440f1103a484359ef0d3343e3",
+      "bytes": 20
+    },
+    {
+      "id": 56187,
+      "sha256": "8a5f3f82e3dc9c2a63dcc5f74bf301743b21a573c7980daf04e7d50a7e196038",
+      "bytes": 23
     }
   ],
-  "objectsSha256": "7b71920542222d6300e2c4f1f3d07bee6fbcd1137194ff1857a0c5ce0b60b195",
+  "objectsSha256": "bb41b549308f69b0e454a5f5f860a31d28ebede625939d4d26f0904b52f48857",
+  "sceneStepSha256": "0ff262f8c8d7137f679db5f95d53d22686074050ab52a01bff911f9b2e584d0e",
+  "lifecycleSourceModules": [
+    {
+      "id": 2368,
+      "sha256": "210a11bd7992a3466c71e2f79c293490fd4e832744fa0a15ac5c7c5a096be404"
+    },
+    {
+      "id": 42363,
+      "sha256": "a7b20f723ca0eb5573951b3b402cda8050c4907bc91c2ba8cb2937f59b2c6bd8"
+    },
+    {
+      "id": 45027,
+      "sha256": "625b0d737599326f4cdae48d5c832736eef83d7c6f20ba57c57f6e95d071954e"
+    },
+    {
+      "id": 33385,
+      "sha256": "ee3a380b910505dce2de27d9c9c578f8412d8ba94ef1af00a0513fc0d97690da"
+    },
+    {
+      "id": 40382,
+      "sha256": "0f5fa8e4f9c80b550f4d73c3e341ce4ebcb18b4b20241c42be9ffc6faca2da9e"
+    },
+    {
+      "id": 86689,
+      "sha256": "d34f6262d41623a05e5314ac6c64ccf0a69b5ecde5f1e17af98778ea9260ad2d"
+    }
+  ],
   "published": false
 }

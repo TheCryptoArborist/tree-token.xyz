@@ -340,3 +340,38 @@ Verification: all 74 Canopy Crown tests passed, zero failures. S1 stays open:
 complete asset metadata and scene construction, input/timer/tween/physics update
 order, and full-run browser/replay comparison still remain. No hosted factory is
 bound, scoring remains disabled, and no preview or production deployment changed.
+
+
+## S1 integrated scene phases — November 30, 2026
+
+`simulation-scene.mjs` combines the existing clock, motion, object and physics
+boundaries in a 60 Hz headless driver. The object extractor now includes the real
+UpdateList/ProcessQueue (402 dependency modules total) and the verbatim released
+Systems.step function. `simulation-objects.json` pins the dispatcher and the
+inspected plugin-registration modules in addition to the module/output hashes.
+
+The release installs CoreScene UpdateList before DefaultScene Clock/TweenManager,
+then ArcadePhysics. The driver preserves their relevant phase subscriptions:
+PRE_UPDATE activates pending objects and timers; UPDATE runs child preUpdate,
+clock callbacks, tweens and physics/collisions; the gameplay update follows;
+POST_UPDATE commits physics positions/removals. This distinction matters: velocity
+changes and shots created in gameplay update take effect in the next physics step,
+whereas a timer-created body can collide in the current frame. The original
+UpdateList, rather than the earlier immediate Set, now manages child updates.
+
+Six new tests cover dispatcher/source provenance, deferred movement and position
+commit, timer-created collisions and deferred child activation, destroyed children,
+tween-before-collision ordering, the actual r25 update/fire methods for all five
+weapons, per-system pause/resume and fail-closed handling after a callback error.
+The integrated gameplay fixtures use real physics objects but stub HUD/audio and
+challenge progression; they are not complete campaigns. All 80 Canopy Crown tests
+pass with zero failures (`node --test tests/canopy-crown*.test.mjs`).
+
+Remaining S1 work: complete game scene construction and texture/helper metadata,
+then full-run comparisons including bonuses, bosses, capture and terminal states.
+The driver starts at simulation time zero; its input hook runs before scene phases
+and tween wall time uses floored tick milliseconds. These are explicit provisional
+choices requiring S2/device and browser cadence verification. InputPlugin, camera,
+loader and renderer behavior are not reproduced. This driver is not a trusted
+server replay executor and is not bound to the hosted game. S1 stays open; paid
+scoring stays disabled. The approved review preview and production are unchanged.

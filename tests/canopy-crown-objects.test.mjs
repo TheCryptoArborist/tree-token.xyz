@@ -23,7 +23,7 @@ test('object dependency modules are byte-identical to pinned release',()=>{
  const source=fs.readFileSync('treeforce89/frontend/tournament/phaser-objects.mjs','utf8'),original=fs.readFileSync('production/canopy-crown-game-source/play/treeforce89/assets/arcade-review-r25.js','utf8'),report=JSON.parse(fs.readFileSync('docs/canopy-crown/simulation-objects.json'));
  assert.equal(sha(original),report.baseEngineSha256);assert.equal(sha(source),report.objectsSha256);
  const modules=parseJS(source).body[0].declaration.body.body.find(n=>n.declarations?.[0].id.name==='modules').declarations[0].init.properties;
- assert.equal(modules.length,397);for(const p of modules){const body=source.slice(p.value.start,p.value.end);assert(original.includes(body));assert.equal(sha(body),report.modules.find(m=>m.id===p.key.value).sha256);}
+ assert.equal(modules.length,report.modules.length);for(const p of modules){const body=source.slice(p.value.start,p.value.end);assert(original.includes(body));assert.equal(sha(body),report.modules.find(m=>m.id===p.key.value).sha256);}
 });
 test('actual sprite origins and scaled body geometry follow released texture dimensions',()=>{
  assert.deepEqual(catalog.bat,{width:30,height:22});assert.deepEqual(catalog.canopyTyrant,{width:112,height:96});

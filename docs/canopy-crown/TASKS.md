@@ -12,12 +12,13 @@ Implementation notes and verification history: [README.md](README.md).
 Peter approved the rebalanced review layout. Mobile/browser verification remains
 part of U3. The recovered r25 baseline and shared rules module pass source-parity
 checks; clock, tween and physics references now have tested simulation boundaries.
-Isolated collision and real sprite/group geometry checks pass; complete texture
-catalog integration, lifecycle order and full-run comparison remain unfinished.
+Integrated scene-phase checks now pass with the released update dispatcher and
+object queue. Complete scene/texture construction, device-input timing and full-run
+browser comparison remain unfinished.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-74 automated tests pass. Trusted score replay, real-wallet staging,
+80 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -49,6 +50,12 @@ Owner: Codex. Required before official scoring can open.
   overlaps, missing-texture rejection and the original growth method at all five
   stages. The texture registry is metadata-only; presentation helpers, complete
   scene creation and integrated update ordering remain unfinished.
+  Scene-phase progress: added a 60 Hz driver using the exact released Systems.step
+  method and UpdateList queue (402 object-runtime dependency modules total). Timers,
+  tweens, physics, gameplay update and post-update now run together in release order.
+  Six integrated tests include the original update/fire methods for all weapons,
+  deferred movement, timer-created collisions, removal and pause behavior. Device
+  event timing is provisional; complete scene setup and full runs remain open.
 - [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
   controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
   Extend/version the draft format; the diagnostic journal is not score proof.
