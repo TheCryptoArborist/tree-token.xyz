@@ -363,15 +363,33 @@ try{
   const actor=await fixture(suiKey.toSuiAddress()),mapping=await tx(db=>adapter.bind(db,actor));
   const expiresAt=new Date((await owner.query('select expires_at from public.tree_game_sessions where session_id=$1',[actor.id])).rows[0].expires_at).getTime();
   const snapshotText=JSON.stringify({format:'treeforce89.checkpoint.v1',ruleset:'treeforce89.v1',runId:mapping.runId,lives:0,continuesUsed:0,nativeSnapshot:{runId:actor.nativeRunId,seed:1,score:0,wave:1,kills:0,perfect:0,maxStage:1,shotsFired:0,shotsHit:0,start:1,mode:'ARCADE'}});
-  let checkpoint=true;const responses=[];
-  const gateway=createNativeContinueHost({pool,legacyHandler:()=>assert.fail('no legacy fallback'),nativePaidService:{offer:()=>assert.fail('no native offer')},verifyRuntime:async()=>({...runtime,runtimeDigest:hostDigest}),checkOwnership:async()=>({owned:true,checkedAt:Date.now()}),readReviewedCheckpoint:async()=>checkpoint?{validated:true,snapshotText,hash:sha(snapshotText)}:null,readBnbPayment:()=>assert.fail('no chain reader'),readTransaction:()=>assert.fail('no Sui reader'),runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,readMode:async()=> 'shared',readCutover:async()=>({legacyWritersDrained:true,paymentsPaused:true,runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,checkedAt:Date.now(),expiresAt:Date.now()+30000})});
+  let freshActor=null,checkpoint=true;const responses=[];
+  const readBrowserCheckpoint=async(db,{runId,nativeRunId})=>{
+   if(!checkpoint)return null;
+   const text=JSON.stringify({...JSON.parse(snapshotText),runId,nativeSnapshot:{...JSON.parse(snapshotText).nativeSnapshot,runId:nativeRunId}});
+   return {validated:true,snapshotText:text,hash:sha(text)};
+  };
+  const gateway=createNativeContinueHost({pool,legacyHandler:()=>assert.fail('no legacy fallback'),nativePaidService:{offer:()=>assert.fail('no native offer')},verifyRuntime:async()=>({...runtime,runtimeDigest:hostDigest}),checkOwnership:async()=>({owned:true,checkedAt:Date.now()}),readReviewedCheckpoint:readBrowserCheckpoint,readBnbPayment:()=>assert.fail('no chain reader'),readTransaction:()=>assert.fail('no Sui reader'),runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,readMode:async()=> 'shared',readCutover:async()=>({legacyWritersDrained:true,paymentsPaused:true,runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,checkedAt:Date.now(),expiresAt:Date.now()+30000})});
   const request=(action,body,bearer=actor.token)=>gateway(new Request('https://tree-token.xyz/play/treeforce89/api/shared-continue-bnb-'+action,{method:'POST',headers:{origin:'https://tree-token.xyz',authorization:'Bearer '+bearer,'content-type':'application/json'},body:JSON.stringify(body)}));
   checkpoint=false;assert.notEqual((await request('challenge',{payer:evmKey.address.toLowerCase()})).status,200);checkpoint=true;
   return {wallet:actor.wallet,token:actor.token,nativeRunId:actor.nativeRunId,expiresAt,payer:evmKey.address.toLowerCase(),gateway,responses,
+   freshLogin:async()=>{
+    freshActor=await fixture(actor.wallet);
+    await owner.query("update public.tree_game_sessions set expires_at=clock_timestamp()-interval '1 second' where session_id=$1",[actor.id]);
+    return {token:freshActor.token,nativeRunId:freshActor.nativeRunId,expiresAt:new Date((await owner.query('select expires_at from public.tree_game_sessions where session_id=$1',[freshActor.id])).rows[0].expires_at).getTime()};
+   },
    signSui:async bytes=>(await suiKey.signPersonalMessage(Uint8Array.from(bytes))).signature,
    signEvm:async message=>evmKey.signMessage({message:{raw:message}}),
    verify:async scenario=>{
-    const rows=(await owner.query('select id,status from private.arcade_bnb_continue_checkouts where session_hash=$1',[actor.sessionHash])).rows;
+    const lost=scenario.startsWith('lost-open');
+    const rows=(await owner.query('select id,status from private.arcade_bnb_continue_checkouts where account_id=$1 order by issued_at',[mapping.accountId])).rows;
+    const reservations=(await owner.query('select request_id from private.arcade_continue_reservations_v2 where account_id=$1',[mapping.accountId])).rows;
+    assert.equal(reservations.length,lost||scenario==='complete'?1:0);
+    if(lost){
+     assert.equal(rows.length,2);assert.deepEqual(rows.map(r=>r.status),['open','challenge']);
+     assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_resolutions_v2 where account_id=$1',[mapping.accountId])).rows[0].n,0);
+     if(freshActor)assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[freshActor.id])).rows[0].continuation_number,0);
+    }else{
     assert.equal(rows.length,1);assert.equal(rows[0].status,scenario==='complete'?'open':'challenge');
     const challenge=responses.find(r=>r.action==='shared-continue-bnb-challenge').body;
     const open=responses.find(r=>r.action==='shared-continue-bnb-open');
@@ -383,6 +401,7 @@ try{
      // Test-owner time shift: keep stored signed terms and SQL timestamps consistent.
      await owner.query("update private.arcade_bnb_continue_checkouts set issued_at=issued_at-interval '6 minutes',expires_at=expires_at-interval '6 minutes',terms=jsonb_set(jsonb_set(terms,'{issuedAt}',to_jsonb((terms->>'issuedAt')::bigint-360000)),'{expiresAt}',to_jsonb((terms->>'expiresAt')::bigint-360000)) where id=$1",[challenge.id]);
      assert.notEqual((await request('open',body)).status,200);
+    }
     }
     assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[actor.id])).rows[0].continuation_number,0);
     assert.equal((await owner.query('select count(*)::int n from private.arcade_bnb_continue_receipts where checkout_id=$1',[rows[0].id])).rows[0].n,0);

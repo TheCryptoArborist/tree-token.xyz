@@ -18,10 +18,16 @@ and drain/pause proof remain explicitly injected trust fixtures. No chain RPC
 reader may run; transaction methods throw. Unknown browser requests are aborted.
 
 At phone and desktop widths, the harness covers full review, closing during Sui
-signing, switching Sui accounts during signing, and changing BNB accounts during
-signing. Late signatures cannot trigger open after teardown. The database must
-contain exactly one actor-specific checkout: open only for the completed case,
-otherwise an unconsumed challenge. The actor's native continuation counter,
+signing, switching Sui accounts during signing, changing BNB accounts during signing, and loss of the checkout-open response
+after the actual host has committed it. Late signatures cannot trigger open after teardown. The lost-response cases clear both browser stores and reload, then repeat the
+review using either the same credential or a fresh same-wallet credential and
+new native run. The old credential is expired in the fresh-login case. Both
+signatures are valid; the server denies the second open. Exactly one immutable
+reservation and one open checkout remain, alongside the retry's unopened
+challenge. No resolution is recorded because no payment was consumed.
+
+Normal completed review leaves one reservation/open checkout. Interrupted signing
+leaves one challenge and no reservation. Late signatures cannot reserve or open. The actor's native continuation counter,
 receipt count and imported payment count remain zero. Review responses explicitly
 keep payment and restoration permissions false. The harness rejects missing
 checkpoint admission, open replay, invalid signature, foreign bearer and expired
@@ -37,10 +43,12 @@ mainnet, full gameplay or payment-restoration test.
 
 ## Results
 
-Passed 51 Netlify-role and 49 restricted-role database checks, each
-including the nine browser/integrity checks; also 89 boundary tests and twelve
-offline preservation tests. PostgreSQL 17.12 and Chromium 156.0.8078.79.
+Passed 60 Netlify-role and 58 restricted-role database checks, each
+including thirteen browser/integrity checks; also 71 host, composition, reservation,
+review-wallet and offline preservation unit tests. PostgreSQL 17.12 and Chromium 156.0.8078.79.
 See `assembled-browser-database-tests.json` for exact evidence and limitations.
+Unit command: `node --test tests/multichain-native-host.test.mjs tests/multichain-native-composition.test.mjs tests/multichain-payment-reservation.test.mjs tests/multichain-bnb-checkout-review.test.mjs tests/multichain-bnb-review-wallets.test.mjs tests/multichain-preserved-bnb-review.test.mjs`.
+
 The optional bundled-native/standalone-Phaser modes were not rerun in this
 milestone; prior evidence remains historical.
 
@@ -63,11 +71,15 @@ CI does not have a fresh canonical capture; default database checks remain intac
 
 ## Remaining work
 
-The complete review path is now assembled locally. Production trust inputs are
-still absent. Next, specify and test the native/BNB pending-payment coordination
-and fresh-login lookup when a BNB hash exists but no shared payment ID was saved.
-Do not add a send button or interpret a pending journal marker as permission to
-pay. Runtime/checkpoint provenance, real extensions, real financial verification,
-old-writer drain, hosted migration and full preservation remain launch gates in
+The review path and durable reservation behavior are assembled locally, including
+uncertain open, reload and fresh-login denial. This is safe blocking, not financial
+recovery: no payment was sent. Next test a recorded payment journal through the
+browser, host consumption and completion resolution, including a lost completion
+response. Missing checkout/transaction identifiers and authoritative non-submission
+recovery remain separate work; an uncertain reservation cannot be cleared by a
+browser reset or elapsed time.
+
+Production trust inputs, real extensions, real financial verification, old-writer
+drain, hosted migration and full preservation remain launch gates in
 `integration-milestones.md`. Individual NFT artwork, inventory and custody rules
 remain unchanged and outside this continue-payment test.

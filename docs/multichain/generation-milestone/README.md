@@ -1,3 +1,12 @@
+## Latest: browser reservation recovery (November 30, 2026)
+
+The preserved phone/desktop browser now tests a lost committed-open response,
+browser-state removal, reload and fresh same-wallet login through the actual
+host and disposable database. Retry stays blocked by the original reservation.
+See [evidence and setup](netlify-gateway/assembled-browser-database.md).
+Next: paid-journal consumption and lost completion-response recovery in browser.
+No live publication, hosted migration or payment occurred.
+
 ## Latest: host reservation integration (November 30, 2026)
 
 Both native Sui offers and BNB checkout opens now require durable reservation in

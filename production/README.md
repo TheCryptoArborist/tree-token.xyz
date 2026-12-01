@@ -1,3 +1,16 @@
+# Browser reservation recovery checks — November 30, 2026
+
+Added phone/desktop tests that drop a successful checkout-open response, clear
+browser state, reload and retry using either the same session or a fresh
+same-wallet login. The integrated host retains one reservation and denies the
+second offer. No payment, receipt or game-counter change occurs.
+This uses the pinned preserved r19 candidate offline, not a current live capture.
+Next: browser payment-journal consumption/completion recovery.
+Evidence and setup: `docs/multichain/generation-milestone/netlify-gateway/assembled-browser-database.md`.
+No deployment or hosted migration.
+
+---
+
 # Continue reservation host integration — November 30, 2026
 
 Both offer paths in the undeployed host now require durable admission. Verified

@@ -42,9 +42,10 @@ function testEntry(bytes){
  return text.replace(flag,flag.replace('false','true')).replace(hook,'};window.__openReview=()=>{b(undefined);v(true)};return r&&r.wallet===');
 }
 try {
- for(const width of [390,1000]) for(const scenario of ['complete','close-sui','switch-sui','switch-bnb']) {
+ for(const width of [390,1000]) for(const scenario of ['complete','close-sui','switch-sui','switch-bnb','lost-open','lost-open-fresh']) {
  const page=await browser.newPage({viewport:{width,height:850}}),errors=[],unexpected=[],calls=[];
- const testCase=await createCase(),{wallet,token,nativeRunId,expiresAt,payer}=testCase;
+ const testCase=await createCase(),{wallet,payer}=testCase;
+ let {token,nativeRunId,expiresAt}=testCase;const lost=scenario.startsWith('lost-open');let dropped=false;
  await page.exposeFunction('signSui',testCase.signSui);await page.exposeFunction('signEvm',testCase.signEvm);
  await page.addInitScript(fixture,{wallet,payer,pending:false});
  page.on('pageerror',e=>errors.push(e.message));
@@ -67,6 +68,7 @@ try {
  const action=p.split('/').pop();calls.push(action);
  const response=await testCase.gateway(new Request(u.href,{method:'POST',headers:req.headers(),body:req.postData()}));
  const body=await response.text();testCase.responses.push({action,status:response.status,body:JSON.parse(body),request:req.postDataJSON()});
+ if(lost&&!dropped&&action==='shared-continue-bnb-open'&&response.status===200){dropped=true;return route.abort('failed');}
  return route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body});
 
  }
@@ -82,13 +84,30 @@ try {
  await click('Connect Local BNB Wallet');
  await click('Review wallet-link message');
  await page.getByRole('button',{name:'Sign link in Sui wallet',exact:true}).waitFor();
- if(scenario!=='complete'&&scenario!=='switch-bnb')await page.evaluate(()=>window.holdSignature=true);
+ if(!lost&&scenario!=='complete'&&scenario!=='switch-bnb')await page.evaluate(()=>window.holdSignature=true);
  await click('Sign link in Sui wallet');
- if(scenario==='complete'||scenario==='switch-bnb') {
+ if(lost||scenario==='complete'||scenario==='switch-bnb') {
  if(scenario==='switch-bnb')await page.evaluate(()=>window.holdEvm=true);
  await click('Sign link in BNB wallet');
  }
- if(scenario==='complete'){
+ if(lost){
+ await click('Verify link and review terms');await page.getByText(/Review could not finish/).waitFor();
+ assert.equal(dropped,true);assert.equal(await page.getByRole('button',{name:'Verify link and review terms',exact:true}).isDisabled(),true);
+ assert.equal(await page.getByRole('button',{name:'Review wallet-link message',exact:true}).isDisabled(),true);
+ assert.equal(await page.evaluate(()=>window.fixtureAudit.transactions),0);
+ // Remove browser state and simulate a reload; only the server reservation survives.
+ await page.evaluate(()=>{localStorage.clear();sessionStorage.clear();});
+ if(scenario==='lost-open-fresh')({token,nativeRunId,expiresAt}=await testCase.freshLogin());
+ await page.reload();
+ await click('Connect Sui wallet');await page.getByRole('button',{name:/Local Test Wallet/}).click();await click('Verify NFTree & Play');
+ await page.locator('.nftree-wallet-bar').waitFor();await page.evaluate(()=>window.__openReview());
+ await click('Connect Local BNB Wallet');await click('Review wallet-link message');
+ await click('Sign link in Sui wallet');await click('Sign link in BNB wallet');await click('Verify link and review terms');
+ await page.getByText(/Review could not finish/).waitFor();
+ assert.equal(testCase.responses.filter(r=>r.action==='shared-continue-bnb-open'&&r.status===200).length,1);
+ assert.equal(testCase.responses.filter(r=>r.action==='shared-continue-bnb-open'&&r.status===503).length,1);
+ await click('Close review');
+ }else if(scenario==='complete'){
  await click('Verify link and review terms');await page.getByText(/Review verified: 1 USDT/).waitFor();
  assert.equal(calls.filter(x=>x==='shared-continue-bnb-open').length,1);
  await click('Close review');
@@ -108,7 +127,8 @@ try {
  assert.equal(await page.evaluate(()=>window.fixtureAudit.transactions),0);
  assert((await page.evaluate(()=>window.evmCalls)).every(m=>['eth_accounts','eth_chainId','eth_requestAccounts','personal_sign'].includes(m)));
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
- assert.deepEqual(calls.filter(x=>x.startsWith('shared-continue-')),['shared-continue-bnb-context','shared-continue-bnb-challenge',...(scenario==='complete'?['shared-continue-bnb-open']:[])]);
+ const cycle=['shared-continue-bnb-context','shared-continue-bnb-challenge',...((lost||scenario==='complete')?['shared-continue-bnb-open']:[])];
+ assert.deepEqual(calls.filter(x=>x.startsWith('shared-continue-')),lost?[...cycle,...cycle]:cycle);
  await testCase.verify(scenario);
  checks.push(`${scenario} at ${width}px: review lifecycle in preserved runtime, no transaction or unexpected request`);
  await page.close();

@@ -3,14 +3,42 @@
   "localOnly": true,
   "published": false,
   "postgres": "17.12",
-  "nativeRole": {
+  "unitTestsPassed": 71,
+  "netlifyRole": {
     "localOnly": true,
     "netlifyMode": true,
-    "passed": 51,
+    "preservedBnbBrowser": {
+      "localOnly": true,
+      "testOnlyResponseInstrumentation": true,
+      "passed": 13,
+      "checks": [
+        "captured files and every unchanged copied module retain exact hashes",
+        "complete at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "close-sui at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "switch-sui at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "switch-bnb at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "lost-open at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "lost-open-fresh at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "complete at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "close-sui at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "switch-sui at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "switch-bnb at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "lost-open at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "lost-open-fresh at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request"
+      ],
+      "browser": "156.0.8078.79",
+      "limitations": [
+        "Disposable-key wallet signatures and real host/database review; native login, ownership, checkpoint and runtime/cutover proofs are fixtures. No chain RPC or payment.",
+        "Checkout opened with a test-only callback and enabled in intercepted bytes only; candidate stays disabled on disk.",
+        "Media stubbed; game-over mechanics and successful paid restoration are not covered."
+      ]
+    },
+    "passed": 60,
     "checks": [
       "all recovered native source hashes match pinned provenance",
       "proposal preserves native columns and relation grants; reapplication fails and rolls back",
       "Netlify owner is nonsuperuser without bypassrls; readonly denied; no Supabase roles needed",
+      "durable reservations admit one of 12 competing chain requests; exact retries are existing, fresh runs and opposite-chain attempts remain blocked without counter changes",
       "12 native binding retries persist one account and one mapped run",
       "new native run retains wallet account but receives distinct run identity",
       "foreign credential and mismatched native run cannot acquire mapping",
@@ -36,6 +64,7 @@
       "native reader and recorder reject failed, mismatched, stale and underpaid Sui evidence",
       "12 authenticated gateway verification retries record one receipt without consuming or restoring",
       "same Sui digest cannot fund another native offer or run",
+      "Sui reservation cannot resolve before native redemption and resolves after verified consumption",
       "completion requires consumed claim plus native redemption/counter; denies foreign wallet and supports fresh same-wallet login",
       "native evidence settles once with shared claim and counter; redemption failure rolls all back",
       "legacy native redemption cannot be imported as unused payment",
@@ -48,15 +77,22 @@
       "authenticated BNB context returns native mapping without bearer and rejects lost ownership",
       "native v2 host/HTTP sessions and reviewed checkpoint support real wallet-link signatures, synthetic receipt verification and idempotent shared import without restoration",
       "native BNB quote/open reject missing checkpoint, lost entitlement and replay; paid receipt remains reconcilable after access loss",
+      "actual host HTTP admission: both chain-first orders, twelve mixed requests, invalid signatures, aborted BNB checkout and lost native offer response preserve one reservation and never call a second offer",
       "preserved browser/database: captured files and every unchanged copied module retain exact hashes",
       "preserved browser/database: complete at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: close-sui at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: switch-sui at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: switch-bnb at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+      "preserved browser/database: lost-open at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+      "preserved browser/database: lost-open-fresh at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: complete at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: close-sui at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: switch-sui at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: switch-bnb at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+      "preserved browser/database: lost-open at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+      "preserved browser/database: lost-open-fresh at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+      "read-only BNB lookup finds imported payment after fresh same-wallet login; foreign/expired credentials and wrong hash reveal no payment ID or restoration",
+      "consumed BNB evidence resolves exact reservation once across eight retries; foreign/mismatched evidence and pending payments denied; fresh run allowed only after resolution; old replay retains new block and counters",
       "real BNB loader/settlement consumes ledger once; completion rejects unconsumed, foreign-wallet, mismatched terms and counter evidence",
       "BNB journal imports verified receipt through authenticated host, recovers without payment, and archives only after consumption"
     ],
@@ -70,17 +106,21 @@
     "preservedBnbBrowser": {
       "localOnly": true,
       "testOnlyResponseInstrumentation": true,
-      "passed": 9,
+      "passed": 13,
       "checks": [
         "captured files and every unchanged copied module retain exact hashes",
         "complete at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
         "close-sui at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
         "switch-sui at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
         "switch-bnb at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "lost-open at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "lost-open-fresh at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
         "complete at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
         "close-sui at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
         "switch-sui at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
-        "switch-bnb at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request"
+        "switch-bnb at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "lost-open at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+        "lost-open-fresh at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request"
       ],
       "browser": "156.0.8078.79",
       "limitations": [
@@ -89,9 +129,10 @@
         "Media stubbed; game-over mechanics and successful paid restoration are not covered."
       ]
     },
-    "passed": 49,
+    "passed": 58,
     "checks": [
       "all recovered native source hashes match pinned provenance",
+      "durable reservations admit one of 12 competing chain requests; exact retries are existing, fresh runs and opposite-chain attempts remain blocked without counter changes",
       "12 native binding retries persist one account and one mapped run",
       "new native run retains wallet account but receives distinct run identity",
       "foreign credential and mismatched native run cannot acquire mapping",
@@ -117,6 +158,7 @@
       "native reader and recorder reject failed, mismatched, stale and underpaid Sui evidence",
       "12 authenticated gateway verification retries record one receipt without consuming or restoring",
       "same Sui digest cannot fund another native offer or run",
+      "Sui reservation cannot resolve before native redemption and resolves after verified consumption",
       "completion requires consumed claim plus native redemption/counter; denies foreign wallet and supports fresh same-wallet login",
       "native evidence settles once with shared claim and counter; redemption failure rolls all back",
       "legacy native redemption cannot be imported as unused payment",
@@ -129,25 +171,27 @@
       "authenticated BNB context returns native mapping without bearer and rejects lost ownership",
       "native v2 host/HTTP sessions and reviewed checkpoint support real wallet-link signatures, synthetic receipt verification and idempotent shared import without restoration",
       "native BNB quote/open reject missing checkpoint, lost entitlement and replay; paid receipt remains reconcilable after access loss",
+      "actual host HTTP admission: both chain-first orders, twelve mixed requests, invalid signatures, aborted BNB checkout and lost native offer response preserve one reservation and never call a second offer",
       "preserved browser/database: captured files and every unchanged copied module retain exact hashes",
       "preserved browser/database: complete at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: close-sui at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: switch-sui at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: switch-bnb at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+      "preserved browser/database: lost-open at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
+      "preserved browser/database: lost-open-fresh at 390px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: complete at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: close-sui at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: switch-sui at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
       "preserved browser/database: switch-bnb at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+      "preserved browser/database: lost-open at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+      "preserved browser/database: lost-open-fresh at 1000px: review lifecycle in preserved runtime, no transaction or unexpected request",
+      "read-only BNB lookup finds imported payment after fresh same-wallet login; foreign/expired credentials and wrong hash reveal no payment ID or restoration",
+      "consumed BNB evidence resolves exact reservation once across eight retries; foreign/mismatched evidence and pending payments denied; fresh run allowed only after resolution; old replay retains new block and counters",
       "real BNB loader/settlement consumes ledger once; completion rejects unconsumed, foreign-wallet, mismatched terms and counter evidence",
       "BNB journal imports verified receipt through authenticated host, recovers without payment, and archives only after consumption"
     ],
     "nativeSourceCommit": "9974d7f0b5c03b9621561d15a8040e8bf558e1db",
     "productionParityVerified": false,
     "liveRestorationEnabled": false
-  },
-  "unitTestsPassed": 89,
-  "preservationTestsPassed": 12,
-  "entryCandidateSha256": "0fbcda5b45e026d348d332fa09bddd870d76e62b3f762ba234acfa1d37e21ddb",
-  "entryOriginalSha256": "a7705718e61fef6c16f2e2a643d1296d560908c1cb49988b56cacd0cafc7128c",
-  "captureFreshness": "Pinned r19 capture from November 27; not a fresh live release inventory."
+  }
 }

@@ -83,8 +83,10 @@ Runtime table access remains trusted backend-only; no browser database role is
 granted INSERT. Verified chain/payment ledger writers remain part of the trust
 boundary.
 
-Next exercise these host reservations through the assembled browser/database
-recovery flow, including fresh-login and interrupted-response cases. An uncertain offer
+The [assembled browser/database tests](../netlify-gateway/assembled-browser-database.md)
+now cover lost committed-open responses, reload after clearing storage, and fresh
+same-wallet login. The original reservation blocks a second open in every case.
+Next cover paid-journal consumption and lost completion responses in the browser. An uncertain offer
 or payment remains blocked indefinitely. A failed/non-submitted outcome needs
 separate reviewed evidence; elapsed time, wallet rejection text, expired quotes
 and lost HTTP responses never authorize release. No manual browser reset or TTL
