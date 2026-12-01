@@ -375,3 +375,39 @@ choices requiring S2/device and browser cadence verification. InputPlugin, camer
 loader and renderer behavior are not reproduced. This driver is not a trusted
 server replay executor and is not bound to the hosted game. S1 stays open; paid
 scoring stays disabled. The approved review preview and production are unchanged.
+
+
+## S1 source-backed geometry bootstrap — November 30, 2026
+
+`prepare-scene-geometry.mjs` runs the exact released preload, base texture painter,
+combat animation texture setup and reviewed hero installer against explicit
+metadata observers. It records 99 texture definitions and five hero layouts in
+`r25-geometry.json`; the eight captured images supply measured dimensions. All
+consumed captured assets/helpers are checked against the release manifest before
+use. Build-time image inspection uses Python/Pillow already installed in the
+workspace; the runtime has no Python dependency. Raster drawing is inert and no
+browser/global renderer is substituted.
+
+The generated `r25-scene-geometry.mjs` retains the original makeGroups, applyStage,
+branchMount and weaponPoints method bodies, three initial field values and the
+player creation/body-size expressions. `r25-geometry-scene.mjs` composes them with
+the integrated driver, creating the original six groups (90-shot capacity) and
+player at (240,460). It preserves the existing tournamentMount override in both
+reviewed-WebGL and original-Canvas metadata profiles. Observed reviewed layouts
+match those approved mounts at all stages; the recovered baseline's Canvas fallback
+is intentionally not reinstated as tournament behavior.
+
+Six new tests cover hashes/source lineage, exact setup/capacity, all five stages
+and weapons with both volley parities, all 60 wing pose/bank combinations through
+the actual animateEnemy helper, all 99 texture definitions, registry isolation and
+player growth bodies. Verification: all 86 Canopy Crown tests passed, zero failures.
+`scene-geometry.json` records input and generated-output hashes.
+
+This remains a partial bootstrap. Texture Frames preserve logical geometry, not
+HD pixel uploads, UVs or rendering. The generated catalog covers the observed
+boot/combat/hero helper paths, not an assertion that every optional presentation
+path has executed. No complete game create/startWave sequence, full campaign,
+input replay or terminal lifecycle is connected yet. Next: integrate seeded wave
+creation and gameplay callbacks, then compare complete runs to the browser game.
+S1 remains open, paid scoring remains disabled, and neither the approved private
+preview nor production changed.

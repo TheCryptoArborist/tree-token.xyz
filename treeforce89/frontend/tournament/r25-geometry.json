@@ -1,0 +1,600 @@
+{
+  "catalog": {
+    "proportions-hd-review": {
+      "width": 2172,
+      "height": 724,
+      "frames": 1
+    },
+    "hero-photo": {
+      "width": 400,
+      "height": 571,
+      "frames": 1
+    },
+    "forest-back": {
+      "width": 480,
+      "height": 720,
+      "frames": 1
+    },
+    "forest-mid": {
+      "width": 480,
+      "height": 720,
+      "frames": 1
+    },
+    "forest-front": {
+      "width": 480,
+      "height": 720,
+      "frames": 1
+    },
+    "victoryTurbo": {
+      "width": 447,
+      "height": 447,
+      "frames": 1
+    },
+    "boomLogo": {
+      "width": 160,
+      "height": 160,
+      "frames": 1
+    },
+    "playerSheet": {
+      "width": 128,
+      "height": 160,
+      "frames": 5
+    },
+    "sap": {
+      "width": 6,
+      "height": 14,
+      "frames": 1
+    },
+    "swiftSap": {
+      "width": 8,
+      "height": 18,
+      "frames": 1
+    },
+    "thorn": {
+      "width": 10,
+      "height": 18,
+      "frames": 1
+    },
+    "canopyBolt": {
+      "width": 12,
+      "height": 20,
+      "frames": 1
+    },
+    "blightDart": {
+      "width": 16,
+      "height": 26,
+      "frames": 1
+    },
+    "barkDrill": {
+      "width": 20,
+      "height": 30,
+      "frames": 1
+    },
+    "sporeSeed": {
+      "width": 24,
+      "height": 28,
+      "frames": 1
+    },
+    "growthSeed": {
+      "width": 28,
+      "height": 28,
+      "frames": 1
+    },
+    "weaponCore": {
+      "width": 28,
+      "height": 28,
+      "frames": 1
+    },
+    "bonusSeed": {
+      "width": 28,
+      "height": 28,
+      "frames": 1
+    },
+    "boomToken": {
+      "width": 26,
+      "height": 26,
+      "frames": 1
+    },
+    "windfallLimb": {
+      "width": 52,
+      "height": 26,
+      "frames": 1
+    },
+    "branch": {
+      "width": 8,
+      "height": 30,
+      "frames": 1
+    },
+    "bat": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "leader": {
+      "width": 34,
+      "height": 26,
+      "frames": 1
+    },
+    "leaderCracked": {
+      "width": 34,
+      "height": 26,
+      "frames": 1
+    },
+    "wasp": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "rootCaptor": {
+      "width": 48,
+      "height": 42,
+      "frames": 1
+    },
+    "canopyTyrant": {
+      "width": 112,
+      "height": 96,
+      "frames": 1
+    },
+    "borer": {
+      "width": 31,
+      "height": 34,
+      "frames": 1
+    },
+    "spore": {
+      "width": 27,
+      "height": 29,
+      "frames": 1
+    },
+    "small": {
+      "width": 12,
+      "height": 12,
+      "frames": 1
+    },
+    "bat-flight-0": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-flight-1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "wasp-flight-0": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-flight-1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "bat-wing-0--2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-0--1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-0-0": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-0-1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-0-2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-1--2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-1--1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-1-0": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-1-1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-1-2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-2--2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-2--1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-2-0": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-2-1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-2-2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-3--2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-3--1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-3-0": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-3-1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-3-2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-4--2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-4--1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-4-0": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-4-1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-4-2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-5--2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-5--1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-5-0": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-5-1": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "bat-wing-5-2": {
+      "width": 30,
+      "height": 22,
+      "frames": 1
+    },
+    "wasp-wing-0--2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-0--1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-0-0": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-0-1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-0-2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-1--2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-1--1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-1-0": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-1-1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-1-2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-2--2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-2--1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-2-0": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-2-1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-2-2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-3--2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-3--1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-3-0": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-3-1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-3-2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-4--2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-4--1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-4-0": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-4-1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-4-2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-5--2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-5--1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-5-0": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-5-1": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "wasp-wing-5-2": {
+      "width": 32,
+      "height": 28,
+      "frames": 1
+    },
+    "proportions-review-atlas-0": {
+      "width": 512,
+      "height": 640,
+      "frames": 1
+    },
+    "proportions-review-atlas-1": {
+      "width": 512,
+      "height": 640,
+      "frames": 1
+    },
+    "proportions-review-atlas-2": {
+      "width": 512,
+      "height": 640,
+      "frames": 1
+    },
+    "proportions-review-atlas-3": {
+      "width": 512,
+      "height": 640,
+      "frames": 1
+    },
+    "proportions-review-atlas-4": {
+      "width": 512,
+      "height": 640,
+      "frames": 1
+    }
+  },
+  "reviewedRegistry": {
+    "seedlingArtLayout": {
+      "source": {
+        "x": 31,
+        "y": 38,
+        "width": 363,
+        "height": 580
+      },
+      "box": {
+        "x": 45,
+        "y": 75,
+        "width": 36,
+        "height": 59
+      },
+      "x": 45,
+      "y": 76.47933884297521,
+      "width": 36,
+      "height": 57.5206611570248,
+      "mountFront": 0.8568965517241379
+    },
+    "growthArtLayouts": [
+      {
+        "source": {
+          "x": 412,
+          "y": 36,
+          "width": 364,
+          "height": 595
+        },
+        "box": {
+          "x": 45,
+          "y": 71,
+          "width": 41,
+          "height": 55
+        },
+        "x": 48.67647058823529,
+        "y": 71,
+        "width": 33.64705882352941,
+        "height": 55,
+        "mountFront": 0.838655462184874
+      },
+      {
+        "source": {
+          "x": 793,
+          "y": 36,
+          "width": 379,
+          "height": 608
+        },
+        "box": {
+          "x": 35,
+          "y": 57,
+          "width": 56,
+          "height": 68
+        },
+        "x": 41.805921052631575,
+        "y": 57,
+        "width": 42.38815789473684,
+        "height": 68,
+        "mountFront": 0.8207236842105263
+      },
+      {
+        "source": {
+          "x": 1193,
+          "y": 36,
+          "width": 436,
+          "height": 608
+        },
+        "box": {
+          "x": 33,
+          "y": 49,
+          "width": 63,
+          "height": 79
+        },
+        "x": 36.17434210526316,
+        "y": 49,
+        "width": 56.651315789473685,
+        "height": 79,
+        "mountFront": 0.8207236842105263
+      },
+      {
+        "source": {
+          "x": 1649,
+          "y": 36,
+          "width": 512,
+          "height": 671
+        },
+        "box": {
+          "x": 21,
+          "y": 25,
+          "width": 84,
+          "height": 110
+        },
+        "x": 21.032786885245905,
+        "y": 25.000000000000014,
+        "width": 83.93442622950819,
+        "height": 109.99999999999999,
+        "mountFront": 0.7436661698956781
+      }
+    ],
+    "seedlingHDReview": true,
+    "heroProportionsReview": true
+  }
+}

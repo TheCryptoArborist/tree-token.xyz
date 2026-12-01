@@ -13,12 +13,13 @@ Peter approved the rebalanced review layout. Mobile/browser verification remains
 part of U3. The recovered r25 baseline and shared rules module pass source-parity
 checks; clock, tween and physics references now have tested simulation boundaries.
 Integrated scene-phase checks now pass with the released update dispatcher and
-object queue. Complete scene/texture construction, device-input timing and full-run
+object queue. Source-backed texture metadata, hero layouts and player/group setup
+now run together. Wave/callback integration, device-input timing and full-run
 browser comparison remain unfinished.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-80 automated tests pass. Trusted score replay, real-wallet staging,
+86 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -56,6 +57,13 @@ Owner: Codex. Required before official scoring can open.
   Six integrated tests include the original update/fire methods for all weapons,
   deferred movement, timer-created collisions, removal and pause behavior. Device
   event timing is provisional; complete scene setup and full runs remain open.
+  Geometry bootstrap progress: observed released preload/art helpers to recover
+  99 texture definitions and all five hero layouts; real player and six group
+  initialization now use extracted source expressions/methods. Approved tournament
+  mounts match the recovered layouts and stay renderer-independent. Six tests
+  cover lineage, group capacity, all stage/weapon origins, all 60 wing variants,
+  every texture and growth body sizes. Wave/callback/HUD integration and full runs
+  remain unfinished; this is a partial bootstrap, not a complete game scene.
 - [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
   controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
   Extend/version the draft format; the diagnostic journal is not score proof.
