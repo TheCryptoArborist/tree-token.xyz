@@ -1,6 +1,6 @@
 # Canopy Crown ’89 — remaining task list
 
-Updated November 28, 2026 (Central Time). This is the working checklist; update
+Updated November 30, 2026 (Central Time). This is the working checklist; update
 statuses and attach verification evidence as tasks finish. An unchecked task is
 not complete even when supporting code or fixture tests exist.
 
@@ -11,12 +11,13 @@ Implementation notes and verification history: [README.md](README.md).
 **Current focus:** S1 — source consolidation and simulation separation.
 Peter approved the rebalanced review layout. Mobile/browser verification remains
 part of U3. The recovered r25 baseline and shared rules module pass source-parity
-checks; clock and tween references now have tested simulation boundaries; physics,
-collision ordering and full-run comparison are still unfinished.
+checks; clock, tween and physics references now have tested simulation boundaries.
+Isolated collision checks pass; real game-object setup, integrated lifecycle order
+and full-run comparison are still unfinished.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-60 automated tests pass. Trusted score replay, real-wallet staging,
+68 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -38,6 +39,10 @@ Owner: Codex. Required before official scoring can open.
   scene tween accesses. Entry/dive/return trajectories and key callbacks match
   the baseline in isolated tests. Full physics and integrated bonus/capture/boss
   behavior are not yet verified.
+  Physics progress: recovered 69 exact Arcade World/Body dependency modules and
+  redirected 20 scene physics accesses. Actual collision, hit and damage methods
+  pass isolated ordering/scoring tests. Game-object creation and the full scene
+  lifecycle must still be integrated; these tests use minimal transform objects.
 - [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
   controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
   Extend/version the draft format; the diagnostic journal is not score proof.

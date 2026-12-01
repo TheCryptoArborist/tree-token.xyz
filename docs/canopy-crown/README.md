@@ -288,3 +288,25 @@ Physics/collision ordering, integrated boss/capture/bonus behavior, input schedu
 and complete server replay remain unfinished. S1 stays open.
 
 Verification: all 60 Canopy Crown tests passed, zero failures.
+
+## S1 physics boundary — November 30, 2026
+
+Recovered the released Arcade World/Body dependency closure (69 verbatim modules)
+and redirected 20 scene physics accesses in an isolated generated candidate.
+Dependency discovery now resolves lexical scope so a nested function sharing the
+minified loader name is not mistaken for a module import. True dynamic loader
+calls fail extraction. No dependencies or live game configuration were upgraded.
+
+Eight new tests verify source hashes/edit scope, loader scoping, actual r25 hit
+and damage callbacks through real World overlaps, piercing repeat-hit prevention,
+bonus/pickup/hazard order, invulnerability across simultaneous hazards, branch
+bullet clearing, movement/pause/world bounds and explicit adapter lifecycle.
+Test objects have minimal transform metadata; presentation/drop functions are
+stubbed. No whole-game collision or geometry parity is claimed.
+
+The driver does not supply the real sprite/group factory. Such calls fail
+explicitly until an adapter is supplied. Timer/tween/physics/scene/input phase
+ordering, actual body geometry and full-run replay remain unfinished. S1 remains
+open. The approved private preview and production are unchanged.
+
+Verification: all 68 Canopy Crown tests passed, zero failures.

@@ -102,3 +102,38 @@ cover destroyed enemies and direct manager pause/lag behavior. Sprite objects ar
 minimal data objects in these tests: no complete collision or rendered gameplay
 parity is claimed. Remaining motion cases include boss/capture/bonus interactions
 in the integrated full-run harness, followed by physics phase ordering.
+
+## Experimental physics boundary
+
+After the three build commands above, run:
+
+```sh
+node scripts/canopy-crown/prepare-simulation-physics.mjs
+node --test tests/canopy-crown-physics.test.mjs
+```
+
+`phaser-physics.mjs` contains 69 verbatim released modules, including Arcade World
+and Body. The dependency extractor resolves the lexical module-loader symbol;
+this matters because the bundled spatial tree has nested functions using the
+same minified name. Real dynamic loader calls remain an error.
+
+`simulation-physics.mjs` exposes the real World and overlap registration, body
+attachment, and explicit update/postUpdate advancement. A generated candidate
+redirects 20 scene physics accesses after the time/motion boundaries, with every
+other expression preserved. A game-object factory must be supplied for sprite
+and group creation; those methods deliberately fail without it. Existing body
+attachment is tested on minimal transform objects, not a substitute renderer.
+
+The tests invoke the released bindCollisions, hitEnemy and damagePlayer methods
+against actual World overlaps. They cover ordinary/piercing scores, repeated
+contacts, bonus/pickup/hazard ordering, same-update invulnerability, branch bullet
+clearing, body movement, pausing and world-bound events. Presentation/drop helpers
+are stubbed, and test object dimensions are explicit. These tests do not validate
+actual texture-derived body geometry, complete pickup/drop behavior or entire runs.
+
+Next: supply the real game-object/group adapter, verify body geometry against the
+approved art/render paths, and assemble the actual scene lifecycle order with
+input, timer, tween, physics and scene updates. The current physics driver invokes
+World update/postUpdate as a standalone subsystem; its integration order has not
+yet been demonstrated equivalent to the running browser game. No preview or
+production factory uses these simulation bindings, and scoring stays closed.
