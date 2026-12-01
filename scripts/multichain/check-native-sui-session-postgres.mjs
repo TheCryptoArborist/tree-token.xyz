@@ -13,7 +13,7 @@ import {createCredentialRevoker} from '../../docs/multichain/generation-mileston
 const netlifyMode=process.env.NETLIFY_CONTINUE_SCHEMA==='1';
 const bin=process.env.BNB_PG_BIN;assert(bin,'Set BNB_PG_BIN');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mixed-continue-pg-')),data=path.join(dir,'data');
-const port=5432,exe=n=>path.join(bin,n),checks=[];let started=false,owner,pool;
+const port=5432,exe=n=>path.join(bin,n),checks=[];let started=false,owner,pool,preservedBnbBrowser;
 const hex=()=>randomBytes(32).toString('hex'),sha=s=>createHash('sha256').update(s).digest('hex');
 const env=Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('PG')));
 try{
@@ -278,6 +278,42 @@ try{
  assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[linked.id])).rows[0].continuation_number,0);
  checks.push('native v2 host/HTTP sessions and reviewed checkpoint support real wallet-link signatures, synthetic receipt verification and idempotent shared import without restoration');
  checks.push('native BNB quote/open reject missing checkpoint, lost entitlement and replay; paid receipt remains reconcilable after access loss');
+ if(process.env.PRESERVED_BNB_REVIEW_ROOT){
+ const {checkPreservedBnbDatabase}=await import('./check-preserved-bnb-database-browser.mjs');
+ const browserReport=await checkPreservedBnbDatabase({root:process.env.PRESERVED_BNB_REVIEW_ROOT,createCase:async()=>{
+  const suiKey=new Ed25519Keypair(),evmKey=privateKeyToAccount('0x'+hex());
+  const actor=await fixture(suiKey.toSuiAddress()),mapping=await tx(db=>adapter.bind(db,actor));
+  const expiresAt=new Date((await owner.query('select expires_at from public.tree_game_sessions where session_id=$1',[actor.id])).rows[0].expires_at).getTime();
+  const snapshotText=JSON.stringify({format:'treeforce89.checkpoint.v1',ruleset:'treeforce89.v1',runId:mapping.runId,lives:0,continuesUsed:0,nativeSnapshot:{runId:actor.nativeRunId,seed:1,score:0,wave:1,kills:0,perfect:0,maxStage:1,shotsFired:0,shotsHit:0,start:1,mode:'ARCADE'}});
+  let checkpoint=true;const responses=[];
+  const gateway=createNativeContinueHost({pool,legacyHandler:()=>assert.fail('no legacy fallback'),nativePaidService:{offer:()=>assert.fail('no native offer')},verifyRuntime:async()=>({...runtime,runtimeDigest:hostDigest}),checkOwnership:async()=>({owned:true,checkedAt:Date.now()}),readReviewedCheckpoint:async()=>checkpoint?{validated:true,snapshotText,hash:sha(snapshotText)}:null,readBnbPayment:()=>assert.fail('no chain reader'),readTransaction:()=>assert.fail('no Sui reader'),runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,readMode:async()=> 'shared',readCutover:async()=>({legacyWritersDrained:true,paymentsPaused:true,runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,checkedAt:Date.now(),expiresAt:Date.now()+30000})});
+  const request=(action,body,bearer=actor.token)=>gateway(new Request('https://tree-token.xyz/play/treeforce89/api/shared-continue-bnb-'+action,{method:'POST',headers:{origin:'https://tree-token.xyz',authorization:'Bearer '+bearer,'content-type':'application/json'},body:JSON.stringify(body)}));
+  checkpoint=false;assert.notEqual((await request('challenge',{payer:evmKey.address.toLowerCase()})).status,200);checkpoint=true;
+  return {wallet:actor.wallet,token:actor.token,nativeRunId:actor.nativeRunId,expiresAt,payer:evmKey.address.toLowerCase(),gateway,responses,
+   signSui:async bytes=>(await suiKey.signPersonalMessage(Uint8Array.from(bytes))).signature,
+   signEvm:async message=>evmKey.signMessage({message:{raw:message}}),
+   verify:async scenario=>{
+    const rows=(await owner.query('select id,status from private.arcade_bnb_continue_checkouts where session_hash=$1',[actor.sessionHash])).rows;
+    assert.equal(rows.length,1);assert.equal(rows[0].status,scenario==='complete'?'open':'challenge');
+    const challenge=responses.find(r=>r.action==='shared-continue-bnb-challenge').body;
+    const open=responses.find(r=>r.action==='shared-continue-bnb-open');
+    if(open){for(const key of ['paymentEnabled','restoreAuthorized','continueAuthorized','gameplayAuthorized'])assert.equal(open.body[key],false);assert.notEqual((await request('open',open.request)).status,200);}
+    else {
+     const body={id:challenge.id,suiSignature:await suiKey.signPersonalMessage(new TextEncoder().encode(challenge.message)).then(r=>r.signature),bnbSignature:await evmKey.signMessage({message:challenge.message})};
+     assert.notEqual((await request('open',{...body,bnbSignature:'0x'+'00'.repeat(65)})).status,200);
+     assert.notEqual((await request('open',body,hex())).status,200);
+     // Test-owner time shift: keep stored signed terms and SQL timestamps consistent.
+     await owner.query("update private.arcade_bnb_continue_checkouts set issued_at=issued_at-interval '6 minutes',expires_at=expires_at-interval '6 minutes',terms=jsonb_set(jsonb_set(terms,'{issuedAt}',to_jsonb((terms->>'issuedAt')::bigint-360000)),'{expiresAt}',to_jsonb((terms->>'expiresAt')::bigint-360000)) where id=$1",[challenge.id]);
+     assert.notEqual((await request('open',body)).status,200);
+    }
+    assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[actor.id])).rows[0].continuation_number,0);
+    assert.equal((await owner.query('select count(*)::int n from private.arcade_bnb_continue_receipts where checkout_id=$1',[rows[0].id])).rows[0].n,0);
+    assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_payments_v2 where run_id=$1',[mapping.runId])).rows[0].n,0);
+   }};
+ }});
+ preservedBnbBrowser=browserReport;
+ checks.push(...browserReport.checks.map(c=>'preserved browser/database: '+c));
+ }
  // Synthetic verified BNB ledger rows; real shared loader, settlement and completion.
  const bnbActor=await fixture(),bnbMap=await tx(db=>adapter.bind(db,bnbActor)),bnbId=hex(),payer='0x'+hex().slice(0,40),bnbHash='0x'+hex(),receiptId='56:'+bnbHash+':0';
  const bnbTerms={id:bnbId,sessionHash:bnbActor.sessionHash,accountId:bnbMap.accountId,runId:bnbMap.runId,payer,suiWallet:bnbActor.wallet,sequence:1,deliveryProtocol:'tree-paid-delivery.v2',issuedAt:Date.now(),expiresAt:Date.now()+60000,status:'paid-review'};
@@ -365,5 +401,5 @@ try{
   checks.push('Sui and BNB typed payments each traverse real shared PostgreSQL consumption and actual Phaser restore once');
   console.log(JSON.stringify({phaserResults:browserResults,localOnly:true,releasePolicy:'isolated fixture only'},null,2));
  }
- console.log(JSON.stringify({localOnly:true,netlifyMode,passed:checks.length,checks,nativeSourceCommit:provenance.commit,productionParityVerified:false,liveRestorationEnabled:false},null,2));
+ console.log(JSON.stringify({localOnly:true,netlifyMode,preservedBnbBrowser,passed:checks.length,checks,nativeSourceCommit:provenance.commit,productionParityVerified:false,liveRestorationEnabled:false},null,2));
 }catch(error){if(!started&&fs.existsSync(path.join(dir,'log')))process.stderr.write(fs.readFileSync(path.join(dir,'log'),'utf8'));throw error;}finally{await pool?.end();await owner?.end();if(started)execFileSync(exe('pg_ctl'),['-D',data,'-m','immediate','-w','stop'],{env,stdio:'pipe'});fs.rmSync(dir,{recursive:true,force:true});}

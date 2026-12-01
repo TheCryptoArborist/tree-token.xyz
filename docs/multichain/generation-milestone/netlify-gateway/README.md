@@ -1,5 +1,7 @@
 # Netlify schema and gateway boundary rehearsal
 
+Latest implementation: [assembled browser/database review](assembled-browser-database.md).
+
 Current roadmap: [integration milestones and launch gates](integration-milestones.md).
 This consolidates later evidence and supersedes historical next-step notes below.
 

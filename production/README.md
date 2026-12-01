@@ -1,3 +1,15 @@
+# BNB assembled browser/database review — November 30, 2026
+
+The pinned preserved browser now exercises the real host, HTTP boundary and
+PostgreSQL store using disposable-key wallet signatures. Passed 51 Netlify-role
+and 49 restricted-role checks (including browser review/interrupted signing),
+89 boundary tests and twelve preservation tests. Login, ownership, checkpoint
+and runtime/cutover proofs remain fixtures. No hosted database, RPC, publication
+or payment activation. Evidence/setup:
+`docs/multichain/generation-milestone/netlify-gateway/assembled-browser-database.md`.
+
+---
+
 # BNB integration milestone review — November 30, 2026
 
 Consolidated frontend/backend evidence and launch gates. Next: the preserved

@@ -35,7 +35,12 @@ at that time: the v2 native bridge and strict HTTP actions now exist. Their olde
 “implement bridge/HTTP” notes are superseded by the evidence above. Source code
 existence and local test passes are not proof of production integration.
 
-## Next implementation milestone: browser → host → disposable database review
+## Browser → host → disposable database review
+
+Implemented locally in [assembled browser/database review](assembled-browser-database.md).
+The acceptance scope below remains the specification; production trust providers
+and payment activation are still excluded. The next work is pending-payment
+coordination and missing-ID recovery, described in the subsequent gates.
 
 Build one local integration harness using the current preserved browser modules,
 `createNativeContinueHost`, its real composition/HTTP handlers and the disposable
