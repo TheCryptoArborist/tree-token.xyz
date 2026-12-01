@@ -60,6 +60,34 @@ try{
   await owner.query("insert into public.tree_game_sessions(session_id,wallet,session_token_hash,run_id,expires_at,game_over) values($1,$2,$3,$4,clock_timestamp()+interval '1 hour',true)",[id,wallet,sessionHash,nativeRunId]);
   return {token,sessionHash,nativeRunId,id,wallet};
  }
+ // Isolated reservation proposal; not installed by the shared schema generator.
+ await owner.query(fs.readFileSync('docs/multichain/generation-milestone/payment-reservations/schema.sql','utf8'));
+ if(!netlifyMode)await owner.query('grant select,insert on private.arcade_continue_reservations_v2 to service_role');
+ const {createContinuePaymentReservation}=await import('./continue-payment-reservation.mjs');
+ let reservationAllowed=true;
+ const reservationAdapter=createNativeSuiSessionAdapter({...options,readReviewedCheckpoint:async(db,{runId})=>{
+  const snapshotText=JSON.stringify({format:'treeforce89.checkpoint.v1',ruleset:'treeforce89.v1',runId,lives:0,continuesUsed:0});
+  return reservationAllowed?{validated:true,snapshotText,hash:sha(snapshotText)}:null;
+ }});
+ const reserve=createContinuePaymentReservation({pool,sessionAdapter:reservationAdapter});
+ for(const first of ['sui-native-tree','bnb-usdt']){
+  const actor=await fixture(),input={sessionHash:actor.sessionHash,nativeRunId:actor.nativeRunId,source:first,requestId:randomUUID()};
+  reservationAllowed=false;await assert.rejects(reserve(input),/checkpoint-required/);reservationAllowed=true;
+  const start=await reserve(input);assert.equal(start.status,'reserved');assert.equal(start.requiresPayment,false);
+  const repeats=await Promise.all(Array.from({length:8},()=>reserve(input)));assert(repeats.every(x=>x.status==='existing'));
+  await assert.rejects(reserve({...input,source:first==='bnb-usdt'?'sui-native-tree':'bnb-usdt',requestId:randomUUID()}),/pending-payment-review/);
+  await assert.rejects(reserve({...input,requestId:randomUUID()}),/pending-payment-review/);
+  // A new session/run cannot escape an unresolved wallet reservation.
+  const fresh=await fixture(actor.wallet);await assert.rejects(reserve({...input,sessionHash:fresh.sessionHash,nativeRunId:fresh.nativeRunId}),/pending-payment-review/);
+  assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[actor.id])).rows[0].continuation_number,0);
+ }
+ const raced=await fixture(),racedInput={sessionHash:raced.sessionHash,nativeRunId:raced.nativeRunId};
+ const results=await Promise.allSettled(Array.from({length:12},(_,i)=>reserve({...racedInput,source:i%2?'bnb-usdt':'sui-native-tree',requestId:randomUUID()})));
+ assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
+ assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_reservations_v2')).rows[0].n,3);
+ await assert.rejects(pool.query('delete from private.arcade_continue_reservations_v2'));
+ await assert.rejects(owner.query('truncate private.arcade_continue_reservations_v2'),/resolution_not_implemented/);
+ checks.push('durable reservations admit one of 12 competing chain requests; exact retries are existing, fresh runs and opposite-chain attempts remain blocked without counter changes');
  const f=await fixture(),bindings=await Promise.all(Array.from({length:12},()=>tx(db=>adapter.bind(db,f))));
  const mapped=bindings[0];assert(bindings.every(x=>x.runId===mapped.runId&&x.accountId===mapped.accountId));checks.push('12 native binding retries persist one account and one mapped run');
  const other=await fixture(f.wallet),om=await tx(db=>adapter.bind(db,other));assert.equal(om.accountId,mapped.accountId);assert.notEqual(om.runId,mapped.runId);checks.push('new native run retains wallet account but receives distinct run identity');

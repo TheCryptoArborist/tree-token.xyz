@@ -1,3 +1,14 @@
+# Durable continue reservation foundation — November 30, 2026
+
+Added a source-only account-scoped Sui/BNB reservation primitive and a wrapper
+that never repeats an offer callback after an uncertain result. Twelve racing
+requests yield one winner. 38 unit tests, 44 Netlify-role and 42 restricted-role
+checks passed. The proposal is disposable-test-only, with no expiry/release API;
+live host integration waits for evidence-bound resolution. No deployment or
+payment change. Details: `docs/multichain/generation-milestone/payment-reservations/README.md`.
+
+---
+
 # BNB lost-response payment lookup — November 30, 2026
 
 Added an undeployed authenticated lookup for an already imported BNB payment ID

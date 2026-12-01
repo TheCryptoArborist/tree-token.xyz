@@ -1,5 +1,7 @@
 # Netlify schema and gateway boundary rehearsal
 
+Latest server foundation: [durable reservations](../payment-reservations/README.md), not yet host-integrated.
+
 Latest recovery: [lost-response BNB lookup](bnb-payment-lookup.md).
 
 Latest browser safeguard: [pending-payment coordination](browser-payment-coordination.md).
