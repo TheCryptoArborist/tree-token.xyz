@@ -1,3 +1,14 @@
+# BNB/native browser pending-payment coordination — November 30, 2026
+
+The source-only native checkout and BNB journal now share a per-wallet Web Lock
+and reject new attempts when either chain or the local legacy journal is pending.
+31 unit tests and the disposable Netlify-role database regression passed. This
+protects cooperating same-origin adapters only; server reservations, old tabs and
+missing-ID recovery remain gates. No live change. Details and evidence:
+`docs/multichain/generation-milestone/netlify-gateway/browser-payment-coordination.md`.
+
+---
+
 # BNB assembled browser/database review — November 30, 2026
 
 The pinned preserved browser now exercises the real host, HTTP boundary and

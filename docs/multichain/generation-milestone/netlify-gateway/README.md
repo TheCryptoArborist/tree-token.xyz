@@ -1,5 +1,7 @@
 # Netlify schema and gateway boundary rehearsal
 
+Latest browser safeguard: [pending-payment coordination](browser-payment-coordination.md).
+
 Latest implementation: [assembled browser/database review](assembled-browser-database.md).
 
 Current roadmap: [integration milestones and launch gates](integration-milestones.md).
