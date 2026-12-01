@@ -1,0 +1,64 @@
+{
+  "gameSha256": "bc63ee83d3c33bb39fb369848799535c1cb9f42f93b16f93a534d5d647735b77",
+  "baseEngineSha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+  "outputSha256": "160cc0f246f6d4cae6611f0dc9c5ded344090ee35d1479817807e3a673f6c9df",
+  "methods": [
+    {
+      "name": "update",
+      "sha256": "b325aeb3a169ab924dfb1335ec45407e959923eb3af78ab52a1806d8162fa953"
+    },
+    {
+      "name": "updateEnemies",
+      "sha256": "53f57f5c41617e8d66353f7762953f6d135307e42cee2dfb20bfe5995f5f8406"
+    },
+    {
+      "name": "beginFormationDive",
+      "sha256": "298f6ecb4ef58916b604fecae8d5a7b3126b7a513976669336d677c99b1fe1fb"
+    },
+    {
+      "name": "primeDive",
+      "sha256": "f6a3bf9a7c1c83fa493ec5b97d2de12ad66a27f28760f6bda2b7b5f579653867"
+    },
+    {
+      "name": "executeDive",
+      "sha256": "b3ece82b40efb18bdcbb93b1eed55395d9ebc48543167c999331cc105d1a5815"
+    },
+    {
+      "name": "returnToFormation",
+      "sha256": "ae33768f444865931a2f7b0a5e42396e8245699ddedd018ce8a1b83f2eb56656"
+    },
+    {
+      "name": "formationFire",
+      "sha256": "098bc53b03854f7a5d427ef7386a0e204001479dda7f9c1326e08fddb806a9c6"
+    },
+    {
+      "name": "fire",
+      "sha256": "219ab160eeb57c733fbfe1b38dd6bae674a8f12b2412ba96d2223f57e290779c"
+    },
+    {
+      "name": "bindCollisions",
+      "sha256": "af0d763e4f6d0db2b71402eb19fffa489e060b0bfd526d285881aa56181c9368"
+    },
+    {
+      "name": "hitEnemy",
+      "sha256": "09338ffc7802c52a67e171aa99eaee692d8b91cd9d570ad1b3798fa09930feed"
+    },
+    {
+      "name": "damagePlayer",
+      "sha256": "22711605aa9d1f55a4b9161292d955a5486f4763825ee85837dbf5bb52382367"
+    },
+    {
+      "name": "addBossDamage",
+      "sha256": "e9b8ecf4a350d0956f76c2a701def720d4bdc261f3e5315b1b979ff6ab414f8f"
+    },
+    {
+      "name": "clearTouchState",
+      "sha256": "4aa32195c075d42a49d125af2e1b47dcda1cc1ab5a649111cd9fbeb37bef6afb"
+    },
+    {
+      "name": "updateFireHud",
+      "sha256": "2001f67439164dcc76a5e995b695e37d0306b2e9e6e86dc33d91741f922d381e"
+    }
+  ],
+  "published": false
+}

@@ -444,3 +444,37 @@ player collision/scoring, root capture, bonuses or terminal results. Next integr
 those gameplay updates and callbacks with this source-backed scene. S1 remains
 open; authoritative replay and device-input parity are still outstanding. No
 preview/production deployment occurred and paid scoring remains disabled.
+
+
+## S1 formation and combat integration — November 30, 2026
+
+`prepare-combat-runtime.mjs` extracts fourteen verbatim methods into
+`r25-combat-methods.mjs`: the original update, updateEnemies, formation dive
+selection/warning/execution/return, formationFire, fire, bindCollisions, hitEnemy,
+damagePlayer, addBossDamage, clearTouchState and updateFireHud. It preserves the
+controller helper, class field initializers and released Clamp function, and pins
+source/output/method hashes in `combat-runtime.json`.
+
+`attachR25Combat` attaches them to a fresh diagnostic wave probe, retaining its
+original wave state and approved tournament firing mounts. It requires explicit
+presentation/input services and effects. Gameplay callbacks for unintegrated
+systems throw by default; missing callbacks poison the driver rather than allow
+continuation after a partially executed tick. Duplicate or late attachment is
+rejected. This is an internal diagnostic adapter, not a public score verifier.
+
+Seven tests exercise exact source provenance, repeated 1,500-tick (25-second)
+wave-one traces with actual firing/physics hits/scoring, different seeds, formation
+dive shots and returns, mutation activation and animated textures, piercing-shot
+single-hit accounting plus row-clear bonuses, simultaneous hazards/invulnerability
+and three separated seedling-life losses, and missing-callback failure. The isolated
+return-path test disables the player's collision body so contact cannot destroy
+its tracked diver; the seeded combat trace retains real player collisions.
+
+Fixtures explicitly replace pickup/drop, rescue, shield-update and HUD services;
+particle/audio output is inert. Drop callbacks do not consume RNG in these tests,
+so repeatability here does not establish complete-game RNG or browser parity.
+The original input-recorder/device scheduling, pickups, shield, capture, bonuses,
+round transitions and final results remain unfinished. Next integrate those real
+callbacks before full-run comparisons. All 99 Canopy Crown tests passed, zero
+failures. S1 stays open; paid scoring remains disabled. No preview or production
+deployment changed.
