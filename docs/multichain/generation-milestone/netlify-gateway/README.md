@@ -1,5 +1,7 @@
 # Netlify schema and gateway boundary rehearsal
 
+Latest recovery: [lost-response BNB lookup](bnb-payment-lookup.md).
+
 Latest browser safeguard: [pending-payment coordination](browser-payment-coordination.md).
 
 Latest implementation: [assembled browser/database review](assembled-browser-database.md).

@@ -14,3 +14,16 @@ test('unconsumed or mismatched completion retains marker',async()=>{for(const ov
 test('archive write failure does not clear pending state',async()=>{const f=fixture();await f.journal.begin(f);await f.journal.record(f);f.storage.setItem=()=>{};await assert.rejects(f.journal.archive());assert.equal(f.journal.pending().canPay,false);});
 test('session change during verification retains pending marker',async()=>{const f=fixture();const j=createBnbPaymentJournal({...f.options,transport:{...f.options.transport,'bnb-record':async()=>{f.switch();return {};}}});await j.begin(f);await assert.rejects(j.record(f),/session-changed/);assert.equal(j.pending().canPay,false);});
 test('known hash cannot be replaced during recovery',async()=>{const f=fixture();await f.journal.begin(f);await f.journal.record(f);await assert.rejects(f.journal.record({txHash:'0x'+'1'.repeat(64)}));});
+test('lost import response can locate saved checkout without reimport or repayment',async()=>{
+ const f=fixture();let lookups=0;const j=createBnbPaymentJournal({...f.options,transport:{...f.options.transport,'bnb-lookup':async input=>{lookups++;assert.deepEqual(input,{checkoutId:f.checkoutId,txHash:f.txHash});return {...await f.options.transport['bnb-record'](),status:'located'};}}});
+ await j.begin(f);assert.equal(j.pending().canRecover,false);await j.locate(f);assert.equal(j.pending().canRecover,true);assert.equal(j.pending().canPay,false);assert.equal(lookups,1);
+});
+test('failed lookup or foreign result retains pending marker and allows correction',async()=>{
+ const f=fixture();const j=createBnbPaymentJournal({...f.options,transport:{'bnb-lookup':async()=>({status:'review-required',restoreAuthorized:false,requiresPayment:false})}});await j.begin(f);
+ const before=[...f.values];await assert.rejects(j.locate(f));assert.deepEqual([...f.values],before);assert.equal(j.pending().canPay,false);
+});
+test('fresh login locates the old run without overwriting its saved identity',async()=>{
+ const f=fixture();await f.journal.begin(f);const fresh={...f.options.getSession(),runId:'33333333-3333-4333-8333-333333333333',nativeRunId:'grove-'+'9'.repeat(32),sessionToken:'8'.repeat(64),epoch:'new-login'};
+ const j=createBnbPaymentJournal({...f.options,getSession:()=>fresh,transport:{'bnb-lookup':async()=>({...await f.options.transport['bnb-record'](),status:'located'})}});
+ const found=await j.locate(f);assert.notEqual(found.runId,fresh.runId);assert.equal(j.pending().canRecover,true);assert.equal(j.pending().canPay,false);
+});

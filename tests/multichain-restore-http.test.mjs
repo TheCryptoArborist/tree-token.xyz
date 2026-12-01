@@ -58,3 +58,11 @@ test('chunked body limit enforced and reader cancelled',async()=>{
  const response=await createRestoreHttpHandler({action:'prepare',authorization:{prepare:async()=>{calls++;}}})(r);
  assert.equal(response.status,400);assert.equal(cancelled,true);assert.equal(calls,0);
 });
+test('BNB lookup accepts only checkout/hash and hashes the current bearer',async()=>{
+ const input={checkoutId:'b'.repeat(64),txHash:'0x'+'c'.repeat(64)};let calls=0;
+ const handler=createRestoreHttpHandler({action:'bnb-lookup',authorization:{'bnb-lookup':async value=>{calls++;assert.deepEqual(value,{...input,sessionHash:createHash('sha256').update(token).digest('hex')});return {status:'review-required',restoreAuthorized:false};}}});
+ for(const body of [{...input,paymentId:randomUUID()},{...input,wallet:'0x'+'d'.repeat(64)},{checkoutId:input.checkoutId},{...input,txHash:'bad'}])assert.equal((await handler(request(body))).status,400);
+ assert.equal((await handler(request(input,{headers:{authorization:''}}))).status,401);
+ assert.equal((await handler(request(input,{headers:{origin:'https://evil.test'}}))).status,403);
+ assert.equal(calls,0);assert.equal((await handler(request(input))).status,200);assert.equal(calls,1);
+});

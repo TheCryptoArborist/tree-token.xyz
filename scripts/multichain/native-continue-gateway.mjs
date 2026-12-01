@@ -4,6 +4,7 @@ const prefix='/play/treeforce89/api/';
 const sharedPaths={
  'shared-continue-bnb-context':'bnb-context',
  'shared-continue-bnb-challenge':'bnb-challenge','shared-continue-bnb-open':'bnb-open','shared-continue-bnb-reconcile':'bnb-reconcile',
+ 'shared-continue-bnb-lookup':'bnb-lookup',
  'shared-continue-bnb-record':'bnb-record',
  'shared-continue-complete':'complete',
  'shared-continue-prepare':'prepare','shared-continue-activate':'activate',

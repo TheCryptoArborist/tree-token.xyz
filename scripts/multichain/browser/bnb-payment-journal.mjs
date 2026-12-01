@@ -19,6 +19,12 @@ export function createBnbPaymentJournal({getSession,transport,storage,legacyStor
    if(r?.source!=='bnb-usdt'||r.status!=='recorded'||r.restoreAuthorized!==false||r.requiresPayment!==false||r.checkoutId!==p.checkoutId||r.runId!==p.runId||r.nativeRunId!==p.nativeRunId||r.txHash!==hashValue||r.payer!==p.payer||!uuid(r.paymentId)||!new RegExp('^56:'+hashValue+':[0-9]+$').test(r.receiptId||''))throw Error('payment-review-required');
    save(key(s),{...p,txHash:hashValue,receiptId:r.receiptId,paymentId:r.paymentId,status:'recorded'});return r;
   });},
+  locate({txHash}={}){return locked(async s=>{const original=storage.getItem(key(s)),p=load(s),hashValue=p.txHash||txHash;
+   if(!tx(hashValue)||(p.txHash&&txHash&&p.txHash!==txHash))throw Error('receipt-review-required');
+   const r=await transport['bnb-lookup']({checkoutId:p.checkoutId,txHash:hashValue});same(s);
+   if(r?.source!=='bnb-usdt'||r.status!=='located'||r.restoreAuthorized!==false||r.requiresPayment!==false||r.checkoutId!==p.checkoutId||r.runId!==p.runId||r.nativeRunId!==p.nativeRunId||r.txHash!==hashValue||r.payer!==p.payer||!uuid(r.paymentId)||(p.paymentId&&p.paymentId!==r.paymentId)||!new RegExp('^56:'+hashValue+':[0-9]+$').test(r.receiptId||'')||storage.getItem(key(s))!==original)throw Error('payment-review-required');
+   save(key(s),{...p,txHash:hashValue,receiptId:r.receiptId,paymentId:r.paymentId,status:'recorded'});return r;
+  });},
   recover(){return locked(async s=>{const p=load(s);if(!uuid(p.paymentId))throw Error('receipt-review-required');const r=await transport.recover({paymentId:p.paymentId});same(s);if(r?.paymentId!==p.paymentId||r.runId!==p.runId||r.nativeRunId!==p.nativeRunId||r.restoreAuthorized!==false||r.requiresPayment!==false||!['recovered','review-required'].includes(r.status))throw Error('recovery-review-required');return r;});},
   archive(){return locked(async s=>{const original=storage.getItem(key(s)),p=load(s);if(!uuid(p.paymentId))throw Error('receipt-review-required');const r=await transport.complete({paymentId:p.paymentId});same(s);
    if(r?.source!=='bnb-usdt'||r.status!=='completed'||r.archiveAllowed!==true||r.restoreAuthorized!==false||r.requiresPayment!==false||['paymentId','checkoutId','runId','nativeRunId','payer','txHash','receiptId'].some(k=>r[k]!==p[k])||storage.getItem(key(s))!==original)throw Error('completion-review-required');

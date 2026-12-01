@@ -1,3 +1,14 @@
+# BNB lost-response payment lookup — November 30, 2026
+
+Added an undeployed authenticated lookup for an already imported BNB payment ID
+using checkout/hash, including fresh same-wallet login. Browser journal validates
+and retains the old run; lookup grants no payment or gameplay permission.
+107 unit tests, 43 Netlify-role and 41 restricted-role checks passed.
+Unimported payments and server reservation coordination remain open. No live
+change. Evidence: `docs/multichain/generation-milestone/netlify-gateway/bnb-payment-lookup.md`.
+
+---
+
 # BNB/native browser pending-payment coordination — November 30, 2026
 
 The source-only native checkout and BNB journal now share a per-wallet Web Lock
