@@ -1,3 +1,12 @@
+## Latest: consumed reservation resolution (November 30, 2026)
+
+The undeployed reservation proposal now supports append-only resolution from
+verified consumption on either chain, with exact claim/checkpoint binding and
+fresh same-wallet login recovery. Uncertain payments remain blocked. Next is
+joint integration of both offer paths and completion resolution into the host.
+See [reservation evidence and setup](payment-reservations/README.md).
+No publication, hosted migration, payment or game activation occurred.
+
 # Current status: generation 1 closed; negative wallet review accepted
 
 - [Individual inventory, source pools and unique artwork requirements](./individual-inventory-requirements.md)

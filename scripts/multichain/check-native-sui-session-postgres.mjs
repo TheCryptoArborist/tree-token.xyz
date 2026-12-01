@@ -62,13 +62,15 @@ try{
  }
  // Isolated reservation proposal; not installed by the shared schema generator.
  await owner.query(fs.readFileSync('docs/multichain/generation-milestone/payment-reservations/schema.sql','utf8'));
- if(!netlifyMode)await owner.query('grant select,insert on private.arcade_continue_reservations_v2 to service_role');
+ if(!netlifyMode)await owner.query('grant select,insert on private.arcade_continue_reservations_v2,private.arcade_continue_resolutions_v2 to service_role');
  const {createContinuePaymentReservation}=await import('./continue-payment-reservation.mjs');
  let reservationAllowed=true;
  const reservationAdapter=createNativeSuiSessionAdapter({...options,readReviewedCheckpoint:async(db,{runId})=>{
   const snapshotText=JSON.stringify({format:'treeforce89.checkpoint.v1',ruleset:'treeforce89.v1',runId,lives:0,continuesUsed:0});
   return reservationAllowed?{validated:true,snapshotText,hash:sha(snapshotText)}:null;
  }});
+ const {createContinueReservationResolver}=await import('./resolve-continue-reservation.mjs');
+ const resolveReservation=createContinueReservationResolver({pool,sessionAdapter:adapter,verifyRuntime:options.verifyRuntime});
  const reserve=createContinuePaymentReservation({pool,sessionAdapter:reservationAdapter});
  for(const first of ['sui-native-tree','bnb-usdt']){
   const actor=await fixture(),input={sessionHash:actor.sessionHash,nativeRunId:actor.nativeRunId,source:first,requestId:randomUUID()};
@@ -86,7 +88,7 @@ try{
  assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
  assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_reservations_v2')).rows[0].n,3);
  await assert.rejects(pool.query('delete from private.arcade_continue_reservations_v2'));
- await assert.rejects(owner.query('truncate private.arcade_continue_reservations_v2'),/resolution_not_implemented/);
+ await assert.rejects(owner.query('truncate private.arcade_continue_reservations_v2 cascade'),/history_immutable/);
  checks.push('durable reservations admit one of 12 competing chain requests; exact retries are existing, fresh runs and opposite-chain attempts remain blocked without counter changes');
  const f=await fixture(),bindings=await Promise.all(Array.from({length:12},()=>tx(db=>adapter.bind(db,f))));
  const mapped=bindings[0];assert(bindings.every(x=>x.runId===mapped.runId&&x.accountId===mapped.accountId));checks.push('12 native binding retries persist one account and one mapped run');
@@ -220,6 +222,8 @@ try{
  const duplicate=await paymentFixture(payCase.native.wallet);evidence={...payCase.body,Transaction:{...payCase.body.Transaction,timestampMs:Date.now()-1000}};
  await assert.rejects(recorder({sessionHash:duplicate.native.sessionHash,offerId:duplicate.offerId,digest:payCase.digest}));checks.push('same Sui digest cannot fund another native offer or run');
  evidence=payCase.body;
+ const nativeReservationId=randomUUID();
+ await createContinuePaymentReservation({pool,sessionAdapter:seqAdapter})({...payCase.native,source:'sui-native-tree',requestId:nativeReservationId});
  const nativeShared=createSharedContinueDelivery({pool,lockSessionAndFlight:seqAdapter.lockSessionAndFlight,consumeRun:seqAdapter.consumeRun});
  const sharedInput={sessionHash:payCase.native.sessionHash,runId:payCase.mapping.runId,source:'sui-native-tree',sourceId:payCase.offerId};
  const paidNative=await nativeShared.importPayment(sharedInput),page=hex(),nativeLease=await nativeShared.prepare({...sharedInput,paymentId:paidNative.paymentId,clientKey:page});
@@ -229,10 +233,13 @@ try{
  assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[payCase.native.id])).rows[0].continuation_number,0);
  await owner.query('drop trigger fail_redemption on public.tree_continue_redemptions;drop function private.fail_native_redemption()');
  assert.equal((await throughGateway('complete',payCase.native.token,{paymentId:paidNative.paymentId})).archiveAllowed,false);
+ await assert.rejects(resolveReservation({sessionHash:payCase.native.sessionHash,requestId:nativeReservationId,paymentId:paidNative.paymentId}),/evidence-required/);
  const consumed=await nativeShared.activate(nativeActivation);assert.equal(consumed.consumed,true);assert.equal(consumed.restoreAuthorized,false);
  assert.equal((await owner.query('select digest from public.tree_continue_redemptions where offer_id=$1',[payCase.offerId])).rows[0].digest,payCase.digest);
  assert.equal((await nativeShared.importPayment(sharedInput)).paymentId,paidNative.paymentId);
  const completed=await throughGateway('complete',payCase.native.token,{paymentId:paidNative.paymentId});assert.equal(completed.archiveAllowed,true);assert.equal(completed.digest,payCase.digest);
+ assert.equal((await resolveReservation({sessionHash:payCase.native.sessionHash,requestId:nativeReservationId,paymentId:paidNative.paymentId})).status,'resolved');
+ checks.push('Sui reservation cannot resolve before native redemption and resolves after verified consumption');
  const outsider=await fixture();assert.equal((await throughGateway('complete',outsider.token,{paymentId:paidNative.paymentId})).archiveAllowed,false);
  const newLogin=await fixture(payCase.native.wallet);assert.equal((await throughGateway('complete',newLogin.token,{paymentId:paidNative.paymentId})).archiveAllowed,true);
  await owner.query('update public.tree_game_sessions set continuation_number=0 where session_id=$1',[payCase.native.id]);
@@ -370,6 +377,10 @@ try{
  assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[bnbActor.id])).rows[0].continuation_number,0);
  checks.push('read-only BNB lookup finds imported payment after fresh same-wallet login; foreign/expired credentials and wrong hash reveal no payment ID or restoration');
  const bnbPayment=await bnbJournal.locate({txHash:bnbHash});assert.equal((await bnbJournal.record()).paymentId,bnbPayment.paymentId);assert.equal((await bnbJournal.recover()).status,'recovered');await assert.rejects(bnbJournal.archive());
+ const bnbReservationId=randomUUID();
+ await createContinuePaymentReservation({pool,sessionAdapter:bnbAdapter})({...bnbActor,source:'bnb-usdt',requestId:bnbReservationId});
+ const resolutionInput={sessionHash:bnbActor.sessionHash,requestId:bnbReservationId,paymentId:bnbPayment.paymentId};
+ await assert.rejects(resolveReservation(resolutionInput),/evidence-required/);
  const bnbClient=hex(),bnbLease=await bnbDelivery.prepare({...bnbInput,paymentId:bnbPayment.paymentId,clientKey:bnbClient});
  assert.equal((await throughGateway('complete',bnbActor.token,{paymentId:bnbPayment.paymentId})).archiveAllowed,false);
  await bnbDelivery.activate({...bnbInput,paymentId:bnbPayment.paymentId,clientKey:bnbClient,leaseId:bnbLease.leaseId,checkpointHash:bnbLease.checkpointHash,requestId:randomUUID()});
@@ -394,6 +405,20 @@ try{
  assert.equal((await throughGateway('complete',bnbActor.token,{paymentId:bnbPayment.paymentId})).archiveAllowed,false);
  await owner.query('update private.arcade_bnb_continue_receipts set paid_at=$2 where checkout_id=$1',[bnbId,originalReceipt.paid_text]);
  assert.equal((await throughGateway('complete',bnbActor.token,{paymentId:bnbPayment.paymentId})).archiveAllowed,true);
+ await assert.rejects(resolveReservation({...resolutionInput,sessionHash:bnbStranger.sessionHash}),/evidence-required/);
+ await assert.rejects(resolveReservation({...resolutionInput,requestId:randomUUID()}),/reservation-mismatch/);
+ await assert.rejects(resolveReservation({...resolutionInput,paymentId:paidNative.paymentId}),/evidence-required/);
+ const freshReservation={...bnbFresh,source:'sui-native-tree',requestId:randomUUID()};
+ await assert.rejects(reserve(freshReservation),/pending-payment/);
+ const resolved=await Promise.all(Array.from({length:8},()=>resolveReservation({...resolutionInput,sessionHash:bnbFresh.sessionHash})));
+ assert(resolved.every(x=>x.status==='resolved'&&x.requiresPayment===false&&x.restoreAuthorized===false));
+ assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_resolutions_v2 where payment_id=$1',[bnbPayment.paymentId])).rows[0].n,1);
+ assert.equal((await reserve(freshReservation)).status,'reserved');
+ await resolveReservation(resolutionInput); // old resolution cannot release the new reservation
+ await assert.rejects(reserve({...freshReservation,requestId:randomUUID()}),/pending-payment/);
+ await assert.rejects(owner.query('delete from private.arcade_continue_resolutions_v2'),/history_immutable/);
+ assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[bnbActor.id])).rows[0].continuation_number,1);
+ checks.push('consumed BNB evidence resolves exact reservation once across eight retries; foreign/mismatched evidence and pending payments denied; fresh run allowed only after resolution; old replay retains new block and counters');
  assert.equal((await bnbJournal.archive()).status,'archived');assert.equal(bnbJournal.pending().canPay,true);assert.equal(bnbJournalValues.size,1);
  checks.push('real BNB loader/settlement consumes ledger once; completion rejects unconsumed, foreign-wallet, mismatched terms and counter evidence');
  checks.push('BNB journal imports verified receipt through authenticated host, recovers without payment, and archives only after consumption');

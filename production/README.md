@@ -1,3 +1,14 @@
+# Continue reservation completion resolution — November 30, 2026
+
+Source-only completion resolution now appends immutable evidence for the exact
+consumed Sui or BNB reservation. Pending payments remain blocked; old completion
+replays cannot release a newer reservation. Both role models and 38 unit tests
+passed. No hosted schema, live deployment, payment or gameplay change.
+Next: integrate both offer paths and authenticated resolution together.
+Details: `docs/multichain/generation-milestone/payment-reservations/README.md`.
+
+---
+
 # Durable continue reservation foundation — November 30, 2026
 
 Added a source-only account-scoped Sui/BNB reservation primitive and a wrapper

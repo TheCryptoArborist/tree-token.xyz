@@ -7,6 +7,14 @@ export function createNativePaymentCompletion({pool,verifyRuntime}){
   const db=await pool.connect();
   try{
    await db.query('begin read only');await db.query("set local statement_timeout='5s'");
+   const result=await readNativePaymentCompletion(db,{sessionHash,paymentId},verifyRuntime);
+   await db.query('commit');return result;
+  }catch(error){await db.query('rollback').catch(()=>{});throw error;}finally{db.release();}
+ };
+}
+
+// Caller owns transaction; used to resolve reservations against the same evidence snapshot.
+export async function readNativePaymentCompletion(db,{sessionHash,paymentId},verifyRuntime){
    const runtime=await verifyRuntime(db);
    if(runtime?.verified!==true||runtime.origin!=='https://tree-token.xyz'||runtime.network!=='sui:mainnet'||!/^[a-f0-9]{64}$/.test(runtime.databaseIdentity||''))throw Error('completion-runtime-required');
    let {rows}=await db.query(`select 'sui-native-tree' as source,p.id as "paymentId",p.run_id as "runId",p.sequence,n.offer_id as "offerId",n.digest,n.native_run_id as "nativeRunId"
@@ -36,8 +44,5 @@ export function createNativePaymentCompletion({pool,verifyRuntime}){
      and b.payment_terms->>'token'=$4 and b.payment_terms->>'amount'=$5 and b.payment_terms->>'treasury'=$6
      and p.payment->>'network'='eip155:56' and p.payment->>'token'=$4 and p.payment->>'amount'=$5 and p.payment->>'recipient'=$6 and p.payment->>'payer'=b.payer`,[sessionHash,paymentId,runtime.databaseIdentity,terms.token,terms.amount,terms.recipient]));
    }
-   await db.query('commit');
    return rows.length===1?{...rows[0],status:'completed',archiveAllowed:true,restoreAuthorized:false,requiresPayment:false}:{paymentId,status:'review-required',archiveAllowed:false,restoreAuthorized:false,requiresPayment:false};
-  }catch(error){await db.query('rollback').catch(()=>{});throw error;}finally{db.release();}
- };
 }

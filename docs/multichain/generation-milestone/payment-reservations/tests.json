@@ -7,7 +7,7 @@
   "netlify": {
     "localOnly": true,
     "netlifyMode": true,
-    "passed": 44,
+    "passed": 46,
     "checks": [
       "all recovered native source hashes match pinned provenance",
       "proposal preserves native columns and relation grants; reapplication fails and rolls back",
@@ -38,6 +38,7 @@
       "native reader and recorder reject failed, mismatched, stale and underpaid Sui evidence",
       "12 authenticated gateway verification retries record one receipt without consuming or restoring",
       "same Sui digest cannot fund another native offer or run",
+      "Sui reservation cannot resolve before native redemption and resolves after verified consumption",
       "completion requires consumed claim plus native redemption/counter; denies foreign wallet and supports fresh same-wallet login",
       "native evidence settles once with shared claim and counter; redemption failure rolls all back",
       "legacy native redemption cannot be imported as unused payment",
@@ -51,6 +52,7 @@
       "native v2 host/HTTP sessions and reviewed checkpoint support real wallet-link signatures, synthetic receipt verification and idempotent shared import without restoration",
       "native BNB quote/open reject missing checkpoint, lost entitlement and replay; paid receipt remains reconcilable after access loss",
       "read-only BNB lookup finds imported payment after fresh same-wallet login; foreign/expired credentials and wrong hash reveal no payment ID or restoration",
+      "consumed BNB evidence resolves exact reservation once across eight retries; foreign/mismatched evidence and pending payments denied; fresh run allowed only after resolution; old replay retains new block and counters",
       "real BNB loader/settlement consumes ledger once; completion rejects unconsumed, foreign-wallet, mismatched terms and counter evidence",
       "BNB journal imports verified receipt through authenticated host, recovers without payment, and archives only after consumption"
     ],
@@ -61,7 +63,7 @@
   "restricted": {
     "localOnly": true,
     "netlifyMode": false,
-    "passed": 42,
+    "passed": 44,
     "checks": [
       "all recovered native source hashes match pinned provenance",
       "durable reservations admit one of 12 competing chain requests; exact retries are existing, fresh runs and opposite-chain attempts remain blocked without counter changes",
@@ -90,6 +92,7 @@
       "native reader and recorder reject failed, mismatched, stale and underpaid Sui evidence",
       "12 authenticated gateway verification retries record one receipt without consuming or restoring",
       "same Sui digest cannot fund another native offer or run",
+      "Sui reservation cannot resolve before native redemption and resolves after verified consumption",
       "completion requires consumed claim plus native redemption/counter; denies foreign wallet and supports fresh same-wallet login",
       "native evidence settles once with shared claim and counter; redemption failure rolls all back",
       "legacy native redemption cannot be imported as unused payment",
@@ -103,11 +106,13 @@
       "native v2 host/HTTP sessions and reviewed checkpoint support real wallet-link signatures, synthetic receipt verification and idempotent shared import without restoration",
       "native BNB quote/open reject missing checkpoint, lost entitlement and replay; paid receipt remains reconcilable after access loss",
       "read-only BNB lookup finds imported payment after fresh same-wallet login; foreign/expired credentials and wrong hash reveal no payment ID or restoration",
+      "consumed BNB evidence resolves exact reservation once across eight retries; foreign/mismatched evidence and pending payments denied; fresh run allowed only after resolution; old replay retains new block and counters",
       "real BNB loader/settlement consumes ledger once; completion rejects unconsumed, foreign-wallet, mismatched terms and counter evidence",
       "BNB journal imports verified receipt through authenticated host, recovers without payment, and archives only after consumption"
     ],
     "nativeSourceCommit": "9974d7f0b5c03b9621561d15a8040e8bf558e1db",
     "productionParityVerified": false,
     "liveRestorationEnabled": false
-  }
+  },
+  "completionResolutionImplemented": true
 }
