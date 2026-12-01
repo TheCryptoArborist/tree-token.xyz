@@ -12,12 +12,12 @@ Implementation notes and verification history: [README.md](README.md).
 Peter approved the rebalanced review layout. Mobile/browser verification remains
 part of U3. The recovered r25 baseline and shared rules module pass source-parity
 checks; clock, tween and physics references now have tested simulation boundaries.
-Isolated collision checks pass; real game-object setup, integrated lifecycle order
-and full-run comparison are still unfinished.
+Isolated collision and real sprite/group geometry checks pass; complete texture
+catalog integration, lifecycle order and full-run comparison remain unfinished.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-68 automated tests pass. Trusted score replay, real-wallet staging,
+74 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -43,6 +43,12 @@ Owner: Codex. Required before official scoring can open.
   redirected 20 scene physics accesses. Actual collision, hit and damage methods
   pass isolated ordering/scoring tests. Game-object creation and the full scene
   lifecycle must still be integrated; these tests use minimal transform objects.
+  Object progress: recovered 397 exact Sprite/Group/Frame dependency modules.
+  An explicit headless object factory now plugs into the physics driver. Six tests
+  cover provenance, body geometry, group capacity/reuse/destruction, scaled-edge
+  overlaps, missing-texture rejection and the original growth method at all five
+  stages. The texture registry is metadata-only; presentation helpers, complete
+  scene creation and integrated update ordering remain unfinished.
 - [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
   controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
   Extend/version the draft format; the diagnostic journal is not score proof.

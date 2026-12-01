@@ -310,3 +310,33 @@ ordering, actual body geometry and full-run replay remain unfinished. S1 remains
 open. The approved private preview and production are unchanged.
 
 Verification: all 68 Canopy Crown tests passed, zero failures.
+
+
+## S1 real sprite/group geometry — November 30, 2026
+
+Recovered 397 verbatim modules for the released Arcade Sprite, Physics Group,
+Frame and their dependencies. `prepare-simulation-objects.mjs` records pinned
+source/module/output hashes in `simulation-objects.json`. A private lexical
+`importScripts` binding selects Phaser's existing worker capability-detection
+path; it throws if invoked and does not change process globals. This is a
+headless environment, not a claim of browser rendering parity.
+
+`simulation-objects.mjs` supplies explicit scene lists and a metadata-only texture
+registry around those real classes, and plugs directly into the existing physics
+factory boundary. Unknown textures/frames fail closed. The registry currently
+supports untrimmed, equal-sized horizontal frames; it is not a general texture
+loader or a completed catalog of the game's presentation-helper assets. Scene
+lists do not yet drive the integrated update lifecycle.
+
+Six tests verify byte provenance, default origins/scaled body sizes and offsets,
+real group capacity/reuse/destruction, overlap at scaled edges, unknown textures,
+and the actual r25 growth method at all five stages. Fixture dimensions are read
+from the released texture painter and pinned player preload metadata. Tests
+preserve the released velocity reset when a body is re-enabled and the flooring
+of fractional body-center half-extents. They use real Sprite/Group/Frame/World/Body
+objects; text output and rendering remain inert.
+
+Verification: all 74 Canopy Crown tests passed, zero failures. S1 stays open:
+complete asset metadata and scene construction, input/timer/tween/physics update
+order, and full-run browser/replay comparison still remain. No hosted factory is
+bound, scoring remains disabled, and no preview or production deployment changed.
