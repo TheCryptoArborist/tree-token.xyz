@@ -1,3 +1,14 @@
+# Independent candidate recovery entry — December 1, 2026
+
+Added a separately disabled Recover BNB payment entry on the signed-in candidate
+surface. It opens without checkout, closes on account/session changes and is
+disabled during checkout. Original bundle bytes remain recoverable exactly.
+Passed 30 unit/preservation tests and 64/62 database/browser checks. No live change.
+Next: consolidated recovery/launch-gate review before current-baseline preparation.
+Details: docs/multichain/generation-milestone/netlify-gateway/independent-recovery-entry.md.
+
+---
+
 # Separate authenticated recovery context — December 1, 2026
 
 Recovery now obtains session identity without ownership/game-over/checkpoint

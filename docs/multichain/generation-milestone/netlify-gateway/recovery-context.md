@@ -1,3 +1,5 @@
+Follow-up: [independent candidate recovery entry](independent-recovery-entry.md) now opens these controls outside checkout, behind a separate disabled flag. It still requires an existing valid native session.
+
 # Authenticated recovery context
 
 December 1, 2026. Source-only host and candidate integration. No live deployment,

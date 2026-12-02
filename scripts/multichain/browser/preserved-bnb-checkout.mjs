@@ -1,3 +1,4 @@
+export {PreservedBnbRecoveryEntry} from './preserved-bnb-recovery-entry.mjs';
 import {mountConnectedBnbRecovery} from './connected-bnb-recovery-mount.mjs';
 import {createNativeBnbReviewOptions} from './bnb-native-host-options.mjs';
 import {mountNativeBnbReview} from './native-bnb-review-mount.mjs';

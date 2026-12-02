@@ -39,10 +39,11 @@ function testEntry(bytes){
  const flag='pending:()=>Mh(p.session.wallet),enabled:false';
  const hook='};return r&&r.wallet===';
  assert.equal(text.split(flag).length,2);assert.equal(text.split(hook).length,2);
+ if(process.env.RECOVERY_ENTRY_CHECK==='1'){const entry='session:r,kit:t,blocked:!!_,enabled:false';assert.equal(text.split(entry).length,2);text=text.replace(entry,'session:r,kit:t,blocked:!!_,enabled:true');}
  return text.replace(flag,flag.replace('false',process.env.RECOVERY_CONTROLS_CHECK==='1'?'true,recoveryEnabled:true':'true')).replace(hook,'};window.__openReview=()=>{b(undefined);v(true)};return r&&r.wallet===');
 }
 try {
- for(const width of [390,1000]) for(const scenario of ['complete','close-sui','switch-sui','switch-bnb','lost-open','lost-open-fresh']) {
+ for(const width of [390,1000]) for(const scenario of ['complete','close-sui','switch-sui','switch-bnb','lost-open','lost-open-fresh',...(process.env.RECOVERY_ENTRY_CHECK==='1'?['entry-switch']:[])]) {
  const page=await browser.newPage({viewport:{width,height:850}}),errors=[],unexpected=[],calls=[];
  const testCase=await createCase(),{wallet,payer}=testCase;
  let {token,nativeRunId,expiresAt}=testCase;const lost=scenario.startsWith('lost-open');let dropped=false;
@@ -80,8 +81,25 @@ try {
  const click=name=>page.getByRole('button',{name,exact:true}).click();
  await click('Connect Sui wallet');await page.getByRole('button',{name:/Local Test Wallet/}).click();await click('Verify NFTree & Play');
  await page.locator('.nftree-wallet-bar').waitFor();await page.locator('.nftree-game-shell canvas').first().waitFor({state:'attached'});
+ if(process.env.RECOVERY_ENTRY_CHECK==='1'){
+  assert.equal(calls.filter(x=>x.startsWith('shared-continue-')).length,0);
+  await click('Recover BNB payment');await page.getByRole('button',{name:'Find existing BNB receipt',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Verify link and review terms',exact:true}).count(),0);
+  assert.deepEqual(calls.filter(x=>x.startsWith('shared-continue-')),['shared-continue-bnb-recovery-context']);
+  if(scenario==='entry-switch'){
+   await page.evaluate(()=>window.fixtureSwitch());
+   await page.getByRole('button',{name:'Find existing BNB receipt',exact:true}).waitFor({state:'detached'});
+   assert.equal(await page.getByRole('button',{name:'Recover BNB payment',exact:true}).count(),0);
+   assert.equal(await page.evaluate(()=>window.fixtureAudit.transactions),0);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
+   await testCase.verify(scenario);checks.push(`independent recovery entry at ${width}px closes on Sui account change without checkout or transaction`);await page.close();continue;
+  }
+  await click('Close receipt recovery');assert.equal(await page.getByRole('button',{name:'Find existing BNB receipt',exact:true}).count(),0);
+  calls.length=0;
+ }
+
  await page.evaluate(()=>window.__openReview());
  if(process.env.RECOVERY_CONTROLS_CHECK==='1')await page.getByRole('button',{name:'Find existing BNB receipt',exact:true}).waitFor();
+ if(process.env.RECOVERY_ENTRY_CHECK==='1')assert(await page.getByRole('button',{name:'Recover BNB payment',exact:true}).isDisabled());
  await click('Connect Local BNB Wallet');
  await click('Review wallet-link message');
  await page.getByRole('button',{name:'Sign link in Sui wallet',exact:true}).waitFor();
@@ -129,6 +147,7 @@ try {
  assert.equal(calls.filter(x=>x==='shared-continue-bnb-open').length,0);
  assert.equal(await page.getByRole('button',{name:'Verify link and review terms',exact:true}).count(),0);
  }
+ if(process.env.RECOVERY_ENTRY_CHECK==='1'&&scenario==='switch-sui')assert.equal(await page.getByRole('button',{name:'Recover BNB payment',exact:true}).count(),0);
  assert.equal(await page.evaluate(()=>window.evmListenerCount()),0);
  assert.equal(await page.evaluate(()=>window.fixtureAudit.transactions),0);
  assert((await page.evaluate(()=>window.evmCalls)).every(m=>['eth_accounts','eth_chainId','eth_requestAccounts','personal_sign'].includes(m)));

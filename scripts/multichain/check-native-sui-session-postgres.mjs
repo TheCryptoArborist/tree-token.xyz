@@ -401,6 +401,11 @@ try{
    signSui:async bytes=>(await suiKey.signPersonalMessage(Uint8Array.from(bytes))).signature,
    signEvm:async message=>evmKey.signMessage({message:{raw:message}}),
    verify:async scenario=>{
+    if(scenario==='entry-switch'){
+     assert.equal((await owner.query('select count(*)::int n from private.arcade_bnb_continue_checkouts where account_id=$1',[mapping.accountId])).rows[0].n,0);
+     assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_reservations_v2 where account_id=$1',[mapping.accountId])).rows[0].n,0);
+     assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[actor.id])).rows[0].continuation_number,0);return;
+    }
     const lost=scenario.startsWith('lost-open');
     const rows=(await owner.query('select id,status from private.arcade_bnb_continue_checkouts where account_id=$1 order by issued_at',[mapping.accountId])).rows;
     const reservations=(await owner.query('select request_id from private.arcade_continue_reservations_v2 where account_id=$1',[mapping.accountId])).rows;
