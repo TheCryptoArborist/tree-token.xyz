@@ -1,3 +1,15 @@
+# Preserved candidate recovery mount — December 1, 2026
+
+Mounted receipt recovery behind a separate disabled flag in the preserved r19
+candidate. Server context supplies the account/run mapping; close and Sui-session
+changes tear down controls. Passed 28 unit tests, 14 UI checks and 61/59
+database/browser checks. Candidate only; no live change. Current context still
+requires a zero-life checkpoint. Next: a separate authenticated recovery context
+without relaxing offer or gameplay gates.
+Details: docs/multichain/generation-milestone/netlify-gateway/preserved-recovery-mount.md.
+
+---
+
 # Candidate BNB recovery controls — December 1, 2026
 
 Added explicit receipt search/retry, saved-receipt lookup, paid-run recovery and

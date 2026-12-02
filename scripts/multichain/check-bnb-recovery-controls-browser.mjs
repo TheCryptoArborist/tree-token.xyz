@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert/strict';
 import {chromium} from '../../vendor/continue-browser-test/node_modules/playwright/index.mjs';
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const base='https://tree-token.xyz/play/__bnb-recovery-test__/',checks=[];
-const modules=['native-bnb-recovery-mount.mjs','bnb-recovery-controls.mjs','native-continue-transport.mjs','bnb-payment-journal.mjs','continue-payment-coordination.mjs'];
+const modules=['connected-bnb-recovery-mount.mjs','native-bnb-recovery-mount.mjs','bnb-recovery-controls.mjs','native-continue-transport.mjs','bnb-payment-journal.mjs','continue-payment-coordination.mjs'];
 try{for(const width of [390,1000]){
  const page=await browser.newPage({viewport:{width,height:850}}),unexpected=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',route=>{
@@ -41,7 +41,15 @@ try{for(const width of [390,1000]){
  await click('Check completion');await page.getByText(/Completed receipt archived/).waitFor();assert.equal(await page.evaluate(()=>localStorage.getItem(key)),null);assert.equal(await page.evaluate(()=>localStorage.length),1);checks.push(`unconsumed response at ${width}px retains receipt; verified completion archives only`);
  await page.evaluate(()=>{release=null;});await click('Find existing BNB receipt');await page.waitForFunction(()=>typeof window.release==='function');await page.evaluate(()=>{controls.destroy();release();});await page.evaluate(()=>new Promise(r=>setTimeout(r,50)));
  assert.equal(await page.locator('section').count(),0);assert.equal(await page.evaluate(()=>recovered),0);assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert((await page.evaluate(()=>calls)).every(c=>['bnb-discover','recover','complete'].some(a=>c.url.endsWith('shared-continue-'+a))));
- checks.push(`teardown at ${width}px ignores late UI results with no transaction or live requests`);await page.close();
+ checks.push(`teardown at ${width}px ignores late UI results with no transaction or live requests`);
+ await page.evaluate(async()=>{
+  const {mountConnectedBnbRecovery}=await import('./connected-bnb-recovery-mount.mjs');
+  const wallet={},account={address:session.wallet};window.offCount=0;
+  window.bridge=mountConnectedBnbRecovery({root:document.querySelector('main'),getSession:()=>session,getSui:()=>({wallet,account,network:'sui:mainnet'}),subscribeSui:()=>()=>offCount++,origin:location.origin,fetch:async()=>{await new Promise(r=>window.contextRelease=r);return Response.json({suiWallet:session.wallet,nativeRunId:session.nativeRunId,runId:session.runId,accountId:session.runId,expiresAt:session.expiresAt,network:'sui:mainnet',restoreAuthorized:false,paymentEnabled:false});}});
+ });
+ await page.waitForFunction(()=>typeof window.contextRelease==='function');await page.evaluate(()=>{bridge.destroy();contextRelease();});
+ assert.equal(await page.evaluate(()=>bridge.ready),false);assert.equal(await page.evaluate(()=>offCount),1);assert.equal(await page.locator('section').count(),0);
+ checks.push(`late authenticated context at ${width}px cannot remount recovery after close`);await page.close();
  }
  console.log(JSON.stringify({localOnly:true,passed:checks.length,checks,browser:browser.version(),limitations:'Real controls, journal, transport, storage and Web Locks; injected service evidence. No real wallet, payment, game UI mount or publication.'},null,2));
 }finally{await browser.close();}

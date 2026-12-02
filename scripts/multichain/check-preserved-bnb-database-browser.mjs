@@ -39,7 +39,7 @@ function testEntry(bytes){
  const flag='pending:()=>Mh(p.session.wallet),enabled:false';
  const hook='};return r&&r.wallet===';
  assert.equal(text.split(flag).length,2);assert.equal(text.split(hook).length,2);
- return text.replace(flag,flag.replace('false','true')).replace(hook,'};window.__openReview=()=>{b(undefined);v(true)};return r&&r.wallet===');
+ return text.replace(flag,flag.replace('false',process.env.RECOVERY_CONTROLS_CHECK==='1'?'true,recoveryEnabled:true':'true')).replace(hook,'};window.__openReview=()=>{b(undefined);v(true)};return r&&r.wallet===');
 }
 try {
  for(const width of [390,1000]) for(const scenario of ['complete','close-sui','switch-sui','switch-bnb','lost-open','lost-open-fresh']) {
@@ -81,6 +81,7 @@ try {
  await click('Connect Sui wallet');await page.getByRole('button',{name:/Local Test Wallet/}).click();await click('Verify NFTree & Play');
  await page.locator('.nftree-wallet-bar').waitFor();await page.locator('.nftree-game-shell canvas').first().waitFor({state:'attached'});
  await page.evaluate(()=>window.__openReview());
+ if(process.env.RECOVERY_CONTROLS_CHECK==='1')await page.getByRole('button',{name:'Find existing BNB receipt',exact:true}).waitFor();
  await click('Connect Local BNB Wallet');
  await click('Review wallet-link message');
  await page.getByRole('button',{name:'Sign link in Sui wallet',exact:true}).waitFor();
@@ -101,6 +102,7 @@ try {
  await page.reload();
  await click('Connect Sui wallet');await page.getByRole('button',{name:/Local Test Wallet/}).click();await click('Verify NFTree & Play');
  await page.locator('.nftree-wallet-bar').waitFor();await page.evaluate(()=>window.__openReview());
+ if(process.env.RECOVERY_CONTROLS_CHECK==='1')await page.getByRole('button',{name:'Find existing BNB receipt',exact:true}).waitFor();
  await click('Connect Local BNB Wallet');await click('Review wallet-link message');
  await click('Sign link in Sui wallet');await click('Sign link in BNB wallet');await click('Verify link and review terms');
  await page.getByText(/Review could not finish/).waitFor();
@@ -110,6 +112,10 @@ try {
  }else if(scenario==='complete'){
  await click('Verify link and review terms');await page.getByText(/Review verified: 1 USDT/).waitFor();
  assert.equal(calls.filter(x=>x==='shared-continue-bnb-open').length,1);
+ if(process.env.RECOVERY_CONTROLS_CHECK==='1'){
+  await click('Find existing BNB receipt');await page.getByText(/The check could not finish/).waitFor();
+  assert(!(await page.getByRole('button',{name:'Retry receipt search',exact:true}).isDisabled()));
+ }
  await click('Close review');
  }else{
  await page.waitForFunction(()=>!!window.releaseSignature);
@@ -128,7 +134,14 @@ try {
  assert((await page.evaluate(()=>window.evmCalls)).every(m=>['eth_accounts','eth_chainId','eth_requestAccounts','personal_sign'].includes(m)));
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
  const cycle=['shared-continue-bnb-context','shared-continue-bnb-challenge',...((lost||scenario==='complete')?['shared-continue-bnb-open']:[])];
- assert.deepEqual(calls.filter(x=>x.startsWith('shared-continue-')),lost?[...cycle,...cycle]:cycle);
+ const actual=calls.filter(x=>x.startsWith('shared-continue-'));
+ if(process.env.RECOVERY_CONTROLS_CHECK==='1'){
+  assert.equal(actual.filter(x=>x==='shared-continue-bnb-context').length,lost?4:2);
+  assert.equal(actual.filter(x=>x==='shared-continue-bnb-discover').length,scenario==='complete'?1:0);
+  assert.deepEqual(actual.filter(x=>!['shared-continue-bnb-context','shared-continue-bnb-discover'].includes(x)),(lost?[...cycle,...cycle]:cycle).filter(x=>x!=='shared-continue-bnb-context'));
+  if(scenario==='switch-bnb'){assert.equal(await page.getByRole('button',{name:'Find existing BNB receipt',exact:true}).count(),1);await click('Close review');}
+  assert.equal(await page.getByRole('button',{name:/existing BNB receipt|Retry receipt search/}).count(),0);
+ }else assert.deepEqual(actual,lost?[...cycle,...cycle]:cycle);
  await testCase.verify(scenario);
  checks.push(`${scenario} at ${width}px: review lifecycle in preserved runtime, no transaction or unexpected request`);
  await page.close();

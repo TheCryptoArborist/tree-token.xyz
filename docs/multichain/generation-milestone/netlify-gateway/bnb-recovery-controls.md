@@ -1,3 +1,5 @@
+Follow-up: [preserved candidate mount](preserved-recovery-mount.md) is now implemented behind a separate disabled flag and tested for session changes and teardown. General recovery context remains a gate.
+
 # Candidate BNB recovery controls
 
 December 1, 2026. Source-only component and explicit mount adapter. No live
