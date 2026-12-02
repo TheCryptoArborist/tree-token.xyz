@@ -86,6 +86,9 @@ on:
       - 'scripts/multichain/native-paid-run-recovery.mjs'
       - 'scripts/multichain/check-native-sui-session-postgres.mjs'
       - 'scripts/multichain/check-bnb-journal-database-browser.mjs'
+      - 'scripts/multichain/check-bnb-recovery-controls-browser.mjs'
+      - 'scripts/multichain/browser/bnb-recovery-controls.mjs'
+      - 'scripts/multichain/browser/native-bnb-recovery-mount.mjs'
       - 'scripts/multichain/shared-continue-delivery.mjs'
       - 'scripts/multichain/check-shared-delivery-postgres.mjs'
       - 'vendor/bnb-continue-store/**'
@@ -196,6 +199,9 @@ on:
       - 'scripts/multichain/native-paid-run-recovery.mjs'
       - 'scripts/multichain/check-native-sui-session-postgres.mjs'
       - 'scripts/multichain/check-bnb-journal-database-browser.mjs'
+      - 'scripts/multichain/check-bnb-recovery-controls-browser.mjs'
+      - 'scripts/multichain/browser/bnb-recovery-controls.mjs'
+      - 'scripts/multichain/browser/native-bnb-recovery-mount.mjs'
       - 'scripts/multichain/shared-continue-delivery.mjs'
       - 'scripts/multichain/check-shared-delivery-postgres.mjs'
       - 'vendor/bnb-continue-store/**'
@@ -329,6 +335,7 @@ jobs:
           node --test tests/multichain-native-bnb-entry.test.mjs tests/multichain-bnb-native-host-options.test.mjs
           node scripts/multichain/check-native-bnb-mount-browser.mjs
           node scripts/multichain/check-bnb-provider-picker-browser.mjs
+          node scripts/multichain/check-bnb-recovery-controls-browser.mjs
           node scripts/multichain/check-checkout-recovery-browser.mjs
           node scripts/multichain/check-continue-browser.mjs
           BNB_JOURNAL_BROWSER=1 CONTINUE_PHASER_CHECK=1 BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-native-sui-session-postgres.mjs

@@ -5,7 +5,7 @@ import {chromium} from '../../vendor/continue-browser-test/node_modules/playwrig
 export async function checkBnbJournalDatabaseBrowser({gateway,session,checkoutId,payer,txHash,consume,freshSession,verify}){
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  const origin='https://tree-token.xyz',prefix='/play/journal-local-test/',checks=[];
- const modules=['bnb-payment-journal.mjs','continue-payment-coordination.mjs','native-continue-transport.mjs'];
+ const modules=['bnb-payment-journal.mjs','continue-payment-coordination.mjs','native-continue-transport.mjs','bnb-recovery-controls.mjs'];
  let consumed=false;
  try{
   for(const width of [390,1000])for(const login of ['same','fresh']){
@@ -35,12 +35,16 @@ export async function checkBnbJournalDatabaseBrowser({gateway,session,checkoutId
      const {createBnbPaymentJournal}=await import('/play/journal-local-test/bnb-payment-journal.mjs');
      const {createNativeContinueTransport}=await import('/play/journal-local-test/native-continue-transport.mjs');
      const getSession=()=>s;
+     const {mountBnbRecoveryControls}=await import('/play/journal-local-test/bnb-recovery-controls.mjs');
      window.journal=createBnbPaymentJournal({getSession,transport:createNativeContinueTransport({getSession}),storage:localStorage,legacyStorage:sessionStorage,locks:navigator.locks});
+     window.controls=mountBnbRecoveryControls({root:document.body,journal:window.journal});
     },current);
    };
    await page.goto(origin+prefix);await mount();
    if(!consumed){
-    const found=await page.evaluate(()=>journal.discover());
+    await page.getByRole('button',{name:'Find existing BNB receipt',exact:true}).click();
+    await page.getByText(/Existing receipt found and saved/).waitFor();
+    const found=await page.evaluate(wallet=>JSON.parse(localStorage.getItem('tree-bnb-continue.v2:'+wallet)),session.wallet);
     assert.equal(found.checkoutId,checkoutId);assert.equal(found.txHash,txHash);assert.equal(found.runId,session.runId);
    }else await page.evaluate(async input=>{await journal.begin(input);await journal.locate({txHash:input.txHash});},{checkoutId,payer,txHash});
    const stored=await page.evaluate(()=>JSON.stringify({...localStorage}));

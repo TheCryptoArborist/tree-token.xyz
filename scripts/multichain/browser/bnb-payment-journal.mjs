@@ -6,6 +6,7 @@ export function createBnbPaymentJournal({getSession,transport,storage,legacyStor
  const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(v);
  const actor=()=>{const s=getSession();if(!s||!/^0x[a-f0-9]{64}$/.test(s.wallet||'')||!uuid(s.runId)||!/^grove-[a-f0-9]{32}$/.test(s.nativeRunId||'')||!hash(s.sessionToken)||typeof s.epoch!=='string')throw Error('native-session-required');return {...s};};
  const other=s=>hasOtherPendingPayment({wallet:s.wallet,source:'bnb-usdt',storage,legacyStorage});
+ const discoveryMarker=JSON.stringify({source:'bnb-usdt',status:'discovery-pending'});
  const key=s=>'tree-bnb-continue.v2:'+s.wallet;
  const same=s=>{const n=actor();if(['wallet','runId','nativeRunId','sessionToken','epoch'].some(k=>n[k]!==s[k]))throw Error('session-changed-review-required');};
  const save=(k,p)=>{const text=JSON.stringify(p);storage.setItem(k,text);if(storage.getItem(k)!==text)throw Error('durable-bnb-journal-required');};
@@ -14,7 +15,7 @@ export function createBnbPaymentJournal({getSession,transport,storage,legacyStor
  return Object.freeze({
   discover(){return locked(async s=>{
    if(other(s))throw Error('recover-existing-payment');
-   const marker=JSON.stringify({source:'bnb-usdt',status:'discovery-pending'}),original=storage.getItem(key(s));
+   const marker=discoveryMarker,original=storage.getItem(key(s));
    if(original!==null&&original!==marker)throw Error('recover-existing-payment');
    // Persist uncertainty before the request, including on missing or invalid evidence.
    save(key(s),JSON.parse(marker));
@@ -23,7 +24,7 @@ export function createBnbPaymentJournal({getSession,transport,storage,legacyStor
    save(key(s),{source:'bnb-usdt',checkoutId:r.checkoutId,payer:r.payer,runId:r.runId,nativeRunId:r.nativeRunId,txHash:r.txHash,receiptId:r.receiptId,paymentId:r.paymentId,status:'recorded'});
    return r;
   });},
-  pending(){try{const s=actor();if(other(s))return {kind:'other',canPay:false};if(storage.getItem(key(s))===null)return {kind:'none',canPay:true};const p=load(s);return {kind:'bnb',canPay:false,hasHash:!!p.txHash,canRecover:!!p.paymentId};}catch{return {kind:'review',canPay:false};}},
+  pending(){try{const s=actor();if(other(s))return {kind:'other',canPay:false};if(storage.getItem(key(s))===null)return {kind:'none',canPay:true};if(storage.getItem(key(s))===discoveryMarker)return {kind:'discovery',canPay:false};const p=load(s);return {kind:'bnb',canPay:false,hasHash:!!p.txHash,canRecover:!!p.paymentId};}catch{return {kind:'review',canPay:false};}},
   begin({checkoutId,payer}){return locked(async s=>{if(storage.getItem(key(s))!==null||other(s))throw Error('recover-existing-payment');if(!hash(checkoutId)||!/^0x[a-f0-9]{40}$/.test(payer||''))throw Error('invalid-checkout');save(key(s),{source:'bnb-usdt',checkoutId,payer,runId:s.runId,nativeRunId:s.nativeRunId,status:'pending'});});},
   record({txHash}={}){return locked(async s=>{const p=load(s),hashValue=p.txHash||txHash;if(!tx(hashValue)||(p.txHash&&txHash&&p.txHash!==txHash))throw Error('receipt-review-required');
    const r=await transport['bnb-record']({runId:p.runId,checkoutId:p.checkoutId,txHash:hashValue});same(s);

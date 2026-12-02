@@ -1,3 +1,15 @@
+# Candidate BNB recovery controls — December 1, 2026
+
+Added explicit receipt search/retry, saved-receipt lookup, paid-run recovery and
+completion controls. Conflicting records stay intact; pending requests disable
+actions and teardown ignores late UI results. Passed 114 unit tests, 12 Chromium
+control checks and 52/50 database/browser checks. Source-only mount adapter; not
+installed on the live game. No payment or activation. Next: preserved candidate
+authenticated-surface integration and session/navigation checks.
+Details: docs/multichain/generation-milestone/netlify-gateway/bnb-recovery-controls.md.
+
+---
+
 # Authenticated browser receipt discovery — December 1, 2026
 
 Connected pending BNB discovery to the strict authenticated host and browser

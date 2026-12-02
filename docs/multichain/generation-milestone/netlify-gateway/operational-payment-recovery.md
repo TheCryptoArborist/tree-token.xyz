@@ -1,3 +1,5 @@
+Current follow-up: [candidate recovery controls](bnb-recovery-controls.md) now provide an explicit source mount with tested search, retry, conflict and teardown states. Integration into the preserved game surface remains next.
+
 # Operational continue-payment recovery
 
 December 1, 2026. Source-only recovery policy and read-only BNB discovery.
