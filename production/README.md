@@ -1,3 +1,14 @@
+# Recovery launch-gate review — December 1, 2026
+
+Consolidated completed local recovery milestones and the remaining production
+gates. Fixed a reproduced synchronous wallet-subscription cleanup race; failure
+paths now detach once and keep status visible. Passed 105 unit/preservation tests
+and 18 browser UI checks. No live or database change. Next: source-backed trust
+adapter and native-session issuance assessment before current-baseline preparation.
+Review: docs/multichain/generation-milestone/netlify-gateway/integration-milestones.md.
+
+---
+
 # Independent candidate recovery entry — December 1, 2026
 
 Added a separately disabled Recover BNB payment entry on the signed-in candidate

@@ -1,121 +1,95 @@
-# BNB continues: integration milestones and launch gates
+# BNB continues: integration status and launch gates
 
-Reviewed November 30, 2026 (America/Chicago), from feature commit c4247e5.
-Remote main remained cf50c6a56d9b1616bb0d0771d5ccfca70f850feb after fetch.
-Working tree was clean. Concurrent game branches were fetched, not modified.
-This document authorizes no deployment, migration, wallet transaction or activation.
+Reviewed December 1, 2026 (America/Chicago), from feature commit ca60670 and the
+cleanup correction recorded in recovery-launch-review-tests.json. Remote main
+was cf50c6a56d9b1616bb0d0771d5ccfca70f850feb after fetch. Existing local work was
+clean at review start. No deployment, migration, wallet transaction or activation
+is authorized by this review. Earlier milestone notes are historical evidence.
 
 ## Product boundary
 
-Existing Sui NFTree holders should be able to pay **1 USDT on BNB per continue**
-without depositing their NFT or purchasing another pass. BNB network fees are
-separate. Native 20,000 TREE continues, Sui sign-in, games, scoring and tournaments
-must remain intact. New NFT-backed passes are a separate inventory/contract track:
-see [individual inventory requirements](../individual-inventory-requirements.md).
-Each original and its unique artwork must be accounted for individually; 250
-simultaneous backed passes require 250 distinct admitted originals. No batch is
-approved, no Tradeport listing is automatically claimed, and the old trial stays
-retired. This plan does not enable BNB gameplay or alter existing Sui gameplay.
+Existing Sui NFTree holders should pay 1 USDT on BNB per continue without depositing
+their NFT or buying another pass. BNB network fees are separate. Existing live
+Sui authentication, 20,000 TREE continues, games, scoring and tournaments remain
+unchanged. Disabled BNB candidates do not mean existing Sui games are disabled.
 
-## Evidence map
+NFT-backed passes are a separate contract/inventory track. Every original and its
+unique artwork must remain individually accounted for; 250 simultaneously backed
+passes require 250 distinct admitted originals. No automatic Tradeport mint/claim
+or batch custody is approved. The old trial remains retired. See
+[individual inventory requirements](../individual-inventory-requirements.md).
 
-| Boundary | Implementation / evidence | What remains unproven |
+## Evidence now complete locally
+
+| Boundary | Current evidence | Limit |
 | --- | --- | --- |
-| Preserved r19 native behavior | `check-preserved-bnb-session-browser.mjs`, `check-preserved-native-restoration-browser.mjs`; [restoration evidence](preserved-native-restoration-tests.json) | Real extensions, new purchase signing, complete media/game regression, current full release inventory |
-| BNB provider choice and interrupted signing | `browser/preserved-bnb-checkout.mjs`, `check-preserved-bnb-review-browser.mjs`; [lifecycle evidence](preserved-review-lifecycle-tests.json) | Browser responses are fixtures, not the host/database |
-| Native identity to BNB v2 checkout | `native-bnb-checkout.mjs`, `native-sui-session.mjs`; [bridge](native-bnb-checkout.md) | Production checkpoint and runtime proof providers |
-| HTTP and host assembly | `native-continue-host.mjs`, `native-continue-composition.mjs`, `continue-restore-http.mjs`; [HTTP boundary](bnb-http.md) | Current preserved browser exercised against this actual composition |
-| Receipt verification/import and completion | `sui-bnb-continue.mjs`, `native-payment-completion.mjs`, `check-native-sui-session-postgres.mjs`; [completion](bnb-completion.md) | Real wallet/RPC flow and production finality operations |
-| Durable recovery | `browser/bnb-payment-journal.mjs`; [journal](bnb-journal.md) | Mounted UI coordination across native/BNB payments and missing-payment-ID recovery after session expiry |
-| Database and cutover | `schema.sql`, `native-continue-host.mjs`; [host gates](host.md) | Hosted migration rehearsal, backup/rollback and operational proof old writers have stopped |
+| Native/BNB offer exclusion | [Reservations](../payment-reservations/README.md): both host paths, both race orders, lost responses | Proposed schema and trusted server adapters; not hosted |
+| Consumption and reservation resolution | [Completion recovery](browser-journal-completion.md): exactly one consume/resolve/archive, reload and fresh same-wallet login | Synthetic verified ledger; not mainnet payment |
+| Missing imported BNB identifiers | [Operational recovery](operational-payment-recovery.md): authenticated discovery and durable uncertainty | No automatic recovery for unimported, ambiguous or historical unreserved payments |
+| Recovery identity | [Separate context](recovery-context.md): no ownership/checkpoint requirement for identity, offer gates unchanged | Requires an already valid native session; no new login method |
+| Browser controls | [Controls](bnb-recovery-controls.md): request locks, retries, conflicting journal preservation, teardown | No send/reset action; source-only UI |
+| Independent signed-in entry | [Preserved entry](independent-recovery-entry.md): outside checkout, session/account change, original bytes recoverable | Historical r19 candidate; every enable flag remains false on disk |
+| Preservation | Captured hashes, reversible patch, exact copied modules and native fallback tests | Not a full current production inventory or current game rebase |
 
-Script paths in this table are relative to `scripts/multichain/` except `schema.sql`
-which is beside this document. Earlier milestone documents describe their state
-at that time: the v2 native bridge and strict HTTP actions now exist. Their older
-“implement bridge/HTTP” notes are superseded by the evidence above. Source code
-existence and local test passes are not proof of production integration.
+The earlier requests to build host/database review, add reservations, recover
+missing imported IDs, mount controls and add an independent recovery entry are
+complete at the local source/test level. They are not remaining implementation
+milestones. Do not restart those tasks or treat them as proof of live readiness.
 
-## Browser → host → disposable database review
+## Defect corrected during this review
 
-Implemented locally in [assembled browser/database review](assembled-browser-database.md).
-The acceptance scope below remains the specification; production trust providers
-and payment activation are still excluded. The next work is pending-payment
-coordination and missing-ID recovery, described in the subsequent gates.
+A synchronous wallet subscription could notify an account change before returning
+its unsubscribe callback. The recovery mount closed immediately, but never called
+that callback. A regression run against the previous source reproduced zero
+unsubscriptions where one was required. The corrected mount detaches once even
+when disposal occurs during subscription setup. Context failure also detaches,
+and failure status stays attached until successful controls mount.
 
-Build one local integration harness using the current preserved browser modules,
-`createNativeContinueHost`, its real composition/HTTP handlers and the disposable
-PostgreSQL setup in `check-native-sui-session-postgres.mjs`. Reuse the existing
-native-session/database fixtures and disposable signing keys. Do not add a second
-simplified coordinator or return canned success responses for context/challenge/open.
+Passed 105 focused unit/preservation tests and 18 Chromium UI checks after the fix.
+These are this review's new runs; earlier database/preserved-browser results remain
+in their dated evidence files and were not relabeled as new runs. The prior feature
+head's GitHub contracts check was successful (run 46922319573); this does not certify
+the next commit or confer deployment approval.
 
-The only simulated trust inputs are native login/ownership, runtime provenance,
-reviewed checkpoint evidence, release/cutover policy and wallets. Label these
-explicitly. Do not connect a hosted database or chain RPC. Route every browser
-request locally or reject it. Bind all fixture identities to the same native
-session/run; allow no browser-selected account ID, price or delivery protocol.
+## Remaining gates, in dependency order
 
-Acceptance checks:
+1. **Production trust adapters and recovery login.** Identify the authoritative
+   checkpoint writer, fresh ownership reader and independently verified runtime/
+   database provenance. Demonstrate their binding to the exact native run and
+   continuation number. Browser snapshots and fixture attestations are not proof.
+   Audit native session issuance for expired sessions and access loss; recovery
+   context removes eligibility checks only after authentication. Do not loosen
+   existing Sui login merely to make recovery appear available.
+2. **Financial and operational recovery.** Assemble the exact BNB token/treasury/
+   amount/payer/finality verifier with a separately reviewed wallet-send milestone.
+   Account for unimported receipts, lost all identifiers and historical payments
+   without reservations. Retain uncertainty; define operator evidence and audit
+   records before any release/reset/compensation path. No timeout or wallet error
+   proves non-submission. Consumption evidence does not authorize scene replay.
+3. **Hosted schema and old writers.** Rehearse schema version/roles, migration,
+   backup/rollback and reconciliation of existing pending payments. The reservation
+   schema remains an explicit undeployed proposal. Prove old writers and in-flight
+   work are drained across instances; a mode flag or self-issued attestation is
+   insufficient. Preserve native authentication/game routes.
+4. **Current production preservation.** Capture full live assets, function package
+   bytes, runtime/provider configuration, schedules and deployment lock. Rebase
+   the candidate onto current game code, preserving concurrent TREE FORCE work.
+   Never publish the historical root build or r19 candidate as-is. Recheck the
+   active deployment/queued builds immediately before any authorized publication.
+5. **Controlled real review and activation.** Use only a reviewed canonical
+   tree-token.xyz/play route for real wallet review. Record extension behavior,
+   real verifier/finality results, media/artwork, gameplay/scoring/tournament
+   regression evidence, rollout limits, monitoring and rollback criteria. Enabling
+   sends, gameplay or a public sale requires its own concrete reviewed milestone.
 
-1. Authenticate the native fixture session; choose an EIP-6963 BNB fixture wallet;
-   derive context through the actual host and database.
-2. Issue a real stored v2 challenge, sign its exact message with disposable Sui/EVM
-   keys through wallet fixtures, and open review through the actual HTTP boundary.
-   The browser shows 1 USDT terms with every payment/restoration permission false.
-3. Inspect database state: the expected checkout/link exists once, but no payment
-   receipt/import, delivery activation or native continuation increment occurred.
-4. Replay open/challenge and attempt foreign bearer, changed account, expired
-   challenge and invalid signature. Each must fail without creating a second
-   checkout or advancing gameplay/payment state.
-5. Withhold a signing response, close or switch wallets, then release it. No late
-   open request is sent. A challenge already issued remains unconsumed; closing
-   the UI does not pretend to roll back a server record.
-6. Missing/mismatched checkpoint or runtime proof must deny admission. The test
-   must not silently fabricate that evidence inside the production adapter.
-7. Confirm no wallet send/approval method, public API call or game restoration
-   occurs. Run phone/desktop viewports and the native preservation regressions.
-8. Commit exact setup, test output, fixture limitations and hashes. Keep the
-   saved candidate disabled and update PR #280; publish nothing.
+## Immediate next work
 
-Stop this milestone when these checks pass. It proves the assembled review path,
-not real payment readiness. If current canonical bytes have changed, refresh the
-preservation assessment before using a new candidate; historical r19 fixtures
-may still be tested but must be labeled historical, not a current release candidate.
+Perform a source-backed production-adapter and session-issuance assessment for
+Gate 1: inventory the exact providers/writers available, identify missing trust
+inputs, and specify acceptance checks. Keep recovery and payment flags disabled.
+Do not prepare a publishable candidate from a stale capture while these runtime
+and authentication questions remain unresolved.
 
-## Subsequent gates, in dependency order
-
-1. **Trusted admission evidence:** identify and review the production checkpoint
-   writer, runtime/database identity proof and fresh entitlement reader. Verify
-   zero-life/not-cleared state and continuation number against trusted evidence.
-   Browser score, wave or localStorage is not authoritative evidence.
-2. **Payment and recovery coordination:** one native/BNB pending reservation per
-   intended continue, cross-tab exclusion, no repayment after uncertain outcomes,
-   and fresh-login lookup/rebind when a BNB hash exists but payment ID is missing.
-   Verify both race orders and lost-response recovery with real database transactions.
-3. **Both-chain financial assembly:** mount the journal and real verifier/settler
-   with exact token, chain, treasury, amount, payer and finality checks. Prove one
-   consumed payment yields at most one restoration. Keep sends disabled until a
-   separately reviewed wallet/payment milestone is concrete.
-4. **Migration and old-writer drain:** rehearse against the actual hosted schema
-   version and roles, record backups/rollback, block all old payment writers and
-   drain in-flight work across deployments. A mode flag or self-issued attestation
-   alone is insufficient. Do not disturb ordinary native auth/game routes.
-5. **Preservation and canonical review:** capture full current assets, backend
-   packages, runtime/provider configuration and schedules; check queued builds
-   and deployment lock immediately before any authorized publication. Use only
-   a reviewed `tree-token.xyz/play/...` route for real wallet review. No preview
-   URL is currently being offered. Never deploy the historical root build.
-6. **Controlled activation:** real extension, media/artwork, gameplay, scoring and
-   tournament evidence; explicit rollout/rollback criteria and observability.
-   Broader NFT inventory and pass metadata remain separately reviewed contract work.
-
-## Validation during this review
-
-Re-ran 89 tests successfully with:
-
-```sh
-node --test tests/multichain-native-gateway.test.mjs tests/multichain-native-composition.test.mjs tests/multichain-native-host.test.mjs tests/multichain-restore-http.test.mjs tests/multichain-shared-checkout.test.mjs
-```
-
-These are unit/boundary tests, not a new database or browser integration run.
-Historical evidence counts remain dated in their own JSON files. No new live
-inventory, ownership, wallet, RPC or hosted-database verification is claimed.
+This review provides no public preview, hosted-database result, fresh NFT ownership
+observation, wallet signature or live release. Github remains the durable source;
+setup and test commands are linked from the evidence documents above.

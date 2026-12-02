@@ -1,0 +1,50 @@
+{
+  "checkedDate": "2026-12-01",
+  "localOnly": true,
+  "published": false,
+  "reviewedHead": "ca60670",
+  "remoteMain": "cf50c6a56d9b1616bb0d0771d5ccfca70f850feb",
+  "unitTestsPassed": 105,
+  "ui": {
+    "localOnly": true,
+    "passed": 18,
+    "checks": [
+      "corrupt journal at 390px stays intact; all actions disabled",
+      "other-chain pending at 390px blocks discovery",
+      "lost search at 390px retains uncertainty and enables only safe retry",
+      "successful discovery at 390px enables receipt recovery without payment controls",
+      "unconsumed response at 390px retains receipt; verified completion archives only",
+      "teardown at 390px ignores late UI results with no transaction or live requests",
+      "late authenticated context at 390px cannot remount recovery after close",
+      "immediate subscription change at 390px detaches once without a request",
+      "invalid context at 390px detaches and preserves visible failure status",
+      "corrupt journal at 1000px stays intact; all actions disabled",
+      "other-chain pending at 1000px blocks discovery",
+      "lost search at 1000px retains uncertainty and enables only safe retry",
+      "successful discovery at 1000px enables receipt recovery without payment controls",
+      "unconsumed response at 1000px retains receipt; verified completion archives only",
+      "teardown at 1000px ignores late UI results with no transaction or live requests",
+      "late authenticated context at 1000px cannot remount recovery after close",
+      "immediate subscription change at 1000px detaches once without a request",
+      "invalid context at 1000px detaches and preserves visible failure status"
+    ],
+    "browser": "156.0.8078.79",
+    "limitations": "Real controls, journal, transport, storage and Web Locks; injected service evidence. No real wallet, payment, game UI mount or publication."
+  },
+  "regressionBefore": {
+    "source": "ca60670:scripts/multichain/browser/connected-bnb-recovery-mount.mjs",
+    "expected": {
+      "ready": false,
+      "off": 1,
+      "requests": 0
+    },
+    "actual": {
+      "ready": false,
+      "off": 0,
+      "requests": 0
+    }
+  },
+  "priorHeadContractsCheck": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/46922319573",
+  "newDatabaseRun": false,
+  "currentProductionCaptured": false
+}

@@ -49,7 +49,19 @@ try{for(const width of [390,1000]){
  });
  await page.waitForFunction(()=>typeof window.contextRelease==='function');await page.evaluate(()=>{bridge.destroy();contextRelease();});
  assert.equal(await page.evaluate(()=>bridge.ready),false);assert.equal(await page.evaluate(()=>offCount),1);assert.equal(await page.locator('section').count(),0);
- checks.push(`late authenticated context at ${width}px cannot remount recovery after close`);await page.close();
+ checks.push(`late authenticated context at ${width}px cannot remount recovery after close`);
+ const immediate=await page.evaluate(async()=>{
+  const {mountConnectedBnbRecovery}=await import('./connected-bnb-recovery-mount.mjs');let reads=0,off=0,requests=0;
+  const mount=mountConnectedBnbRecovery({root:document.querySelector('main'),getSession:()=>session,getSui:()=>{if(++reads>1)throw Error('wallet changed during subscription');return {wallet:{},account:{address:session.wallet},network:'sui:mainnet'};},subscribeSui:listener=>{listener();return()=>off++;},fetch:async()=>{requests++;throw Error('must not request');},origin:location.origin});
+  const ready=await mount.ready;mount.destroy();return {ready,off,requests};
+ });
+ assert.deepEqual(immediate,{ready:false,off:1,requests:0});checks.push(`immediate subscription change at ${width}px detaches once without a request`);
+ const failed=await page.evaluate(async()=>{
+  const {mountConnectedBnbRecovery}=await import('./connected-bnb-recovery-mount.mjs');const wallet={},account={address:session.wallet};let off=0;
+  const mount=mountConnectedBnbRecovery({root:document.querySelector('main'),getSession:()=>session,getSui:()=>({wallet,account,network:'sui:mainnet'}),subscribeSui:()=>()=>off++,fetch:async()=>Response.json({restoreAuthorized:false,paymentEnabled:false}),origin:location.origin});
+  const ready=await mount.ready,message=document.querySelector('[role=status]').textContent;mount.destroy();return {ready,off,message};
+ });
+ assert.equal(failed.ready,false);assert.equal(failed.off,1);assert.match(failed.message,/unavailable/);checks.push(`invalid context at ${width}px detaches and preserves visible failure status`);await page.close();
  }
  console.log(JSON.stringify({localOnly:true,passed:checks.length,checks,browser:browser.version(),limitations:'Real controls, journal, transport, storage and Web Locks; injected service evidence. No real wallet, payment, game UI mount or publication.'},null,2));
 }finally{await browser.close();}
