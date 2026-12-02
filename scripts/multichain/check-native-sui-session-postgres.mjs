@@ -199,6 +199,26 @@ try{
   const response=await gateway(new Request('https://tree-token.xyz/play/treeforce89/api/shared-continue-'+action,{method:'POST',headers:{origin:'https://tree-token.xyz',authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(input)}));
   assert.equal(response.status,200);const body=await response.json();assert.equal(body.restoreAuthorized,false);assert.equal(body.requiresPayment,false);return body;
  };
+ // Recovery context must work without entitlement/checkpoint while offers remain guarded.
+ let recoveryOwnershipCalls=0,recoveryCheckpointCalls=0;
+ const recoveryGateway=createNativeContinueHost({pool,legacyHandler:()=>assert.fail(),nativePaidService:{offer:()=>assert.fail('no offer authorization')},verifyRuntime:async()=>({...runtime,runtimeDigest:hostDigest}),checkOwnership:async()=>{recoveryOwnershipCalls++;return {owned:false,checkedAt:Date.now()};},readReviewedCheckpoint:async()=>{recoveryCheckpointCalls++;return null;},readTransaction:reader,runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,readMode:async()=> 'shared',readCutover:async()=>({legacyWritersDrained:true,paymentsPaused:true,runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,checkedAt:Date.now(),expiresAt:Date.now()+30000})});
+ const recoveryRequest=(actor,action='bnb-recovery-context',body={})=>recoveryGateway(new Request('https://tree-token.xyz/play/treeforce89/api/shared-continue-'+action,{method:'POST',headers:{origin:'https://tree-token.xyz',authorization:'Bearer '+actor.token,'content-type':'application/json'},body:JSON.stringify(body)}));
+ const contextActor=await fixture();await owner.query('update public.tree_game_sessions set game_over=false,cleared=true,continuation_number=1 where session_id=$1',[contextActor.id]);
+ const beforeContext=(await owner.query('select (select count(*) from private.arcade_continue_reservations_v2) reservations,(select count(*) from private.arcade_continue_payments_v2) payments,(select count(*) from private.arcade_continue_claims_v2) claims')).rows[0];
+ const contextResponse=await recoveryRequest(contextActor);assert.equal(contextResponse.status,200);const identityContext=await contextResponse.json();
+ assert.equal(identityContext.suiWallet,contextActor.wallet);assert.equal(identityContext.nativeRunId,contextActor.nativeRunId);
+ for(const flag of ['restoreAuthorized','requiresPayment','paymentEnabled','continueAuthorized','gameplayAuthorized'])assert.equal(identityContext[flag],false);
+ assert(!('sequence' in identityContext));assert(!('sessionToken' in identityContext));assert.equal(recoveryOwnershipCalls,0);assert.equal(recoveryCheckpointCalls,0);
+ const contextAgain=await (await recoveryRequest(contextActor)).json();assert.equal(contextAgain.runId,identityContext.runId);
+ const freshContextActor=await fixture(contextActor.wallet),freshIdentity=await (await recoveryRequest(freshContextActor)).json();assert.equal(freshIdentity.accountId,identityContext.accountId);assert.notEqual(freshIdentity.runId,identityContext.runId);
+ assert.deepEqual((await owner.query('select (select count(*) from private.arcade_continue_reservations_v2) reservations,(select count(*) from private.arcade_continue_payments_v2) payments,(select count(*) from private.arcade_continue_claims_v2) claims')).rows[0],beforeContext);
+ const contextSnapshot={runId:contextActor.nativeRunId,seed:1,score:0,wave:1,kills:0,perfect:0,maxStage:1,shotsFired:0,shotsHit:0,start:1,mode:'ARCADE'};
+ assert.equal((await recoveryRequest(contextActor,'offer',{runId:contextActor.nativeRunId,snapshot:contextSnapshot,lives:0})).status,503);assert(recoveryOwnershipCalls>0);
+ assert.equal((await recoveryRequest(contextActor,'bnb-recovery-context',{wallet:contextActor.wallet})).status,400);
+ assert.equal((await recoveryRequest({token:hex()})).status,503);
+ await owner.query("update public.tree_game_sessions set expires_at=clock_timestamp()-interval '1 second' where session_id=$1",[contextActor.id]);assert.equal((await recoveryRequest(contextActor)).status,503);
+ assert.equal((await owner.query('select continuation_number from public.tree_game_sessions where session_id=$1',[contextActor.id])).rows[0].continuation_number,1);
+ checks.push('authenticated recovery context works without ownership/checkpoint and after consumption; idempotent mappings, fresh login, no financial writes; offer, unknown/expired bearer and identity override remain denied');
  const newOfferActor=await fixture();let offered=0;
  const offerWrapper=createNativeSharedOffer({pool,sessionAdapter:adapter,nativeOffer:async input=>{offered++;assert.equal(input.sessionToken,newOfferActor.token);return {enabled:true};}});
  await Promise.all(Array.from({length:6},()=>offerWrapper({sessionToken:newOfferActor.token,runId:newOfferActor.nativeRunId})));

@@ -1,3 +1,5 @@
+Follow-up: [separate recovery context](recovery-context.md) removes the backend zero-life/ownership dependency for recovery identity. The candidate still needs an entry outside checkout; all flags remain disabled.
+
 # Preserved candidate receipt recovery mount
 
 December 1, 2026. Source and offline candidate only. No deployment, wallet payment,

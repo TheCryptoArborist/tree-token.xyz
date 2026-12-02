@@ -1,3 +1,4 @@
+import {createNativeRecoveryContext} from './native-recovery-context.mjs';
 import {createHash,randomUUID} from 'node:crypto';
 import {createContinuePaymentReservation,createReservedContinueAttempt} from './continue-payment-reservation.mjs';
 import {createContinueReservationResolver} from './resolve-continue-reservation.mjs';
@@ -30,6 +31,7 @@ export function createNativeContinueHost({pool,legacyHandler,nativePaidService,v
  return createNativeContinueComposition({legacyHandler,readMode,authorization,
   bnbCheckout:readBnbPayment?createNativeBnbCheckout({pool,verifyRuntime:verified,checkOwnership,readReviewedCheckpoint,readPayment:readBnbPayment,reserve}):undefined,
   recordBnbPayment:({sessionHash,runId,checkoutId,txHash})=>delivery.importPayment({sessionHash,runId,source:'bnb-usdt',sourceId:checkoutId,txHash}),
+  recoveryContext:createNativeRecoveryContext({pool,sessionAdapter}),
   discoverBnbPayment:createNativeBnbPaymentDiscovery({pool,verifyRuntime:verified}),
   lookupBnbPayment:createNativeBnbPaymentLookup({pool,verifyRuntime:verified}),
   completePayment:async input=>{

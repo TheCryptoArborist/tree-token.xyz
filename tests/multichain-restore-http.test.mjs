@@ -73,3 +73,10 @@ test('BNB discovery only accepts empty authenticated same-origin request',async(
  assert.equal((await handler(request({},{headers:{origin:'https://evil.test'}}))).status,403);
  assert.equal(calls,0);assert.equal((await handler(request({}))).status,200);assert.equal(calls,1);
 });
+
+test('recovery context forwards only fresh bearer identity, never browser wallet/run',async()=>{
+ let calls=0;const h=createRestoreHttpHandler({action:'bnb-recovery-context',authorization:{'bnb-recovery-context':async input=>{calls++;assert.deepEqual(input,{sessionHash:createHash('sha256').update(token).digest('hex')});return {restoreAuthorized:false,requiresPayment:false};}}});
+ for(const body of [{wallet:'0x'+'a'.repeat(64)},{runId:randomUUID()},{accountId:randomUUID()},[]])assert.equal((await h(request(body))).status,400);
+ assert.equal((await h(request({},{headers:{authorization:''}}))).status,401);assert.equal((await h(request({},{headers:{origin:'https://evil.test'}}))).status,403);
+ assert.equal(calls,0);assert.equal((await h(request({}))).status,200);assert.equal(calls,1);
+});

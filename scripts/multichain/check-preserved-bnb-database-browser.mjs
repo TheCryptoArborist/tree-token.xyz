@@ -136,9 +136,10 @@ try {
  const cycle=['shared-continue-bnb-context','shared-continue-bnb-challenge',...((lost||scenario==='complete')?['shared-continue-bnb-open']:[])];
  const actual=calls.filter(x=>x.startsWith('shared-continue-'));
  if(process.env.RECOVERY_CONTROLS_CHECK==='1'){
-  assert.equal(actual.filter(x=>x==='shared-continue-bnb-context').length,lost?4:2);
+  assert.equal(actual.filter(x=>x==='shared-continue-bnb-context').length,lost?2:1);
+  assert.equal(actual.filter(x=>x==='shared-continue-bnb-recovery-context').length,lost?2:1);
   assert.equal(actual.filter(x=>x==='shared-continue-bnb-discover').length,scenario==='complete'?1:0);
-  assert.deepEqual(actual.filter(x=>!['shared-continue-bnb-context','shared-continue-bnb-discover'].includes(x)),(lost?[...cycle,...cycle]:cycle).filter(x=>x!=='shared-continue-bnb-context'));
+  assert.deepEqual(actual.filter(x=>!['shared-continue-bnb-context','shared-continue-bnb-recovery-context','shared-continue-bnb-discover'].includes(x)),(lost?[...cycle,...cycle]:cycle).filter(x=>x!=='shared-continue-bnb-context'));
   if(scenario==='switch-bnb'){assert.equal(await page.getByRole('button',{name:'Find existing BNB receipt',exact:true}).count(),1);await click('Close review');}
   assert.equal(await page.getByRole('button',{name:/existing BNB receipt|Retry receipt search/}).count(),0);
  }else assert.deepEqual(actual,lost?[...cycle,...cycle]:cycle);

@@ -1,3 +1,14 @@
+# Separate authenticated recovery context — December 1, 2026
+
+Recovery now obtains session identity without ownership/game-over/checkpoint
+requirements. It persists only the existing idempotent mapping and grants no
+payment or gameplay permission. Offer guards remain unchanged. Passed 103 unit
+and preservation tests, 14 UI checks, and 53/60 database/browser checks. No live
+change. Next: an independent signed-in candidate recovery entry outside checkout.
+Details: docs/multichain/generation-milestone/netlify-gateway/recovery-context.md.
+
+---
+
 # Preserved candidate recovery mount — December 1, 2026
 
 Mounted receipt recovery behind a separate disabled flag in the preserved r19
