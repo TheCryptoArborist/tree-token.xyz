@@ -1,3 +1,7 @@
+# Latest migration evidence
+
+[Complete six-component migration rehearsal](consolidated-migration.md) supersedes the historical partial schema inventory below.
+
 # Netlify schema and gateway boundary rehearsal
 
 Latest server foundation: [durable reservations](../payment-reservations/README.md), not yet host-integrated.

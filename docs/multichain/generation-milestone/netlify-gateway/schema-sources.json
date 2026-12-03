@@ -14,5 +14,13 @@
   {
     "path": "mixed-chain-store/schema.sql",
     "sha256": "984b3f7850da5781d64dfe1161a74992031a27a3928446251d88a7025d4a41c6"
+  },
+  {
+    "path": "payment-reservations/schema.sql",
+    "sha256": "d90fd70345128db42cface0202cd692834737d987699ab83b63fde58b02c0ba1"
+  },
+  {
+    "path": "native-checkpoints/schema.sql",
+    "sha256": "b1e66e1be14d77a974c557914e0ec309025986f5f9c3c24c9a71aba83e013566"
   }
 ]

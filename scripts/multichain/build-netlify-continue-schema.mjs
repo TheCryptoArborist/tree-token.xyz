@@ -1,7 +1,7 @@
 // Generate a review-only proposal; never connects to a database or deploys.
 import fs from 'node:fs';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';
 const root='docs/multichain/generation-milestone/';
-const sources=['native-sui-session/schema.sql','shared-delivery/schema.sql','native-sui-payments/schema.sql','mixed-chain-store/schema.sql'];
+const sources=['native-sui-session/schema.sql','shared-delivery/schema.sql','native-sui-payments/schema.sql','mixed-chain-store/schema.sql','payment-reservations/schema.sql','native-checkpoints/schema.sql'];
 const provenance=sources.map(path=>({path,sha256:createHash('sha256').update(fs.readFileSync(root+path)).digest('hex')}));
 let sql=`-- REVIEW PROPOSAL ONLY. Outside automatic migration directories.
 -- Target: the existing pinned Netlify game database, not the site's default DB.
@@ -36,4 +36,4 @@ assert(!/\b(anon|authenticated|service_role)\b/.test(sql));
 const target=root+'netlify-gateway/schema.sql',manifest=root+'netlify-gateway/schema-sources.json';
 if(process.argv.includes('--check')){assert.equal(fs.readFileSync(target,'utf8'),sql);assert.deepEqual(JSON.parse(fs.readFileSync(manifest)),provenance);}
 else{fs.writeFileSync(target,sql);fs.writeFileSync(manifest,JSON.stringify(provenance,null,2)+'\n');}
-console.log('Verified Netlify shared-schema proposal from four pinned components.');
+console.log('Verified Netlify shared-schema proposal from six pinned components.');

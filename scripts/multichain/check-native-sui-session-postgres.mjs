@@ -33,6 +33,8 @@ try{
  if(netlifyMode){
   const catalog=()=>owner.query("select c.relname,c.relacl::text,a.attname,a.atttypid,a.attnotnull from pg_class c join pg_namespace n on n.oid=c.relnamespace join pg_attribute a on a.attrelid=c.oid where n.nspname='public' and a.attnum>0 order by c.relname,a.attnum");
   const nativeBefore=(await catalog()).rows;
+  const {checkConsolidatedMigration}=await import('./check-consolidated-migration.mjs');
+  await checkConsolidatedMigration({owner,checks});
   await assert.rejects(owner.query('select * from private.arcade_accounts_v2'),/does not exist/);
   await owner.query(fs.readFileSync('docs/multichain/generation-milestone/netlify-gateway/schema.sql','utf8'));
   assert.deepEqual((await catalog()).rows,nativeBefore);
@@ -60,10 +62,10 @@ try{
   await owner.query("insert into public.tree_game_sessions(session_id,wallet,session_token_hash,run_id,expires_at,game_over) values($1,$2,$3,$4,clock_timestamp()+interval '1 hour',true)",[id,wallet,sessionHash,nativeRunId]);
   return {token,sessionHash,nativeRunId,id,wallet};
  }
- // Isolated reservation proposal; not installed by the shared schema generator.
- await owner.query(fs.readFileSync('docs/multichain/generation-milestone/payment-reservations/schema.sql','utf8'));
+ // Netlify installs the complete transaction; restricted-role tests install source proposals.
+ if(!netlifyMode)await owner.query(fs.readFileSync('docs/multichain/generation-milestone/payment-reservations/schema.sql','utf8'));
  if(!netlifyMode)await owner.query('grant select,insert on private.arcade_continue_reservations_v2,private.arcade_continue_resolutions_v2 to service_role');
- await owner.query(fs.readFileSync('docs/multichain/generation-milestone/native-checkpoints/schema.sql','utf8'));
+ if(!netlifyMode)await owner.query(fs.readFileSync('docs/multichain/generation-milestone/native-checkpoints/schema.sql','utf8'));
  if(!netlifyMode)await owner.query('grant select,insert on private.arcade_native_checkpoints_v2 to service_role');
  const {checkNativeCheckpoints}=await import('./check-native-checkpoint-cases.mjs');
  await checkNativeCheckpoints({pool,owner,fixture,options,tx,checks});

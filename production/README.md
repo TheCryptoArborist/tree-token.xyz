@@ -1,3 +1,14 @@
+# Complete shared migration rehearsal — December 3, 2026
+
+Consolidated six proposal components into one 13-table transaction, including
+reservations and immutable checkpoints. Passed 67 Netlify-role and 63 restricted-role
+checks, including late-failure rollback, pending native offer preservation and
+readonly privilege checks. No hosted changes or activation.
+Next: complete read-only hosted object/permission inventory before migration review.
+Details: docs/multichain/generation-milestone/netlify-gateway/consolidated-migration.md.
+
+---
+
 # Read-only production evidence refresh — December 3, 2026
 
 Read-only production evidence refresh passed: published native archive/runtime
