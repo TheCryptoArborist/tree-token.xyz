@@ -128,7 +128,7 @@
       }
     },
     alt: {
-      url: 'https://api.alternative.me/fng/?limit=1',
+      url: 'https://api.alternative.me/fng/',
       maxAge: 36,
       parse(raw) {
         if (raw?.metadata?.error != null) throw Error('Provider error');
@@ -149,6 +149,7 @@
     const label = card.querySelector('[data-benchmark-label]');
     const date = card.querySelector('[data-benchmark-date]');
     const band = typeof observation?.label === 'string' ? observation.label.trim().toLowerCase().replace(/\s+/g,'-') : '';
+    // Respect the provider's label even when its thresholds differ from CryptoKeyhole.
     const age = typeof observation?.asOf === 'string' ? ageHours(observation.asOf) : NaN;
     if (!validScore(observation?.value) || !Object.hasOwn(colors, band) || !Number.isFinite(age) || age < -0.1) {
       score.textContent = '—';
@@ -193,7 +194,7 @@
       const tasks = [fetchBenchmark('cmc'), fetchBenchmark('alt')];
       if (includeBitcoin) tasks.push(load('btc', Math.max(8, state.loadedLimit.btc || 0), true));
       const results = await Promise.allSettled(tasks);
-      const failed = results.some(result => result.status !== 'fulfilled' || result.value !== true);
+      const failed = !renderKeyholeBenchmark() || results.some(result => result.status !== 'fulfilled' || result.value !== true);
       status.textContent = failed ? 'One or more providers could not refresh. Check the source links and observation times; no replacement scores are invented.' :
         'Independent provider checks completed. Compare each card’s observation time.';
     } finally {
@@ -444,12 +445,12 @@
   async function initial() {
     if(state.initialized) return;
     state.initialized = true;
-    void refreshBenchmarks();
     setStatus('Fetching official SUI, Ethereum, BNB, Bitcoin and crypto-market sentiment…');
     updateCards();
     // Full SUI history loads first; other cards initially need only 8 rows.
     // Selecting any other asset loads its full history on demand.
     await Promise.allSettled(assetOrder.map(asset => load(asset, asset === 'sui' ? 366 : 8)));
+    void refreshBenchmarks();
     await activate(state.active);
   }
 
