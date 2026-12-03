@@ -1,3 +1,14 @@
+## Latest: disabled interrupted-run controller (December 3, 2026)
+
+Added a default-off interrupted-run controller that saves a checkpoint before
+reading BNB context. Explicit retries preserve the original snapshot; account,
+session and run changes cancel pending results. Passed 108 focused tests and
+62/60 disposable PostgreSQL checks. No live changes or payment/gameplay grants.
+Next: disabled save/retry/cancel review controls and Chromium lifecycle tests.
+Details: docs/multichain/generation-milestone/native-checkpoints/interrupted-controller.md.
+
+---
+
 ## Latest: disabled checkpoint host and transport (December 3, 2026)
 
 Connected checkpoint saving to the source-only host, HTTP dispatcher and browser

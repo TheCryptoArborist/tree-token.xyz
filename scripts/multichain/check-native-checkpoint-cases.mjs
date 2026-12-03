@@ -1,3 +1,4 @@
+import {createInterruptedBnbCheckpointController} from './browser/interrupted-bnb-checkpoint-controller.mjs';
 import {createNativeContinueHost} from './native-continue-host.mjs';
 import {createNativeContinueTransport} from './browser/native-continue-transport.mjs';
 // Called only by the disposable native PostgreSQL harness.
@@ -35,6 +36,22 @@ export async function checkNativeCheckpoints({pool,owner,fixture,options,tx,chec
  const context=await transport['bnb-context']({});assert.equal(context.runId,retried.runId);
  assert.equal((await pool.query('select count(*)::int n from private.arcade_continue_reservations_v2 where run_id=$1',[retried.runId])).rows[0].n,0);
  checks.push('host/HTTP/transport saves once after lost response, explicit retry is existing, default flag denies and BNB context requires no offer');
+ const controlled=await fresh(),controlledSession={sessionToken:controlled.token,nativeRunId:controlled.nativeRunId,epoch:'controller',expiresAt:(await pool.query('select expires_at from public.tree_game_sessions where session_id=$1',[controlled.id])).rows[0].expires_at.getTime()};
+ const selectedWallet={},controllerCalls=[];let controllerLoss=true,detached=0;
+ const controller=createInterruptedBnbCheckpointController({enabled:true,origin:'https://tree-token.xyz',getSession:()=>controlledSession,
+  getInterruptedRun:()=>({nativeRunId:controlled.nativeRunId,continuesUsed:0,lives:0,snapshot:snapshot(controlled)}),
+  getSui:()=>({wallet:selectedWallet,network:'sui:mainnet',account:{address:controlled.wallet}}),subscribeChanges:()=>()=>{detached++;},
+  fetch:async(url,init)=>{controllerCalls.push(url.split('shared-continue-')[1]);const response=await host(new Request(url,{...init,headers:{...init.headers,origin:'https://tree-token.xyz'}}));
+   if(controllerLoss){controllerLoss=false;assert.equal(response.status,200);throw Error('lost saved checkpoint');}return response;
+  }});
+ await assert.rejects(controller.prepare(),/review-required/);assert.deepEqual(controllerCalls,['checkpoint']);
+ const prepared=await controller.retry();assert.equal(prepared.phase,'ready');assert.equal(prepared.context.suiWallet,controlled.wallet);
+ assert.deepEqual(controllerCalls,['checkpoint','checkpoint','bnb-context']);
+ assert.equal((await pool.query('select count(*)::int n from private.arcade_native_checkpoints_v2 where run_id=$1',[prepared.context.runId])).rows[0].n,1);
+ assert.equal((await pool.query('select count(*)::int n from private.arcade_continue_reservations_v2 where run_id=$1',[prepared.context.runId])).rows[0].n,0);
+ const untouched=(await pool.query('select continuation_number,continue_offer_id,continue_pending from public.tree_game_sessions where session_id=$1',[controlled.id])).rows[0];
+ assert.deepEqual(untouched,{continuation_number:0,continue_offer_id:null,continue_pending:false});controller.destroy();assert.equal(detached,1);
+ checks.push('interrupted-run controller retries lost committed save explicitly, reaches matching context with one checkpoint and no offer/reservation/consumption');
  const a=await fresh(),start=input(a);
  assert.equal(await read(a),null);
  const saved=await write(start);assert.equal(saved.status,'saved');assert.equal(saved.requiresPayment,false);assert.equal(saved.restoreAuthorized,false);assert.equal(saved.gameplayAuthorized,false);
