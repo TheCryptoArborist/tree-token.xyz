@@ -1,0 +1,10 @@
+{
+  "observedDeployId": "6b0e5b1ed022077adfd5346b",
+  "observedAt": "2026-12-03T18:48:40.291Z",
+  "archiveSha256": "af1bc6f03de12e0ee77b10cd118ab346e8f5fa3c9e92cb05ee8ed8a264532a63",
+  "bytes": 1753757,
+  "matchesObservedNativePackage": true,
+  "currentRuntimeAuthorized": false,
+  "databaseParityVerified": false,
+  "deployable": false
+}
