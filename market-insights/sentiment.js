@@ -119,12 +119,12 @@
   // No fallback numbers, averaging, credentials, or changes to the existing charts.
   const benchmarkSources = {
     cmc: {
-      url: 'https://pro-api.coinmarketcap.com/public-api/v3/fear-and-greed/latest',
+      url: '/.netlify/functions/cmc-fear-greed',
       maxAge: 1,
       parse(raw) {
         if (String(raw?.status?.error_code) !== '0') throw Error('Provider error');
         const row = raw.data;
-        return { value: row?.value, label: row?.value_classification, asOf: row?.update_time };
+        return { value: row?.value, label: row?.value_classification, asOf: row?.update_time, delayed: raw.delayed === true };
       }
     },
     alt: {
@@ -170,12 +170,19 @@
     const btc = dataFor('btc');
     return renderBenchmark('keyhole', btc && { ...btc, asOf: observationDate(btc) });
   }
-  async function fetchBenchmark(id) {
+  async function fetchBenchmark(id, retry = true) {
     const source = benchmarkSources[id];
     const ctrl = new AbortController();
     const timeout = setTimeout(() => ctrl.abort(), 12000);
     try {
       const res = await fetch(source.url, {signal:ctrl.signal, mode:'cors', credentials:'omit', cache:'default'});
+      if (id === 'cmc' && res.status === 429) {
+        const seconds = Math.max(60, Number(res.headers.get('Retry-After')) || 60);
+        if (retry && seconds <= 3600) setTimeout(() => {
+          if (!document.hidden) void fetchBenchmark(id, false);
+        }, seconds * 1000);
+        return renderBenchmark(id, null, 'Rate limited — retry later');
+      }
       if (!res.ok) throw Error('HTTP ' + res.status);
       return renderBenchmark(id, source.parse(await res.json()));
     } catch {
