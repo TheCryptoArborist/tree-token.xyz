@@ -1,3 +1,14 @@
+## Latest: disabled checkpoint host and transport (December 3, 2026)
+
+Connected checkpoint saving to the source-only host, HTTP dispatcher and browser
+transport behind an explicit default-off option. Lost responses remain safe to
+retry explicitly; responses cannot grant payment or gameplay. Passed 91 focused
+tests and 61/59 disposable database checks. No live or hosted schema change.
+Next: disabled interrupted-run client controller before BNB checkout context.
+Details: docs/multichain/generation-milestone/native-checkpoints/host-transport.md.
+
+---
+
 ## Latest: payment-independent checkpoint adapter (December 3, 2026)
 
 Implemented an isolated payment-independent checkpoint writer/reader with immutable

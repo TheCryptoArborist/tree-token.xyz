@@ -84,11 +84,11 @@ the next commit or confer deployment approval.
 
 ## Immediate next work
 
-The [source-backed assessment](trust-adapter-assessment.md) is complete. Next,
-compose the [locally tested checkpoint adapter](../native-checkpoints/README.md)
-into a separately disabled host/transport operation, with credential and retry
-coverage. The isolated writer/reader and concurrency tests are complete. Keep
-recovery and payment flags disabled. Production proof providers and restricted
+The [source-backed assessment](trust-adapter-assessment.md), isolated checkpoint
+adapter and [disabled host/transport composition](../native-checkpoints/host-transport.md)
+are complete locally. Next: a disabled interrupted-run client controller with
+explicit retry and account/run cancellation before requesting BNB context. Keep
+payment and recovery flags disabled. Production proof providers and restricted
 recovery authentication remain open Gate 1 work.
 Do not prepare a publishable candidate from a stale capture while these runtime
 and authentication questions remain unresolved.

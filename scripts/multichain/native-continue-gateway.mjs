@@ -2,6 +2,7 @@
 // No route registration or default activation. The new shared client is required.
 const prefix='/play/treeforce89/api/';
 const sharedPaths={
+ 'shared-continue-checkpoint':'checkpoint',
  'shared-continue-bnb-recovery-context':'bnb-recovery-context',
  'shared-continue-bnb-discover':'bnb-discover',
  'shared-continue-bnb-context':'bnb-context',

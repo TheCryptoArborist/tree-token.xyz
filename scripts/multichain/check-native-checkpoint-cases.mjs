@@ -1,3 +1,5 @@
+import {createNativeContinueHost} from './native-continue-host.mjs';
+import {createNativeContinueTransport} from './browser/native-continue-transport.mjs';
 // Called only by the disposable native PostgreSQL harness.
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
@@ -13,13 +15,33 @@ export async function checkNativeCheckpoints({pool,owner,fixture,options,tx,chec
  const input=a=>({...a,continuesUsed:0,lives:0,snapshot:snapshot(a)});
  const fresh=async()=>{const a=await fixture();await owner.query('update public.tree_game_sessions set game_over=false where session_id=$1',[a.id]);return a;};
  const read=async a=>tx(async db=>{const m=await adapter.bind(db,a);return (await adapter.lockSessionAndFlight(db,a.sessionHash,m.runId)).checkpoint;});
+ const viaHttp=await fresh(),runtimeDigest='e'.repeat(64),runtime=await options.verifyRuntime();
+ const hostOptions={pool,...options,verifyRuntime:async()=>({...runtime,runtimeDigest}),runtimeDigest,databaseIdentity:runtime.databaseIdentity,
+  legacyHandler:()=>assert.fail('no legacy fallback'),nativePaidService:{offer:()=>assert.fail('no Sui offer')},readTransaction:()=>assert.fail('no transaction read'),
+  readBnbPayment:()=>assert.fail('no BNB payment read'),readMode:async()=> 'shared',readCutover:async()=>({legacyWritersDrained:true,paymentsPaused:true,runtimeDigest,databaseIdentity:runtime.databaseIdentity,checkedAt:Date.now(),expiresAt:Date.now()+30000})};
+ const host=createNativeContinueHost({...hostOptions,checkpointEnabled:true});
+ const session={sessionToken:viaHttp.token,nativeRunId:viaHttp.nativeRunId,epoch:'http',expiresAt:Date.now()+60000};
+ let lose=true,calls=0;
+ const transport=createNativeContinueTransport({origin:'https://tree-token.xyz',getSession:()=>session,fetch:async(url,init)=>{
+  calls++;const response=await host(new Request(url,{...init,headers:{...init.headers,origin:'https://tree-token.xyz'}}));
+  if(lose){lose=false;assert.equal(response.status,200);throw Error('simulated response loss after commit');}return response;
+ }});
+ const body={nativeRunId:viaHttp.nativeRunId,continuesUsed:0,lives:0,snapshot:snapshot(viaHttp)};
+ await assert.rejects(transport.checkpoint(body),/response loss/);assert.equal(calls,1);
+ const retried=await transport.checkpoint(body);assert.equal(retried.status,'existing');assert.equal(calls,2);
+ const request=()=>new Request('https://tree-token.xyz/play/treeforce89/api/shared-continue-checkpoint',{method:'POST',headers:{origin:'https://tree-token.xyz',authorization:'Bearer '+viaHttp.token,'content-type':'application/json'},body:JSON.stringify(body)});
+ assert.equal((await createNativeContinueHost(hostOptions)(request())).status,503);
+ assert.throws(()=>createNativeContinueHost({...hostOptions,checkpointEnabled:'true'}),/explicit-checkpoint-policy/);
+ const context=await transport['bnb-context']({});assert.equal(context.runId,retried.runId);
+ assert.equal((await pool.query('select count(*)::int n from private.arcade_continue_reservations_v2 where run_id=$1',[retried.runId])).rows[0].n,0);
+ checks.push('host/HTTP/transport saves once after lost response, explicit retry is existing, default flag denies and BNB context requires no offer');
  const a=await fresh(),start=input(a);
  assert.equal(await read(a),null);
  const saved=await write(start);assert.equal(saved.status,'saved');assert.equal(saved.requiresPayment,false);assert.equal(saved.restoreAuthorized,false);assert.equal(saved.gameplayAuthorized,false);
  const result=await pool.query('select continuation_number,continue_pending,continue_offer_id,continue_snapshot,game_over from public.tree_game_sessions where session_id=$1',[a.id]);
  assert.deepEqual(result.rows[0],{continuation_number:0,continue_pending:false,continue_offer_id:null,continue_snapshot:null,game_over:true});
  const bnb=createNativeBnbCheckout({pool,...options,readReviewedCheckpoint:readNativeReviewedCheckpoint,readPayment:()=>assert.fail('no payment read'),reserve});
- const context=await bnb.context({sessionToken:a.token});assert.equal(context.runId,saved.runId);assert.equal(context.sequence,1);
+ const directContext=await bnb.context({sessionToken:a.token});assert.equal(directContext.runId,saved.runId);assert.equal(directContext.sequence,1);
  assert.equal((await pool.query('select count(*)::int n from private.arcade_continue_reservations_v2 where run_id=$1',[saved.runId])).rows[0].n,0);
  assert.equal((await pool.query('select count(*)::int n from private.arcade_continue_payments_v2')).rows[0].n,0);
  checks.push('checkpoint bootstraps BNB context without Sui offer, payment, reservation or consumption');
