@@ -2,7 +2,7 @@ import fs from 'node:fs';import assert from 'node:assert/strict';
 import {chromium} from '../../vendor/continue-browser-test/node_modules/playwright/index.mjs';
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const base='https://tree-token.xyz/play/__checkpoint-controls-test__/',checks=[];
-const modules=['interrupted-bnb-checkpoint-controls.mjs','interrupted-bnb-checkpoint-controller.mjs','native-continue-transport.mjs'];
+const modules=['connected-checkpoint-review.mjs','interrupted-bnb-checkpoint-controls.mjs','interrupted-bnb-checkpoint-controller.mjs','native-continue-transport.mjs'];
 try{for(const width of [390,1000]){
  const page=await browser.newPage({viewport:{width,height:850}}),errors=[],unexpected=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -62,6 +62,20 @@ try{for(const width of [390,1000]){
  await page.evaluate(()=>{session.expiresAt=Date.now()+3600000;});
  const immediate=await page.evaluate(()=>{const before=off;calls=[];mount(true,true);return {detached:off-before,calls:calls.length};});assert.deepEqual(immediate,{detached:1,calls:0});await page.getByText(/Review cancelled/).waitFor();
  checks.push(`synchronous cancellation at ${width}px detaches exactly once without a request`);
+ const bridge=await page.evaluate(async()=>{
+  controls.destroy();const {mountConnectedCheckpointReview}=await import('./connected-checkpoint-review.mjs');
+  const root=document.querySelector('main'),s={sessionToken:'a'.repeat(64),nativeRunId:'grove-'+'b'.repeat(32),epoch:'one',expiresAt:Date.now()+60000},wallet={},account={address:'0x'+'c'.repeat(64)};
+  const options={root,origin:location.origin,getSession:()=>s,getSnapshot:()=>({runId:s.nativeRunId}),getSui:()=>({wallet,account,network:'sui:mainnet'})};
+  let detach=0,release;const pending=mountConnectedCheckpointReview({...options,subscribeSui:()=>()=>detach++,fetch:async()=>{await new Promise(r=>release=r);return Response.json({});}});
+  pending.destroy();release();const ready=await pending.ready;
+  return {ready,detach,children:root.children.length};
+ });assert.deepEqual(bridge,{ready:false,detach:1,children:0});checks.push(`bootstrap teardown at ${width}px suppresses delayed response and detaches`);
+ const sync=await page.evaluate(async()=>{
+  const {mountConnectedCheckpointReview}=await import('./connected-checkpoint-review.mjs');let off=0,calls=0;
+  const s={epoch:'one',expiresAt:Date.now()+60000},wallet={},account={address:'0x'+'c'.repeat(64)};
+  const mount=mountConnectedCheckpointReview({root:document.querySelector('main'),getSession:()=>s,getSnapshot:()=>({}),getSui:()=>({wallet,account,network:'sui:mainnet'}),subscribeSui:fn=>{s.epoch='two';fn();return()=>off++;},fetch:()=>{calls++;},origin:location.origin});
+  const ready=await mount.ready;mount.destroy();return {ready,off,calls};
+ });assert.deepEqual(sync,{ready:false,off:1,calls:0});checks.push(`bootstrap synchronous account change at ${width}px prevents request`);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);await page.close();
  }
  console.log(JSON.stringify({localOnly:true,passed:checks.length,checks,browser:browser.version(),limitations:'Real DOM/controller/transport, intercepted canonical test page and injected service evidence. No live request, wallet, payment, game mount or publication.'},null,2));

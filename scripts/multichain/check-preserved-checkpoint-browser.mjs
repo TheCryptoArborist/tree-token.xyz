@@ -36,7 +36,7 @@ function fixture({wallet,pending}) {
 function testEntry(bytes,scenario){
  const flag='pending:()=>Mh(p.session.wallet),enabled:false',hook='};return r&&r.wallet===';let text=bytes.toString();
  assert.equal(text.split(flag).length,2);assert.equal(text.split(hook).length,2);
- text=text.replace(flag,flag+',checkpointEnabled:true'+(scenario==='missing'?'':',checkpointSequence:1'));
+ text=text.replace(flag,flag+',checkpointEnabled:true');
  const run="{runId:r.runId,seed:1,score:0,wave:1,kills:0,perfect:0,maxStage:1,shotsFired:0,shotsHit:0,start:1,mode:'ARCADE'}";
  return text.replace(hook,'};window.__openReview=()=>{b('+run+');v(true)};return r&&r.wallet===');
 }
@@ -64,11 +64,12 @@ try {
   assert.equal(req.headers().authorization,'Bearer '+token);const action=p.split('/').pop();calls.push(action);
   const flags={requiresPayment:false,restoreAuthorized:false,paymentEnabled:false,continueAuthorized:false,gameplayAuthorized:false};
   const runId='22222222-2222-4222-8222-222222222222';
+  if(action==='shared-continue-checkpoint-context')return scenario==='missing'?json({restoreAuthorized:false},503):json({...flags,suiWallet:wallet,nativeRunId:'grove-'+'f'.repeat(32),sequence:3,expiresAt:sessionExpiry,network:'sui:mainnet'});
   if(action==='shared-continue-checkpoint'){
-   assert.equal(req.postDataJSON().continuesUsed,0);assert.equal(req.postDataJSON().snapshot.runId,'grove-'+'f'.repeat(32));
-   return json({...flags,status:'saved',runId,sequence:1,checkpointHash:'d'.repeat(64)});
+   assert.equal(req.postDataJSON().continuesUsed,2);assert.equal(req.postDataJSON().snapshot.runId,'grove-'+'f'.repeat(32));
+   return json({...flags,status:'saved',runId,sequence:3,checkpointHash:'d'.repeat(64)});
   }
-  if(action==='shared-continue-bnb-context')return json({...flags,suiWallet:wallet,accountId:'11111111-1111-4111-8111-111111111111',runId,nativeRunId:'grove-'+'f'.repeat(32),sequence:1,network:'sui:mainnet',expiresAt:sessionExpiry});
+  if(action==='shared-continue-bnb-context')return json({...flags,suiWallet:wallet,accountId:'11111111-1111-4111-8111-111111111111',runId,nativeRunId:'grove-'+'f'.repeat(32),sequence:3,network:'sui:mainnet',expiresAt:sessionExpiry});
  }
 
 
@@ -81,18 +82,18 @@ try {
  await page.locator('.nftree-wallet-bar').waitFor();await page.locator('.nftree-game-shell canvas').first().waitFor({state:'attached'});
  await page.evaluate(()=>window.__openReview());
  if(scenario==='missing'){
-  await page.getByText(/needs a verified continuation number/).waitFor();assert.equal(await page.getByRole('button',{name:'Save run for review'}).count(),0);
+  await page.getByText(/Checkpoint review is unavailable/).waitFor();assert.equal(await page.getByRole('button',{name:'Save run for review'}).count(),0);
  }else{
   await page.getByRole('button',{name:'Save run for review'}).waitFor();
   if(scenario==='saved'){await click('Save run for review');await page.getByText(/Run saved and review access checked/).waitFor();}
   if(scenario==='switch'){await page.evaluate(()=>window.fixtureSwitch());await page.getByRole('button',{name:'Save run for review'}).waitFor({state:'detached'});}
  }
  if(scenario!=='switch'){await click('Close checkpoint review');await page.getByRole('button',{name:'Close checkpoint review'}).waitFor({state:'detached'});}
- assert.deepEqual(calls.filter(x=>x.startsWith('shared-continue-')),scenario==='saved'?['shared-continue-checkpoint','shared-continue-bnb-context']:[]);
+ assert.deepEqual(calls.filter(x=>x.startsWith('shared-continue-')),scenario==='saved'?['shared-continue-checkpoint-context','shared-continue-checkpoint','shared-continue-bnb-context']:['shared-continue-checkpoint-context']);
  assert.equal(await page.evaluate(()=>fixtureAudit.transactions),0);assert.equal(await page.evaluate(()=>fixtureAudit.signatures),1);
  assert.deepEqual(errors,[]);assert.deepEqual(unexpected,[]);
  checks.push(`${scenario} at ${width}px: preserved checkout boundary, no native offer or transaction`);await page.close();
  }
  assert.equal(createHash('sha256').update(fs.readFileSync(path.join(root,'candidate'+receipt.prefix+'/assets/index-review-r19.js'))).digest('hex'),receipt.entryCandidateSha256);
- console.log(JSON.stringify({localOnly:true,testOnlyResponseInstrumentation:true,passed:checks.length,checks,browser:browser.version(),limitations:['Synthetic login, interruption and server sequence; no real payment or chain proof.','Candidate remains disabled and lacks production sequence bootstrap.','Media stubbed; not game-over or artwork verification.']},null,2));
+ console.log(JSON.stringify({localOnly:true,testOnlyResponseInstrumentation:true,passed:checks.length,checks,browser:browser.version(),limitations:['Synthetic login, interruption and server sequence; no real payment or chain proof.','Candidate remains disabled; bootstrap API replies are synthetic.','Media stubbed; not game-over or artwork verification.']},null,2));
 }finally{await browser.close();}

@@ -5,10 +5,10 @@ import {createNativeBnbReviewOptions} from './bnb-native-host-options.mjs';
 import {mountNativeBnbReview} from './native-bnb-review-mount.mjs';
 import {mountBnbProviderPicker} from './bnb-provider-picker.mjs';
 // Isolated review candidate only. No global switch or payment capability.
-export function PreservedBnbCheckout({React,Native,props,kit,pending,enabled=false,recoveryEnabled=false,checkpointEnabled=false,checkpointSequence}){
+export function PreservedBnbCheckout({React,Native,props,kit,pending,enabled=false,recoveryEnabled=false,checkpointEnabled=false}){
  if(!enabled&&!checkpointEnabled)return React.createElement(Native,props);
  if(pending())return React.createElement(Native,props);
- if(checkpointEnabled)return React.createElement(PreservedCheckpointReview,{React,props,kit,sequence:checkpointSequence});
+ if(checkpointEnabled)return React.createElement(PreservedCheckpointReview,{React,props,kit});
  return React.createElement(Review,{React,props,kit,recoveryEnabled});
 }
 function Review({React,props,kit,recoveryEnabled}){

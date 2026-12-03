@@ -1,0 +1,22 @@
+{
+  "localOnly": true,
+  "testOnlyResponseInstrumentation": true,
+  "passed": 9,
+  "checks": [
+    "captured files and every unchanged copied module retain exact hashes",
+    "missing at 390px: preserved checkout boundary, no native offer or transaction",
+    "saved at 390px: preserved checkout boundary, no native offer or transaction",
+    "switch at 390px: preserved checkout boundary, no native offer or transaction",
+    "close at 390px: preserved checkout boundary, no native offer or transaction",
+    "missing at 1000px: preserved checkout boundary, no native offer or transaction",
+    "saved at 1000px: preserved checkout boundary, no native offer or transaction",
+    "switch at 1000px: preserved checkout boundary, no native offer or transaction",
+    "close at 1000px: preserved checkout boundary, no native offer or transaction"
+  ],
+  "browser": "156.0.8078.79",
+  "limitations": [
+    "Synthetic login, interruption and server sequence; no real payment or chain proof.",
+    "Candidate remains disabled; bootstrap API replies are synthetic.",
+    "Media stubbed; not game-over or artwork verification."
+  ]
+}

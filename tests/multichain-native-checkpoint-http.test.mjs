@@ -46,3 +46,16 @@ test('checkpoint response binds the mapped run and the originally submitted sequ
  const mutable={...input};const changed=createNativeContinueTransport({origin,getSession:session,fetch:async()=>{mutable.continuesUsed=1;return Response.json({...result,sequence:2});}});
  await assert.rejects(changed.checkpoint(mutable),/invalid-checkpoint-response/);
 });
+test('checkpoint context requires empty body and projects server identity with no permissions',async()=>{
+ const unused=()=>assert.fail();let calls=0;
+ const g=createNativeContinueComposition({legacyHandler:unused,readMode:async()=> 'shared',readCutover:async()=>({legacyWritersDrained:true,paymentsPaused:true,runtimeDigest:'1'.repeat(64),databaseIdentity:'2'.repeat(64),checkedAt:Date.now(),expiresAt:Date.now()+30000}),authorization:{prepare:unused,activate:unused},recordPayment:unused,recoverPayment:unused,nativeOffer:unused,checkpointContext:async got=>{calls++;assert.deepEqual(got,{sessionHash:createHash('sha256').update(token).digest('hex')});return {nativeRunId,sequence:4,suiWallet:'0x'+'c'.repeat(64),expiresAt,network:'sui:mainnet',sessionToken:token,gameplayAuthorized:true};}});
+ const request=body=>new Request(origin+'/play/treeforce89/api/shared-continue-checkpoint-context',{method:'POST',headers:{origin,authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify(body)});
+ assert.equal((await g(request({nativeRunId}))).status,400);
+ const r=await g(request({}));assert.equal(r.status,200);const body=await r.json();assert.equal(body.sequence,4);assert.equal(body.gameplayAuthorized,false);assert.equal(body.requiresPayment,false);assert(!('sessionToken' in body));assert.equal(calls,1);
+});
+test('sequence bootstrap transport rejects wrong-run, expired and permission-bearing observations',async()=>{
+ const valid={nativeRunId,sequence:4,suiWallet:'0x'+'c'.repeat(64),expiresAt,network:'sui:mainnet',restoreAuthorized:false,requiresPayment:false,paymentEnabled:false,continueAuthorized:false,gameplayAuthorized:false};
+ for(const patch of [{nativeRunId:'grove-'+'f'.repeat(32)},{sequence:0},{sequence:2147483648},{expiresAt:0},{network:'sui:testnet'},{gameplayAuthorized:true}]){
+  const t=createNativeContinueTransport({origin,getSession:session,fetch:async()=>Response.json({...valid,...patch})});await assert.rejects(t['checkpoint-context']({}),/invalid-checkpoint-context/);
+ }
+});

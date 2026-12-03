@@ -1,3 +1,4 @@
+import {createNativeCheckpointContext} from './native-checkpoint-context.mjs';
 import {createNativeCheckpointWriter,readNativeReviewedCheckpoint} from './native-checkpoint.mjs';
 import {createNativeRecoveryContext} from './native-recovery-context.mjs';
 import {createHash,randomUUID} from 'node:crypto';
@@ -32,6 +33,7 @@ export function createNativeContinueHost({pool,legacyHandler,nativePaidService,v
  const delivery=createSharedContinueDelivery({pool,lockSessionAndFlight:sessionAdapter.lockSessionAndFlight,consumeRun:sessionAdapter.consumeRun});
  const authorization=createRestoreAuthorization({delivery,readReleasePolicy});
  return createNativeContinueComposition({legacyHandler,readMode,authorization,
+  checkpointContext:checkpointEnabled?createNativeCheckpointContext({pool,verifyRuntime:verified}):undefined,
   saveCheckpoint:checkpointEnabled?createNativeCheckpointWriter({pool,sessionAdapter}):undefined,
   bnbCheckout:readBnbPayment?createNativeBnbCheckout({pool,verifyRuntime:verified,checkOwnership,readReviewedCheckpoint:checkpointReader,readPayment:readBnbPayment,reserve}):undefined,
   recordBnbPayment:({sessionHash,runId,checkoutId,txHash})=>delivery.importPayment({sessionHash,runId,source:'bnb-usdt',sourceId:checkoutId,txHash}),

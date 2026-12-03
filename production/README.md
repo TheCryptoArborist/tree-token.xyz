@@ -1,3 +1,14 @@
+# Authenticated checkpoint sequence bootstrap — December 3, 2026
+
+Added a read-only authenticated counter lookup and connected it to the disabled
+candidate. Removed the browser sequence prop; stale observations are rejected
+at save. Passed 111 focused tests, 65/63 database checks, 24 controls checks and
+nine preserved-candidate checks. No live changes or activation.
+Next: fresh-ownership adapter contract and failure/staleness tests.
+Details: docs/multichain/generation-milestone/native-checkpoints/sequence-bootstrap.md.
+
+---
+
 # Disabled checkpoint candidate mount — December 3, 2026
 
 Mounted the checkpoint controls behind a separate default-off candidate flag,

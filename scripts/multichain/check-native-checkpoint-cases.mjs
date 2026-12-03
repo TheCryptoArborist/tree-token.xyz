@@ -21,6 +21,23 @@ export async function checkNativeCheckpoints({pool,owner,fixture,options,tx,chec
   legacyHandler:()=>assert.fail('no legacy fallback'),nativePaidService:{offer:()=>assert.fail('no Sui offer')},readTransaction:()=>assert.fail('no transaction read'),
   readBnbPayment:()=>assert.fail('no BNB payment read'),readMode:async()=> 'shared',readCutover:async()=>({legacyWritersDrained:true,paymentsPaused:true,runtimeDigest,databaseIdentity:runtime.databaseIdentity,checkedAt:Date.now(),expiresAt:Date.now()+30000})};
  const host=createNativeContinueHost({...hostOptions,checkpointEnabled:true});
+ const bootstrap=async(actor,body={})=>host(new Request('https://tree-token.xyz/play/treeforce89/api/shared-continue-checkpoint-context',{method:'POST',headers:{origin:'https://tree-token.xyz',authorization:'Bearer '+actor.token,'content-type':'application/json'},body:JSON.stringify(body)}));
+ const pristine=await fresh();await owner.query('update public.tree_game_sessions set continuation_number=4 where session_id=$1',[pristine.id]);
+ const beforeBootstrap=(await pool.query('select * from public.tree_game_sessions where session_id=$1',[pristine.id])).rows[0];
+ const observed=await bootstrap(pristine);assert.equal(observed.status,200);const observation=await observed.json();assert.equal(observation.sequence,5);assert.equal(observation.nativeRunId,pristine.nativeRunId);assert.equal(observation.restoreAuthorized,false);assert.equal(observation.gameplayAuthorized,false);
+ assert.deepEqual((await pool.query('select * from public.tree_game_sessions where session_id=$1',[pristine.id])).rows[0],beforeBootstrap);
+ assert.equal((await pool.query('select count(*)::int n from private.arcade_native_sui_runs where native_run_id=$1',[pristine.nativeRunId])).rows[0].n,0);
+ assert.equal((await bootstrap(pristine,{nativeRunId:viaHttp.nativeRunId})).status,400);
+ checks.push('read-only bootstrap returns actual nonzero counter without mapping or native-row writes and rejects body identity');
+ for(const mutation of ["expires_at=clock_timestamp()-interval '1 second'",'cleared=true','continue_pending=true']){
+  const denied=await fresh();await owner.query(`update public.tree_game_sessions set ${mutation} where session_id=$1`,[denied.id]);assert.equal((await bootstrap(denied)).status,503);
+ }
+ assert.equal((await bootstrap({token:'0'.repeat(64)})).status,503);
+ checks.push('bootstrap denies expired, cleared, native-payment-pending and unknown sessions');
+ await owner.query('update public.tree_game_sessions set continuation_number=5 where session_id=$1',[pristine.id]);
+ await assert.rejects(write({...input(pristine),continuesUsed:observation.sequence-1}),/checkpoint-ineligible/);
+ checks.push('counter advancing after bootstrap cannot save a stale checkpoint');
+
  const session={sessionToken:viaHttp.token,nativeRunId:viaHttp.nativeRunId,epoch:'http',expiresAt:Date.now()+60000};
  let lose=true,calls=0;
  const transport=createNativeContinueTransport({origin:'https://tree-token.xyz',getSession:()=>session,fetch:async(url,init)=>{

@@ -89,8 +89,9 @@ adapter and [disabled host/transport composition](../native-checkpoints/host-tra
 and the [interrupted-run controller](../native-checkpoints/interrupted-controller.md)
 and [review controls](../native-checkpoints/review-controls.md) are complete locally.
 The [disabled candidate mount](../native-checkpoints/candidate-mount.md) now
-preserves native-checkout exclusion. Next: authenticated read-only sequence
-bootstrap; the preserved snapshot lacks this server counter and fails closed. Keep
+preserves native-checkout exclusion and now uses the [authenticated sequence
+bootstrap](../native-checkpoints/sequence-bootstrap.md). Next: fresh-ownership
+adapter contract and failure/staleness tests. Keep
 payment and recovery flags disabled. Production proof providers and restricted
 recovery authentication remain open Gate 1 work.
 Do not prepare a publishable candidate from a stale capture while these runtime
