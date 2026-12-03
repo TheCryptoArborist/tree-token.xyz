@@ -561,11 +561,26 @@ try{
   const {createSharedNativeCheckout}=await import('./browser/shared-native-checkout.mjs');
   const bundle=await loadNativeContinueTestBundle();
   try{
+   const {createFreshNativeOwnership,ORIGINAL_NFTREE_TYPE}=await import('./native-fresh-ownership.mjs');
+   let owns=true,ownershipCalls=0;
+   const ownershipClient={network:'mainnet',core:{listOwnedObjects:async()=>{ownershipCalls++;return {objects:owns?[{type:ORIGINAL_NFTREE_TYPE}]:[]};}}};
+   const freshOwnership=createFreshNativeOwnership({client:ownershipClient,checkDirectOwnership:bundle.module.checkDirectNFTreeOwnership});
+   const freshAdapter=createNativeSuiSessionAdapter({...options,checkOwnership:freshOwnership});
+   const ownershipActor=await fixture(),ownershipMap=await tx(db=>freshAdapter.bind(db,ownershipActor));
+   assert.equal((await tx(db=>freshAdapter.lockSessionAndFlight(db,ownershipActor.sessionHash,ownershipMap.runId))).entitled,true);
+   owns=false;assert.equal((await tx(db=>freshAdapter.lockSessionAndFlight(db,ownershipActor.sessionHash,ownershipMap.runId))).entitled,false);assert.equal(ownershipCalls,2);
+   checks.push('pinned native ownership reader and fresh adapter requery through session guard; transfer denies entitlement');
+   const oldProof={owned:true,checkedAt:Date.now()-6000},oldAdapter=createNativeSuiSessionAdapter({...options,checkOwnership:async()=>oldProof});
+   assert.equal((await tx(db=>oldAdapter.lockSessionAndFlight(db,ownershipActor.sessionHash,ownershipMap.runId))).entitled,false);
+   ownershipClient.core.listOwnedObjects=async()=>{throw Error('ownership provider unavailable');};
+   await assert.rejects(tx(db=>freshAdapter.lockSessionAndFlight(db,ownershipActor.sessionHash,ownershipMap.runId)),/provider unavailable/);
+   assert.equal((await pool.query('select continuation_number from public.tree_game_sessions where session_id=$1',[ownershipActor.id])).rows[0].continuation_number,0);
+   checks.push('aged observation and failed ownership provider cannot authorize native session or advance continuation');
    const player=await fixture(),snapshot={runId:player.nativeRunId,seed:1,score:0,wave:1,kills:0,perfect:0,maxStage:1,shotsFired:0,shotsHit:0,start:1,mode:'ARCADE'};
    let transaction,signatures=0;
-   const client={network:'mainnet',core:{getCoinMetadata:async()=>({coinMetadata:{decimals:6}}),getTransaction:async()=>transaction},ledgerService:{getCheckpoint:async()=>({response:{checkpoint:{sequenceNumber:'10'}}})}};
-   const nativePaidService=bundle.module.createPaidContinueService({pool,client,enabled:true,ownershipChecker:async()=>true});
-   const packagedHost=bundle.module.createNativeContinueHost({pool,nativePaidService,legacyHandler:()=>assert.fail(),verifyRuntime:async()=>({...runtime,runtimeDigest:hostDigest}),checkOwnership:options.checkOwnership,readReviewedCheckpoint:async(db,{runId,nativeRunId})=>{
+   const client={network:'mainnet',core:{listOwnedObjects:async()=>({objects:[{type:ORIGINAL_NFTREE_TYPE}]}),getCoinMetadata:async()=>({coinMetadata:{decimals:6}}),getTransaction:async()=>transaction},ledgerService:{getCheckpoint:async()=>({response:{checkpoint:{sequenceNumber:'10'}}})}};
+   const nativePaidService=bundle.module.createPaidContinueService({pool,client,enabled:true,ownershipChecker:({wallet})=>bundle.module.checkDirectNFTreeOwnership({client,wallet,network:'mainnet'})});
+   const packagedHost=bundle.module.createNativeContinueHost({pool,nativePaidService,legacyHandler:()=>assert.fail(),verifyRuntime:async()=>({...runtime,runtimeDigest:hostDigest}),checkOwnership:createFreshNativeOwnership({client,checkDirectOwnership:bundle.module.checkDirectNFTreeOwnership}),readReviewedCheckpoint:async(db,{runId,nativeRunId})=>{
     const text=JSON.stringify({format:'treeforce89.checkpoint.v1',ruleset:'treeforce89.v1',runId,lives:0,continuesUsed:0,nativeSnapshot:{...snapshot,runId:nativeRunId}});
     return {validated:true,snapshotText:text,hash:sha(text)};
    },readTransaction:createMainnetTransactionReader(client),runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,readMode:async()=> 'shared',readCutover:async()=>({legacyWritersDrained:true,paymentsPaused:true,runtimeDigest:hostDigest,databaseIdentity:runtime.databaseIdentity,checkedAt:Date.now(),expiresAt:Date.now()+30000})});

@@ -1,3 +1,14 @@
+## Latest: fresh native ownership adapter (December 3, 2026)
+
+Added an uncached-call ownership adapter around the pinned native NFTree reader,
+with start-time freshness, bounded timeout and fail-closed errors. Passed 123
+focused tests and 68/66 database checks with native bundle integration. No live
+provider wiring, NFT query, wallet action or activation occurred.
+Next: independently sourced runtime/database/release proof inputs.
+Details: docs/multichain/generation-milestone/fresh-ownership/README.md.
+
+---
+
 ## Latest: checkpoint sequence bootstrap (December 3, 2026)
 
 Added a read-only authenticated counter lookup and connected it to the disabled

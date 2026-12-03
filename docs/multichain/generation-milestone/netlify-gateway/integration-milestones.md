@@ -90,8 +90,9 @@ and the [interrupted-run controller](../native-checkpoints/interrupted-controlle
 and [review controls](../native-checkpoints/review-controls.md) are complete locally.
 The [disabled candidate mount](../native-checkpoints/candidate-mount.md) now
 preserves native-checkout exclusion and now uses the [authenticated sequence
-bootstrap](../native-checkpoints/sequence-bootstrap.md). Next: fresh-ownership
-adapter contract and failure/staleness tests. Keep
+bootstrap](../native-checkpoints/sequence-bootstrap.md). The [fresh ownership
+adapter](../fresh-ownership/README.md) now has pinned-reader and database tests.
+Next: independently sourced runtime/database/release proof inputs. Keep
 payment and recovery flags disabled. Production proof providers and restricted
 recovery authentication remain open Gate 1 work.
 Do not prepare a publishable candidate from a stale capture while these runtime
