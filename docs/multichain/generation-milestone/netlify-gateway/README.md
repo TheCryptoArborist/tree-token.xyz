@@ -1,3 +1,5 @@
+Latest: [Populated backup/restore rehearsal](backup-restore-rehearsal.md).
+
 Latest: [PostgreSQL 18 observed-owner rehearsal](pg18-owner-rehearsal.md).
 
 # Latest migration evidence

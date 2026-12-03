@@ -628,5 +628,10 @@ try{
   checks.push('Sui and BNB typed payments each traverse real shared PostgreSQL consumption and actual Phaser restore once');
   console.log(JSON.stringify({phaserResults:browserResults,localOnly:true,releasePolicy:'isolated fixture only'},null,2));
  }
+ if(process.env.NATIVE_BACKUP_RESTORE==='1'){
+  assert(hostedRoleModel,'backup-rehearsal-requires-observed-owner-pg18');
+  const {checkPaymentBackupRestore}=await import('./check-payment-backup-restore.mjs');
+  await checkPaymentBackupRestore({config,dir,exe,env,owner,checks});
+ }
  console.log(JSON.stringify({localOnly:true,netlifyMode,hostedRoleModel,preservedBnbBrowser,journalBrowser,passed:checks.length,checks,nativeSourceCommit:provenance.commit,productionParityVerified:false,liveRestorationEnabled:false},null,2));
 }catch(error){if(!started&&fs.existsSync(path.join(dir,'log')))process.stderr.write(fs.readFileSync(path.join(dir,'log'),'utf8'));throw error;}finally{await pool?.end();await owner?.end();if(started)execFileSync(exe('pg_ctl'),['-D',data,'-m','immediate','-w','stop'],{env,stdio:'pipe'});fs.rmSync(dir,{recursive:true,force:true});}

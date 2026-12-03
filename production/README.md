@@ -1,3 +1,14 @@
+# Populated financial backup/restore rehearsal — December 3, 2026
+
+Passed 77 PostgreSQL 18 checks, including restore of all 17 native/shared tables,
+records, sequences, schema and effective permissions. Paid/consumed/unresolved
+fixtures survive; truncated archives fail; restored history guards remain active.
+Same disposable cluster only, not hosted disaster recovery. No live changes.
+Next: concrete hosted migration/cutover review packet and outstanding evidence.
+Details: docs/multichain/generation-milestone/netlify-gateway/backup-restore-rehearsal.md.
+
+---
+
 # PostgreSQL 18 owner-permission rehearsal — December 3, 2026
 
 Passed 70 PostgreSQL 18 checks with observed hosted owner flags and direct
