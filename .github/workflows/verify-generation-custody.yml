@@ -44,6 +44,8 @@ on:
       - 'tests/multichain-native-checkpoint-http.test.mjs'
       - 'tests/multichain-interrupted-bnb-checkpoint.test.mjs'
       - 'scripts/multichain/browser/interrupted-bnb-checkpoint-controller.mjs'
+      - 'scripts/multichain/browser/interrupted-bnb-checkpoint-controls.mjs'
+      - 'scripts/multichain/check-interrupted-checkpoint-controls-browser.mjs'
       - 'scripts/multichain/check-native-checkpoint-cases.mjs'
       - 'scripts/multichain/load-native-continue-test-bundle.mjs'
       - 'scripts/multichain/browser/shared-native-checkout.mjs'
@@ -166,6 +168,8 @@ on:
       - 'tests/multichain-native-checkpoint-http.test.mjs'
       - 'tests/multichain-interrupted-bnb-checkpoint.test.mjs'
       - 'scripts/multichain/browser/interrupted-bnb-checkpoint-controller.mjs'
+      - 'scripts/multichain/browser/interrupted-bnb-checkpoint-controls.mjs'
+      - 'scripts/multichain/check-interrupted-checkpoint-controls-browser.mjs'
       - 'scripts/multichain/check-native-checkpoint-cases.mjs'
       - 'scripts/multichain/load-native-continue-test-bundle.mjs'
       - 'scripts/multichain/browser/shared-native-checkout.mjs'
@@ -354,6 +358,7 @@ jobs:
           node scripts/multichain/check-native-bnb-mount-browser.mjs
           node scripts/multichain/check-bnb-provider-picker-browser.mjs
           node scripts/multichain/check-bnb-recovery-controls-browser.mjs
+          node scripts/multichain/check-interrupted-checkpoint-controls-browser.mjs
           node scripts/multichain/check-checkout-recovery-browser.mjs
           node scripts/multichain/check-continue-browser.mjs
           BNB_JOURNAL_BROWSER=1 CONTINUE_PHASER_CHECK=1 BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-native-sui-session-postgres.mjs

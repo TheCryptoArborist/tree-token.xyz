@@ -1,0 +1,28 @@
+{
+  "localOnly": true,
+  "passed": 20,
+  "checks": [
+    "default off at 390px renders nothing and sends nothing",
+    "lost save at 390px offers explicit retry without duplicate clicks or sensitive errors",
+    "retry at 390px reaches review-only ready status without payment controls or overflow",
+    "lost context at 390px retries context without resaving",
+    "cancel during save at 390px blocks late context and does not promise rollback",
+    "session change at 390px immediately cancels visible controls",
+    "teardown at 390px cannot remount after late context",
+    "wallet away-and-back at 390px cannot reuse a ready review",
+    "expiry refresh at 390px cancels without a request",
+    "synchronous cancellation at 390px detaches exactly once without a request",
+    "default off at 1000px renders nothing and sends nothing",
+    "lost save at 1000px offers explicit retry without duplicate clicks or sensitive errors",
+    "retry at 1000px reaches review-only ready status without payment controls or overflow",
+    "lost context at 1000px retries context without resaving",
+    "cancel during save at 1000px blocks late context and does not promise rollback",
+    "session change at 1000px immediately cancels visible controls",
+    "teardown at 1000px cannot remount after late context",
+    "wallet away-and-back at 1000px cannot reuse a ready review",
+    "expiry refresh at 1000px cancels without a request",
+    "synchronous cancellation at 1000px detaches exactly once without a request"
+  ],
+  "browser": "156.0.8078.79",
+  "limitations": "Real DOM/controller/transport, intercepted canonical test page and injected service evidence. No live request, wallet, payment, game mount or publication."
+}

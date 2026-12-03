@@ -1,3 +1,14 @@
+# Disabled interrupted-run review controls — December 3, 2026
+
+Added default-off save/retry/cancel controls around the interrupted-run controller.
+Passed 20 Chromium checks at mobile/desktop widths and 108 unit/preservation tests.
+Lost responses require explicit retry; account changes and teardown reject late
+results. No live publication, database operation, wallet signature or payment.
+Next: disabled mounting at the preserved candidate interruption boundary.
+Details: docs/multichain/generation-milestone/native-checkpoints/review-controls.md.
+
+---
+
 # Disabled interrupted-run controller — December 3, 2026
 
 Added a default-off interrupted-run controller that saves a checkpoint before
