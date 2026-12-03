@@ -84,9 +84,11 @@ the next commit or confer deployment approval.
 
 ## Immediate next work
 
-Perform a source-backed production-adapter and session-issuance assessment for
-Gate 1: inventory the exact providers/writers available, identify missing trust
-inputs, and specify acceptance checks. Keep recovery and payment flags disabled.
+The [source-backed assessment](trust-adapter-assessment.md) is complete. Next,
+implement the isolated payment-independent checkpoint writer/reader and its
+concurrency tests, following the acceptance criteria in that assessment. Keep
+recovery and payment flags disabled. Production proof providers and restricted
+recovery authentication remain open Gate 1 work.
 Do not prepare a publishable candidate from a stale capture while these runtime
 and authentication questions remain unresolved.
 

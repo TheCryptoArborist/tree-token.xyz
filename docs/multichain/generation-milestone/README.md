@@ -1,3 +1,15 @@
+## Latest: production trust-adapter assessment
+
+Completed the source-backed trust-adapter assessment. Identified the missing
+payment-independent checkpoint writer/reader and the expired-session recovery
+login boundary. Existing native game/database evidence remains valid within its
+recorded scope; no fresh production authorization is claimed. Passed 55 existing
+trust-boundary tests. No live, database, wallet or application-source change.
+Next: implement and test the isolated checkpoint adapter with flags disabled.
+Details: docs/multichain/generation-milestone/netlify-gateway/trust-adapter-assessment.md.
+
+---
+
 ## Latest: recovery launch-gate review (December 1, 2026)
 
 Consolidated completed local recovery milestones and the remaining production
