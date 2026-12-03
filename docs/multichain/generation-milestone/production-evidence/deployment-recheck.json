@@ -1,0 +1,10 @@
+{
+  "observedAt": "2026-12-03T18:50:43.467Z",
+  "currentDeploy": {
+    "state": "current",
+    "currentDeploy": {
+      "id": "6b0e5b1ed022077adfd5346b",
+      "state": "ready"
+    }
+  }
+}

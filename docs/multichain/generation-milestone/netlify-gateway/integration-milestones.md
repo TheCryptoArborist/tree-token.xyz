@@ -92,7 +92,9 @@ The [disabled candidate mount](../native-checkpoints/candidate-mount.md) now
 preserves native-checkout exclusion and now uses the [authenticated sequence
 bootstrap](../native-checkpoints/sequence-bootstrap.md). The [fresh ownership
 adapter](../fresh-ownership/README.md) now has pinned-reader and database tests.
-Next: independently sourced runtime/database/release proof inputs. Keep
+The [read-only production refresh](../production-evidence/README.md) confirms
+native package/catalog compatibility, but seven audited shared tables are absent.
+Next: consolidate and rehearse the complete shared migration/permission inventory. Keep
 payment and recovery flags disabled. Production proof providers and restricted
 recovery authentication remain open Gate 1 work.
 Do not prepare a publishable candidate from a stale capture while these runtime

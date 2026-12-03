@@ -1,0 +1,16 @@
+{
+  "observedAt": "2026-12-03T18:50:32.744685+00:00",
+  "url": "https://tree-token.xyz/play/treeforce89/api/status",
+  "method": "POST",
+  "httpStatus": 200,
+  "response": {
+    "schemaReady": true,
+    "tableCount": 4,
+    "isolationVerified": true,
+    "paymentSchemaReady": true,
+    "paymentsEnabled": true
+  },
+  "applicationRowsRequested": false,
+  "walletActions": false,
+  "sharedRestoreAuthorized": false
+}

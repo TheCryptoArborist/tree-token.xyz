@@ -1,3 +1,14 @@
+# Read-only production evidence refresh — December 3, 2026
+
+Read-only production evidence refresh passed: published native archive/runtime
+identity unchanged, native database catalog compatible, and native status ready.
+Hosted audit read zero application rows. Seven audited shared-payment tables are
+absent; no shared activation or migration occurred. Passed 46 guard tests.
+Next: consolidate and rehearse the complete shared migration/permission inventory.
+Details: docs/multichain/generation-milestone/production-evidence/README.md.
+
+---
+
 # Fresh native ownership adapter — December 3, 2026
 
 Added an uncached-call ownership adapter around the pinned native NFTree reader,
