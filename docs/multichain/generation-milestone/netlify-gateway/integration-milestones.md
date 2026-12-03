@@ -88,8 +88,9 @@ The [source-backed assessment](trust-adapter-assessment.md), isolated checkpoint
 adapter and [disabled host/transport composition](../native-checkpoints/host-transport.md)
 and the [interrupted-run controller](../native-checkpoints/interrupted-controller.md)
 and [review controls](../native-checkpoints/review-controls.md) are complete locally.
-Next: disabled candidate interruption-boundary mounting with native-checkout
-exclusion and preservation checks. Keep
+The [disabled candidate mount](../native-checkpoints/candidate-mount.md) now
+preserves native-checkout exclusion. Next: authenticated read-only sequence
+bootstrap; the preserved snapshot lacks this server counter and fails closed. Keep
 payment and recovery flags disabled. Production proof providers and restricted
 recovery authentication remain open Gate 1 work.
 Do not prepare a publishable candidate from a stale capture while these runtime

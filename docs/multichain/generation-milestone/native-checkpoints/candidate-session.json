@@ -1,0 +1,18 @@
+{
+  "localOnly": true,
+  "passed": 7,
+  "checks": [
+    "captured files and every unchanged copied module retain exact hashes",
+    "switch at 390px: captured and candidate match; native session lifecycle preserved; no transaction or BNB request",
+    "expiry at 390px: captured and candidate match; native session lifecycle preserved; no transaction or BNB request",
+    "pending at 390px: captured and candidate match; native session lifecycle preserved; no transaction or BNB request",
+    "switch at 1000px: captured and candidate match; native session lifecycle preserved; no transaction or BNB request",
+    "expiry at 1000px: captured and candidate match; native session lifecycle preserved; no transaction or BNB request",
+    "pending at 1000px: captured and candidate match; native session lifecycle preserved; no transaction or BNB request"
+  ],
+  "browser": "156.0.8078.79",
+  "limitations": [
+    "Synthetic Wallet Standard signatures and server sessions only; no extension, NFT ownership or backend verification.",
+    "Media stubbed; game canvas mounting, expiry suspension and account-change teardown checked, not game mechanics or successful paid resume."
+  ]
+}

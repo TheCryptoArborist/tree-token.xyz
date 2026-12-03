@@ -1,0 +1,40 @@
+✔ maps native run and live epoch without keeping a stale session copy (1.45063ms)
+✔ selected dApp Kit account receives only personal-message signing (2.888442ms)
+✔ store subscriptions invalidate even an away/back account switch during signing (0.855968ms)
+✔ network/disconnection denial and teardown use actual store state (0.295468ms)
+✔ cached signing facade refuses an old selected account (0.399876ms)
+✔ partial subscription failure removes the connection listener (0.286765ms)
+✔ disabled default reads nothing and never subscribes or sends (2.198004ms)
+✔ explicit prepare saves first then reads context, returning no credential or grant (26.440626ms)
+✔ lost save response requires explicit retry with exact original snapshot (0.937512ms)
+✔ lost context response retries context only; checkpoint is not saved again (0.728144ms)
+✔ double prepare cannot create concurrent requests (0.740083ms)
+✔ account change cancels in-flight result and further requests (1.693188ms)
+✔ wallet change cancels in-flight result and further requests (0.484344ms)
+✔ network change cancels in-flight result and further requests (0.320607ms)
+✔ session change cancels in-flight result and further requests (0.328889ms)
+✔ run change cancels in-flight result and further requests (0.419867ms)
+✔ snapshot change cancels in-flight result and further requests (0.301547ms)
+✔ sequence change cancels in-flight result and further requests (0.240655ms)
+✔ expiry change cancels in-flight result and further requests (0.21122ms)
+✔ away-and-back session changes remain cancelled (0.185201ms)
+✔ synchronous subscription cancellation detaches once (0.189597ms)
+✔ destroy during context request suppresses result without pretending rollback (6.570266ms)
+✔ mismatched or permission-bearing context never becomes ready (2.002147ms)
+✔ r19 wrapper is reversible with every original bundle byte retained (14.555408ms)
+✔ drift and duplicate checkout anchors refuse patching (2.548085ms)
+✔ patched current bundle remains valid JavaScript (119.424156ms)
+✔ disabled wrapper preserves native component and props without reading payment storage (0.321858ms)
+✔ pending native payment cannot enter BNB review even with explicit enablement (0.222738ms)
+✔ fresh output and captured-baseline drift checks prevent partial candidate output (1.132087ms)
+✔ recovery entry remains inert without explicit enablement (0.446878ms)
+✔ recovery entry refuses a missing signed-in surface anchor (4.985362ms)
+✔ checkpoint candidate is exclusive with native pending checkout and preserves snapshot reference (0.284712ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 253.685307

@@ -1,0 +1,14 @@
+{
+  "localOnly": true,
+  "passed": 3,
+  "checks": [
+    "captured files and every unchanged copied module retain exact hashes",
+    "captured and candidate wallet gates match at 390px without BNB activation or network calls",
+    "captured and candidate wallet gates match at 1000px without BNB activation or network calls"
+  ],
+  "browser": "156.0.8078.79",
+  "limitations": [
+    "Missing image/font requests were stubbed; this is not an artwork or gameplay comparison.",
+    "Leaderboard GET was a local empty fixture; no wallet, transaction or live backend was exercised."
+  ]
+}

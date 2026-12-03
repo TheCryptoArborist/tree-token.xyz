@@ -20,3 +20,10 @@ test('recovery entry refuses a missing signed-in surface anchor',()=>{
  const altered=Buffer.from(bytes.toString().replace('className:`game-viewport`','className:`changed-viewport`'));
  assert.throws(()=>patchPreservedEntry(altered,sha(altered)),/recovery-entry-anchor-drift/);
 });
+
+test('checkpoint candidate is exclusive with native pending checkout and preserves snapshot reference',()=>{
+ const Native=()=>{},props={session:{},run:{runId:'native'}},React={createElement:(type,passed)=>({type,passed})};
+ assert.equal(PreservedBnbCheckout({React,Native,props,checkpointEnabled:true,pending:()=>true}).type,Native);
+ const review=PreservedBnbCheckout({React,Native,props,checkpointEnabled:true,pending:()=>false});
+ assert.notEqual(review.type,Native);assert.equal(review.passed.props,props);assert.equal(review.passed.sequence,undefined);
+});

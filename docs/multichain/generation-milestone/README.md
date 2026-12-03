@@ -1,3 +1,15 @@
+## Latest: disabled checkpoint candidate mount (December 3, 2026)
+
+Mounted the checkpoint controls behind a separate default-off candidate flag,
+with pending native payments retaining native checkout. Passed 32 unit checks
+and offline preserved-runtime browser checks. The native snapshot lacks the
+server continuation counter, so missing sequence data blocks saving explicitly.
+Next: authenticated read-only session/run sequence bootstrap; no zero assumption.
+No live publication, database change, payment or gameplay activation.
+Details: docs/multichain/generation-milestone/native-checkpoints/candidate-mount.md.
+
+---
+
 ## Latest: interrupted-run review controls (December 3, 2026)
 
 Added default-off save/retry/cancel controls around the interrupted-run controller.
