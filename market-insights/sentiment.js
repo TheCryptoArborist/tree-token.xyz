@@ -115,6 +115,93 @@
     state.pending[key] = task;
     return task;
   }
+  // Independent benchmarks keep the provider's classification and observation time.
+  // No fallback numbers, averaging, credentials, or changes to the existing charts.
+  const benchmarkSources = {
+    cmc: {
+      url: 'https://pro-api.coinmarketcap.com/public-api/v3/fear-and-greed/latest',
+      maxAge: 1,
+      parse(raw) {
+        if (String(raw?.status?.error_code) !== '0') throw Error('Provider error');
+        const row = raw.data;
+        return { value: row?.value, label: row?.value_classification, asOf: row?.update_time };
+      }
+    },
+    alt: {
+      url: 'https://api.alternative.me/fng/?limit=1',
+      maxAge: 36,
+      parse(raw) {
+        if (raw?.metadata?.error != null) throw Error('Provider error');
+        const row = raw?.data?.[0];
+        const value = typeof row?.value === 'string' && /^\d{1,3}$/.test(row.value) ? Number(row.value) : row?.value;
+        const seconds = typeof row?.timestamp === 'string' && /^\d+$/.test(row.timestamp) ? Number(row.timestamp) : row?.timestamp;
+        if (!Number.isSafeInteger(seconds) || seconds <= 0) throw Error('Invalid timestamp');
+        return { value, label: row?.value_classification, asOf: new Date(seconds * 1000).toISOString() };
+      }
+    }
+  };
+  let benchmarkBusy = false;
+  const benchmarkCard = id => $('mi-benchmark-' + id);
+  function renderBenchmark(id, observation, unavailable = 'Reading unavailable') {
+    const card = benchmarkCard(id);
+    if (!card) return false;
+    const score = card.querySelector('[data-benchmark-score]');
+    const label = card.querySelector('[data-benchmark-label]');
+    const date = card.querySelector('[data-benchmark-date]');
+    const band = typeof observation?.label === 'string' ? observation.label.trim().toLowerCase().replace(/\s+/g,'-') : '';
+    const age = typeof observation?.asOf === 'string' ? ageHours(observation.asOf) : NaN;
+    if (!validScore(observation?.value) || !Object.hasOwn(colors, band) || !Number.isFinite(age) || age < -0.1) {
+      score.textContent = '—';
+      label.textContent = unavailable;
+      date.textContent = 'No verified observation';
+      card.style.removeProperty('--mi-benchmark-band');
+      return false;
+    }
+    const maxAge = id === 'keyhole' ? state.staleHours : benchmarkSources[id].maxAge;
+    score.textContent = String(observation.value) + '/100';
+    label.textContent = bandLabel(band);
+    date.textContent = fmtTime(observation.asOf) + (age > maxAge || observation.delayed === true ? ' · Delayed / stale' : '') +
+      (observation.status === 'open' ? ' · Day not final' : '');
+    card.style.setProperty('--mi-benchmark-band', colors[band]);
+    return true;
+  }
+  function renderKeyholeBenchmark() {
+    const btc = dataFor('btc');
+    return renderBenchmark('keyhole', btc && { ...btc, asOf: observationDate(btc) });
+  }
+  async function fetchBenchmark(id) {
+    const source = benchmarkSources[id];
+    const ctrl = new AbortController();
+    const timeout = setTimeout(() => ctrl.abort(), 12000);
+    try {
+      const res = await fetch(source.url, {signal:ctrl.signal, mode:'cors', credentials:'omit', cache:'default'});
+      if (!res.ok) throw Error('HTTP ' + res.status);
+      return renderBenchmark(id, source.parse(await res.json()));
+    } catch {
+      return renderBenchmark(id, null, 'Unavailable — visit source');
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  async function refreshBenchmarks(includeBitcoin = false) {
+    const button = $('mi-benchmark-refresh'), status = $('mi-benchmark-status');
+    if (!button || !status || benchmarkBusy) return;
+    benchmarkBusy = true;
+    button.disabled = true;
+    status.textContent = 'Checking independent provider readings…';
+    try {
+      const tasks = [fetchBenchmark('cmc'), fetchBenchmark('alt')];
+      if (includeBitcoin) tasks.push(load('btc', Math.max(8, state.loadedLimit.btc || 0), true));
+      const results = await Promise.allSettled(tasks);
+      const failed = results.some(result => result.status !== 'fulfilled' || result.value !== true);
+      status.textContent = failed ? 'One or more providers could not refresh. Check the source links and observation times; no replacement scores are invented.' :
+        'Independent provider checks completed. Compare each card’s observation time.';
+    } finally {
+      benchmarkBusy = false;
+      button.disabled = false;
+    }
+  }
+  $('mi-benchmark-refresh')?.addEventListener('click', () => refreshBenchmarks(true));
   function updateCards() {
     for (const asset of assetOrder) {
       const card = $('mi-sentiment-card-' + asset);
@@ -139,6 +226,7 @@
       date.textContent = fmtTime(observationDate(data));
       card.style.setProperty('--mi-sentiment-band', colors[band]);
     }
+    renderKeyholeBenchmark();
     const sui = dataFor('sui'), btc = dataFor('btc');
     const spread = $('mi-sentiment-spread');
     if (spread) spread.textContent = sui && btc ?
@@ -356,6 +444,7 @@
   async function initial() {
     if(state.initialized) return;
     state.initialized = true;
+    void refreshBenchmarks();
     setStatus('Fetching official SUI, Ethereum, BNB, Bitcoin and crypto-market sentiment…');
     updateCards();
     // Full SUI history loads first; other cards initially need only 8 rows.
