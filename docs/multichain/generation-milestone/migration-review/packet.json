@@ -1,0 +1,56 @@
+{
+  "format": "tree.shared-migration-review.v1",
+  "reviewOnly": true,
+  "executionAuthorized": false,
+  "activationAuthorized": false,
+  "sourceCommit": "f300d6a563144371f662ab2cfdeeb339746b439a",
+  "databaseIdentity": "df2f0abee059d9898495a125018fa0a291d50b9050c0d4557231f409bed53065",
+  "bindingBranch": "feature/treeforce89-play-integration",
+  "migrationRole": "netlifydb_owner",
+  "evidence": [
+    {
+      "path": "netlify-gateway/schema.sql",
+      "sha256": "a127b9bbddf40d207c789d7cf83863df42355842a20286b63349bd483ba89b80"
+    },
+    {
+      "path": "netlify-gateway/schema-sources.json",
+      "sha256": "06fa0810922b8e66efaf07af36e215b1be4b1b4797674dc5e8ea11d2607a7342"
+    },
+    {
+      "path": "native-database-audit/complete-inventory-hosted.json",
+      "sha256": "caa702fe5544f6745db18d21faf25fc4fa6c9798e2611959e71ddf210b493717"
+    },
+    {
+      "path": "netlify-gateway/pg18-owner-checks.json",
+      "sha256": "104a7c6f70080b4b75dbf9af35e8ff106b9e7a07879a5cea99139f2ddaf0656e"
+    },
+    {
+      "path": "netlify-gateway/backup-restore-checks.json",
+      "sha256": "4dfdea4b407b54810fed20a6a1d139ae30d6e9807e422b430c8c4a6de6ab23f4"
+    }
+  ],
+  "openGates": {
+    "inactiveSchema": [
+      "fresh-binding-and-private-namespace-check",
+      "hosted-backup-location-retention-and-authorized-access",
+      "restore-to-separate-hosted-target-evidence",
+      "named-execution-and-recovery-operators",
+      "bounded-lock-impact-and-change-window",
+      "explicit-schema-only-approval"
+    ],
+    "paymentWriterCutover": [
+      "cross-instance-entry-fence-and-inflight-drain",
+      "pending-and-unimported-payment-reconciliation",
+      "independent-runtime-database-release-and-drain-providers",
+      "reviewed-host-and-client-release",
+      "explicit-writer-switch-approval"
+    ],
+    "playerAccess": [
+      "recovery-authentication-after-expiry-or-ownership-loss",
+      "real-chain-finality-and-financial-verifier-evidence",
+      "canonical-wallet-and-game-regressions",
+      "limited-rollout-monitoring-and-stop-policy",
+      "explicit-player-access-approval"
+    ]
+  }
+}

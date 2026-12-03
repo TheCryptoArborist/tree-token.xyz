@@ -1,3 +1,14 @@
+# Hosted migration review packet — December 3, 2026
+
+Prepared the exact SQL/evidence manifest and separated inactive schema installation,
+payment-writer cutover and player-access approvals. Hosted backup/restore, operator,
+impact, drain and reconciliation evidence remain open. No execution approval is
+requested yet, and no hosted change or activation occurred.
+Next: read-only provider backup/restore capability discovery for the pinned branch.
+Details: docs/multichain/generation-milestone/migration-review/README.md.
+
+---
+
 # Populated financial backup/restore rehearsal — December 3, 2026
 
 Passed 77 PostgreSQL 18 checks, including restore of all 17 native/shared tables,
