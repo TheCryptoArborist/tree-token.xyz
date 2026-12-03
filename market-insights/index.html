@@ -537,6 +537,16 @@
 
 
     /* SUI-first, source-verified Fear & Greed explorer — matches TREE's dark/emerald/gold theme. */
+    .mi-benchmarks{margin:16px 0 20px}
+    .mi-benchmark-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+    .mi-benchmark-card{display:flex;flex-direction:column;gap:5px;min-width:0;padding:13px;border:1px solid #214442;border-radius:13px;background:rgba(4,17,20,.93);overflow-wrap:anywhere}
+    .mi-benchmark-card h5{margin:0;font-size:1rem;color:#fff9dc}
+    .mi-benchmark-card h5 a,.mi-benchmark-card p a{color:#b9f3d8;text-decoration:underline}
+    .mi-benchmark-card small,.mi-benchmark-card p{font-size:.75rem;line-height:1.45;color:#a6bdc0;margin:0}
+    .mi-benchmark-card>strong{font-size:2.1rem;line-height:1.12;color:var(--mi-benchmark-band,var(--gold))}
+    .mi-benchmark-card>span{font-size:.85rem;font-weight:800;color:var(--mi-benchmark-band,#d7f1e7)}
+    .mi-benchmark-explorer-heading{color:var(--gold);margin:16px 0 0}
+    @media(max-width:600px){.mi-benchmark-grid{grid-template-columns:1fr}}
     .mi-sentiment-pane { color:#edf8f4 }
     .mi-sentiment-cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:17px 0 }
     .mi-sentiment-card {
@@ -764,6 +774,40 @@
         <section class="mi-pane mi-sentiment-pane" id="mi-pane-sentiment" role="tabpanel" aria-labelledby="mi-tab-sentiment">
           <h3>Crypto Fear &amp; Greed</h3>
           <p class="mi-help">Select an index to explore its history and what is driving its score. Each reading uses CryptoKeyhole’s methodology and the data available for that asset.</p>
+          <section class="mi-sentiment-details mi-benchmarks" aria-labelledby="mi-benchmark-heading">
+            <h4 id="mi-benchmark-heading">Market Sentiment Comparison</h4>
+            <p class="mi-help">Independent providers use different markets, inputs and update schedules. Compare the readings, not a combined average.</p>
+            <div class="mi-benchmark-grid">
+              <article class="mi-benchmark-card" id="mi-benchmark-cmc">
+                <h5><a href="https://coinmarketcap.com/charts/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">CoinMarketCap</a></h5>
+                <small>Broad crypto market · 15 min</small>
+                <strong data-benchmark-score>—</strong>
+                <span data-benchmark-label>Awaiting provider</span>
+                <small data-benchmark-date>No verified observation</small>
+                <p>Major-coin momentum, volatility, derivatives, stablecoins and engagement.</p>
+              </article>
+              <article class="mi-benchmark-card" id="mi-benchmark-alt">
+                <h5><a href="https://alternative.me/crypto/fear-and-greed-index/" target="_blank" rel="noopener noreferrer">Alternative.me</a></h5>
+                <small>Bitcoin · Daily</small>
+                <strong data-benchmark-score>—</strong>
+                <span data-benchmark-label>Awaiting provider</span>
+                <small data-benchmark-date>No verified observation</small>
+                <p>Bitcoin volatility, momentum, volume, dominance and public interest.</p>
+              </article>
+              <article class="mi-benchmark-card" id="mi-benchmark-keyhole">
+                <h5><a href="https://cryptokeyhole.com/fear-and-greed-index/btc/" target="_blank" rel="noopener noreferrer">CryptoKeyhole</a></h5>
+                <small>Bitcoin · Hourly</small>
+                <strong data-benchmark-score>—</strong>
+                <span data-benchmark-label>Awaiting provider</span>
+                <small data-benchmark-date>No verified observation</small>
+                <p>Bitcoin market, derivatives and on-chain components. <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>.</p>
+              </article>
+            </div>
+            <p class="mi-small" id="mi-benchmark-status" role="status">Waiting for independent provider readings.</p>
+            <button type="button" class="mi-sentiment-secondary" id="mi-benchmark-refresh">Refresh comparison</button>
+            <p class="mi-small">CoinMarketCap covers the broader market; the other two cards measure Bitcoin. Each displays its own classification and UTC observation time. A lower reading does not imply an error in another index.</p>
+          </section>
+          <h4 class="mi-benchmark-explorer-heading">Explore individual CryptoKeyhole indexes</h4>
           <div class="mi-sentiment-cards" role="group" aria-label="Choose which sentiment index to explore">
             <button type="button" class="mi-sentiment-card selected" id="mi-sentiment-card-sui" data-sentiment-asset="sui" aria-pressed="true">
               <span class="mi-sentiment-card-label">SUI <small>SUI sentiment</small></span>
