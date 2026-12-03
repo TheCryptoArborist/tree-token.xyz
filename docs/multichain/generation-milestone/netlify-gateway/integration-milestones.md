@@ -85,8 +85,9 @@ the next commit or confer deployment approval.
 ## Immediate next work
 
 The [source-backed assessment](trust-adapter-assessment.md) is complete. Next,
-implement the isolated payment-independent checkpoint writer/reader and its
-concurrency tests, following the acceptance criteria in that assessment. Keep
+compose the [locally tested checkpoint adapter](../native-checkpoints/README.md)
+into a separately disabled host/transport operation, with credential and retry
+coverage. The isolated writer/reader and concurrency tests are complete. Keep
 recovery and payment flags disabled. Production proof providers and restricted
 recovery authentication remain open Gate 1 work.
 Do not prepare a publishable candidate from a stale capture while these runtime

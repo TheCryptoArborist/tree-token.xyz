@@ -1,3 +1,15 @@
+## Latest: payment-independent checkpoint adapter (December 3, 2026)
+
+Implemented an isolated payment-independent checkpoint writer/reader with immutable
+run/sequence binding and shared reservation locking. BNB context now works in
+local tests without a Sui offer. Passed 60 Netlify-role and 58 restricted-role
+PostgreSQL checks plus 55 trust-boundary tests. No live/schema/route activation.
+Next: compose a separately disabled checkpoint-save operation into host and
+transport, preserving credential and retry behavior.
+Details: docs/multichain/generation-milestone/native-checkpoints/README.md.
+
+---
+
 ## Latest: production trust-adapter assessment
 
 Completed the source-backed trust-adapter assessment. Identified the missing

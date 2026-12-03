@@ -63,6 +63,11 @@ try{
  // Isolated reservation proposal; not installed by the shared schema generator.
  await owner.query(fs.readFileSync('docs/multichain/generation-milestone/payment-reservations/schema.sql','utf8'));
  if(!netlifyMode)await owner.query('grant select,insert on private.arcade_continue_reservations_v2,private.arcade_continue_resolutions_v2 to service_role');
+ await owner.query(fs.readFileSync('docs/multichain/generation-milestone/native-checkpoints/schema.sql','utf8'));
+ if(!netlifyMode)await owner.query('grant select,insert on private.arcade_native_checkpoints_v2 to service_role');
+ const {checkNativeCheckpoints}=await import('./check-native-checkpoint-cases.mjs');
+ await checkNativeCheckpoints({pool,owner,fixture,options,tx,checks});
+ const reservationBaseline=(await owner.query('select count(*)::int n from private.arcade_continue_reservations_v2')).rows[0].n;
  const {createContinuePaymentReservation}=await import('./continue-payment-reservation.mjs');
  let reservationAllowed=true;
  const reservationAdapter=createNativeSuiSessionAdapter({...options,readReviewedCheckpoint:async(db,{runId})=>{
@@ -86,7 +91,7 @@ try{
  const raced=await fixture(),racedInput={sessionHash:raced.sessionHash,nativeRunId:raced.nativeRunId};
  const results=await Promise.allSettled(Array.from({length:12},(_,i)=>reserve({...racedInput,source:i%2?'bnb-usdt':'sui-native-tree',requestId:randomUUID()})));
  assert.equal(results.filter(x=>x.status==='fulfilled').length,1);
- assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_reservations_v2')).rows[0].n,3);
+ assert.equal((await owner.query('select count(*)::int n from private.arcade_continue_reservations_v2')).rows[0].n,reservationBaseline+3);
  await assert.rejects(pool.query('delete from private.arcade_continue_reservations_v2'));
  await assert.rejects(owner.query('truncate private.arcade_continue_reservations_v2 cascade'),/history_immutable/);
  checks.push('durable reservations admit one of 12 competing chain requests; exact retries are existing, fresh runs and opposite-chain attempts remain blocked without counter changes');
