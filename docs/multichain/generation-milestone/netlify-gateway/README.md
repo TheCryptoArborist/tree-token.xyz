@@ -1,3 +1,5 @@
+Latest: [PostgreSQL 18 observed-owner rehearsal](pg18-owner-rehearsal.md).
+
 # Latest migration evidence
 
 [Complete six-component migration rehearsal](consolidated-migration.md) supersedes the historical partial schema inventory below.

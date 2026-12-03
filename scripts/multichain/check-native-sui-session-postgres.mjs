@@ -11,6 +11,8 @@ import {createNativeSuiSessionAdapter} from './native-sui-session.mjs';
 import {createSharedContinueDelivery,PAYMENT_TERMS_V2} from './shared-continue-delivery.mjs';
 import {createCredentialRevoker} from '../../docs/multichain/generation-milestone/native-sui-session/upstream/credential-revocation.mjs';
 const netlifyMode=process.env.NETLIFY_CONTINUE_SCHEMA==='1';
+const hostedRoleModel=process.env.NETLIFY_OBSERVED_OWNER==='1';
+assert(!hostedRoleModel||netlifyMode,'observed-owner-requires-netlify-schema');
 const bin=process.env.BNB_PG_BIN;assert(bin,'Set BNB_PG_BIN');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'mixed-continue-pg-')),data=path.join(dir,'data');
 const port=5432,exe=n=>path.join(bin,n),checks=[];let started=false,owner,pool,preservedBnbBrowser,journalBrowser;
@@ -21,7 +23,8 @@ try{
  execFileSync(exe('initdb'),args,{env,stdio:'pipe'});execFileSync(exe('pg_ctl'),['-D',data,'-l',path.join(dir,'log'),'-o',`-k "${dir}" -h "" -p ${port}`,'-w','start'],{env,stdio:'pipe'});started=true;
  const config={host:dir,port,user:os.userInfo().username,database:'postgres',password:'',ssl:false,max:20};
  owner=new pg.Pool({...config,options:''});
- if(netlifyMode){await owner.query('create role netlifydb_owner;create role netlifydb_readonly;grant create on database postgres to netlifydb_owner;grant all on schema public to netlifydb_owner');await owner.end();owner=new pg.Pool({...config,options:'-c role=netlifydb_owner'});}
+ if(netlifyMode){await owner.query('create role netlifydb_owner;create role netlifydb_readonly;grant create on database postgres to netlifydb_owner;grant all on schema public to netlifydb_owner');if(hostedRoleModel){await owner.query('alter role netlifydb_owner bypassrls createrole createdb;create role neon_superuser;grant neon_superuser to netlifydb_owner;grant netlifydb_readonly to netlifydb_owner with admin option');}
+ await owner.end();owner=new pg.Pool({...config,options:'-c role=netlifydb_owner'});}
  else await owner.query('create role anon;create role authenticated;create role service_role bypassrls;create schema private;grant usage on schema private to service_role;');
 
  const root='docs/multichain/generation-milestone/native-sui-session/';
@@ -43,8 +46,15 @@ try{
   const readonly=new pg.Pool({...config,options:'-c role=netlifydb_readonly'});
   try{await assert.rejects(readonly.query('select * from private.arcade_accounts_v2'),/permission denied/);}finally{await readonly.end();}
   assert.equal((await owner.query("select count(*)::int n from pg_roles where rolname in ('anon','authenticated','service_role')")).rows[0].n,0);
-  assert.equal((await owner.query("select rolsuper or rolbypassrls privileged from pg_roles where rolname=current_user")).rows[0].privileged,false);
-  checks.push('Netlify owner is nonsuperuser without bypassrls; readonly denied; no Supabase roles needed');
+  const role=(await owner.query("select rolsuper,rolbypassrls,rolcreaterole,rolcreatedb,rolinherit from pg_roles where rolname=current_user")).rows[0];
+  assert.deepEqual(role,{rolsuper:false,rolbypassrls:hostedRoleModel,rolcreaterole:hostedRoleModel,rolcreatedb:hostedRoleModel,rolinherit:true});
+  checks.push('Netlify owner observed attributes checked; readonly denied; no Supabase roles needed');
+  if(hostedRoleModel){
+   const version=Number((await owner.query("show server_version_num")).rows[0].server_version_num);
+   assert(version>=180000&&version<190000,'observed-owner-rehearsal-requires-postgresql-18');
+   const {checkObservedOwnerGuards}=await import('./check-observed-owner-guards.mjs');
+   await checkObservedOwnerGuards({owner,checks});
+  }
  }else{
  await owner.query(fs.readFileSync(root+'schema.sql','utf8'));
  await owner.query(fs.readFileSync('docs/multichain/generation-milestone/shared-delivery/schema.sql','utf8'));
@@ -618,5 +628,5 @@ try{
   checks.push('Sui and BNB typed payments each traverse real shared PostgreSQL consumption and actual Phaser restore once');
   console.log(JSON.stringify({phaserResults:browserResults,localOnly:true,releasePolicy:'isolated fixture only'},null,2));
  }
- console.log(JSON.stringify({localOnly:true,netlifyMode,preservedBnbBrowser,journalBrowser,passed:checks.length,checks,nativeSourceCommit:provenance.commit,productionParityVerified:false,liveRestorationEnabled:false},null,2));
+ console.log(JSON.stringify({localOnly:true,netlifyMode,hostedRoleModel,preservedBnbBrowser,journalBrowser,passed:checks.length,checks,nativeSourceCommit:provenance.commit,productionParityVerified:false,liveRestorationEnabled:false},null,2));
 }catch(error){if(!started&&fs.existsSync(path.join(dir,'log')))process.stderr.write(fs.readFileSync(path.join(dir,'log'),'utf8'));throw error;}finally{await pool?.end();await owner?.end();if(started)execFileSync(exe('pg_ctl'),['-D',data,'-m','immediate','-w','stop'],{env,stdio:'pipe'});fs.rmSync(dir,{recursive:true,force:true});}

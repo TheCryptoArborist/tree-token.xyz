@@ -1,3 +1,14 @@
+# PostgreSQL 18 owner-permission rehearsal — December 3, 2026
+
+Passed 70 PostgreSQL 18 checks with observed hosted owner flags and direct
+memberships, plus 67 PostgreSQL 17 regression checks. Ordinary owner writes remain
+subject to history triggers; owner DDL can disable them, as explicitly tested.
+Provider-specific role powers are not emulated. No hosted or live changes.
+Next: disposable backup/restore rehearsal of native/shared financial state.
+Details: docs/multichain/generation-milestone/netlify-gateway/pg18-owner-rehearsal.md.
+
+---
+
 # Complete hosted shared-object inventory — December 3, 2026
 
 Expanded read-only audit passed: all 13 proposed tables and the private schema
