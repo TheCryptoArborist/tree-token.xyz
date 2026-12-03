@@ -1,3 +1,14 @@
+# Complete hosted shared-object inventory — December 3, 2026
+
+Expanded read-only audit passed: all 13 proposed tables and the private schema
+are absent, native catalog matches, and the locked native deployment is unchanged.
+Read zero application rows; passed 18 local audit checks. Hosted owner has BYPASSRLS,
+CREATEROLE and CREATEDB, unlike the prior local role model. No live changes.
+Next: PostgreSQL 18 rehearsal with observed owner permissions before migration review.
+Details: docs/multichain/generation-milestone/native-database-audit/complete-inventory.md.
+
+---
+
 # Complete shared migration rehearsal — December 3, 2026
 
 Consolidated six proposal components into one 13-table transaction, including
