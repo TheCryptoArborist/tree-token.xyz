@@ -1,6 +1,6 @@
 // Disposable database only. Builds the reference catalog from pinned native SQL.
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import assert from 'node:assert/strict';import {execFileSync} from 'node:child_process';
-import pg from '../../vendor/bnb-continue-store/node_modules/pg/lib/index.js';import {readNativeCatalog,auditNativeDatabase,compareNativeCatalog,nativeDatabaseIdentity,assertNativeAuditReadPath} from './native-database-audit.mjs';
+import pg from '../../vendor/bnb-continue-store/node_modules/pg/lib/index.js';import {readNativeCatalog,auditNativeDatabase,compareNativeCatalog,nativeDatabaseIdentity,assertNativeAuditReadPath,PROPOSED_TABLES} from './native-database-audit.mjs';
 const bin=process.env.BNB_PG_BIN;assert(bin);const dir=fs.mkdtempSync(path.join(os.tmpdir(),'native-audit-')),data=path.join(dir,'data'),exe=n=>path.join(bin,n);let started=false,pool;const checks=[];
 try{
  const args=['-D',data,'-A','trust','--no-locale','--encoding=UTF8'];if(process.env.BNB_PG_SHARE)args.push('-L',process.env.BNB_PG_SHARE);
@@ -11,7 +11,20 @@ try{
   const expected=await readNativeCatalog(db),file='docs/multichain/generation-milestone/native-database-audit/expected-catalog.json';
   if(process.argv.includes('--write-reference'))fs.writeFileSync(file,JSON.stringify(expected,null,2)+'\n');else assert.deepEqual(expected,JSON.parse(fs.readFileSync(file)));
   checks.push('reference matches exact pinned native SQL');
-  const result=await auditNativeDatabase(db,expected);assert(result.nativeSchemaMatches&&result.readOnly);assert.equal(result.applicationRowsRead,0);assert.equal(result.missingProposedTables.length,7);checks.push('actual catalog verifies native structure and seven absent proposed tables');
+  const result=await auditNativeDatabase(db,expected);assert(result.nativeSchemaMatches&&result.readOnly);assert.equal(result.applicationRowsRead,0);assert.equal(result.missingProposedTables.length,13);checks.push('actual catalog verifies native structure and thirteen absent proposed tables');
+  const generated=fs.readFileSync('docs/multichain/generation-milestone/netlify-gateway/schema.sql','utf8');
+  assert.deepEqual([...generated.matchAll(/create table\s+private\.(\w+)/gi)].map(m=>m[1]).sort(),[...PROPOSED_TABLES].sort());
+  checks.push('audit table inventory matches all thirteen generated migration tables');
+  await db.query('create role netlifydb_owner;create role netlifydb_readonly;create schema private');
+  await db.query("create table private.unexpected_table(id integer);create sequence private.unexpected_sequence;create function private.unexpected_function() returns integer language sql as 'select 1';grant select on private.unexpected_table to netlifydb_readonly;alter default privileges in schema private grant select on tables to netlifydb_readonly;grant netlifydb_readonly to netlifydb_owner");
+  const inventory=(await auditNativeDatabase(db,expected)).sharedInventory;
+  assert(inventory.relations.some(r=>r.name==='unexpected_table'&&r.acl.includes('netlifydb_readonly=r')));
+  assert(inventory.relations.some(r=>r.name==='unexpected_sequence'&&r.kind==='S'));
+  assert(inventory.functions.some(f=>f.name==='unexpected_function'&&f.acl===null));
+  assert(inventory.defaults.some(d=>d.schema==='private'&&d.acl.includes('netlifydb_readonly=r')));
+  assert(inventory.memberships.some(m=>m.member==='netlifydb_owner'&&m.granted_role==='netlifydb_readonly'));
+  assert.equal(inventory.roles.length,2);assert.equal(inventory.migrationAuthorized,false);
+  checks.push('unexpected private objects, function default ACL, explicit grants, default privileges and role membership are visible without row reads');
   await db.query('BEGIN READ ONLY');await assert.rejects(db.query("insert into tree_wallet_logins values('x','x',now(),null,now())"),e=>e.code==='25006');await db.query('ROLLBACK');checks.push('PostgreSQL enforces read-only writes denial');
   for(const [name,sql] of [
    ['column','alter table tree_game_sessions alter column wallet drop not null'],
