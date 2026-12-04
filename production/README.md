@@ -1,3 +1,14 @@
+# Sui endpoint transport source milestone — December 3, 2026
+
+Implemented authenticated endpoint Call reception, GUID conflict checks and
+atomic deposit/reserve sending with a mandatory checked completion proof.
+Passed 78 expansion Move tests and non-test build. No live release or changes
+to the original deployed package/vendor sources. Singleton initialization and
+reviewed configuration remain next. Details:
+contracts/nftree-expansion/TRANSPORT.md.
+
+---
+
 # Sui message validation and BNB send source milestone — December 3, 2026
 
 Expanded custody validates v4 registry/original/artwork domain and derives outgoing

@@ -1,9 +1,9 @@
 # Multi-original custody kernel (undeployed)
 
 This isolated package is a source/test milestone, **not deployable bridge wiring**.
-It has no initializer, public constructor, public deposit, transport entry point,
-or admin withdrawal. Only future modules in this package can create the registry,
-fund it, mark sends, process returns or confirm burns. Do not publish or deposit.
+It has no initializer, public constructor or admin withdrawal. The new
+transport module exposes authenticated receive and atomic deposit/send functions,
+but no production Bridge can be created until reviewed initialization exists. Only package modules can create the registry or directly mutate its lifecycle. Do not publish or deposit.
 The previously deployed `nftree-generation` package is unchanged.
 
 ## Invariants implemented
@@ -71,3 +71,10 @@ The endpoint wrapper, GUID conflict handling, singleton initialization and atomi
 Sui sends are still required. Tests invoke the package boundary directly, and do
 not establish network authentication or real delivery. The existing deployment
 is not upgraded by this change. Nonzero hashes do not prove artwork correctness.
+
+## Endpoint integration
+
+The [transport module](TRANSPORT.md) now implements authenticated Call reception,
+GUID conflict protection and atomic deposit/send with checked receipt completion.
+It supersedes the earlier unconnected-wrapper status above. Singleton creation
+and deployment configuration remain unavailable; no package was deployed.

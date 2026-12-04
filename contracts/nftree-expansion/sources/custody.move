@@ -1,5 +1,5 @@
 /// Undeployed custody kernel. Transport transitions are package-only and have
-/// no production caller yet. Do not publish or deposit into this prototype.
+/// called by transport after endpoint checks. No public initializer exists.
 module nftree_expansion::custody;
 use nftree_expansion::wire;
 use sui::address;
@@ -46,7 +46,7 @@ public fun admit(r: &mut Registry, cap: &AdminCap, original: ID, route: address,
     event::emit(Admission { original, route, destination, peer, media_hash, image_hash });
     table::add(&mut r.originals, original, Allocation { route, destination, peer, media_hash, image_hash, generation: 0, phase: 0, announced: false, ack_sent: false, request: @0x0, recipient: @0x0 });
 }
-/// Future adapter must combine this with reserve send atomically.
+/// Transport combines this with reserve send and mandatory receipt confirmation.
 public(package) fun fund<T: key + store>(r: &mut Registry, nft: T) {
     assert!(!r.paused, EPaused);
     assert!(type_name::with_original_ids<T>() == r.collection, EType);
@@ -121,7 +121,7 @@ public fun outbound(r: &Registry, original: ID, kind: u8): vector<u8> {
         original.to_address(), a.route, a.peer, address::from_bytes(a.media_hash), a.image_hash,
         a.generation, a.request, a.recipient))
 }
-/// Only the future authenticated transport may call this. Decoding is not authority.
+/// Only authenticated transport may call this. Decoding is not authority.
 /// src/sender must come from endpoint-verified delivery, never user arguments.
 public(package) fun receive_message<T: key + store>(r: &mut Registry, src: u32, sender: address, bytes: &vector<u8>) {
     let m = wire::decode(bytes);
@@ -137,4 +137,16 @@ public(package) fun receive_message<T: key + store>(r: &mut Registry, src: u32, 
         assert!(kind == 4, EMessage);
         complete(r, original, wire::route(&m), src, sender, wire::generation(&m), wire::request(&m), wire::recipient(&m));
     }
+}
+
+/// Only the transport's checked completion may mark a send successful.
+public(package) fun record_send(r: &mut Registry, original: ID, generation: u64, kind: u8) {
+    let a = table::borrow_mut(&mut r.originals, original);
+    assert!(a.generation == generation, EState);
+    if (kind == 1) { assert!(a.phase == 1, EState); a.announced = true }
+    else { assert!(kind == 3 && (a.phase == 2 || a.phase == 3), EState); a.ack_sent = true }
+}
+#[test_only]
+public fun share_for_testing(r: Registry, cap: AdminCap, ctx: &TxContext) {
+    transfer::share_object(r); transfer::transfer(cap,ctx.sender());
 }

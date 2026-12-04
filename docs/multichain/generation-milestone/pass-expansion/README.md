@@ -1,3 +1,37 @@
+# Sui endpoint transport and atomic deposit/send — December 3, 2026
+
+Added an isolated Bridge binding one registry/OApp/call capability. Incoming
+messages now pass the pinned OApp endpoint/callee/peer checks before nonce/GUID,
+conflicting-payload and custody-domain/lifecycle validation. Identical GUID retries
+do not bypass generation checks.
+
+Deposit and reserve sending return a non-droppable Pending proof tied to the
+exact endpoint Call, bridge, original, generation and fee budget. Only checked
+endpoint completion consumes it and marks the send successful; an incomplete
+send cannot commit the deposit. State-derived quote/send and acknowledgment
+retry use fixed executor options. No arbitrary recipient/payload is accepted.
+
+Passed 78 expansion Move tests, 52 original Move regressions and a non-test
+build. Full output: `transport-tests.txt`. The new transport scenarios
+exercise the actual vendored endpoint/channel/Call completion chain with a
+synthetic fee library, plus forged caller/peer, zero GUID/nonce, conflicting GUID,
+zero budget and incomplete-call failures. Tests do not constitute DVN/live-chain
+verification. Details: [transport scope](../../../../contracts/nftree-expansion/TRANSPORT.md).
+
+Remaining: reviewed singleton initialization, approved collection binding,
+registration/configuration and capability governance, then cross-chain composed
+failure/recovery tests and purchase/activation authorization. Bridge creation
+remains package-only with no public initializer. No deployment, deposit or
+public activation occurred; the original deployed package and vendor source
+remain byte-for-byte unchanged.
+
+Refreshed Mysten skills README and reviewed applicable security/testing/access
+control guidance before Move decisions. Upstream remained
+`17a4abff01c9c5149662ce5521a711ea815d2ed6`. New dependencies reuse the existing
+vendored LayerZero and pinned framework, without upgrading them.
+
+---
+
 # Sui v4 custody boundary and BNB sending — December 3, 2026
 
 Sui admission now permanently records a nonzero image-URI commitment alongside
