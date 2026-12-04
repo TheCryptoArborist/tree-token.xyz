@@ -1,3 +1,30 @@
+# One-time security configuration and setup handoff — December 4, 2026
+
+Added an empty/paused-registry configuration step between registration and peer
+binding. It selects explicit send/receive libraries and returns the executor,
+send-ULN and receive-ULN configuration calls, all of which must be consumed by
+the target library in the same transaction. Stores/emits an unambiguous BCS-input
+SHA-256 commitment. Repeat configuration and binding before configuration fail.
+
+Added voluntary pre-inventory SetupCap handoff preserving its embedded admin and
+configuration state. This is not lost-key recovery; no guardian or withdrawal
+backdoor was introduced. Capability/upgrade recovery remains a launch decision.
+See [security setup and policy](../../../../contracts/nftree-expansion/SECURITY-SETUP.md).
+
+Passed 92 expansion Move tests and the non-test build. Results: `security-tests.txt`.
+Tests use the pinned endpoint and synthetic library consumption; actual ULN
+configuration semantics and deployment-selected DVN/executor values still need
+reviewed encoding/preflight and composition tests. No dependency upgrades or live
+changes. Existing original deployed/vendor sources remain unchanged.
+
+Refreshed Mysten README and security/access-control/unit-testing guidance;
+current upstream is `bf9324ac039847cfe8e178e283d1fe6a74c479a0`. Security/access-control
+references were unchanged; testing guidance clarified scoped aborts and explicit
+init invocation, consistent with the tested code. Next: typed config/preflight,
+actual library composition and cross-chain recovery verification.
+
+---
+
 # Empty singleton initializer and BNB binding — December 3, 2026
 
 Added the package initializer for the approved original collection and dev wallet.

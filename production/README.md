@@ -1,3 +1,13 @@
+# Pre-inventory security setup source milestone — December 4, 2026
+
+Added one-time library/executor/ULN setup before peer binding, guarded by paused,
+empty custody, plus voluntary SetupCap handoff. Passed 92 Move tests and build.
+Actual verifier policy validation and lost-key/upgrade governance remain launch
+prerequisites. No live changes. Details:
+contracts/nftree-expansion/SECURITY-SETUP.md.
+
+---
+
 # Empty singleton setup source milestone — December 3, 2026
 
 Added a paused/empty initializer for the approved original collection and dev

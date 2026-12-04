@@ -7,13 +7,15 @@ registry for the canonical original NFTree Move type, and one linked Bridge.
 It creates no admitted inventory and transfers no NFT. Registry starts paused.
 
 The shared Registry, Bridge and OApp IDs are emitted together. Custody AdminCap
-and SetupCap go to the dev address. SetupCap has key but not store; it embeds
+and SetupCap go to the dev address. SetupCap has key but not store; its controlled pre-inventory handoff preserves all
+state. It embeds
 the OApp admin, exposes no extraction API, and binds registry/Bridge/OApp IDs.
 The UpgradeCap follows normal Sui publication behavior and remains powerful:
 this source does not constrain upgrades or establish final upgrade governance.
 
 `register` requires SetupCap, the matching Bridge and Sui endpoint EID 30378;
-it creates the channel once. `bind` then requires the same capability, matching
+it creates the channel once. `configure` must apply the one-time library/executor/ULN configuration while the
+registry is paused and empty; see [security setup](SECURITY-SETUP.md). `bind` then requires the same capability, matching
 OApp and a canonical nonzero left-padded BNB address, and sets peer EID 30102 once.
 Neither call unpauses custody or admits inventory. Registration/binding emit
 events. A wrong setup choice has no reset or peer-replacement API in this version;
