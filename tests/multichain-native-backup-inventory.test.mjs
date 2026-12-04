@@ -7,3 +7,18 @@ test('filters exact native branch and strips arbitrary metadata and credentials'
 });
 test('empty inventory does not claim backup coverage',()=>assert.deepEqual(projectSnapshots({snapshots:[]}).snapshots,[]));
 test('malformed lists and matching records fail closed',()=>{for(const x of [{},{snapshots:null},{snapshots:[{...entry,id:'bad/id'}]},{snapshots:[{...entry,timestamp:'invalid'}]}])assert.throws(()=>projectSnapshots(x));});
+import {projectBranchMapping} from '../scripts/multichain/check-native-backup-inventory.mjs';
+import {inspectNativeDatabaseIdentity} from '../scripts/multichain/native-database-audit.mjs';
+const conn='postgres://netlifydb_readonly:do-not-export@fixture.db.netlify.com/netlifydb';
+const identity=inspectNativeDatabaseIdentity(conn).identity;
+const native={branch_id:'br-test-native',connection_string:conn,metadata:{secret:'do-not-export'}};
+test('binds listed identifier by exact database identity and strips credentials',()=>{
+ const mapping=projectBranchMapping({branches:[native,{branch_id:'other',connection_string:'postgres://x:y@other.db.netlify.com/netlifydb'}]},{connection_string:conn},identity);
+ assert.equal(mapping.listedBranchId,'br-test-native');assert(!JSON.stringify(mapping).includes('do-not-export'));
+ assert.equal(projectSnapshots({snapshots:[{...entry,source_branch_id:'br-test-native'}]},mapping.sourceIds).snapshots.length,1);
+});
+test('missing, duplicate, wrong binding and owner connection fail closed',()=>{
+ for(const branches of [[],[native,native]])assert.throws(()=>projectBranchMapping({branches},{connection_string:conn},identity));
+ assert.throws(()=>projectBranchMapping({branches:[native]},{connection_string:conn},'wrong'));
+ assert.throws(()=>projectBranchMapping({branches:[native]},{connection_string:conn.replace('netlifydb_readonly','netlifydb_owner')},identity));
+});
