@@ -1,3 +1,28 @@
+# Expanded BNB authenticated receiver — December 3, 2026
+
+Added an isolated LayerZero receiver connecting v4 reserve/ack messages to the
+individual pass. It validates endpoint/source identity, registry, original,
+collection type, route, destination and both artwork commitments before mutation.
+Identical GUID retries recheck lifecycle; conflicting payloads fail. Outbound
+return/completion payloads are derived from locked/retired state.
+
+The original collection package stays separate from the canonical type hash.
+No existing wallet metadata semantics are changed. One-time pass binding checks
+adapter/controller/package identity. All new code is excluded from the deployed
+v3 build and no live configuration changes occur.
+
+Validation: 67 EVM checks passed, including six new adapter scenarios and the
+existing pass regressions. Raw output: `adapter-tests.txt`. Existing CI wildcard
+includes the adapter tests; dependency locks are unchanged.
+
+See [receiver scope and limits](../../../../contracts/bnb-generation/expansion/ADAPTER.md).
+Next: Sui authenticated v4 integration and image-URI admission commitment, then
+atomic sends, payment/activation authorization and complete cross-chain testing.
+The production adapter intentionally has no sale, activation or send function.
+Local fixtures are not production endpoint verification and must never deploy.
+
+---
+
 # Expanded cross-chain message codec — December 3, 2026
 
 Added matching isolated Move/Solidity v4 codecs. Each message binds registry,

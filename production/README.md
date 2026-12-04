@@ -1,3 +1,13 @@
+# Expanded BNB receiver source milestone — December 3, 2026
+
+Added an isolated authenticated receive boundary for v4 reserve/ack messages.
+It checks endpoint, peer, full original/artwork identity and replay lifecycle
+before changing a pass. Existing deployed contracts and live runtime unchanged.
+Sui v4 integration, outbound sends and sale activation remain unfinished.
+Details: contracts/bnb-generation/expansion/ADAPTER.md.
+
+---
+
 # Expanded message protocol source milestone — December 3, 2026
 
 Matching isolated Move/Solidity v4 codecs now bind each original and its artwork

@@ -1,0 +1,115 @@
+Local validation December 3, 2026 America/Chicago.
+Command: node --test contracts/bnb-generation/expansion/*.test.mjs contracts/bnb-generation/test/pass.test.mjs
+
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+✔ receiver authenticates endpoint, peer, nonce, GUID and rejects unexpected value (1584.853702ms)
+✔ every identity and artwork mismatch fails without reserving or recording GUID (1046.917533ms)
+✔ bound pass cannot be replaced; foreign binder fails (324.059554ms)
+✔ authenticated reserve retries preserve lock; ack burns; stale messages cannot resurrect pass (4472.28957ms)
+✔ two admitted originals cannot substitute artwork or affect each other (1623.279077ms)
+✔ constructor and binding reject mismatched endpoint and pass configuration (652.677975ms)
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+✔ two originals retain distinct immutable artwork and transfer provenance (2516.722092ms)
+✔ unauthorized admission and adapter messages, malformed media and premature activation fail (328.089983ms)
+✔ duplicate activation, stale generations and redemption cannot leave a transferable token (769.83636ms)
+✔ competing activation transactions mint one token and leave the other original independent (1049.001138ms)
+✔ rejected receiver rolls back activation; pause blocks mint/transfer but not return (507.83641ms)
+✔ redemption of one original leaves another token and artwork unchanged (1059.37605ms)
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+▶ Solidity encoder/decoder match shared Move wire vectors and reject malformed messages
+  ✔ kind_1_generation_1 (158.435519ms)
+  ✔ kind_2_generation_1 (80.283643ms)
+  ✔ kind_3_generation_1 (53.774185ms)
+  ✔ kind_4_generation_1 (41.799742ms)
+  ✔ kind_1_generation_72623859790382856 (64.046958ms)
+  ✔ kind_2_generation_72623859790382856 (50.290713ms)
+  ✔ kind_3_generation_72623859790382856 (50.583061ms)
+  ✔ kind_4_generation_72623859790382856 (51.953726ms)
+  ✔ kind_1_generation_18446744073709551615 (45.205308ms)
+  ✔ kind_2_generation_18446744073709551615 (59.81327ms)
+  ✔ kind_3_generation_18446744073709551615 (55.907294ms)
+  ✔ kind_4_generation_18446744073709551615 (50.254488ms)
+  ✔ legacy_version (12.511839ms)
+  ✔ truncated (6.766885ms)
+  ✔ trailing_byte (9.61747ms)
+  ✔ empty (5.911214ms)
+  ✔ zero_kind (25.939752ms)
+  ✔ unknown_kind (17.407951ms)
+  ✔ zero_source (32.306178ms)
+  ✔ zero_destination (18.265576ms)
+  ✔ same_chains (32.36088ms)
+  ✔ zero_generation (16.391907ms)
+  ✔ zero_registry (30.788162ms)
+  ✔ zero_collection (33.216403ms)
+  ✔ zero_original (16.413119ms)
+  ✔ zero_route (30.919879ms)
+  ✔ zero_peer (17.263315ms)
+  ✔ zero_media_hash (32.973358ms)
+  ✔ zero_image_hash (15.589204ms)
+  ✔ reserve_request (34.107809ms)
+  ✔ reserve_recipient (15.766699ms)
+  ✔ kind_2_zero_request (34.169652ms)
+  ✔ kind_2_zero_recipient (14.359299ms)
+  ✔ kind_3_zero_request (48.099743ms)
+  ✔ kind_3_zero_recipient (22.764381ms)
+  ✔ kind_4_zero_request (39.037491ms)
+  ✔ kind_4_zero_recipient (40.698465ms)
+  ✔ encoder also rejects invalid semantic fields (113.337357ms)
+✔ Solidity encoder/decoder match shared Move wire vectors and reject malformed messages (1926.98651ms)
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+✔ deployment rejects wrong chain, missing currency, six decimals, and wrong adapter binding (693.260452ms)
+✔ endpoint, peer, chain, GUID, wire and route authenticate every incoming reserve (1039.114098ms)
+✔ private 25 USDT sale; transfer invalidates old owner; only current owner can lock; no resale after lock (1592.901538ms)
+✔ false-return rolls back payment and mint (658.471306ms)
+✔ short transfer rolls back payment and mint (647.749038ms)
+✔ no return data cannot duplicate purchase (835.982402ms)
+✔ reentrant token cannot duplicate purchase (1079.312956ms)
+✔ currency runtime changes after reserve fail closed (805.175972ms)
+✔ identical reserves never unlock or remint; later generation forbidden while ready, active or locked (2684.127779ms)
+✔ acknowledgement requires exact locked generation, request and recipient; duplicates are safe (1917.01005ms)
+✔ permissionless fixed-payload retry and retirement confirmation; pause cannot block exit (3726.190154ms)
+✔ endpoint failure, token fees and malformed receipt leave pass locked and retryable (1788.865858ms)
+✔ two complete generations: burned IDs stay burned; every stale message is rejected (4182.760122ms)
+✔ reusing GUID with a changed payload cannot apply a later reserve (1350.095922ms)
+✔ ERC721 receiver rejection rolls back treasury; callback cannot redeem during mint (1388.266072ms)
+✔ wire v3 matches Move golden vectors, including multi-byte generation endian order (4.085215ms)
+ℹ tests 67
+ℹ suites 0
+ℹ pass 67
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31011.205297
