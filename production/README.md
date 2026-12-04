@@ -1,3 +1,12 @@
+# Sui worker state evidence milestone — December 4, 2026
+
+Resolved four shared workers and observed BNB destination settings, pause state
+and verifier quorums. The three selected verifiers share an active admin address;
+independence and governance require explicit review. Five identity tests and the
+live read passed. No live changes or policy approval. [Evidence and next gates](docs/multichain/generation-milestone/pass-expansion/security-reference/SUI-WORKERS.md).
+
+---
+
 # Worker identity evidence milestone — December 4, 2026
 
 Fresh metadata maps six selected addresses to matching Horizen, Twinstake and
