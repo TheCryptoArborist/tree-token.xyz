@@ -1,3 +1,13 @@
+# Expanded message protocol source milestone — December 3, 2026
+
+Matching isolated Move/Solidity v4 codecs now bind each original and its artwork
+commitments to a registry, route, destination and generation. Passed 54 Move and
+61 EVM wire/pass checks; non-test Move build passed. Existing v3 contracts and
+live runtime remain unchanged. Authenticated adapter/custody integration is next.
+Details: docs/multichain/generation-milestone/pass-expansion/wire-v4.md.
+
+---
+
 # Multi-original Sui custody source milestone — December 3, 2026
 
 Added a separate undeployed custody kernel with per-original admission, typed NFT

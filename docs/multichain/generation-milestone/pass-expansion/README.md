@@ -1,3 +1,23 @@
+# Expanded cross-chain message codec — December 3, 2026
+
+Added matching isolated Move/Solidity v4 codecs. Each message binds registry,
+collection type, exact original, destination/peer/route, artwork bytes and image
+URI commitments, generation and return details. The deployed v3 route is unchanged.
+
+Passed 54 Move tests (37 wire cases plus 17 custody cases) and 61 EVM wire/pass
+checks including original pass regressions. Non-test Move build passed. Shared
+fixtures cover all four kinds, mixed-byte and maximum generations, and 25 invalid
+messages. CI verifies fixture freshness and runs both contract implementations.
+See [format, trust boundary and remaining integration](wire-v4.md); raw results
+are in `wire-tests.txt`.
+
+This delivers message-format parity, not authenticated bridge integration. Next:
+add the image URI commitment to custody, reconcile collection identity metadata,
+and connect authenticated receivers plus atomic sends. All existing live code,
+wallets, games and payments remain unchanged. No deployment or activation.
+
+---
+
 # Multi-original Sui custody kernel — December 3, 2026
 
 Added `contracts/nftree-expansion/` as a separate undeployed package. A table
