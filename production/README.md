@@ -1,3 +1,14 @@
+# Source-only cutover evidence adapter — December 3, 2026
+
+Added a per-call drain-observation adapter with runtime/database/inventory/generation
+binding, freshness/timeout checks and fail-closed unresolved-writer/payment handling.
+Passed 68 adapter/composition/host/gateway tests. No live wiring or writer fence is
+claimed; the trusted controller and commit-boundary enforcement remain unimplemented.
+Backup clarification is still blocked externally. No hosted changes or activation.
+Details: docs/multichain/generation-milestone/cutover-evidence/README.md.
+
+---
+
 # Native backup source binding verified — December 3, 2026
 
 Documented GET metadata confirms the listed branch ID matches the native database
