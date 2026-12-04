@@ -22,7 +22,7 @@ on:
       - '.github/workflows/publish-market-overview.yml'
   push:
     branches:
-      - release/market-overview-prepare
+      - release/market-overview-altcoin-prepare
       - release/market-overview-publish
       - release/market-overview-audit
 
@@ -31,7 +31,9 @@ permissions:
   actions: read
 
 concurrency:
-  group: tree-production-preservation-${{ github.event_name == 'pull_request' && github.ref || 'release' }}
+  # PR verification is read-only and must not compete with unrelated legacy PR checks.
+  # All actual production-release branches retain the shared preservation lock.
+  group: ${{ github.event_name == 'pull_request' && format('tree-market-overview-verify-{0}', github.ref) || 'tree-production-preservation-release' }}
   cancel-in-progress: false
 
 jobs:
@@ -89,7 +91,7 @@ jobs:
   prepare:
     needs: verify
     if: >-
-      github.event_name == 'push' && github.ref == 'refs/heads/release/market-overview-prepare' &&
+      github.event_name == 'push' && github.ref == 'refs/heads/release/market-overview-altcoin-prepare' &&
       contains(github.event.head_commit.message, '[prepare market overview]') &&
       contains(github.event.head_commit.message, '[skip netlify]')
     runs-on: ubuntu-24.04
@@ -105,7 +107,7 @@ jobs:
       - name: Capture current production and create the review candidate
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          MARKET_OVERVIEW_EXPECTED_DEPLOY: '6affc6cb821278e5a2a481e2'
+          MARKET_OVERVIEW_EXPECTED_DEPLOY: '6b0e5b1ed022077adfd5346b'
           REVIEWED_SHA: ${{ github.sha }}
         run: |
           test -n "$NETLIFY_AUTH_TOKEN" || { echo 'The existing Netlify release connection is unavailable.'; exit 1; }
@@ -117,7 +119,7 @@ jobs:
       - name: Verify the exact candidate layout without wallet or payment actions
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          MARKET_OVERVIEW_EXPECTED_DEPLOY: '6affc6cb821278e5a2a481e2'
+          MARKET_OVERVIEW_EXPECTED_DEPLOY: '6b0e5b1ed022077adfd5346b'
           REVIEWED_SHA: ${{ github.sha }}
           MARKET_OVERVIEW_BROWSER_MODULE: ${{ runner.temp }}/market-overview-browser/node_modules/playwright/index.mjs
         run: |
@@ -223,7 +225,7 @@ jobs:
             const c=JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,'market-overview-control.json')));
             const run=(await github.rest.actions.getWorkflowRun({...context.repo,run_id:Number(c.candidateRunId)})).data;
             assert.equal(run.status,'completed'); assert.equal(run.conclusion,'success');
-            assert.equal(run.event,'push'); assert.equal(run.head_branch,'release/market-overview-prepare');
+            assert.equal(run.event,'push'); assert.equal(run.head_branch,'release/market-overview-altcoin-prepare');
             assert.equal(run.head_sha,c.sourceCommit); assert.equal(run.path,'.github/workflows/publish-market-overview.yml');
             assert.equal(run.repository.full_name,context.repo.owner+'/'+context.repo.repo);
             const artifact=(await github.rest.actions.getArtifact({...context.repo,artifact_id:Number(c.candidateArtifactId)})).data;
