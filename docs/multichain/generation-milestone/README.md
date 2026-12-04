@@ -1,3 +1,10 @@
+## Current launch plan
+
+[Public backed passes and BNB-paid continues: separate critical paths](launch-critical-paths.md).
+This supersedes historical next-step sequencing below; neither track is publicly activated.
+
+---
+
 ## Latest: production evidence refresh (December 3, 2026)
 
 Read-only production evidence refresh passed: published native archive/runtime

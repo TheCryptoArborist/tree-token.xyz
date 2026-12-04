@@ -1,3 +1,14 @@
+# Separate multi-chain launch critical paths — December 3, 2026
+
+Mapped public backed-pass expansion/artwork/gameplay separately from 1 USDT BNB
+continues for existing Sui holders. Both remain requested scope. Next source priority:
+individual-original allocation and metadata architecture/tests; no deployment choices
+or Sui implementation changes made in this planning milestone. Backup clarification
+still blocks the shared-payment hosted migration path. No live changes.
+Details: docs/multichain/generation-milestone/launch-critical-paths.md.
+
+---
+
 # Disposable native writer-fence prototype — December 3, 2026
 
 Traced pinned offer/redemption/recovery writes and tested a pause-only database

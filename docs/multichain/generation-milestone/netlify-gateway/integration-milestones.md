@@ -1,3 +1,6 @@
+Current product sequencing: [separate launch critical paths](../launch-critical-paths.md).
+Both tracks remain requested scope; the next source priority is individual allocation and artwork.
+
 # BNB continues: integration status and launch gates
 
 Reviewed December 1, 2026 (America/Chicago), from feature commit ca60670 and the
