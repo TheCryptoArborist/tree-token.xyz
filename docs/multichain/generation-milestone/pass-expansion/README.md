@@ -1,3 +1,13 @@
+# Read-only security reference milestone — December 4, 2026
+
+Captured fresh completed-pilot Sui and BNB configuration. Directional confirmation
+settings agree and seven BNB code hashes match the pinned record. This is reference
+evidence, not expansion policy approval or worker-liveness verification. No live
+changes. Collector syntax check and both chain reads passed.
+Details: [evidence and remaining checks](security-reference/README.md).
+
+---
+
 # Typed security configuration and pinned-parser parity — December 4, 2026
 
 Added an offline policy-bound configuration encoder with strict identities,
