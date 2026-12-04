@@ -1,3 +1,13 @@
+# Worker identity evidence milestone — December 4, 2026
+
+Fresh metadata maps six selected addresses to matching Horizen, Twinstake and
+LayerZero Labs operators across both chains; all eight protocol deployment
+identities match. BNB destination reads and Sui package-presence checks passed.
+Sui remote settings, worker governance and liveness remain unverified. No live
+changes or expansion policy approval. [Evidence and remaining checks](docs/multichain/generation-milestone/pass-expansion/security-reference/WORKERS.md).
+
+---
+
 # Read-only security reference milestone — December 4, 2026
 
 Captured fresh completed-pilot Sui and BNB configuration. Directional confirmation
