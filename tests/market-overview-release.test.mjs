@@ -15,7 +15,7 @@ import {
   waitForAllBuilds, publicChecks,
 } from '../scripts/release-market-overview.mjs';
 
-const expectedDeploy = '6affc6cb821278e5a2a481e2';
+const expectedDeploy = '6b0e5b1ed022077adfd5346b';
 const digest = bytes => crypto.createHash('sha1').update(bytes).digest('hex');
 const files = () => ({ '/index.html': 'a'.repeat(40), '/dapp/index.html': 'b'.repeat(40),
   '/play/index.html': 'c'.repeat(40), '/play/challenge/index.html': 'd'.repeat(40),
@@ -29,7 +29,7 @@ const files = () => ({ '/index.html': 'a'.repeat(40), '/dapp/index.html': 'b'.re
 const overlays = () => Object.entries(DELIVERY_SOURCES).map(([path, source], i) => ({ path, source, sha1: String(i + 1).repeat(40) }));
 function backend() {
   return { id: expectedDeploy, site_id: SITE_ID, state: 'ready', locked: true, context: 'production', branch: 'main', functions_region: 'cmh',
-    available_functions: Array.from({ length: 50 }, (_, i) => ({ n: i ? 'function-' + i : 'arcade-monthly',
+    available_functions: Array.from({ length: 62 }, (_, i) => ({ n: i ? 'function-' + i : 'arcade-monthly',
       d: 'a'.repeat(64), id: 'id-' + i, oid: 'oid-' + i, a: 'account', c: 'created', r: 'nodejs22.x',
       rg: 'us-east-2', m: 1024, im: 'stream', s: 100, bd: { bootstrapVersion: '2.24.0' },
       ro: [], er: [], tr: { action: 'keep' }, futureProviderField: { retain: true } })),
@@ -66,7 +66,7 @@ test('exactly the two reviewed existing market files change; no added or removed
   assert.throws(() => assembleFiles(before, overlays().map(row => ({ ...row, sha1: before[row.path] }))), /Both reviewed/);
 });
 
-test('fresh baseline requires the observed fifty complete backend records, five schedules and critical current routes', () => {
+test('fresh baseline requires the observed sixty-two complete backend records, five schedules and critical current routes', () => {
   const baseline = { schemaVersion: 1, siteId: SITE_ID, accountId: ACCOUNT_ID, deploy: backend(), files: files(),
     marketSHA1: REPLACED_HASHES['/market-insights/index.html'], environment: { site: { entries: 1 }, snippetsSha256: 'f'.repeat(64) } };
   assert.deepEqual(validateBaseline(baseline, expectedDeploy), files());
