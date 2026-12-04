@@ -31,7 +31,9 @@ permissions:
   actions: read
 
 concurrency:
-  group: tree-production-preservation-${{ github.event_name == 'pull_request' && github.ref || 'release' }}
+  # PR verification is read-only and must not compete with unrelated legacy PR checks.
+  # All actual production-release branches retain the shared preservation lock.
+  group: ${{ github.event_name == 'pull_request' && format('tree-market-overview-verify-{0}', github.ref) || 'tree-production-preservation-release' }}
   cancel-in-progress: false
 
 jobs:
