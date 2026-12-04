@@ -66,6 +66,11 @@ financial dumps in this public repository.
 
 ## Proposed installation sequence (not an executable runbook)
 
+**Mechanism unresolved:** [provider discovery](backup-capability-discovery.md)
+requires a reviewed deploy-driven migration mechanism for this exact binding.
+The direct-owner transaction below describes local rehearsal semantics only;
+it is not authorization or an approved hosted execution command.
+
 1. Refresh identity/catalog/private namespace and current deployment observations.
    An existing private namespace or drift stops installation; never drop/reuse it
    automatically. Confirm the tested SQL hash and independently review the diff.

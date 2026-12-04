@@ -1,0 +1,410 @@
+{
+  "source": "https://open-api.netlify.com/swagger.json",
+  "retrievedDate": "2026-12-03 America/Chicago",
+  "sourceSha256": "e8a421cbf3ffb61e60d51baf07d11006561abeb77ccf159d8e6359ffcc7ddc15",
+  "paths": {
+    "/sites/{site_id}/database/branch": {
+      "parameters": [
+        {
+          "name": "site_id",
+          "type": "string",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "post": {
+        "operationId": "createSiteDatabaseBranch",
+        "summary": "Create a database branch",
+        "tags": [
+          "database"
+        ],
+        "description": "Creates a new database branch. If a branch already exists for the specified branch ID, returns the existing connection string.",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "branch",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "description": "Request body for creating a database branch",
+              "required": [
+                "branch_id"
+              ],
+              "properties": {
+                "parent_branch_id": {
+                  "type": "string",
+                  "description": "The ID of the parent branch to create the new branch from. Defaults to the production branch if not specified."
+                },
+                "branch_id": {
+                  "type": "string",
+                  "description": "The branch identifier"
+                },
+                "metadata": {
+                  "type": "object",
+                  "description": "Arbitrary metadata to associate with the branch",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Branch already exists",
+            "schema": {
+              "type": "object",
+              "description": "Response containing the database branch connection string",
+              "properties": {
+                "connection_string": {
+                  "type": "string",
+                  "description": "The connection string for the database branch"
+                },
+                "metadata": {
+                  "type": "object",
+                  "description": "Metadata associated with the branch",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Created",
+            "schema": {
+              "type": "object",
+              "description": "Response containing the database branch connection string",
+              "properties": {
+                "connection_string": {
+                  "type": "string",
+                  "description": "The connection string for the database branch"
+                },
+                "metadata": {
+                  "type": "object",
+                  "description": "Metadata associated with the branch",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "error",
+            "schema": {
+              "type": "object",
+              "required": [
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "message": {
+                  "type": "string",
+                  "x-nullable": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{site_id}/database/snapshot": {
+      "parameters": [
+        {
+          "name": "site_id",
+          "type": "string",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "post": {
+        "operationId": "createSiteDatabaseSnapshot",
+        "summary": "Create a database snapshot",
+        "tags": [
+          "database"
+        ],
+        "description": "Creates a point-in-time snapshot of a database branch. Defaults to the production branch if no branch name is specified.",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "snapshot",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "description": "Request body for creating a database snapshot",
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "description": "The ID of the branch to snapshot. Defaults to \"production\" if not specified."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "A name for the snapshot"
+                },
+                "metadata": {
+                  "type": "object",
+                  "description": "Metadata associated with a snapshot",
+                  "properties": {
+                    "deploy": {
+                      "type": "object",
+                      "description": "Deploy information associated with the snapshot",
+                      "additionalProperties": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "The source that created the snapshot"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "schema": {
+              "type": "object",
+              "description": "A point-in-time snapshot of a database branch",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The unique identifier of the snapshot"
+                },
+                "source_branch_id": {
+                  "type": "string",
+                  "description": "The ID of the branch that was snapshotted"
+                },
+                "manual": {
+                  "type": "boolean",
+                  "description": "Whether this snapshot was manually created"
+                },
+                "created_at": {
+                  "type": "string",
+                  "format": "dateTime",
+                  "description": "When the snapshot was created"
+                },
+                "expires_at": {
+                  "type": "string",
+                  "format": "dateTime",
+                  "description": "When the snapshot expires"
+                },
+                "timestamp": {
+                  "type": "string",
+                  "format": "dateTime",
+                  "description": "The point-in-time timestamp of the snapshot"
+                },
+                "metadata": {
+                  "type": "object",
+                  "description": "Metadata associated with a snapshot",
+                  "properties": {
+                    "deploy": {
+                      "type": "object",
+                      "description": "Deploy information associated with the snapshot",
+                      "additionalProperties": true
+                    },
+                    "source": {
+                      "type": "string",
+                      "description": "The source that created the snapshot"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "error",
+            "schema": {
+              "type": "object",
+              "required": [
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "message": {
+                  "type": "string",
+                  "x-nullable": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{site_id}/database/snapshots": {
+      "parameters": [
+        {
+          "name": "site_id",
+          "type": "string",
+          "in": "path",
+          "required": true
+        }
+      ],
+      "get": {
+        "operationId": "listSiteDatabaseSnapshots",
+        "summary": "List database snapshots",
+        "tags": [
+          "database"
+        ],
+        "description": "Returns all snapshots for the site's database.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "type": "object",
+              "description": "Response containing a list of database snapshots",
+              "properties": {
+                "snapshots": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "description": "A point-in-time snapshot of a database branch",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "The unique identifier of the snapshot"
+                      },
+                      "source_branch_id": {
+                        "type": "string",
+                        "description": "The ID of the branch that was snapshotted"
+                      },
+                      "manual": {
+                        "type": "boolean",
+                        "description": "Whether this snapshot was manually created"
+                      },
+                      "created_at": {
+                        "type": "string",
+                        "format": "dateTime",
+                        "description": "When the snapshot was created"
+                      },
+                      "expires_at": {
+                        "type": "string",
+                        "format": "dateTime",
+                        "description": "When the snapshot expires"
+                      },
+                      "timestamp": {
+                        "type": "string",
+                        "format": "dateTime",
+                        "description": "The point-in-time timestamp of the snapshot"
+                      },
+                      "metadata": {
+                        "type": "object",
+                        "description": "Metadata associated with a snapshot",
+                        "properties": {
+                          "deploy": {
+                            "type": "object",
+                            "description": "Deploy information associated with the snapshot",
+                            "additionalProperties": true
+                          },
+                          "source": {
+                            "type": "string",
+                            "description": "The source that created the snapshot"
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "description": "List of database snapshots"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "error",
+            "schema": {
+              "type": "object",
+              "required": [
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "message": {
+                  "type": "string",
+                  "x-nullable": false
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/sites/{site_id}/database/snapshot/{snapshot_id}/restore": {
+      "parameters": [
+        {
+          "name": "site_id",
+          "type": "string",
+          "in": "path",
+          "required": true
+        },
+        {
+          "name": "snapshot_id",
+          "type": "string",
+          "in": "path",
+          "required": true,
+          "description": "The snapshot ID to restore"
+        }
+      ],
+      "post": {
+        "operationId": "restoreSiteDatabaseSnapshot",
+        "summary": "Restore a database snapshot",
+        "tags": [
+          "database"
+        ],
+        "description": "Restores a snapshot to a database branch. Defaults to the production branch if no branch_name is specified.",
+        "consumes": [
+          "application/json"
+        ],
+        "parameters": [
+          {
+            "name": "restore",
+            "in": "body",
+            "schema": {
+              "type": "object",
+              "description": "Request body for restoring a database snapshot",
+              "properties": {
+                "branch_id": {
+                  "type": "string",
+                  "description": "The ID of the branch to restore the snapshot to. Defaults to \"production\" if not specified."
+                }
+              }
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "error",
+            "schema": {
+              "type": "object",
+              "required": [
+                "message"
+              ],
+              "properties": {
+                "code": {
+                  "type": "integer",
+                  "format": "int64"
+                },
+                "message": {
+                  "type": "string",
+                  "x-nullable": false
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

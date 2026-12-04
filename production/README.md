@@ -1,3 +1,14 @@
+# Native-branch backup capability discovery — December 3, 2026
+
+Confirmed Pro/Owner account metadata and documented production-branch backup
+retention. That does not establish coverage for the native game's feature branch.
+Added a redacted GET-only snapshot inventory with three passing tests; hosted
+result pending GitHub workflow registration. No provider mutation or live change.
+Next: obtain native-branch snapshot evidence and confirm separate-target restoration.
+Details: docs/multichain/generation-milestone/migration-review/backup-capability-discovery.md.
+
+---
+
 # Hosted migration review packet — December 3, 2026
 
 Prepared the exact SQL/evidence manifest and separated inactive schema installation,
