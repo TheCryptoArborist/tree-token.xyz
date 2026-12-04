@@ -19,7 +19,7 @@ const symbols = [
   { key: 'ETHD', group: 'dominance', symbol: 'CRYPTOCAP:ETH.D', label: /(?:ETH|Ethereum).*dominance|ETH\.D/i, check: 'ethDominanceRendered' },
   { key: 'STABLECAP', group: 'size', symbol: 'CRYPTOCAP:STABLE.C', label: /stablecoin.*(?:market cap|capitalization)|STABLE\.C/i, check: 'stablecoinMarketCapRendered' },
   { key: 'DEFI', group: 'sectors', symbol: 'CRYPTOCAP:TOTALDEFI', label: /DeFi|TOTALDEFI/i, check: 'defiMarketCapRendered' },
-  { key: 'ALTSBTC', group: 'ratios', symbol: 'CRYPTOCAP:TOTAL3ESBTC', label: /TOTAL3ESBTC|(?:total|crypto|altcoins).*(?:BTC|Bitcoin)/i, check: 'altcoinsVsBtcRendered' }
+  { key: 'ALTSBTC', group: 'size', symbol: 'CRYPTOCAP:TOTAL3ESBTC', label: /TOTAL3ESBTC|(?:total|crypto|altcoins).*(?:BTC|Bitcoin)/i, check: 'altcoinsVsBtcRendered' }
 ];
 const report = {
   schemaVersion: 1, result: 'failed', testOnly: false,
