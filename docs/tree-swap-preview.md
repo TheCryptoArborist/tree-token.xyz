@@ -4,6 +4,8 @@ This feature adds a review page at `/dapp/swap-preview/` and a read-only `GET /a
 
 This is a preview implementation. A real swap and third-party indexing still require a separately approved test; read-only simulations do not publish trading activity.
 
+Review the [deployed preview](https://deploy-preview-359--tree-token.netlify.app/dapp/swap-preview/) and [draft PR #359](https://github.com/TheCryptoArborist/tree-token.xyz/pull/359). On December 4, 2026, the deployed page was visually checked and its live 10 SUI buy comparison, 5%/10% selection, and 10,000 TREE sell comparison were exercised in the browser. All six pool families returned available portion quotes. No wallet was connected during this browser review. The focused local suite passed 49 tests; the independent preview inventory guard explicitly checks the four new frontend files and preserves exact checks on existing assets.
+
 ## Pool coverage
 
 The allowlist covers six TREE liquidity pools. Availability is determined from validated live portion quotes; coverage does not mean every pool can fill every order or will be used together.
@@ -92,5 +94,6 @@ The current [MystenLabs/skills README](https://github.com/MystenLabs/skills) was
 - [`accessing-data/SKILL.md`](https://github.com/MystenLabs/skills/blob/main/accessing-data/SKILL.md) and `accessing-data/grpc.md`: typed reads and simulation results.
 - [`move-security/SKILL.md`](https://github.com/MystenLabs/skills/blob/main/move-security/SKILL.md) and `move-security/best-practices.md`: input validation and asset-accounting boundaries.
 - [`sui-sdks/SKILL.md`](https://github.com/MystenLabs/skills/blob/main/sui-sdks/SKILL.md) and `sui-sdks/typescript.md`: SDK selection and transaction API guidance checked against the installed versions.
+- [`sui-networks-gas/SKILL.md`](https://github.com/MystenLabs/skills/blob/main/sui-networks-gas/SKILL.md): gas-cost accounting and storage-rebate interpretation, verified against the returned simulation data.
 
 Guidance was checked against installed APIs and repository preservation instructions. It did not authorize an SDK migration or wallet rewrite.
