@@ -1,44 +1,36 @@
 # Market Overview — guarded Market Insights release
 
-This release expands `/market-insights/` from nine market charts to fourteen.
-It adds OTHERS, ETH Dominance, Stablecoin Market Cap, DeFi Market Cap and
-Altcoins vs. BTC; renames Market Caps to Market Overview; and organizes the
-charts into Market Size, Dominance, Sectors & Ecosystems, and Metals & Ratios.
-Every chart has a plain-language reading guide. Share links identify a research
-view, and the page remembers supported section and chart selections locally.
-TradingView's own time-range settings are not part of that saved page state.
+This release moves Altcoins vs. BTC immediately after TOTAL3ES in Market Size,
+renames Metals & Ratios to Precious Metals, and expands its educational guide.
+All fourteen chart symbols, existing share links and internal group keys remain unchanged.
 
 ## Fresh production baseline and permitted changes
 
-Use `.github/workflows/publish-market-overview.yml`. The reviewed current input
-deployment is `6affc6cb821278e5a2a481e2`, published at
-`2026-11-20T04:04:56.921Z`. It includes the original-backed NFTree 25-USDT BNB
-purchase pages as well as the purchase enablement routes. This release has
-631 static paths and supersedes the earlier `6affb90d186b9e416a040a80` baseline
-used before the concurrent purchase release completed.
+Use `.github/workflows/publish-market-overview.yml`. The observed locked ready
+production deployment is `6b0e5b1ed022077adfd5346b`, published
+`2026-12-01T05:30:38.432Z`, with 62 complete backend records and five schedules.
+The static count must come from a fresh capture, not a historical release.
 
-Capture the entire current deployment afresh. The only permitted static changes
-are the two existing files below; their input SHA1s are pinned in the release
-script.
+Capture the entire current deployment afresh. Only these two existing static
+paths may change. The input hashes below were calculated from the verified Git
+blobs at the PR base `cf50c6a56d9b1616bb0d0771d5ccfca70f850feb`; the capture
+must independently match them against the actual live Netlify inventory.
+If the live bytes differ, stop for reconciliation, not a baseline override.
 
 | Public path | Required input SHA1 |
 | --- | --- |
-| `/market-insights/index.html` | `69187850c90dab01a96706dcd17966769e09d53d` |
-| `/market-insights/insights.js` | `9f60d35390e57a33dfb42c13067df6dc389731d5` |
+| `/market-insights/index.html` | `32fdac8d1e9fe5d4f96e7cd3f0ffc3fb31094d9f` |
+| `/market-insights/insights.js` | `c50cd7bf23d06206c1dfa577e9885761234bbd53` |
 
 No public paths may be added or removed. Preserve every other captured static
-hash, all 50 complete function/provider/package records, five schedules,
+hash, all 62 complete backend/provider/package records, all five schedules,
 runtime settings, site snippets and API-visible protected configuration.
-The latest NFTree enablement and purchase HTML, app and core files are also
-required in the capture. No wallet, payment, backend package or environment changes are part
-of this release. A historical root build must not be used as the release body.
-
-If the actual live deployment or source baseline has changed, capture and
-review a new candidate. Do not replace another release with an older one.
+No wallet, payment, backend package or environment changes are authorized.
+Never use the historical root build as the release body.
 
 ## Prepare and review
 
-Use the fresh branch `release/market-overview-prepare` with both
+Use the fresh branch `release/market-overview-altcoin-prepare` with both
 `[prepare market overview]` and `[skip netlify]` in the source commit message.
 The workflow checks the complete preservation guards, creates the candidate
 from the full current inventory, verifies exact public asset delivery and
