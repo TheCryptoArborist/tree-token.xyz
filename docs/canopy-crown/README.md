@@ -1,0 +1,555 @@
+# Canopy Crown ’89 — implementation review, November 28, 2026
+
+Working priorities and remaining launch work: [Task list](TASKS.md).
+
+**Working fixture review, not a completed paid tournament or launch candidate.** The registration/review/settlement/reward lifecycle is implemented and exercised against persistent local Postgres-compatible storage. An isolated r25 gameplay review is now connected to fixture run tickets and unverified report storage; authoritative score validation is not implemented. Do not open paid registration with this candidate.
+
+## Baseline and preservation
+
+Branch: `dev/canopy-crown-89`, based on `c5a4e72829716236a6c3896bb7e41cacaef6ff67` from `dev/treeforce-title-polish`. The prior “Tree Force 89” chat’s latest completed publication agrees with the handoff; its separate filesystem is not mounted in this chat. No unpublished files from that separate workspace were accessible. This checkout starts from its pushed release record.
+
+`node scripts/treeforce-local/prepare-title-release.mjs` reproduced the r25 engine SHA256 `50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a` and entry SHA256 `46906d897fc2c1260bedcfc72a6d4e8a2ff82156f5dc49af46c762f06569a1fc`. A fresh GET of the live engine matched. Version `0.7.3` alone is not used as the identity.
+
+Existing game, wallet, Profile Studio, release tools, dependency manifests and lockfiles are unchanged. Original frame hashes still match the handoff. The illustrated bronze Contender and gold trophy Champion badge designs were approved by Peter on November 28, 2026. There was no Netlify deployment, production migration, wallet transaction, organizer grant, or community message. A complete live Netlify inventory was not captured: there is no release payload to publish yet, and the r25 six-file payload must never replace the whole website.
+
+## Hosted interactive review demo
+
+Owner-private HTTPS demo: https://canopy-crown-89-review.arborist63.chatgpt.site
+
+Published separately through Sites after the Cloud localhost preview was inaccessible to the owner. The hosted demo uses the same domain state machine with simulated wallets/outcomes and browser-local IndexedDB storage. It is not the transactional server preview, does not connect to production, and cannot issue official entries or rewards. Its full entry → review → finalization → simulated settlement → four rewards → reload flow passed before publication; Sites confirmed deployment succeeded.
+
+Source checkout: `/workspace/sites/canopy-crown-review`; Site ID `appgprj_6b0b4e458c208191a9a5acd8a9dc9b62`; deployed source `618b80070b09dc903b199233ba3fc4bb01fdb234`; deployment `appgdep_6b0b4ec292ac8191a783626460eedd9a`.
+
+## Run the server-backed local review
+
+```sh
+npm ci --prefix vendor/arcade-events
+npm ci --prefix vendor/arcade-monthly
+node scripts/canopy-crown/preview-server.mjs
+```
+
+The default review runs at port 3000 in this Cloud computer; its tab is kept open in the shared browser. `CROWN_PORT` selects another port. The default matches this environment’s configured HTTP preview port. `CROWN_PUBLIC_ORIGIN` can allow the exact HTTPS portal origin once the platform supplies its URL; localhost and 127.0.0.1 are both supported. `CROWN_DATABASE` selects a separate local PGlite database directory (default `/tmp/canopy-crown-preview-db`). Localhost URLs are not public hosted links. This environment advertises HTTP preview port 3000 but has not returned a hosted URL; no shareable link is claimed.
+
+The fixture server is a development harness and **must never be published**. It accepts named fake identities and lets the reviewer advance time. Production packages cannot import it. Every page carries a fixture notice. It does not hold signing keys or transfer money.
+
+1. Select Alice (direct-owner fixture) or Birch (Kiosk-owner fixture).
+2. Prepare entry, then explicitly approve the simulated 5 USDC payment. A server receipt creates one entry and two Contender grant obligations in the same transaction.
+3. Start a fresh fixture run, choose a server-defined outcome, and record evidence. An arbitrary browser score is not accepted as proof.
+4. Switch to Organizer, review each run with a reason, and advance the fixture clock after closing.
+5. Finalize reviewed results. Inspect the preserved standings, manual prize/refund obligations and Champion grants.
+6. Verify a simulated manual transfer and retry grant delivery. Return to the winning identity: it has all four rewards, including after reload.
+7. The incident controls exercise interval-union extensions and cancellation/refund obligations. Rules identify unapproved policy defaults.
+
+A fresh read-only Supabase check of the connected project `lehswszuekjqottolmsf` found no event drafts, zero enabled organizers, and RLS enabled on all three existing event tables. The proposed December event ID is unused. No database data was changed. The public event API still reports payments/scoring/awards disabled.
+
+## Implemented boundaries
+
+- Independent inclusive registration/play starts and exclusive ends; full final 11:59 p.m. minute. Successful pre-cutoff receipts may reconcile later.
+- Integer USDC arithmetic and all tier boundaries. Reserve is not added twice. Final funded count does not shrink when an entry is later disqualified.
+- Pinned-SDK transaction builder uses exact native USDC, recipient, amount and checkout-specific on-chain `string::utf8` memo. Separate mainnet gRPC receipt reader verifies effects, checkpoint time, sender, balance deltas and memo. Wallet approval is explicit. Builder packaged, but **not exercised with a real wallet or connected to a production event page**.
+- Existing Arcade session and canonical direct/Kiosk ownership guard reused in the production handler. Session-independent run capability is bound to wallet/run/origin, so session expiry does not prompt during play. It authorizes evidence only, not a new run or payment.
+- Trusted server adapters supply receipt and validation facts; request schemas reject client `trust`, `validation`, `organizer` and other extra fields. Review cannot approve a run with no valid adapter evidence. Production scoring is hard-closed because the r25 validator is absent.
+- Best-run/earliest-completion ranking, stable wallet fallback, and immutable final snapshot. Completion ordering is server receipt time, not the administrator’s review time or browser clock.
+- Private transactional aggregate, globally unique receipt index within the new ledger, optimistic version checks, organizer recheck inside admin transactions, append-only audit snapshots, RLS and no browser-role grants. Entries, tickets, evidence, grants and obligations live in the same transactional event state, not localStorage or a file ledger.
+- All four edition-specific grants. The additive Profile Studio adapter accepts only authenticated server entitlements and discards stale wallet responses. It has **not been mounted in the current live Studio**. Existing photo/badge/ribbon code remains unchanged; preview exports reuse the original flood-fill frame-mask compositor.
+- Manual settlement accepts only verified transfer facts; no paid checkbox or automated transfer. Fixture settlement verifies simulated chain evidence. Live settlement adapter is packaged but untested with real payout digests.
+
+## Verification
+
+See [test-results.txt](test-results.txt), [browser-checks.json](browser-checks.json), [package.json](package.json), and [mount-comparison.json](mount-comparison.json).
+
+48 tests passed, covering existing event suites plus new domain, database, HTTP-boundary and renderer tests. Database tests execute SQL, including receipt-conflict rollback, stale-version rejection, private grants/RLS, preserved legacy drafts and audit cardinality. Existing canonical ownership tests cover direct/Kiosk ownership, wrong collection/network and provider failure.
+
+The browser suite exercised registration → two identities → recorded fixture outcomes → organizer review → finalization → simulated manual settlement → award retry → restoration of four winning-wallet rewards. Desktop 1440px, 390px and 375px checks passed without horizontal overflow or page errors. An actual PNG file was uploaded through the preview and exported at 1024×1024. This does not establish real wallet checkout, physical-phone input or genuine game evidence.
+
+The r25 fallback mount discrepancy is confirmed in inspected executable code: vertical origin deltas are about 38–54 logical pixels after stage scaling. No exploit or score advantage was measured. `prepare-game.mjs` replaces only `branchMount` with renderer-independent approved-HD values. Tests execute the real r25 `weaponPoints` method across five stages, five weapons and both alternating volleys. Collision/scoring code is byte-identical. A complete WebGL/Canvas gameplay and visual playtest is still required; the isolated gameplay candidate now includes this patch in the private review preview.
+
+Reproduce:
+
+```sh
+node scripts/treeforce-local/prepare-title-release.mjs
+node scripts/canopy-crown/prepare-game.mjs
+node --test tests/canopy-crown*.test.mjs tests/arcade-event-*.test.mjs tests/arcade-event-access.test.ts
+# With Playwright 1.56.1 available (system Chromium /usr/bin/chromium):
+PLAYWRIGHT_MODULE=/absolute/path/to/playwright node tests/canopy-crown-browser.cjs
+node scripts/canopy-crown/package.mjs
+```
+
+The isolated package uses existing `vendor/arcade-monthly` pinned dependencies. It creates only `canopy-crown` and its checkout bundle under `.netlify/canopy-crown-functions`. No other backend is rebuilt. Runtime is Node 22, streaming invocation, route `/api/canopy-crown`.
+
+## Database candidate and deployment instructions
+
+`schema-candidate.sql` is executable, tested additive SQL, **not applied production migration history**. Attempts to use the Supabase CLI to create a migration failed because it tries to write `/home/agent/.supabase` on a read-only mount; the same failure remained with an additional filesystem grant. No automatic approval rejection occurred. SQL was retained as a candidate rather than inventing an applied migration or modifying existing migrations.
+
+Before applying: compare current private schema/constraints/RPC privileges to the tested fixtures, generate a migration with the supported CLI in a writable environment, run it in a staging branch, and run security advisors. The production RPC caller needs the existing `ARCADE_GROWTH_SUPABASE_URL` and secret-key binding; never expose it to the client. Do not seed the live event from fake preview identities or receipt records. Do not repurpose a paid or legacy draft.
+
+The proposed deployment scope is a separate event-page route, its new assets, one isolated function, additive schema/RPCs and narrowly scoped game/Studio integration once completed. A final release must capture fresh complete static/backend/provider/runtime/schedule inventory; compose an explicit allowlist candidate; wait for all queued Git builds; verify candidate before publication and verify the live ID/lock/inventory afterward. Existing workshop publishers and their closed-entry assertions are untouched.
+
+## Remaining engineering blockers (not requests for Peter to solve)
+
+1. Reconcile the historical TypeScript base and all later r25 layers into a reproducible gameplay/evidence path. Implement and test authoritative replay or an equivalent game-specific validator. The production adapter deliberately returns `valid:false`. Signed start tickets, client run-end events and manual clicks are insufficient.
+2. Promote the isolated fixture-ticket gameplay connection to the real authenticated service and frozen tournament package hash; verify that continues/debug/test tools remain excluded. Test five-stage WebGL/Canvas gameplay, rendering and collision consistency on desktop/mobile. Do not substitute the old standalone main.
+3. Connect the real entry page to the existing wallet/session bridge and checkout module, exercise wallet cancellation, success, delayed indexing and reconciliation with explicit wallet approval. Resolve any actual SDK/GraphQL/gRPC differences without a blanket dependency migration.
+4. Mount the authenticated entitlement adapter in the current Profile Studio and verify cross-browser restoration against staging data. Implement and test pending-payment reconciliation against chain data before finalizing the tier.
+5. Apply and validate the additive schema in staging, validate grants/advisors and isolate a review deployment before preparing any production preservation release.
+
+## Remaining owner / launch inputs
+
+- Choose the management wallet explicitly: a fresh read-only database query found zero enabled organizers. The receiving wallet is not automatically an organizer.
+- Verify control of the stated recipient and the 25 USDC reserve. No reserve balance or control proof has been established.
+- Badge artwork is approved. Batch the unresolved public-policy defaults: no eligible scores; promotion/unfilled places; cancelled cosmetics; withdrawal/disqualification refunds; receipt reconciliation boundary.
+- Confirm target dates only after readiness. The stated December 6/7/11/13 dates have not been changed.
+- Production publication and paid registration remain separate final steps after the concrete complete candidate is ready.
+
+
+## Approved rewards cabinet — November 28, 2026
+
+The review now mounts an earned-rewards cabinet using the existing entitlement adapter and a new reusable selection module. Each identity can equip one earned frame and one earned badge independently; the selection restores after reload. Stored preferences contain only grant IDs, scoped by event and wallet. Every restoration revalidates those IDs against current entitlement records, so preferences cannot grant rewards or substitute artwork URLs. Switching identities clears the old display immediately and invalidates pending image loads. Missing, revoked, wrong-wallet and unrecognized-asset grants cannot be equipped.
+
+This is mounted in the isolated server fixture and hosted browser demo, not the live Profile Studio. The demo explicitly labels simulated rewards and browser-local selection preferences. Official grants still require the production integration described above; neither this UI nor downloaded artwork establishes ownership.
+
+Verification: `node --test tests/canopy-crown-selection.test.mjs tests/canopy-crown-wallet.test.mjs` — 5 passed, including mixed frame/badge restoration, identity isolation, removal, forged preferences, revoked grants, asset substitution and unavailable/corrupt storage. Cabinet module syntax and Git whitespace checks passed. Managed browser preview could not open its relay on port 4173; visual and interactive browser checks of this cabinet remain unverified.
+
+Next engineering milestone remains the real r25 gameplay/evidence path and trusted validation, followed by wallet and production Studio integration. No paid registration, production migration or money movement was enabled.
+
+## Arcade branding continuity — November 28, 2026
+
+Matched the currently served `https://tree-token.xyz/play/` and `/styles/tree-arcade-suite.css`: original forest-world background, lime `#c5e64c`, gold `#f1cd65`, muted text `#b8c6ac`, system sans/monospace stacks, gold heading/button treatments, green panels and compact shared navigation. Added the same `/assets/arcade/tree-force-89-poster.webp` used by the live Arcade, showing Tree Hero and the TreeForce ’89 logo. Artwork is copied unchanged into the isolated review package; no new logo was generated. Navigation points to the canonical Home/App/Arcade pages and the local tournament entry. The review label stays visible.
+
+The hero stacks below 1000px and artwork/text stack below 600px. Interactive IDs and image references were checked in all three review HTML entrypoints; approved badges remained byte-identical. The managed preview relay again timed out on port 4173, so desktop/mobile visual verification is incomplete. No live Arcade styles, game code, wallet flow or dependency locks changed.
+
+
+## Actual r25 gameplay review — November 28, 2026
+
+A second path in the review entry panel now starts the actual r25 Phaser game inside a same-origin iframe. First register the demo identity, then select **Start actual gameplay review**. A fresh fixture service ticket is required for every start/restart; switching identities destroys the previous game. Reports are sent through the run capability but deliberately fail trusted validation, so their client-reported scores cannot enter verified standings or win rewards. The existing explicitly simulated outcome controls remain available for reviewing settlement and grant workflows.
+
+`capture-game-source.mjs` records the hash-verified r25 engine, 26 public helper/media dependencies and the exact bundler interop extracted from the hash-verified r25 entry. It performs no remote writes. The pinned source snapshot is `production/canopy-crown-game-source/`. `prepare-playable.mjs` verifies its recorded hashes and emits `release/canopy-crown-playable/`, with per-file hashes and a package fingerprint recorded in `playable-candidate.json`. This is a review package, not a complete TreeToken deployment.
+
+The editable runtime rejects resume/checkout options and test-wave/debug parameters, binds a ticket-derived seed, starts wave one with three lives, and prevents reusing an initialized scene ticket. Debug actions are removed, seasonal selection is frozen to normal presentation for this review, and the game-over scene offers a fresh attempt without paid continues. Client-side restrictions are usability controls, not anti-cheat proof. The candidate uses the existing reviewed renderer-independent projectile mount helper. Collision, damage and score methods remain byte-identical to r25; approved HD-art/adaptive-render helper route guards are extended only for `/crown/game.html`. Browser input, sound and pause code are preserved. Importing the ordinary wallet entry is avoided by extracting only its bundler interop; no production wallet APIs are called by this game iframe.
+
+Verification: focused tests execute the emitted factory and cover ticket rejection, resume/debug rejection, one-time diagnostic completion, unchanged combat/scoring methods, removed continue/debug UI and isolated bundler imports. Existing service tests still reject forged trust and keep production scoring closed. All captured module imports and literal image dependencies resolve, including the JPEG turbo pickup. All 28 Canopy Crown tests passed (zero failures). The managed preview relay remains unavailable; no full WebGL/Canvas/mobile gameplay or visual pass is claimed. Trusted replay, real wallet integration and full staging/production preservation remain launch blockers.
+
+## Replay validation boundary — November 28, 2026
+
+Implemented server-side `replay-validation.mjs` and service/domain integration. This
+is a validation boundary, **not an implemented r25 replay engine**. Production
+still has payments/scoring/awards hard-coded off, and its validator has neither
+an approved replay profile nor an executor. The hosted review remains unchanged.
+
+A configured server issues the package/engine digests and cryptographically random
+32-bit seed with each attempt; clients cannot select those fields. Existing
+fixture attempts remain supported separately. Replay-bound attempts require a
+matching replay attestation at organizer review; legacy fixture validation cannot
+approve them. Evidence admission rejects closed/late attempts and conflicting
+retries before expensive validation. Identical retries reuse stored validation.
+
+The candidate input protocol accepts only ordered control changes at fixed ticks
+(axis, fire, shield, auto-fire). It rejects client score/position/kill claims and
+extra fields. Both the executor identity and its result must match the pinned
+package and engine. The validator derives score only from that server executor,
+not the submitted transcript. Missing workers, exceptions, incomplete terminals,
+continues, debugging, and invalid result shapes fail closed. This does not prove
+human play; replay alone cannot distinguish a bot producing legal controls.
+
+The protocol's 60 Hz, 216,000-tick, 8,000-change, and 240 KB limits are provisional
+engineering budgets, **not approved tournament limits**. Actual full campaign and
+mobile traces must establish suitable budgets before rollout. Do not enable the
+protocol for players before that validation.
+
+### Work required to accept a real gameplay score
+
+1. Consolidate the exact r25 simulation and separate presentation effects from
+   gameplay timing. The preserved game currently calls fire/prune directly from
+   input handlers, moves the player directly in touch handlers, advances Phaser
+   physics/timers/tweens, and consumes variable frame deltas. Seed binding alone
+   does not make those paths reproducible.
+2. Route keyboard, touch and controller controls through one tick-indexed input
+   path; preserve their approved behavior. Record those controls in the candidate.
+   The currently published diagnostic report is not a replay transcript.
+3. Execute the same pinned simulation in an isolated server worker, with enforced
+   CPU/memory limits, no network, and deterministic scheduling. Return the first
+   genuine terminal state and its computed score. A Promise timeout is not worker
+   isolation and must not be substituted for it.
+4. Compare real desktop/mobile runs and server replays across all stages, bonus
+   modes, pickups, capture/rescue, shields, deaths, pause/resume and campaign end.
+   Exercise frame-rate variation and rendering paths; preserve scoring/collisions.
+5. Test abuse/cost limits and concurrent submissions in staging, then pin the
+   approved complete package. No environment toggle substitutes for these checks.
+
+The replay tests use an explicitly labeled stub executor to test the boundary.
+They are **not** game-parity evidence. See `tests/canopy-crown-replay.test.mjs`.
+
+Verification for this change: all 35 Canopy Crown tests passed (zero failures),
+including seven new replay-boundary/service tests. No real game replay or browser
+parity test has passed yet; no hosted or production deployment was made.
+
+## Actual-game input journal — November 28, 2026
+
+The isolated r25 game now observes keyboard/gamepad state and frame/lifecycle
+clocks, direct touch-drag deltas, fire-call mode (including mouse fast fire),
+shield, auto-fire, pause and clear-input calls. Existing gameplay methods still
+execute unchanged; two hash-guarded engine hooks observe frame sampling and touch
+movement. This is an observation journal, **not** the fixed-tick replay protocol
+and **not** evidence that can qualify a score. No deterministic simulation or
+server replay executor has been completed.
+
+After completing an actual gameplay review attempt, `Download input journal`
+appears inside the game panel. The JSON includes the run seed and captured game
+package fingerprints. Captures remain in the browser tab, are not uploaded with
+scores, and contain no wallet, capability secret, arbitrary typing, or controller
+identifier. Only gameplay key states are sampled. Starting a new attempt revokes
+the old download URL. Capture limits are 25,000 events / 2,000,000 row characters;
+exceeding either explicitly marks the journal incomplete and counts dropped rows.
+These are diagnostic-memory limits, not gameplay limits. They do not stop a run.
+
+Source inspection found that the draft fixed-tick protocol cannot represent the
+existing direct touch drags or distinct mouse fire cadence. Do not wire that
+protocol into gameplay without extending/versioning it and testing behavioral
+parity. Journal observation allows these paths and actual timing to be measured
+before replacing scheduling. It does not remove Phaser's frame/physics/tween
+ordering dependencies.
+
+Verification: the 40-test suite passed, followed by a sixth new journal test for
+local-download and parent-message isolation (41 distinct passing tests total).
+Tests exercise the emitted touch handler and its clamp behavior; the prior tests
+still confirm unchanged collision/damage/scoring methods. The managed browser
+relay again failed to open port 4173. Full browser/mobile gameplay, download UX,
+and server replay parity remain unverified. The private Sites review is updated;
+Netlify production and paid registration remain unchanged.
+
+## Hero layout balance — November 28, 2026
+
+Moved the growing milestone list out of the narrow hero prize card. The title/art
+and compact prize summary now share the hero; a full-width progress panel follows.
+Its native details control reveals all milestone payouts in four desktop columns,
+two tablet/mobile columns, and one below 380px. Entry counts, progress, next target
+and pool-growth explanation remain visible when details are closed. Polling only
+rebuilds the list, so it does not close an expanded disclosure. Clarified the
+4 USDC player / 1 USDC project allocation. Smaller mobile artwork reduces scroll.
+Prize calculations and gameplay are unchanged; both prize-meter tests passed.
+HTML checks confirm unique IDs and preserved meter hooks across both hosted entry
+paths and the local preview. Cloud browser inspection reached the private sign-in
+screen; visual desktop/mobile acceptance remains pending.
+
+## S1 source consolidation — November 28, 2026
+
+Peter approved the rebalanced preview and resumed the engineering task list.
+`consolidate-source.mjs` now recovers a readable r25 game module separately from
+Phaser and extracts 24 rule bindings into `r25-rules.mjs`, usable without a DOM.
+Both come from the verified engine digest, not the historical standalone game.
+The generated report records source offsets and hashes. Formatting must preserve
+the parsed AST; tests compare all recovered declarations and the complete Phaser
+initializer to the original. Seed/range/integer output matches over 10,000
+iterations for each of six boundary seeds. Further comparisons cover all wave,
+stage and weapon data, bonus scoring, weapon upgrades (including rejection),
+attack trajectories and controller edges.
+
+This is the first source-consolidation portion of S1, not its completion. Phaser
+clocks, timers, physics/tweens, rendering effects and input actions still need
+separation. The recovered regular-game baseline also retains regular debug and
+continue paths; it must not be deployed as tournament mode. The approved private
+preview and production remain unchanged. See the recovered-source README for
+reproduction instructions and the next simulation work.
+
+Verification for S1 source recovery: all 46 Canopy Crown tests passed, zero failures.
+
+## S1 simulation clock boundary — November 28, 2026
+
+Recovered the exact released Phaser Clock, TimerEvent and transitive dependency
+modules (30 total), with source hashes, rather than approximating timer semantics.
+The Node-compatible fixed-step driver runs the released preUpdate/update phases.
+An isolated generated candidate redirects 46 scene clock references to a bound
+clock; every other gameplay/physics expression is preserved. The default binding
+still returns the original scene clock. No hosted or production behavior changed.
+
+Seven targeted tests cover source hashes and exact edit scope, nested dispatch,
+pausing, repeats/scaling/cancellation, binding lifecycle, and actual r25 captor raid
+and reserve/final-life callbacks. Real callbacks execute against the extracted
+clock with stubbed visual objects. This is not full gameplay parity. Physics,
+tween motion/callback ordering, frame/update-time inputs and rendering separation
+remain unfinished; S1 is still open. See the recovered-source README for commands.
+
+Verification: all 53 Canopy Crown tests passed, zero failures.
+
+## S1 motion boundary — November 28, 2026
+
+Added the released TweenManager/CubicBezier/Vector2 dependency closure with 230
+verbatim module bodies and per-module source hashes. Each runtime has a private
+Date.now provider; process/browser globals remain untouched. An isolated candidate
+redirects 33 scene tween accesses after the existing clock redirection. Defaults
+still use the original scene manager; the hosted preview is unchanged.
+
+Seven new tests cover module provenance, exact edit scope, baseline manager
+pause/lag semantics, actual r25 entry paths across waves/patterns, dive/return/fire
+and captor-raid callback behavior, destroyed enemies, and binding/timestamp checks.
+These are step-by-step motion comparisons using minimal sprite objects and the
+released flight-facing helper, not a rendered game or full physics simulation.
+Physics/collision ordering, integrated boss/capture/bonus behavior, input scheduling
+and complete server replay remain unfinished. S1 stays open.
+
+Verification: all 60 Canopy Crown tests passed, zero failures.
+
+## S1 physics boundary — November 30, 2026
+
+Recovered the released Arcade World/Body dependency closure (69 verbatim modules)
+and redirected 20 scene physics accesses in an isolated generated candidate.
+Dependency discovery now resolves lexical scope so a nested function sharing the
+minified loader name is not mistaken for a module import. True dynamic loader
+calls fail extraction. No dependencies or live game configuration were upgraded.
+
+Eight new tests verify source hashes/edit scope, loader scoping, actual r25 hit
+and damage callbacks through real World overlaps, piercing repeat-hit prevention,
+bonus/pickup/hazard order, invulnerability across simultaneous hazards, branch
+bullet clearing, movement/pause/world bounds and explicit adapter lifecycle.
+Test objects have minimal transform metadata; presentation/drop functions are
+stubbed. No whole-game collision or geometry parity is claimed.
+
+The driver does not supply the real sprite/group factory. Such calls fail
+explicitly until an adapter is supplied. Timer/tween/physics/scene/input phase
+ordering, actual body geometry and full-run replay remain unfinished. S1 remains
+open. The approved private preview and production are unchanged.
+
+Verification: all 68 Canopy Crown tests passed, zero failures.
+
+
+## S1 real sprite/group geometry — November 30, 2026
+
+Recovered 397 verbatim modules for the released Arcade Sprite, Physics Group,
+Frame and their dependencies. `prepare-simulation-objects.mjs` records pinned
+source/module/output hashes in `simulation-objects.json`. A private lexical
+`importScripts` binding selects Phaser's existing worker capability-detection
+path; it throws if invoked and does not change process globals. This is a
+headless environment, not a claim of browser rendering parity.
+
+`simulation-objects.mjs` supplies explicit scene lists and a metadata-only texture
+registry around those real classes, and plugs directly into the existing physics
+factory boundary. Unknown textures/frames fail closed. The registry currently
+supports untrimmed, equal-sized horizontal frames; it is not a general texture
+loader or a completed catalog of the game's presentation-helper assets. Scene
+lists do not yet drive the integrated update lifecycle.
+
+Six tests verify byte provenance, default origins/scaled body sizes and offsets,
+real group capacity/reuse/destruction, overlap at scaled edges, unknown textures,
+and the actual r25 growth method at all five stages. Fixture dimensions are read
+from the released texture painter and pinned player preload metadata. Tests
+preserve the released velocity reset when a body is re-enabled and the flooring
+of fractional body-center half-extents. They use real Sprite/Group/Frame/World/Body
+objects; text output and rendering remain inert.
+
+Verification: all 74 Canopy Crown tests passed, zero failures. S1 stays open:
+complete asset metadata and scene construction, input/timer/tween/physics update
+order, and full-run browser/replay comparison still remain. No hosted factory is
+bound, scoring remains disabled, and no preview or production deployment changed.
+
+
+## S1 integrated scene phases — November 30, 2026
+
+`simulation-scene.mjs` combines the existing clock, motion, object and physics
+boundaries in a 60 Hz headless driver. The object extractor now includes the real
+UpdateList/ProcessQueue (402 dependency modules total) and the verbatim released
+Systems.step function. `simulation-objects.json` pins the dispatcher and the
+inspected plugin-registration modules in addition to the module/output hashes.
+
+The release installs CoreScene UpdateList before DefaultScene Clock/TweenManager,
+then ArcadePhysics. The driver preserves their relevant phase subscriptions:
+PRE_UPDATE activates pending objects and timers; UPDATE runs child preUpdate,
+clock callbacks, tweens and physics/collisions; the gameplay update follows;
+POST_UPDATE commits physics positions/removals. This distinction matters: velocity
+changes and shots created in gameplay update take effect in the next physics step,
+whereas a timer-created body can collide in the current frame. The original
+UpdateList, rather than the earlier immediate Set, now manages child updates.
+
+Six new tests cover dispatcher/source provenance, deferred movement and position
+commit, timer-created collisions and deferred child activation, destroyed children,
+tween-before-collision ordering, the actual r25 update/fire methods for all five
+weapons, per-system pause/resume and fail-closed handling after a callback error.
+The integrated gameplay fixtures use real physics objects but stub HUD/audio and
+challenge progression; they are not complete campaigns. All 80 Canopy Crown tests
+pass with zero failures (`node --test tests/canopy-crown*.test.mjs`).
+
+Remaining S1 work: complete game scene construction and texture/helper metadata,
+then full-run comparisons including bonuses, bosses, capture and terminal states.
+The driver starts at simulation time zero; its input hook runs before scene phases
+and tween wall time uses floored tick milliseconds. These are explicit provisional
+choices requiring S2/device and browser cadence verification. InputPlugin, camera,
+loader and renderer behavior are not reproduced. This driver is not a trusted
+server replay executor and is not bound to the hosted game. S1 stays open; paid
+scoring stays disabled. The approved review preview and production are unchanged.
+
+
+## S1 source-backed geometry bootstrap — November 30, 2026
+
+`prepare-scene-geometry.mjs` runs the exact released preload, base texture painter,
+combat animation texture setup and reviewed hero installer against explicit
+metadata observers. It records 99 texture definitions and five hero layouts in
+`r25-geometry.json`; the eight captured images supply measured dimensions. All
+consumed captured assets/helpers are checked against the release manifest before
+use. Build-time image inspection uses Python/Pillow already installed in the
+workspace; the runtime has no Python dependency. Raster drawing is inert and no
+browser/global renderer is substituted.
+
+The generated `r25-scene-geometry.mjs` retains the original makeGroups, applyStage,
+branchMount and weaponPoints method bodies, three initial field values and the
+player creation/body-size expressions. `r25-geometry-scene.mjs` composes them with
+the integrated driver, creating the original six groups (90-shot capacity) and
+player at (240,460). It preserves the existing tournamentMount override in both
+reviewed-WebGL and original-Canvas metadata profiles. Observed reviewed layouts
+match those approved mounts at all stages; the recovered baseline's Canvas fallback
+is intentionally not reinstated as tournament behavior.
+
+Six new tests cover hashes/source lineage, exact setup/capacity, all five stages
+and weapons with both volley parities, all 60 wing pose/bank combinations through
+the actual animateEnemy helper, all 99 texture definitions, registry isolation and
+player growth bodies. Verification: all 86 Canopy Crown tests passed, zero failures.
+`scene-geometry.json` records input and generated-output hashes.
+
+This remains a partial bootstrap. Texture Frames preserve logical geometry, not
+HD pixel uploads, UVs or rendering. The generated catalog covers the observed
+boot/combat/hero helper paths, not an assertion that every optional presentation
+path has executed. No complete game create/startWave sequence, full campaign,
+input replay or terminal lifecycle is connected yet. Next: integrate seeded wave
+creation and gameplay callbacks, then compare complete runs to the browser game.
+S1 remains open, paid scoring remains disabled, and neither the approved private
+preview nor production changed.
+
+
+## S1 seeded wave and callback integration — November 30, 2026
+
+`prepare-wave-runtime.mjs` generates `r25-wave-methods.mjs` with ten verbatim
+methods: waveData, isCanopyRush, startWave, updateWaves, spawn, spawnCanopyTyrant,
+flyEntry, enemyFire, launchHostile and updateHostileBullets. It also recovers the
+original aim-angle function, world-bound cleanup callback and per-instance wave
+state initializers. `wave-runtime.json` records source and output hashes. The scene
+driver now exposes its already-recovered Vector2 and CubicBezier classes for these
+methods; the original geometry, clock, tween and physics implementations are reused.
+
+`r25-wave-probe.mjs` is an explicit diagnostic integration, requiring a uint32 seed,
+valid wave index, presentation services, flight-facing helper and completion
+callback. It runs spawn schedules and hostile bullet updates, including timer-driven
+entry fire. It does not invent a round/bonus/terminal implementation. Tests supply
+inert text/audio services and the captured flight-facing helper. Both art profiles
+retain the tournament firing-origin override from the preceding step.
+
+Six new tests verify exact-source provenance and required dependencies, all ten
+spawn schedules at their first eligible 60 Hz tick, completion of entry tweens,
+guardian and boss setup/body geometry, identical seeded traces (including mutation
+deadlines and projectiles), changed traces for a different seed, destroyed-enemy
+callback cancellation, projectile body sizes/cap/world-bound cleanup, and the
+spawn/enemy/pickup conditions for an explicit wave-clear callback. Repeated-seed
+traces cover 900 ticks of wave six. All 92 Canopy Crown tests pass with zero failures.
+
+These are isolated wave runs, not a completed campaign or browser replay comparison.
+The probe does not yet execute formation hovering/dives/fire, mutation activation,
+player collision/scoring, root capture, bonuses or terminal results. Next integrate
+those gameplay updates and callbacks with this source-backed scene. S1 remains
+open; authoritative replay and device-input parity are still outstanding. No
+preview/production deployment occurred and paid scoring remains disabled.
+
+
+## S1 formation and combat integration — November 30, 2026
+
+`prepare-combat-runtime.mjs` extracts fourteen verbatim methods into
+`r25-combat-methods.mjs`: the original update, updateEnemies, formation dive
+selection/warning/execution/return, formationFire, fire, bindCollisions, hitEnemy,
+damagePlayer, addBossDamage, clearTouchState and updateFireHud. It preserves the
+controller helper, class field initializers and released Clamp function, and pins
+source/output/method hashes in `combat-runtime.json`.
+
+`attachR25Combat` attaches them to a fresh diagnostic wave probe, retaining its
+original wave state and approved tournament firing mounts. It requires explicit
+presentation/input services and effects. Gameplay callbacks for unintegrated
+systems throw by default; missing callbacks poison the driver rather than allow
+continuation after a partially executed tick. Duplicate or late attachment is
+rejected. This is an internal diagnostic adapter, not a public score verifier.
+
+Seven tests exercise exact source provenance, repeated 1,500-tick (25-second)
+wave-one traces with actual firing/physics hits/scoring, different seeds, formation
+dive shots and returns, mutation activation and animated textures, piercing-shot
+single-hit accounting plus row-clear bonuses, simultaneous hazards/invulnerability
+and three separated seedling-life losses, and missing-callback failure. The isolated
+return-path test disables the player's collision body so contact cannot destroy
+its tracked diver; the seeded combat trace retains real player collisions.
+
+Fixtures explicitly replace pickup/drop, rescue, shield-update and HUD services;
+particle/audio output is inert. Drop callbacks do not consume RNG in these tests,
+so repeatability here does not establish complete-game RNG or browser parity.
+The original input-recorder/device scheduling, pickups, shield, capture, bonuses,
+round transitions and final results remain unfinished. Next integrate those real
+callbacks before full-run comparisons. All 99 Canopy Crown tests passed, zero
+failures. S1 stays open; paid scoring remains disabled. No preview or production
+deployment changed.
+
+
+## S1 real pickup/drop and shield callbacks — November 30, 2026
+
+Extended the source-preserving combat extraction from 14 to 31 methods: growth,
+all four drop paths, pickup glow/decoration, pickup movement/expiry and collection,
+weapon/core upgrades, turbo, BOOM, growth-stage changes, shield deployment, delayed
+shield scoring and shield update/expiry. The original distance function and text
+style helper accompany these methods. The diagnostic adapter no longer accepts
+substitute callbacks for these systems; their original implementations attach
+with combat. Pickup banners and visual objects remain explicit presentation
+services. Capture, bonuses and terminal lifecycle still fail when unintegrated.
+
+Moved the shared combat fixture to `tests/helpers/canopy-combat-fixture.mjs` and
+removed its no-op drop, pickup and shield callbacks. Existing 25-second seeded
+combat comparisons now include real drop probability/pity decisions, RNG draws,
+pickup physics, collection and expiry. Presentation objects support explicit
+lifecycle events for the original halo/tween destruction callbacks; they do not
+render pixels.
+
+Seven new tests cover physical growth collection and max-growth score conversion,
+all weapon upgrades and duplicate-collection prevention, guaranteed drop geometry
+and single-active-core behavior, repeatable RNG/velocity/pity traces, timed turbo,
+expired pickup/halo/tween cleanup, BOOM clearing and diver-only damage, and shield
+growth/charge consumption, delayed perfect scoring, invulnerability and expiry.
+All 106 Canopy Crown tests pass with zero failures.
+
+Observed baseline behavior retained: prune iterates the live bullet group while
+removing entries. Sixteen adjacent in-range bullets yield eight immediate removals,
+not sixteen. The test records that exact behavior (400 immediate points, then the
+original delayed perfect-shield bonus); remaining overlapping bullets are processed
+by normal collision handling during invulnerability. Changing this would be a game
+rule/behavior change requiring a matching browser and replay revision, so it is not
+silently corrected in source recovery.
+
+S1 remains open. Next connect real capture/rescue and bonus/round transitions,
+then terminal results and complete browser/run parity. Device input recording and
+authoritative server replay remain incomplete. The approved preview and production
+are unchanged, and paid scoring remains disabled.
+
+
+## S1 capture/rescue and bonus transitions — December 4, 2026
+
+Extended source-preserving extraction to 48 combat methods, adding seven capture
+methods (snare setup/update, capture, raid scheduling/execution, corruption and
+rescue) and ten round/bonus methods (round card, introduction, challenge, windfall
+and completion). `r25-round-presentation.mjs` is a byte-identical copy of the captured
+helper, verified against the release manifest. This retains first/repeat intro
+behavior and the original round/completion delays. The combat adapter no longer
+accepts substitute capture or bonus callbacks; its original roundSequence replaces
+the wave probe's diagnostic transition callback.
+
+The scene driver exposes isActive for delayed completion guards, returning false
+after closure/failure. The object factory can create a real sprite without a
+physics body for the rescued wing. Test presentation objects now support the
+original card/text calls, and each fixture has its own presentation registry.
+Rendering is still inert; these services are not a replacement for browser parity.
+
+Nine new tests cover captured-source helper hashes; life/weapon loss and 900ms
+reserve deployment; the rescue window, 2,500-point rescue award and dual firing;
+750ms terminal callback after final-life capture; corruption cooldown and three-hit
+conversion; all 40 challenge escape paths and perfect-target scoring; windfall
+seed/hazard overlaps, life protection and full row completion; clean-run core/bonus
+idempotence and repeat intros; and regular/challenge/windfall/final round routing.
+Completion timers return to the next wave without duplicate awards. The perfect
+challenge test invokes actual hitEnemy directly for spawned targets; it does not
+claim a human-played perfect run. Controlled tests suppress unrelated spawn and
+formation updates so each transition can be evaluated independently.
+
+All 115 Canopy Crown tests passed, zero failures. The existing seeded combat tests
+now also run with real capture and bonus methods attached. Terminal endRun remains
+an explicit fixture callback, and pause/device input, complete scene services and
+full browser/run comparisons remain incomplete. Next integrate terminal results
+and run complete deterministic attempts before claiming replay parity. S1 stays
+open. The private preview and production are unchanged; paid scoring is disabled.

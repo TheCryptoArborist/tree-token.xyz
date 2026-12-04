@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Canopy Crown ’89 · Tournament review</title>
+    <link rel="stylesheet" href="/crown/style.css?v=balanced-11" />
+  </head>
+  <body>
+    <div class="review-bar">
+      REVIEW PREVIEW · Fixture wallets, payments and run evidence · No real
+      funds
+    </div>
+    <header class="arcade-header">
+      <a href="https://tree-token.xyz/" class="arcade-brand" aria-label="THICKQUIDITY — TREE home"><img src="/crown/branding/tree-token-logo-official.webp" width="38" height="38" alt=""/><span><b>THICKQUIDITY</b><small>TREE on Sui</small></span></a>
+      <nav aria-label="TREE Arcade navigation"><a href="https://tree-token.xyz/">Home</a><a href="https://tree-token.xyz/dapp/">App</a><a href="https://tree-token.xyz/play/">Arcade</a><a href="#enter" aria-current="page">Canopy Crown ’89</a></nav>
+    </header>
+    <main>
+      <section class="hero">
+        <div class="event-intro">
+          <img class="game-brand-art" src="/crown/branding/tree-force-89-poster.webp" width="512" height="512" alt="Tree Hero — TREE FORCE ’89: Canopy Command" fetchpriority="high"/>
+          <div class="event-copy">
+          <p class="eyebrow">TREE ARCADE / TREEFORCE ’89 TOURNAMENT</p>
+          <h1>CANOPY<br /><span>CROWN ’89</span></h1>
+          <p class="intro">
+            Defend the canopy. Claim the crown.<br />Your best fresh TreeForce ’89 run wins.
+          </p>
+          <div class="tags">
+            <span>5 USDC entry</span><span>3 lives per run</span
+            ><span>Unlimited attempts</span>
+          </div>
+          <p class="target">NFTree holders · Sui mainnet<br />Target competition: December 7–13 · Central Time</p>
+          </div>
+        </div>
+        <div class="prize">
+          <span class="eyebrow" id="pool-label">PROJECTED PRIZE POOL</span
+          ><strong id="pool">25 <small>USDC</small></strong>
+          <p class="pool-growth">More players, bigger prizes. <b>4 USDC of every 5 USDC entry</b> goes toward player prizes; 1 USDC supports the project. Minimum prize pool: 25 USDC.</p>
+          <div class="statline">
+            <span><b id="entries">0</b> verified entries</span
+            ><span><b id="places">1</b> paid places</span>
+          </div>
+          <p class="muted">
+            25 USDC minimum when at least one player enters. Funding remains
+            unverified.
+          </p>
+        </div>
+      </section>
+          <div id="prize-meter" class="prize-meter pool-progress">
+            <div class="meter-heading"><b class="meter-count">Loading verified entries…</b><span class="meter-goal">Entry milestones</span></div>
+            <progress value="0" max="7" aria-label="Verified paid entries toward the next prize pool milestone"></progress>
+            <p class="meter-next" aria-live="polite"></p>
+            <details class="milestone-details"><summary>View prize milestones and payouts</summary>
+            <ul class="meter-milestones" aria-label="Entry and prize pool milestones"></ul>
+            </details>
+            <p class="meter-note">The pool grows with every paid entry above the minimum—not just at milestones. At 50+ entries, three places share 60% / 25% / 15%. The pool has no cap. Preview counts are simulated.</p>
+          </div>
+      <nav class="event-nav" aria-label="Tournament sections">
+        <a href="#enter">Your entry</a><a href="#standings">Standings</a
+        ><a href="#rewards">Rewards</a><a href="#rules">Rules</a
+        ><a href="#organizer">Organizer</a>
+      </nav>
+      <p role="status" id="message" aria-live="polite">Loading tournament…</p>
+      <section id="enter" class="panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">01 / YOUR TOURNAMENT</p>
+            <h2>Enter the canopy.</h2>
+          </div>
+          <span class="chip" id="phase">Scheduled</span>
+        </div>
+        <div class="two">
+          <div>
+            <label for="identity">Preview identity</label
+            ><select id="identity">
+              <option value="alice">Alice · direct NFTree holder</option>
+              <option value="birch">Birch · Kiosk NFTree holder</option>
+              <option value="ineligible">Visitor · no NFTree</option>
+              <option value="organizer">Organizer · authorized fixture</option>
+            </select>
+            <p id="wallet" class="wallet"></p>
+            <div class="actions">
+              <button id="register">Check eligibility & prepare entry</button
+              ><button id="pay" hidden>Approve simulated 5 USDC payment</button
+              ><button id="reconcile" hidden>Retry payment verification</button>
+            </div>
+            <p id="entry-status" class="muted"></p>
+            <details>
+              <summary>Payment details</summary>
+              <p>
+                Native Circle USDC · Sui mainnet · 5.000000 USDC. An actual
+                payment requires wallet approval. Network fees, if applicable,
+                are separate.
+              </p>
+              <p class="wallet" id="recipient"></p>
+              <p class="wallet" id="coin"></p>
+            </details>
+          </div>
+          <div class="schedule">
+            <h3>The shared event window</h3>
+            <dl>
+              <dt>Registration opens</dt>
+              <dd>Dec 6 · noon CST</dd>
+              <dt>Entry deadline (exclusive)</dt>
+              <dd id="registration-end">Dec 12 · midnight CST</dd>
+              <dt>Competition starts</dt>
+              <dd>Dec 7 · midnight CST</dd>
+              <dt>Competition ends (exclusive)</dt>
+              <dd id="competition-end">Dec 14 · midnight CST</dd>
+            </dl>
+            <p class="muted">
+              Late entrants get the time remaining in this same window.
+            </p>
+          </div>
+        </div>
+        <div id="play-panel" hidden>
+          <hr />
+          <section class="actual-game-review" aria-labelledby="actual-game-heading">
+            <h3 id="actual-game-heading">Play the tournament gameplay review</h3>
+            <p>The actual r25 game, with fresh three-life attempts and no continues. Scores from this review are unverified and do not enter the prize standings.</p>
+            <button id="play-actual">Start actual gameplay review</button>
+            <p id="actual-game-status" role="status"></p>
+            <iframe id="actual-game" title="TreeForce 89 tournament gameplay review" src="/crown/game.html" hidden allow="autoplay; gamepad"></iframe>
+          </section>
+          <h3>Simulated runs for lifecycle testing</h3>
+          <p>
+            Each attempt starts with three lives. Paid continues never qualify.
+            The controls below exercise server fixtures; they are not gameplay
+            proof.
+          </p>
+          <div class="actions">
+            <button id="start">Start fresh fixture run</button
+            ><select id="outcome" aria-label="Fixture outcome">
+              <option value="game-over">Legitimate game over · 12,500</option>
+              <option value="campaign-complete">
+                Campaign completed · 32,000
+              </option>
+              <option value="lower-run">Lower result · 5,000</option>
+              <option value="fabricated">
+                Fabricated / continued · reject
+              </option></select
+            ><button id="finish" disabled>Record fixture evidence</button>
+          </div>
+          <div id="my-runs"></div>
+          <a
+            href="https://tree-token.xyz/play/treeforce89/"
+            target="_blank"
+            rel="noopener"
+            >Play ordinary TreeForce ’89 ↗</a
+          >
+          <p class="muted">
+            Ordinary play does not submit a tournament result.
+          </p>
+        </div>
+      </section>
+      <section id="standings" class="panel">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">02 / THE LEADERBOARD</p>
+            <h2>The race for the crown.</h2>
+          </div>
+          <span class="chip" id="standings-state">Provisional</span>
+        </div>
+        <div id="leaderboard"></div>
+        <p class="muted">
+          Best verified single run per wallet. Equal scores rank by the earliest
+          server-recorded completion; identical timestamps use wallet order.
+          Review target: within 48 hours of closing.
+        </p>
+      </section>
+      <section id="rewards" class="panel">
+        <p class="eyebrow">03 / KEEP WHAT YOU EARN</p>
+        <h2>One event. Permanent recognition.</h2>
+        <div class="reward-grid">
+          <article>
+            <div class="frame-art">
+              <img
+                src="/assets/profile-studio/canopy-crown-89/contender.png"
+                alt="Original bronze and green Contender frame"
+              /><span class="art-caption">Avatar frame</span></div>
+<div class="badge-art"><img class="badge" src="/crown/contender-badge.svg?v=illustrated-3" alt="Bronze shield, crossed oak branches and Tree Hero chest emblem"/><span class="art-caption">Permanent achievement badge</span></div>
+            <h3>Canopy Contender</h3>
+            <p>
+              <strong>Entered the tournament.</strong> Permanent profile badge and avatar frame for every verified eligible paid entry. No minimum score.
+            </p>
+          </article>
+          <article>
+            <div class="frame-art">
+              <img
+                src="/assets/profile-studio/canopy-crown-89/champion.png"
+                alt="Original gold Champion frame with championship belt"
+              /><span class="art-caption">Avatar frame</span></div>
+<div class="badge-art"><img class="badge" src="/crown/champion-badge.svg?v=illustrated-3" alt="Gold trophy, jeweled crown, laurels and Tree Hero chest emblem"/><span class="art-caption">Permanent achievement badge</span></div>
+            <h3>Canopy Champion</h3>
+            <p>
+              <strong>Won the tournament.</strong> Champion profile badge and avatar frame for the first-place finisher after final review, alongside the winning result and payout.
+            </p>
+          </article>
+        </div>
+        <p class="muted">
+          Badge designs approved November 28, 2026. Original frame PNGs are
+          unchanged. Rewards are wallet-linked cosmetics with no gameplay
+          advantage and no NFT mint.
+        </p>
+        <div id="earned"></div>
+        <div id="reward-cabinet"></div>
+        <details>
+          <summary>Try your photo in the original frames</summary>
+          <label
+            >Choose photo
+            <input type="file" id="photo" accept="image/*" /></label
+          ><label
+            >Frame
+            <select id="frame">
+              <option value="contender">Contender</option>
+              <option value="champion">Champion</option>
+            </select></label
+          ><label
+            >Photo zoom
+            <input
+              type="range"
+              id="zoom"
+              min="1"
+              max="3"
+              step="0.01"
+              value="1" /></label
+          ><label
+            >Horizontal position
+            <input
+              type="range"
+              id="photo-x"
+              min="-100"
+              max="100"
+              value="0" /></label
+          ><label
+            >Vertical position
+            <input
+              type="range"
+              id="photo-y"
+              min="-100"
+              max="100"
+              value="0" /></label
+          ><canvas
+            id="portrait"
+            width="1024"
+            height="1024"
+            aria-label="Photo frame export preview"
+          ></canvas
+          ><button id="export">Export 1024px PNG</button>
+          <p class="muted">
+            Try-on artwork is public. Downloads do not establish an official
+            earned reward. Existing Profile Studio remains unchanged.
+          </p>
+        </details>
+      </section>
+      <section id="rules" class="panel">
+        <p class="eyebrow">04 / KNOW THE RULES</p>
+        <h2>More players, bigger prize pool.</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Verified entries</th>
+                <th>1st</th>
+                <th>2nd</th>
+                <th>3rd</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1–24</td>
+                <td>100%</td>
+                <td>—</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>25–49</td>
+                <td>75%</td>
+                <td>25%</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td>50+</td>
+                <td>60%</td>
+                <td>25%</td>
+                <td>15%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The pool is max(25, 4 × paid entries) USDC. The reserve backs the
+          minimum; it is not added again. No entries means no prize payout.
+        </p>
+        <p>
+          Unlocking a paid place can reduce first place: 96 → 75 USDC at 24 → 25
+          entrants, and 147 → 120 at 49 → 50.
+        </p>
+        <ul>
+          <li>
+            NFTree ownership is checked before payment and every run, including
+            supported wallet-controlled Sui Kiosks.
+          </li>
+          <li>
+            Fresh three-life attempts only. Game over and completed campaigns
+            can qualify. No continues, debug, practice or wave skips.
+          </li>
+          <li>
+            Runs and evidence must reach the server before the exclusive
+            competition deadline.
+          </li>
+          <li>
+            Connection trouble keeps your entry and previously saved scores.
+            Retry an interrupted verification without paying again.
+          </li>
+          <li>
+            Confirmed platform outages extend affected windows by lost time
+            rounded up to the next hour. Cancellation requires manual entry-fee
+            refunds.
+          </li>
+          <li>
+            Prizes are paid manually after review. A high score alone is not
+            evidence of cheating.
+          </li>
+        </ul>
+        <details>
+          <summary>Preview defaults awaiting public-rules approval</summary>
+          <p>
+            No eligible scores: refund fees, no Champion. Promote eligible
+            finishers after disqualification; roll unfilled prizes into first.
+            Freeze the reconciled pool after closing. Retain legitimately earned
+            Contender rewards after cancellation. Voluntary
+            withdrawal/disqualification refunds remain unset.
+          </p>
+        </details>
+      </section>
+      <section id="organizer" class="panel">
+        <p class="eyebrow">05 / ORGANIZER DESK</p>
+        <h2>Review. Finalize. Record.</h2>
+        <p id="admin-lock">
+          Switch to the organizer fixture to inspect private records.
+        </p>
+        <div id="admin" hidden>
+          <div class="actions">
+            <button data-clock="live">Fixture clock: competition</button
+            ><button data-clock="closed">Fixture clock: after close</button
+            ><button id="refresh">Refresh records</button>
+          </div>
+          <p id="accounting"></p>
+          <div id="reviews"></div>
+          <div class="actions">
+            <button id="finalize">Finalize reviewed results</button
+            ><button id="awards">Retry pending reward delivery</button>
+          </div>
+          <h3>Manual payout / refund records</h3>
+          <p>
+            No transfers are sent by this application. The preview verifies
+            fixture transaction records.
+          </p>
+          <div id="settlements"></div>
+          <details>
+            <summary>Incidents and cancellation</summary>
+            <label
+              >Reason
+              <input id="reason" value="Confirmed platform outage" /></label
+            ><label
+              >Incident start (UTC)
+              <input
+                id="incident-start"
+                type="datetime-local"
+                value="2026-12-07T12:00" /></label
+            ><label
+              >Incident end (UTC)
+              <input
+                id="incident-end"
+                type="datetime-local"
+                value="2026-12-07T13:20"
+            /></label>
+            <div class="actions">
+              <button id="incident">Record outage & extend both windows</button
+              ><button id="cancel" class="secondary">
+                Cancel & create refund obligations
+              </button>
+            </div>
+          </details>
+          <details>
+            <summary>Private registration and award records</summary>
+            <pre id="admin-records"></pre>
+          </details>
+        </div>
+      </section>
+      <footer>
+        CANOPY CROWN ’89 · Built from verified TreeForce ’89 r25<br />Paid
+        registration is closed. Target dates and launch readiness remain under
+        review.
+      </footer>
+    </main>
+    <script type="module" src="/crown/app.mjs"></script>
+  </body>
+</html>

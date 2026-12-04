@@ -1,0 +1,349 @@
+{
+  "baseEngineSha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+  "clockModule": 33385,
+  "timerEventModule": 94880,
+  "modules": [
+    {
+      "id": 33385,
+      "sha256": "ee3a380b910505dce2de27d9c9c578f8412d8ba94ef1af00a0513fc0d97690da",
+      "bytes": 2967
+    },
+    {
+      "id": 83419,
+      "sha256": "7fb04279536e88d303105dfedfa388f697a53f4127eb03a6df081583719e6e8a",
+      "bytes": 1380
+    },
+    {
+      "id": 37277,
+      "sha256": "a5c4d377e5f4235b87c77fdab601ac2e319e8aeea6132f7f122b42c1fc105646",
+      "bytes": 716
+    },
+    {
+      "id": 44594,
+      "sha256": "5db32ee4faf259b106158ecfb139bd12822b42e06e64c09c418386ebdfcad376",
+      "bytes": 448
+    },
+    {
+      "id": 69830,
+      "sha256": "c5694a16a74ccc8045b79a0c4a0036192aa3c3c6e3eb50a4bdf1466579bc94ec",
+      "bytes": 29
+    },
+    {
+      "id": 7919,
+      "sha256": "4417593116cbaf5527063eb739a67ccde81b3c7b5b57621940bf70590ffdd0e8",
+      "bytes": 21
+    },
+    {
+      "id": 46763,
+      "sha256": "8d4d516490821f0c8b468a97973f11b38c299cfd012ea1bbd9d01a4735d8e2fa",
+      "bytes": 23
+    },
+    {
+      "id": 11763,
+      "sha256": "4a4a2c73c6138714bb203eb531dce1a83a2bf43af0f5c3c56bc4018592f1485e",
+      "bytes": 24
+    },
+    {
+      "id": 71555,
+      "sha256": "739cc375bea989156a23b419004920bf29acc877b927b71554ca1fd39f1ee5eb",
+      "bytes": 22
+    },
+    {
+      "id": 36735,
+      "sha256": "70c50bd2823a5f9ed6f1aa5c50a8dfd3d754ce55df409bb21f4bde218f26aca1",
+      "bytes": 27
+    },
+    {
+      "id": 3809,
+      "sha256": "78423cac9fae8475bc56c31e39f7fac0e33d393f719ec23afe1fe10705e13655",
+      "bytes": 26
+    },
+    {
+      "id": 90716,
+      "sha256": "b65088b766fba8ae847bdd52cedcfc7e4cbb2b18c272d1ba9814c7d472ff697d",
+      "bytes": 26
+    },
+    {
+      "id": 58262,
+      "sha256": "a36ce28fca8f17611bea1c63fa32f0dd750e07848489a85e4c8f7c405b878b88",
+      "bytes": 22
+    },
+    {
+      "id": 91633,
+      "sha256": "a8494673c773db3175ccaeb0f008e2e000a69471818f1a821cfddbb79ab813af",
+      "bytes": 33
+    },
+    {
+      "id": 10319,
+      "sha256": "3a73f4900572afdc68b20440fefdd07e19d4b906ea50209e3d7ef7c54bb8a0ee",
+      "bytes": 23
+    },
+    {
+      "id": 87132,
+      "sha256": "dca1b30ae0f0785dd5a19b5aa06a854189f53c9ab439dc0e07e547cc2e98cf92",
+      "bytes": 23
+    },
+    {
+      "id": 81961,
+      "sha256": "853091f37897aa696aeb2c4829d864e5bbf69306377343e6fc3be425c6a2d93c",
+      "bytes": 25
+    },
+    {
+      "id": 90194,
+      "sha256": "dec969b252f9888ef3e4c592ae0e68b09d1b3b66e23787998e795e6b750ba8a1",
+      "bytes": 22
+    },
+    {
+      "id": 6265,
+      "sha256": "80e41cdd8387208c475b8ab7507cad06b6c1a9d0202f50da0aeec917c76c0de8",
+      "bytes": 22
+    },
+    {
+      "id": 33178,
+      "sha256": "3f857d04180ff25a8a844e254dac6a3d3e58d5badca3e88ee55831723c7f5f9a",
+      "bytes": 35
+    },
+    {
+      "id": 43063,
+      "sha256": "5daa5aac6fbda46dae841b6d64fde56afbd887dc2842f8281aa381d949aaea75",
+      "bytes": 31
+    },
+    {
+      "id": 11259,
+      "sha256": "941f9b7911bdb41918ba7e049dcc561edb5338c8c399552714d67b5dc1af2844",
+      "bytes": 30
+    },
+    {
+      "id": 61611,
+      "sha256": "7074125fb7cabb4ff8a3efc659035d1e03c2e6d188df4a39f4d8f76a26ebc0d1",
+      "bytes": 32
+    },
+    {
+      "id": 45209,
+      "sha256": "e00d82b47db57ea9af89d228ad601ade9ee16e128db4562be0b3e203a30b7232",
+      "bytes": 31
+    },
+    {
+      "id": 22966,
+      "sha256": "e468557739bc074fdef27d1a78a017d8ca031598f70c21432c944257936f82b8",
+      "bytes": 23
+    },
+    {
+      "id": 21747,
+      "sha256": "942ae6fb66403f5d324a6f531d95d781571d1d16954709071ff9c88d3e497589",
+      "bytes": 21
+    },
+    {
+      "id": 94880,
+      "sha256": "3913998ca71e6dea312120fd54a36480449dedb52d31a1aad247cf00dd617e5f",
+      "bytes": 1662
+    },
+    {
+      "id": 95540,
+      "sha256": "31242fe17a7ce36a0f963cb582683b554161b4face146d0d5ba96165f0e371c8",
+      "bytes": 127
+    },
+    {
+      "id": 72905,
+      "sha256": "fedb71cca7b19f5555e368bc782b2e269a7ea313de34cca0fdd328a327da50bb",
+      "bytes": 273
+    },
+    {
+      "id": 19133,
+      "sha256": "d6bee4258e228496253f74b52749e402610cdc117ab0858e606754984a54dabc",
+      "bytes": 121
+    }
+  ],
+  "clockSha256": "4d7248ba46f2cb382bbc4dd6b6646505c5ff1908270e80de17954bac07bcb1d9",
+  "gameSha256": "bc63ee83d3c33bb39fb369848799535c1cb9f42f93b16f93a534d5d647735b77",
+  "candidateSha256": "5896b7e9bbfe2fb86ee874a24234319e5c65f7a47e159952b1754bf1305e0410",
+  "redirectedReads": 46,
+  "uses": [
+    {
+      "method": "create",
+      "line": 199
+    },
+    {
+      "method": "create",
+      "line": 199
+    },
+    {
+      "method": "create",
+      "line": 199
+    },
+    {
+      "method": "fire",
+      "line": 259
+    },
+    {
+      "method": "toggleAutoFire",
+      "line": 281
+    },
+    {
+      "method": "collectVictoryTurbo",
+      "line": 325
+    },
+    {
+      "method": "grow",
+      "line": 341
+    },
+    {
+      "method": "prune",
+      "line": 344
+    },
+    {
+      "method": "prune",
+      "line": 363
+    },
+    {
+      "method": "prune",
+      "line": 366
+    },
+    {
+      "method": "prune",
+      "line": 368
+    },
+    {
+      "method": "prune",
+      "line": 368
+    },
+    {
+      "method": "damagePlayer",
+      "line": 372
+    },
+    {
+      "method": "damagePlayer",
+      "line": 373
+    },
+    {
+      "method": "spawn",
+      "line": 396
+    },
+    {
+      "method": "spawnCanopyTyrant",
+      "line": 401
+    },
+    {
+      "method": "flyEntry",
+      "line": 405
+    },
+    {
+      "method": "primeDive",
+      "line": 431
+    },
+    {
+      "method": "primeDive",
+      "line": 431
+    },
+    {
+      "method": "primeDive",
+      "line": 431
+    },
+    {
+      "method": "executeDive",
+      "line": 433
+    },
+    {
+      "method": "executeDive",
+      "line": 433
+    },
+    {
+      "method": "executeDive",
+      "line": 433
+    },
+    {
+      "method": "returnToFormation",
+      "line": 437
+    },
+    {
+      "method": "beginRootSnare",
+      "line": 445
+    },
+    {
+      "method": "beginRootSnare",
+      "line": 445
+    },
+    {
+      "method": "capturePlayer",
+      "line": 453
+    },
+    {
+      "method": "capturePlayer",
+      "line": 456
+    },
+    {
+      "method": "capturePlayer",
+      "line": 456
+    },
+    {
+      "method": "scheduleCaptorRaid",
+      "line": 458
+    },
+    {
+      "method": "captorRaid",
+      "line": 460
+    },
+    {
+      "method": "captorRaid",
+      "line": 460
+    },
+    {
+      "method": "captorRaid",
+      "line": 460
+    },
+    {
+      "method": "corruptCapturedWing",
+      "line": 461
+    },
+    {
+      "method": "hitEnemy",
+      "line": 508
+    },
+    {
+      "method": "startWave",
+      "line": 522
+    },
+    {
+      "method": "roundSequence",
+      "line": 527
+    },
+    {
+      "method": "updateChallenge",
+      "line": 550
+    },
+    {
+      "method": "updateChallenge",
+      "line": 557
+    },
+    {
+      "method": "finishChallenge",
+      "line": 560
+    },
+    {
+      "method": "finishWindfall",
+      "line": 598
+    },
+    {
+      "method": "showPruneGuide",
+      "line": 606
+    },
+    {
+      "method": "showPruneGuide",
+      "line": 627
+    },
+    {
+      "method": "togglePause",
+      "line": 647
+    },
+    {
+      "method": "makeDebug",
+      "line": 707
+    },
+    {
+      "method": "makeDebug",
+      "line": 707
+    }
+  ],
+  "published": false,
+  "fullSimulation": false
+}

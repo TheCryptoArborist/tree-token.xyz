@@ -1,0 +1,23 @@
+{
+  "gameSha256": "bc63ee83d3c33bb39fb369848799535c1cb9f42f93b16f93a534d5d647735b77",
+  "tournamentMountSha256": "c27a356d013ef3babb5fbe3ab0586008940df87f3fc8190aceb6a4114128aa07",
+  "sources": {
+    "/assets/arborwing-r23/proportions-hd.png": "fcee07642b935ec53031edb9fe88cba206f718d3223e07f7649d41162a5bf394",
+    "/play/treeforce89/assets/hero/tree-hero-canonical.jpg": "ce6f88004b784e024e5c4d78b67cae4da3e44d741965d9ca4a49cb2e71265a98",
+    "/play/treeforce89/assets/backgrounds/first-canopy-backdrop.png": "e6b2806036604c57bb98ed4721e135744bba4ecf6f0522f84b0ebf83f431362c",
+    "/play/treeforce89/assets/backgrounds/first-canopy-midground.png": "d190a000775330893693c1cd933f718d11be9c9eba169135ba7d34f8fa803b2a",
+    "/play/treeforce89/assets/backgrounds/first-canopy-foreground.png": "230f349e93bc493568dc4a939341d3080dafc998db07fd911de975c729ed9999",
+    "/play/treeforce89/assets/powerups/dex-reward-token.jpeg": "ac5ace425daae04e86d9b9596fb1a3bf77f4c55665ad61c7ec0ca0a615ff28a5",
+    "/play/treeforce89/assets/powerups/boom-token.png": "7edcb74821052b4bdc2e3409f6f9d10b66342edc723ba071334f6aa809989d98",
+    "/play/treeforce89/assets/arborwing/tree-hero-arborwing-stages-v2.png": "8b83fae07ba54ff7a2b1d535e7116ff54232e5aa75cad90b5c820898b9a52f89",
+    "/play/treeforce89/assets/combat-visuals-r11.js": "822ee1649b04133e0433cfb644526890935e52b8fbe1ff607a0d42331b5c3447",
+    "/play/treeforce89/assets/enemy-animation-r14.js": "3139d1390da18ca8774b2246739472ea520c75d5230a05ab611dd578d024437b",
+    "/play/treeforce89/assets/arborwing-hd-review-r24.mjs": "ad635f278c43edeb7b876918081630c495743e7f87cac7e4bcbdd0fda746150e",
+    "/play/treeforce89/assets/arborwing-mounts-r23.mjs": "476db3da772559d512e398f4bc93b71ccaea3b373cd2d753aca27c424c7253cf"
+  },
+  "metadataSha256": "773dca19331116e2a5a0b68c2e92ea092536e68a4af7cc78c3d1709e48f896f2",
+  "methodsSha256": "2c8865aff2898c422f2f23497b7d70767112e970d2ecf35b4ab161f62b500fd4",
+  "textureCount": 99,
+  "scope": "Boot preload, generated base textures, combat animation textures, reviewed hero layout. No rendering or complete scene execution.",
+  "published": false
+}

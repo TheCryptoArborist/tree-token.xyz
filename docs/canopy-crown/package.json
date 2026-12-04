@@ -1,0 +1,20 @@
+{
+  "name": "canopy-crown",
+  "runtimeVersion": "nodejs22.x",
+  "invocationMode": "stream",
+  "routes": [
+    {
+      "pattern": "/api/canopy-crown",
+      "literal": "/api/canopy-crown",
+      "methods": [
+        "GET",
+        "POST"
+      ]
+    }
+  ],
+  "sha256": "a4d0814d6c94262716e6e827e4d2392872a0ad9bc8273284548150768f396b6b",
+  "bytes": 638875,
+  "published": false,
+  "paymentsEnabled": false,
+  "scoringEnabled": false
+}

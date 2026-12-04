@@ -1,0 +1,225 @@
+# Canopy Crown ’89 — remaining task list
+
+Updated December 4, 2026 (Central Time). This is the working checklist; update
+statuses and attach verification evidence as tasks finish. An unchecked task is
+not complete even when supporting code or fixture tests exist.
+
+Review: https://canopy-crown-89-review.arborist63.chatgpt.site/
+Source review: https://github.com/TheCryptoArborist/tree-token.xyz/pull/356
+Implementation notes and verification history: [README.md](README.md).
+
+**Current focus:** S1 — source consolidation and simulation separation.
+Peter approved the rebalanced review layout. Mobile/browser verification remains
+part of U3. The recovered r25 baseline and shared rules module pass source-parity
+checks; clock, tween and physics references now have tested simulation boundaries.
+Integrated scene-phase checks now pass with the released update dispatcher and
+object queue. Source-backed texture metadata, hero layouts and player/group setup
+now run together. Seeded spawn/entry/projectile integration now passes for all ten isolated waves.
+Formation combat, firing and collision scoring now pass integrated seeded checks.
+Real pickups, shields, capture/rescue and bonus transitions are now integrated.
+Terminal results, full scene services, device-input timing and complete browser/run
+comparison remain unfinished.
+
+**Current state:** private fixture review, not a launch-ready paid tournament.
+Actual r25 gameplay and downloadable diagnostic input journals are available.
+115 automated tests pass. Trusted score replay, real-wallet staging,
+full browser gameplay verification, and production launch remain incomplete.
+
+## 1. Trustworthy scoring — next engineering priority
+
+Owner: Codex. Required before official scoring can open.
+
+- [ ] **S1 — Preserve and consolidate the r25 simulation.** Separate gameplay
+  scheduling from rendering while preserving approved combat, scoring, art,
+  sound, mobile controls and renderer-independent firing origins.
+  Progress: recovered the complete game module apart from Phaser; extracted 24
+  rule bindings into an independently importable module. Original declarations,
+  random sequences and key rule outcomes match the verified release. Remaining:
+  physics/tween scheduling, presentation separation and full-run parity.
+  Clock progress: extracted the exact released Phaser Clock/TimerEvent dependency
+  closure; redirected 46 scene clock references in an isolated candidate. Timer
+  ordering and real capture/raid callbacks pass comparison checks. No full replay
+  executor or hosted-game clock binding exists yet.
+  Motion progress: recovered the exact tween/curve modules and redirected 33
+  scene tween accesses. Entry/dive/return trajectories and key callbacks match
+  the baseline in isolated tests. Full physics and integrated bonus/capture/boss
+  behavior are not yet verified.
+  Physics progress: recovered 69 exact Arcade World/Body dependency modules and
+  redirected 20 scene physics accesses. Actual collision, hit and damage methods
+  pass isolated ordering/scoring tests. Game-object creation and the full scene
+  lifecycle must still be integrated; these tests use minimal transform objects.
+  Object progress: recovered 397 exact Sprite/Group/Frame dependency modules.
+  An explicit headless object factory now plugs into the physics driver. Six tests
+  cover provenance, body geometry, group capacity/reuse/destruction, scaled-edge
+  overlaps, missing-texture rejection and the original growth method at all five
+  stages. The texture registry is metadata-only; presentation helpers, complete
+  scene creation and integrated update ordering remain unfinished.
+  Scene-phase progress: added a 60 Hz driver using the exact released Systems.step
+  method and UpdateList queue (402 object-runtime dependency modules total). Timers,
+  tweens, physics, gameplay update and post-update now run together in release order.
+  Six integrated tests include the original update/fire methods for all weapons,
+  deferred movement, timer-created collisions, removal and pause behavior. Device
+  event timing is provisional; complete scene setup and full runs remain open.
+  Geometry bootstrap progress: observed released preload/art helpers to recover
+  99 texture definitions and all five hero layouts; real player and six group
+  initialization now use extracted source expressions/methods. Approved tournament
+  mounts match the recovered layouts and stay renderer-independent. Six tests
+  cover lineage, group capacity, all stage/weapon origins, all 60 wing variants,
+  every texture and growth body sizes. Wave/callback/HUD integration and full runs
+  remain unfinished; this is a partial bootstrap, not a complete game scene.
+  Wave progress: recovered ten exact wave/spawn/projectile methods, the released
+  aim-angle function and world-bound cleanup callback. The diagnostic driver runs
+  all ten spawn schedules, entry tweens and delayed enemy shots with seeded RNG.
+  Six tests cover same-seed traces, guardian/boss setup, callback cancellation,
+  projectile caps/cleanup and explicit clear transitions. No formation AI, player
+  combat, bonus progression or complete campaign is connected in this probe yet.
+  Combat progress: fourteen exact methods now attach the original game update,
+  formation attacks, firing, collisions, scoring and damage to a fresh wave probe.
+  Seven tests include repeated 25-second seeded combat, dives, mutations, piercing
+  and row bonuses, invulnerability and missing-callback failure. Pickup/drop,
+  capture, shield and bonus callbacks are still explicit dependencies; tests use
+  declared fixture callbacks for some of these, not complete-game implementations.
+  Pickup/shield progress: seventeen additional original methods now handle drops,
+  collection, growth, weapon cores, turbo, BOOM, shield deployment/scoring/expiry
+  and pickup decoration cleanup (31 recovered combat methods total). Seeded combat
+  fixtures now use real drop RNG instead of no-op drop callbacks. Seven additional
+  tests verify collection, pity/caps, repeatable drops, BOOM and shield timing.
+  Existing live-array shield removal behavior is retained; capture/bonus/terminal
+  integration and complete-game parity remain open.
+  Transition progress: seventeen additional exact capture/rescue, bonus and round
+  methods are connected (48 combat methods total), with the captured presentation
+  timing helper. Nine tests cover reserve deployment, rescue/dual fire, corruption,
+  final-life delay, challenge outcomes, windfall scoring and round destinations.
+  Terminal results still use an explicit fixture callback; full browser/run parity,
+  device input and production-grade scene/presentation services remain unfinished.
+- [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
+  controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
+  Extend/version the draft format; the diagnostic journal is not score proof.
+- [ ] **S3 — Implement the isolated server replay executor.** Recompute the first
+  legitimate terminal state and score from the server-bound seed, pinned game
+  package and inputs. Enforce CPU/memory limits and prevent network access.
+- [ ] **S4 — Prove gameplay/replay parity.** Match real runs across all five stages,
+  bonus modes, pickups, capture/rescue, shields, deaths and campaign completion;
+  cover varying frame rates, desktop/mobile and WebGL/Canvas.
+- [ ] **S5 — Finish adversarial and resource testing.** Reject altered scores,
+  mismatched seeds/builds, reused attempts, continues/debug paths, malformed or
+  oversized traces and concurrent conflicts. Measure full-run evidence sizes and
+  replay cost before approving limits; do not treat provisional limits as rules.
+- [ ] **S6 — Connect the authenticated game to scoring.** Pin the approved complete
+  package, replace fixture tickets with real service tickets and verify best-run
+  selection/tie ordering. Keep scoring disabled until S1–S5 pass.
+
+## 2. Registration, storage and payments — can progress alongside scoring
+
+Owner: Codex; Peter supplies wallet approvals where actual signing is needed.
+
+- [ ] **R1 — Stage the additive database changes.** Verify access controls,
+  organizer permissions, transactions and concurrency without changing live data.
+- [ ] **R2 — Connect the existing wallet/session bridge.** Verify NFTree eligibility
+  at the required entry/attempt checks, session expiry during play and returning
+  wallets. Preserve the working wallet integration and pinned SDK.
+- [ ] **R3 — Exercise the exact 5 USDC checkout.** Test cancellation, success,
+  duplicate clicks, wrong amount/asset/recipient/memo, delayed indexing and retries.
+  One paid entry per eligible wallet permits fresh three-life attempts; no paid
+  continues. Real transfers require explicit wallet approval.
+- [ ] **R4 — Complete chain reconciliation.** Resolve pending receipts and cutoff
+  edge cases, handle duplicate/extra transfers, and freeze prize tiers only after
+  relevant receipts are reconciled.
+
+## 3. Results, manual payouts and permanent rewards
+
+Owner: Codex. Depends on real validated runs and staging integration.
+
+- [ ] **O1 — Verify organizer results review.** Exercise review, rejection,
+  disqualification, ties, finalization and immutable published results using
+  staging data; confirm manual clicks cannot approve untrusted scores.
+- [ ] **O2 — Verify manual payout/refund records.** Check destination, amount and
+  on-chain transaction; prevent duplicate settlement and retain an audit trail.
+  Finalized obligations must match the approved prize pool and refund rules.
+- [ ] **O3 — Connect permanent rewards to Profile Studio.** Persist Contender and
+  Champion grants; verify earned-only access, frame/badge selection, restoration
+  across devices, and retry-safe delivery. Browser-local preferences are not grants.
+
+## 4. Player experience and discovery
+
+Owner: Codex; unresolved promotional choices go to Peter as a concrete proposal.
+
+- [ ] **U1 — Complete the tournament entry route.** Confirm the canonical tournament
+  URL and dedicated tournament mode; clearly distinguish it from regular Arcade
+  play and its payment/continue rules. Test entry, return and navigation links.
+- [ ] **U2 — Clarify prize-pool accounting on the panel.** Explain that each 5 USDC
+  entry contributes 4 USDC to prizes and 1 USDC to the project, with a minimum
+  guaranteed 25 USDC player pool. Verify all milestone payouts and projected vs.
+  finalized labels, including milestones above 100 entries.
+- [ ] **U3 — Finish full browser/mobile acceptance testing.** Resolve the testing
+  relay issue or use an available supported environment; verify loading, controls,
+  audio, responsive layout, reload/recovery, journal download and all user flows.
+  Previous relay failures mean this is not signed off.
+- [ ] **U4 — Prepare sharing capability for review.** Proposed: native device share
+  (including messaging where supported), X, Telegram and copy link, with editable
+  prewritten copy distinguishing guaranteed and projected prizes. Confirm scope
+  and wording before treating this as a launch requirement.
+- [ ] **U5 — Prepare the Tree Arcade homepage tournament card.** Use approved
+  Arcade/TreeForce branding, accurate status/dates and the canonical tournament URL.
+  Preview the card first; publish it when the event destination is ready.
+
+## 5. Hosting capacity and operating readiness
+
+Owner: Codex investigates and models; Peter confirms account/budget choices.
+
+- [ ] **H1 — Confirm Netlify billing headroom.** Record credits remaining, billing
+  reset, plan and recharge settings. Current connected-tool reads have not verified
+  the remaining credit balance. Do not change billing settings without authorization.
+- [ ] **H2 — Estimate and test tournament load.** Include visitors as well as paid
+  entrants, first-load assets, repeat play, polling, requests, replay compute and
+  database load. Account for other sites sharing the team allowance; model normal
+  and surge scenarios and recommend headroom from measured sizes/costs.
+- [ ] **H3 — Optimize and rehearse operations.** Review asset caching/compression,
+  polling and rate limits; test concurrent registration, scoring and review in
+  staging. Establish monitoring, outage handling and recovery procedures.
+
+## 6. Peter’s remaining launch inputs
+
+Collect these together once concrete options/evidence are ready. They need not
+interrupt independent engineering work.
+
+- [ ] **P1 — Choose the organizer/management wallet.** Receiving funds does not
+  automatically grant organizer access.
+- [ ] **P2 — Verify recipient control and the 25 USDC guarantee funding.** Record
+  evidence before making the guarantee live.
+- [ ] **P3 — Approve unresolved policy defaults.** No eligible scores, unfilled
+  places/promotion, cancellation cosmetics, withdrawal/disqualification refunds,
+  and the receipt reconciliation boundary. Publish consistent final rules.
+- [ ] **P4 — Confirm dates after readiness.** December 6/7/11/13 remain target
+  milestones, not a readiness commitment; publish exact Central Time cutoffs.
+- [ ] **P5 — Confirm the hosting budget/recharge choice** after H1–H2 provide a
+  concrete forecast.
+
+## 7. Final rehearsal and launch
+
+Owner: Codex prepares; Peter authorizes public production launch and paid opening.
+
+- [ ] **L1 — Run the complete staging rehearsal.** Entry → valid fresh attempts →
+  results review → finalization → manual payout record → permanent rewards.
+  Also exercise no-score/refund and outage/cancellation cases.
+- [ ] **L2 — Produce the release checklist and evidence.** Link tests, gameplay
+  comparisons, capacity findings, final rules and remaining known limitations.
+  Capture the fresh complete production inventory; preserve existing static
+  assets, backend functions, schedules and runtime configuration. Wait for queued
+  Git builds to finish; prepare recovery without restoring an older live snapshot.
+- [ ] **L3 — Obtain final launch authorization.** Present the finished candidate,
+  dates, rules, funding evidence and operating budget for review.
+- [ ] **L4 — Publish and verify.** Release the approved tournament destination and
+  homepage card, enable only approved capabilities, verify live deployment identity
+  and inventory, smoke-test the public flow and monitor launch traffic.
+
+## Already completed groundwork
+
+- [x] Approved badge artwork and Arcade/TreeForce branding in the review.
+- [x] Prize-growth meter and milestone payout breakdowns in the review.
+- [x] Registration/results/settlement/reward lifecycle implementation with fixtures.
+- [x] Isolated r25 gameplay review with fresh three-life attempts and no paid continues.
+- [x] Fail-closed validation boundary, replay ticket binding and duplicate protection.
+- [x] Downloadable actual-game diagnostic input journals.
+
+These completed items do not substitute for the integration and acceptance tasks above.
