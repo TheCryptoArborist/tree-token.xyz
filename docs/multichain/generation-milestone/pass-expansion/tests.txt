@@ -1,0 +1,48 @@
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+✔ two originals retain distinct immutable artwork and transfer provenance (2330.802162ms)
+✔ unauthorized admission and adapter messages, malformed media and premature activation fail (396.001334ms)
+✔ duplicate activation, stale generations and redemption cannot leave a transferable token (984.448524ms)
+✔ competing activation transactions mint one token and leave the other original independent (1116.998883ms)
+✔ rejected receiver rolls back activation; pause blocks mint/transfer but not return (458.594662ms)
+✔ redemption of one original leaves another token and artwork unchanged (878.221156ms)
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+✔ deployment rejects wrong chain, missing currency, six decimals, and wrong adapter binding (715.517054ms)
+✔ endpoint, peer, chain, GUID, wire and route authenticate every incoming reserve (1043.798572ms)
+✔ private 25 USDT sale; transfer invalidates old owner; only current owner can lock; no resale after lock (1456.767513ms)
+✔ false-return rolls back payment and mint (656.187576ms)
+✔ short transfer rolls back payment and mint (651.440272ms)
+✔ no return data cannot duplicate purchase (938.343151ms)
+✔ reentrant token cannot duplicate purchase (1005.985247ms)
+✔ currency runtime changes after reserve fail closed (601.651115ms)
+✔ identical reserves never unlock or remint; later generation forbidden while ready, active or locked (2311.843913ms)
+✔ acknowledgement requires exact locked generation, request and recipient; duplicates are safe (1993.654965ms)
+✔ permissionless fixed-payload retry and retirement confirmation; pause cannot block exit (4642.501655ms)
+✔ endpoint failure, token fees and malformed receipt leave pass locked and retryable (2047.432574ms)
+✔ two complete generations: burned IDs stay burned; every stale message is rejected (3801.656374ms)
+✔ reusing GUID with a changed payload cannot apply a later reserve (1290.711093ms)
+✔ ERC721 receiver rejection rolls back treasury; callback cannot redeem during mint (1219.852305ms)
+✔ wire v3 matches Move golden vectors, including multi-byte generation endian order (2.233128ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27710.161091

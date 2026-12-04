@@ -1,3 +1,15 @@
+# First multi-original BNB allocation/artwork component — December 3, 2026
+
+Added an isolated undeployed ERC-721 component with per-original state, immutable
+artwork/provenance metadata and generation-bound token IDs. Passed six new EVM
+scenarios plus 16 existing pass regressions (22 total). Existing contracts unchanged.
+This is not a bridge or sale: Sui global custody/allocation, authenticated adapter,
+payment flow and actual media/wallet validation remain required. No live changes.
+Next: authoritative multi-original Sui admission/custody and metadata commitment.
+Details: docs/multichain/generation-milestone/pass-expansion/README.md.
+
+---
+
 # Separate multi-chain launch critical paths — December 3, 2026
 
 Mapped public backed-pass expansion/artwork/gameplay separately from 1 USDT BNB

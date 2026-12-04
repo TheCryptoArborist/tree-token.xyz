@@ -1,3 +1,5 @@
+Latest implementation: [first destination allocation/artwork component](pass-expansion/README.md). This is a prototype; A1/A2 remain incomplete end to end.
+
 # TREE Arcade launch critical paths — December 3, 2026
 
 This is the current product-level work plan. It supersedes historical “next step”
