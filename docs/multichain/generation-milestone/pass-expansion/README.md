@@ -1,3 +1,27 @@
+# Empty singleton initializer and BNB binding — December 3, 2026
+
+Added the package initializer for the approved original collection and dev wallet.
+It creates one paused/empty registry, Bridge and OApp, with custody/setup
+capabilities owned by the dev wallet. SetupCap wraps the OApp admin and permits
+one endpoint registration and one canonical BNB peer binding, without exposing
+an admin extraction or peer replacement path. No inventory is admitted.
+
+Passed 86 expansion Move tests (including eight setup scenarios); non-test build
+passed. Results: `bootstrap-tests.txt`. Existing deployed package/vendor source
+and dependency locks are unchanged. Canonical type bytes replace TypeName only
+inside the undeployed registry so init can pin the exact external collection.
+Actual funding/release still enforce exact original type identity.
+
+See [setup limits and release prerequisites](../../../../contracts/nftree-expansion/BOOTSTRAP.md).
+Next: reviewed library/DVN/executor configuration and capability governance, then
+composed cross-chain recovery tests and authorized purchase integration. This
+milestone does not authorize or perform deployment, deposit, sales or gameplay.
+Mysten README was refreshed; security and access-control guidance was reviewed
+against the pinned dependencies, upstream skills unchanged at
+`17a4abff01c9c5149662ce5521a711ea815d2ed6`.
+
+---
+
 # Sui endpoint transport and atomic deposit/send — December 3, 2026
 
 Added an isolated Bridge binding one registry/OApp/call capability. Incoming

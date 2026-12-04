@@ -1,3 +1,11 @@
+# Current initialization status
+
+The [bootstrap module](BOOTSTRAP.md) now creates the paused, empty singleton and
+wraps OApp administration in a one-time registration/BNB-binding capability.
+Earlier notes below describing the missing initializer are historical. Production
+security configuration, governance, composed testing and deployment review remain
+required. No deployment or activation has occurred.
+
 # Multi-original custody kernel (undeployed)
 
 This isolated package is a source/test milestone, **not deployable bridge wiring**.

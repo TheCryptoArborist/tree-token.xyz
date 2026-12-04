@@ -1,10 +1,10 @@
 /// Undeployed custody kernel. Transport transitions are package-only and have
-/// called by transport after endpoint checks. No public initializer exists.
+/// called by transport after endpoint checks. No public registry factory exists.
 module nftree_expansion::custody;
 use nftree_expansion::wire;
 use sui::address;
 use std::hash;
-use std::type_name::{Self, TypeName};
+use std::type_name;
 use sui::{table::{Self, Table}, dynamic_object_field as dof, event};
 const EAdmin: u64 = 1;
 const EDuplicate: u64 = 2;
@@ -15,7 +15,7 @@ const EPaused: u64 = 6;
 const EInput: u64 = 7;
 public struct AdminCap has key { id: UID, registry: ID }
 public struct Registry has key {
-    id: UID, collection: TypeName, originals: Table<ID, Allocation>, paused: bool,
+    id: UID, collection: vector<u8>, originals: Table<ID, Allocation>, paused: bool,
 }
 public struct Allocation has store, drop {
     route: address, destination: u32, peer: address, media_hash: vector<u8>, image_hash: address,
@@ -25,10 +25,13 @@ public struct Allocation has store, drop {
 public struct Changed has copy, drop { original: ID, generation: u64, phase: u8 }
 public struct Admission has copy, drop { original: ID, route: address, destination: u32, peer: address, media_hash: vector<u8>, image_hash: address }
 public struct PauseChanged has copy, drop { registry: ID, paused: bool }
-// No public constructor: the future transport initializer must create exactly
-// one registry and pin its identity on every supported destination.
+// Package-only construction; bootstrap initializes one registry. Destinations
+// must pin that exact registry identity.
 public(package) fun new<T: key + store>(ctx: &mut TxContext): (Registry, AdminCap) {
-    let registry = Registry { id: object::new(ctx), collection: type_name::with_original_ids<T>(), originals: table::new(ctx), paused: true };
+    new_for_type(type_name::with_original_ids<T>().into_string().into_bytes(), ctx)
+}
+public(package) fun new_for_type(collection: vector<u8>, ctx: &mut TxContext): (Registry, AdminCap) {
+    let registry = Registry { id: object::new(ctx), collection, originals: table::new(ctx), paused: true };
     let admin = AdminCap { id: object::new(ctx), registry: object::id(&registry) };
     (registry, admin)
 }
@@ -49,7 +52,7 @@ public fun admit(r: &mut Registry, cap: &AdminCap, original: ID, route: address,
 /// Transport combines this with reserve send and mandatory receipt confirmation.
 public(package) fun fund<T: key + store>(r: &mut Registry, nft: T) {
     assert!(!r.paused, EPaused);
-    assert!(type_name::with_original_ids<T>() == r.collection, EType);
+    assert!(type_name::with_original_ids<T>().into_string().into_bytes() == r.collection, EType);
     let original = object::id(&nft);
     assert!(table::contains(&r.originals, original), EInput);
     let a = table::borrow_mut(&mut r.originals, original);
@@ -69,7 +72,7 @@ public(package) fun announced(r: &mut Registry, original: ID, generation: u64) {
 /// Authenticated return means destination already locked the pass. Release does
 /// not free the allocation; even a returned NFT cannot be funded until burn proof.
 public(package) fun release<T: key + store>(r: &mut Registry, original: ID, route: address, destination: u32, peer: address, generation: u64, request: address, recipient: address) {
-    assert!(type_name::with_original_ids<T>() == r.collection, EType);
+    assert!(type_name::with_original_ids<T>().into_string().into_bytes() == r.collection, EType);
     let a = table::borrow_mut(&mut r.originals, original);
     validate(a, route, destination, peer, generation, request, recipient);
     assert!(a.announced, EState);
@@ -107,7 +110,7 @@ public fun state(r: &Registry, original: ID): (u64, u8, bool) {
 
 /// Canonical type commitment, separate from the collection package metadata.
 public fun collection_hash(r: &Registry): address {
-    address::from_bytes(hash::sha2_256(r.collection.into_string().into_bytes()))
+    address::from_bytes(hash::sha2_256(r.collection))
 }
 /// State-derived reserve/ack. Caller cannot substitute original, URI or recipient.
 public fun outbound(r: &Registry, original: ID, kind: u8): vector<u8> {
@@ -150,3 +153,9 @@ public(package) fun record_send(r: &mut Registry, original: ID, generation: u64,
 public fun share_for_testing(r: Registry, cap: AdminCap, ctx: &TxContext) {
     transfer::share_object(r); transfer::transfer(cap,ctx.sender());
 }
+
+public(package) fun publish(r: Registry, cap: AdminCap, recipient: address) {
+    transfer::share_object(r); transfer::transfer(cap,recipient);
+}
+public fun paused(r: &Registry): bool {r.paused}
+public fun admitted_count(r: &Registry): u64 {table::length(&r.originals)}

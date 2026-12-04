@@ -1,5 +1,4 @@
-/// Undeployed authenticated transport. Creation is package-only until reviewed
-/// singleton initialization/configuration is implemented.
+/// Undeployed authenticated transport. Bootstrap owns package-only creation.
 module nftree_expansion::transport;
 use nftree_expansion::{custody::{Self, Registry}, wire};
 use call::{call::{Self, Call, Void}, call_cap::CallCap};
@@ -23,7 +22,10 @@ public struct Pending {
     bridge: ID, call: address, original: ID, generation: u64, kind: u8, budget: u64,
 }
 public(package) fun new(r: &Registry, cap: CallCap, oapp: &OApp, ctx: &mut TxContext): Bridge {
-    Bridge { id: object::new(ctx), registry: object::id(r), oapp: object::id_address(oapp), cap, delivered: table::new(ctx) }
+    new_for_oapp(r,cap,object::id_address(oapp),ctx)
+}
+public(package) fun new_for_oapp(r: &Registry, cap: CallCap, oapp: address, ctx: &mut TxContext): Bridge {
+    Bridge { id: object::new(ctx), registry: object::id(r), oapp, cap, delivered: table::new(ctx) }
 }
 fun validate(b: &Bridge, r: &Registry, o: &OApp) {
     assert!(b.registry == object::id(r) && b.oapp == object::id_address(o), EDomain)
@@ -80,3 +82,10 @@ public fun share_for_testing(b: Bridge) { transfer::share_object(b) }
 public fun register_for_testing(b: &Bridge, endpoint: &mut endpoint_v2::endpoint_v2::EndpointV2, ctx: &mut TxContext) {
     endpoint.register_oapp(&b.cap, vector[], ctx);
 }
+
+public(package) fun publish(b: Bridge) {transfer::share_object(b)}
+public(package) fun register(b: &Bridge, endpoint: &mut endpoint_v2::endpoint_v2::EndpointV2, ctx: &mut TxContext): address {
+    endpoint.register_oapp(&b.cap, vector[], ctx)
+}
+public fun registry_id(b: &Bridge): ID {b.registry}
+public fun oapp_address(b: &Bridge): address {b.oapp}

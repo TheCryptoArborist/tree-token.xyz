@@ -2,8 +2,8 @@
 
 `transport.move` connects custody to the pinned vendored LayerZero OApp and
 endpoint interfaces. Its package-only constructor binds a Bridge to one registry,
-OApp and call capability. There is still no public initializer: do not publish
-or deposit until singleton creation, registration and configuration are reviewed.
+OApp and call capability. The bootstrap initializer now creates it; there is no public factory. Do not
+publish or deposit until production security configuration is reviewed.
 
 Incoming calls pass through `OApp.lz_receive`, which enforces the endpoint caller,
 callee capability and configured peer. The wrapper then rejects zero nonce/GUID

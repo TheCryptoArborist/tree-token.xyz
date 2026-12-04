@@ -1,3 +1,13 @@
+# Empty singleton setup source milestone — December 3, 2026
+
+Added a paused/empty initializer for the approved original collection and dev
+wallet, with one-time endpoint registration and BNB peer binding. Passed 86 Move
+tests and non-test build. Production security configuration/governance review
+remains required. No live deployment, inventory admission or gameplay activation.
+Details: contracts/nftree-expansion/BOOTSTRAP.md.
+
+---
+
 # Sui endpoint transport source milestone — December 3, 2026
 
 Implemented authenticated endpoint Call reception, GUID conflict checks and
