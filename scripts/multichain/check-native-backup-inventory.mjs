@@ -20,5 +20,6 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const report={checkedAt:new Date().toISOString(),readOnly:true,...projectSnapshots(await response.json())};
   fs.mkdirSync('/tmp/native-backup-inventory',{recursive:true});fs.writeFileSync('/tmp/native-backup-inventory/report.json',JSON.stringify(report,null,2)+'\n');
   console.log('NATIVE_BACKUP_INVENTORY '+JSON.stringify(report));
+  if(process.env.GITHUB_ACTIONS==='true')console.log('::notice title=Native backup inventory::'+JSON.stringify(report).replaceAll('%','%25').replaceAll('\r','%0D').replaceAll('\n','%0A'));
  }catch(e){console.error(JSON.stringify({completed:false,reason:/^HTTP_\d+$/.test(e.message)?e.message:'snapshot-inventory-failed',mutationsPerformed:false}));process.exitCode=1;}
 }
