@@ -26,7 +26,11 @@ fun creates_one_empty_paused_registry_and_owned_caps(){
 }
 fun registration(s:&mut Scenario){
  let b=s.take_shared<Bridge>();let mut cap=s.take_from_sender<SetupCap>();let mut e=s.take_shared<EndpointV2>();
- bootstrap::register(&b,&mut cap,&mut e,s.ctx());s.return_to_sender(cap);test_scenario::return_shared(b);test_scenario::return_shared(e);s.next_tx(DEV);
+ bootstrap::register(&b,&mut cap,&mut e,s.ctx());
+ let stored=e.get_oapp_info(utils::package::original_package_of_type<Bridge>());
+ let expected=nftree_expansion::receiver_metadata::encode(utils::package::original_package_of_type<Bridge>(),object::id_address(&b),transport::registry_id(&b).to_address(),transport::oapp_address(&b));
+ assert_eq!(stored,expected);
+ s.return_to_sender(cap);test_scenario::return_shared(b);test_scenario::return_shared(e);s.next_tx(DEV);
 }
 #[test]
 fun registration_and_binding_do_not_admit_or_unpause(){

@@ -85,7 +85,8 @@ public fun register_for_testing(b: &Bridge, endpoint: &mut endpoint_v2::endpoint
 
 public(package) fun publish(b: Bridge) {transfer::share_object(b)}
 public(package) fun register(b: &Bridge, endpoint: &mut endpoint_v2::endpoint_v2::EndpointV2, ctx: &mut TxContext): address {
-    endpoint.register_oapp(&b.cap, vector[], ctx)
+    let info=nftree_expansion::receiver_metadata::encode(utils::package::original_package_of_type<Bridge>(),object::id_address(b),b.registry.to_address(),b.oapp);
+    endpoint.register_oapp(&b.cap, info, ctx)
 }
 public fun registry_id(b: &Bridge): ID {b.registry}
 public fun oapp_address(b: &Bridge): address {b.oapp}

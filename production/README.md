@@ -1,3 +1,13 @@
+# Fixed Sui receiver metadata — December 4, 2026
+
+Registration now derives the exact generic custody receiver metadata on-chain,
+including package/object bindings and incoming Call ID. All 94 Move tests,
+independent SDK fixture check and release build passed. Details:
+`contracts/nftree-expansion/RECEIVER-METADATA.md`. No live changes; composed
+delivery, governance and actual game integration remain launch gates.
+
+---
+
 # Expanded purchase source milestone — December 4, 2026
 
 Added a separate undeployed sale adapter with immutable token/treasury/price,

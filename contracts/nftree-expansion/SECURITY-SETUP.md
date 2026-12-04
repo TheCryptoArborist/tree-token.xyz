@@ -1,3 +1,5 @@
+Update: [fixed receiver metadata](RECEIVER-METADATA.md) now populates registration on-chain. The historical metadata-builder gap below is closed at source level; external executor acceptance remains open.
+
 # Pre-inventory security setup and capability handoff (undeployed)
 
 The setup order is now register → configure → bind. `configure` requires the
