@@ -1,3 +1,5 @@
+Current sequencing: [December 4 launch audit](launch-audit-2026-12-04.md). It supersedes the earlier immediate-priority notes below; source custody/transport has advanced, while public purchase and live integration remain open.
+
 Latest implementation: [first destination allocation/artwork component](pass-expansion/README.md). This is a prototype; A1/A2 remain incomplete end to end.
 
 # TREE Arcade launch critical paths — December 3, 2026

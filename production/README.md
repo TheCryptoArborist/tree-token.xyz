@@ -1,3 +1,14 @@
+# Launch audit — December 4, 2026
+
+Consolidated source completion and remaining implementation/deployment gates.
+Expanded public purchase/activation, live game integration and production
+continues cutover remain open; more worker observations alone do not finish them.
+Next recommended source milestone is purchase/activation with adversarial tests.
+See `docs/multichain/generation-milestone/launch-audit-2026-12-04.md`.
+Documentation only; no live changes.
+
+---
+
 # Sui worker state evidence milestone — December 4, 2026
 
 Resolved four shared workers and observed BNB destination settings, pause state
