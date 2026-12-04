@@ -1,3 +1,13 @@
+# Expanded purchase source milestone — December 4, 2026
+
+Added a separate undeployed sale adapter with immutable token/treasury/price,
+paused-by-default public purchase, exact original/generation selection and atomic
+payment/activation. No launch price or live deployment is approved. Details:
+`contracts/bnb-generation/expansion/PURCHASE.md`. Other launch-audit gates remain
+open; existing games, payments and production are unchanged.
+
+---
+
 # Launch audit — December 4, 2026
 
 Consolidated source completion and remaining implementation/deployment gates.

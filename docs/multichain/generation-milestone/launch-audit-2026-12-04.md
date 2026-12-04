@@ -1,3 +1,5 @@
+Post-audit implementation: [purchase/activation source proposal](../../../contracts/bnb-generation/expansion/PURCHASE.md) adds the previously missing sale subclass. The findings below describe audited commit `0a24518`; deployment/economic review and the other launch gates remain open.
+
 # Main-site launch audit — December 4, 2026
 
 ## Conclusion

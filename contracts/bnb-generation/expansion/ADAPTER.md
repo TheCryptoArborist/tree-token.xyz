@@ -1,3 +1,5 @@
+Purchase extension: [PurchasableIndividualAdapter](PURCHASE.md) now supplies the source-only sale path. The base adapter described below remains transport-only. Later Sui transport/bootstrap milestones supersede the historical Sui missing-work list; see the launch audit.
+
 # Expanded BNB receive boundary — undeployed
 
 `IndividualAdapter.sol` connects the v4 codec to `IndividualPass` reserve and
