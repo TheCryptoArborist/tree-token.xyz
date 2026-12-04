@@ -88,3 +88,7 @@ request succeeded before a timeout, inspect the exact candidate with the
 read-only `release/market-overview-audit` branch and
 `[audit market overview] [skip netlify]` markers; never restore an earlier
 deployment or retry publication blindly.
+
+## Candidate preparation
+
+This branch requests an unpublished candidate only. Publication remains separately gated on the exact reviewed source tree and actual provider evidence.
