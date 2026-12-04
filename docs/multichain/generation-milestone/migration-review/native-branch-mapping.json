@@ -1,0 +1,21 @@
+{
+  "workflowRun": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47244692843",
+  "sourceCommit": "16dbdf3571065cf19e2d5625c6ac609c8a7f531d",
+  "checkedAt": "2026-12-04T01:35:22.034Z",
+  "readOnly": true,
+  "mapping": {
+    "databaseIdentity": "df2f0abee059d9898495a125018fa0a291d50b9050c0d4557231f409bed53065",
+    "logicalBranch": "feature/treeforce89-play-integration",
+    "listedBranchId": "feature/treeforce89-play-integration",
+    "identityMatched": true,
+    "sourceIds": [
+      "feature/treeforce89-play-integration"
+    ],
+    "physicalProviderIdVerified": false
+  },
+  "totalSnapshots": 24,
+  "branch": "feature/treeforce89-play-integration",
+  "snapshots": [],
+  "coverageVerified": false,
+  "restoreVerified": false
+}

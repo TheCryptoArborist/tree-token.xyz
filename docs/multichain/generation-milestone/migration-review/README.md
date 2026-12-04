@@ -1,3 +1,5 @@
+Latest: [native branch binding result and provider clarification](native-branch-mapping.md).
+
 # Hosted shared migration review packet — December 3, 2026
 
 **Status: prepared for review; execution blocked by missing hosted evidence.**

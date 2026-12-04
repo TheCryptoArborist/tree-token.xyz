@@ -1,3 +1,14 @@
+# Native backup source binding verified — December 3, 2026
+
+Documented GET metadata confirms the listed branch ID matches the native database
+identity. None of 24 snapshots reports that source ID; backup coverage and physical
+provider mapping remain unverified. Five tests and hosted read-only run passed.
+Prepared an unsent Netlify clarification request covering ID mapping, retention
+and isolated restoration. No hosted changes or live behavior changes.
+Details: docs/multichain/generation-milestone/migration-review/native-branch-mapping.md.
+
+---
+
 # Native snapshot inventory result — December 3, 2026
 
 Read-only inventory succeeded: 24 site snapshots, zero source-ID matches for the
