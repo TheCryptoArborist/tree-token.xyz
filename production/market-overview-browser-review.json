@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "result": "passed",
+  "testOnly": false,
+  "sourceCommit": "9d15de4814769a08fbfee7a6f66addcb24b03cb8",
+  "sourceTree": "6793c1d3247e62a522310fad64189cf9330643e3",
+  "candidateId": "6b133474d6c177ce2accafbc",
+  "planSha256": "7acb903c115dc5bfeb366b449e6dab9cc76dbc07bd342dc0f485565e45fee762",
+  "origin": "https://6b133474d6c177ce2accafbc--tree-token.netlify.app",
+  "checkedAt": "2026-12-04T21:46:18.114Z",
+  "noWalletOrPaymentActions": true,
+  "provider": "TradingView",
+  "symbols": [
+    "CRYPTOCAP:OTHERS",
+    "CRYPTOCAP:ETH.D",
+    "CRYPTOCAP:STABLE.C",
+    "CRYPTOCAP:TOTALDEFI",
+    "CRYPTOCAP:TOTAL3ESBTC"
+  ],
+  "viewportWidths": [
+    1363
+  ],
+  "checks": {
+    "othersChartRendered": true,
+    "ethDominanceRendered": true,
+    "stablecoinMarketCapRendered": true,
+    "defiMarketCapRendered": true,
+    "altcoinsVsBtcRendered": true,
+    "populatedData": true,
+    "chartInteraction": true,
+    "sourceLinks": true
+  },
+  "observations": [
+    "All five new instruments displayed matching labels, chart canvases and populated open/high/low/close values in actual TradingView embeds.",
+    "The visible 3M range control was clicked on Altcoins vs. BTC and the provider chart continued to display populated data."
+  ],
+  "limitations": [
+    "This verifies rendering and chart controls at the review time. It does not audit TradingView market data or guarantee future provider availability."
+  ],
+  "browserVersion": "141.0.7390.37",
+  "evidenceArtifactId": 15893518529,
+  "evidenceArtifactSHA256": "015f33ee5d31a6eddeb2d171033d6562f99b1a33ecdf7c1aa3a0c284676d60f8",
+  "evidenceNote": "Acceptance fields transcribed from the SHA256-verified workflow artifact; Altcoins vs. BTC screenshot separately inspected."
+}

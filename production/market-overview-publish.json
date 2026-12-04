@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "action": "publish-market-overview",
+  "sourceCommit": "9d15de4814769a08fbfee7a6f66addcb24b03cb8",
+  "sourceTree": "6793c1d3247e62a522310fad64189cf9330643e3",
+  "mainCommit": "cb322d4ef15edca58a395166bc9d7d986bb5a075",
+  "expectedDeploy": "6b0e5b1ed022077adfd5346b",
+  "candidateId": "6b133474d6c177ce2accafbc",
+  "planSha256": "7acb903c115dc5bfeb366b449e6dab9cc76dbc07bd342dc0f485565e45fee762",
+  "candidateRunId": 47431330473,
+  "candidateArtifactId": 15893553449,
+  "candidateArtifactSHA256": "808f12a08d19f56cca502b251df8f79d06570dd3e87b9cbe938fa9f520e6cf5d",
+  "browserReview": "production/market-overview-browser-review.json"
+}
