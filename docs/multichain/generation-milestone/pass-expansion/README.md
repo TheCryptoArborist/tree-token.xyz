@@ -1,3 +1,18 @@
+# Typed security configuration and pinned-parser parity — December 4, 2026
+
+Added an offline policy-bound configuration encoder with strict identities,
+required-verifier membership, per-direction confirmations and v4 message-size
+checks. It emits the same digest as Move bootstrap and never creates a
+transaction or claims live verification. No retired route constants are imported.
+
+Passed 22 JavaScript tests and four tests using unchanged pinned ULN Move parser
+modules in an isolated non-deployable package; build passed. CI checks fixtures
+and upstream checksums. [Details and remaining verification](security-encoding.md).
+Actual verifier/executor identities and live support still require a reviewed
+policy and read-only verification. No live changes or signing occurred.
+
+---
+
 # One-time security configuration and setup handoff — December 4, 2026
 
 Added an empty/paused-registry configuration step between registration and peer

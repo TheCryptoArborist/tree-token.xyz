@@ -5,6 +5,7 @@ on:
       - 'docs/multichain/generation-milestone/**'
       - 'contracts/nftree-generation/**'
       - 'contracts/nftree-expansion/**'
+      - 'contracts/uln-config-check/**'
       - 'tools/generation-publication/**'
       - 'tools/generation-slot/**'
       - 'tools/generation-registration/**'
@@ -138,6 +139,7 @@ on:
       - 'docs/multichain/generation-milestone/**'
       - 'contracts/nftree-generation/**'
       - 'contracts/nftree-expansion/**'
+      - 'contracts/uln-config-check/**'
       - 'tools/generation-publication/**'
       - 'tools/generation-slot/**'
       - 'tools/generation-registration/**'
@@ -311,6 +313,8 @@ jobs:
       - name: Test isolated multi-original pass component
         run: |
           node contracts/nftree-expansion/scripts/wire-fixtures.mjs --check
+          node contracts/nftree-expansion/scripts/security-fixtures.mjs --check
+          node --test contracts/nftree-expansion/scripts/security-config.test.mjs
           node --test contracts/bnb-generation/expansion/*.test.mjs
       - run: node --test contracts/bnb-generation/test/wallet-preflight.test.mjs contracts/bnb-generation/test/deployment-review.test.mjs contracts/bnb-generation/test/handoff.test.mjs contracts/bnb-generation/test/read-rpc.test.mjs contracts/bnb-generation/test/path-review.test.mjs contracts/bnb-generation/test/configuration-handoff.test.mjs contracts/bnb-generation/test/return-fees.test.mjs contracts/bnb-generation/test/completion-review.test.mjs contracts/bnb-generation/test/generation-access.test.mjs tests/multichain-bnb-run-authorization.test.mjs tests/multichain-bnb-run-http.test.mjs tests/multichain-bnb-run-lifecycle.test.mjs tests/multichain-sui-bnb-continue.test.mjs
       - name: Compile release Solidity
@@ -328,6 +332,7 @@ jobs:
           SUI_CONFIG_DIR: /tmp/generation-build-config
           MOVE_HOME: /tmp/generation-move-cache
         run: |
+          /tmp/sui-compiler/sui move test --path contracts/uln-config-check --build-env mainnet
           /tmp/sui-compiler/sui move test --path contracts/nftree-expansion --build-env mainnet
           /tmp/sui-compiler/sui move test --path contracts/nftree-generation --build-env mainnet
           /tmp/sui-compiler/sui move build --path contracts/nftree-generation --build-env mainnet --dump-bytecode-as-base64 --no-tree-shaking > /tmp/generation-bytecode.json

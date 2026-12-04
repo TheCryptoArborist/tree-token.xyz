@@ -1,3 +1,13 @@
+# Security configuration encoding source milestone — December 4, 2026
+
+Added policy-bound executor/verifier encoding and parity tests against pinned ULN
+Move parsers. Passed 22 JavaScript and four Move tests; test-package build passed.
+No live settings verified or changed. Actual policy selection and fresh deployment
+review remain required. Details:
+docs/multichain/generation-milestone/pass-expansion/security-encoding.md.
+
+---
+
 # Pre-inventory security setup source milestone — December 4, 2026
 
 Added one-time library/executor/ULN setup before peer binding, guarded by paused,

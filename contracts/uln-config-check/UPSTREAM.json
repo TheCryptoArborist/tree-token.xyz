@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/LayerZero-Labs/LayerZero-v2",
+  "commit": "9c741e7f9790639537b1710a203bcdfd73b0b9ac",
+  "scope": "Three unchanged configuration parser modules only; NOT the complete ULN implementation. Never deploy.",
+  "files": {
+    "oapp_uln_config.move": {
+      "upstreamPath": "packages/layerzero-v2/sui/contracts/message-libs/uln-302/sources/types/oapp_uln_config.move",
+      "sha256": "2d8da2f3a6057b044fd27eee4682d9054dfbaa8f439fdff1cc3acbf21c82e1f3"
+    },
+    "executor_config.move": {
+      "upstreamPath": "packages/layerzero-v2/sui/contracts/message-libs/uln-302/sources/types/executor_config.move",
+      "sha256": "ec984dc6ec4bf76b46837b69d9f08511bee23f3109f641c7942fedea41921362"
+    },
+    "uln_config.move": {
+      "upstreamPath": "packages/layerzero-v2/sui/contracts/message-libs/uln-302/sources/types/uln_config.move",
+      "sha256": "8e2aa854fb641ec4d9498c054fde389d7f15e83eacc06e89e03856c4d571951d"
+    }
+  }
+}

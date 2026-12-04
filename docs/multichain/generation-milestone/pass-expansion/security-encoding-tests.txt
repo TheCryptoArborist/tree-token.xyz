@@ -1,0 +1,79 @@
+Local verification December 4, 2026 America/Chicago.
+JavaScript:
+✔ matches independent pinned-layout bytes and Move configuration commitment (4.684546ms)
+✔ rejects unapproved executor (0.323044ms)
+✔ rejects unapproved library (0.171748ms)
+✔ rejects send confirmations too low (0.179218ms)
+✔ rejects receive confirmations too low (0.222093ms)
+✔ rejects unsafe number representation (0.138748ms)
+✔ rejects overflow (0.151968ms)
+✔ rejects zero confirmations (0.123105ms)
+✔ rejects noncanonical integer (0.134742ms)
+✔ rejects message too small (0.175173ms)
+✔ rejects message too large (0.181162ms)
+✔ rejects duplicate DVN (0.288783ms)
+✔ rejects zero DVN (1.207431ms)
+✔ rejects single verifier (0.138578ms)
+✔ rejects unapproved DVN (0.189845ms)
+✔ rejects short address (0.141693ms)
+✔ rejects inherited defaults (0.089324ms)
+✔ rejects optional quorum not supported (0.148903ms)
+✔ rejects unknown top level (0.127341ms)
+✔ rejects missing field (0.109965ms)
+✔ policy itself must be explicit, nonzero and multi-verifier (0.372148ms)
+✔ normalization is deterministic and direction/config changes alter commitment (2.217896ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 131.779422
+
+Pinned Move parsers:
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING uln_302
+warning[WC04037]: deprecated usage
+   ┌─ ./sources/uln_config.move:46:32
+   │
+46 │         required_dvns: vector::empty(),
+   │                                ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+   │
+   = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+   ┌─ ./sources/uln_config.move:47:32
+   │
+47 │         optional_dvns: vector::empty(),
+   │                                ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+   │
+   = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+Running Move unit tests
+[ PASS    ] uln_302::encoding_tests::encoder_bytes_match_pinned_parsers_and_move_commitment
+[ PASS    ] uln_302::encoding_tests::executor_trailing_bytes_fail
+[ PASS    ] uln_302::encoding_tests::explicit_policy_does_not_inherit_default_verifiers
+[ PASS    ] uln_302::encoding_tests::uln_trailing_bytes_fail
+Test result: OK. Total tests: 4; passed: 4; failed: 0
+
+Build:
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING uln_302
+warning[WC04037]: deprecated usage
+   ┌─ ./sources/uln_config.move:46:32
+   │
+46 │         required_dvns: vector::empty(),
+   │                                ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+   │
+   = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
+
+warning[WC04037]: deprecated usage
+   ┌─ ./sources/uln_config.move:47:32
+   │
+47 │         optional_dvns: vector::empty(),
+   │                                ^^^^^ The function 'std::vector::empty' is deprecated: Use `vector[]` literal instead
+   │
+   = This warning can be suppressed with '#[allow(deprecated_usage)]' applied to the 'module' or module member ('const', 'fun', or 'struct')
