@@ -11,12 +11,12 @@ const output = path.resolve('.netlify');
 const widths = [320, 390, 768, 1363];
 const storageKey = 'tree-market-insights-view-v1';
 const groups = {
-  size: ['TOTAL', 'TOTAL2', 'TOTAL3', 'TOTAL3ES', 'OTHERS', 'STABLECAP'],
+  size: ['TOTAL', 'TOTAL2', 'TOTAL3', 'TOTAL3ES', 'ALTSBTC', 'OTHERS', 'STABLECAP'],
   dominance: ['BTCD', 'STABLED', 'ETHD'],
   sectors: ['DEFI'],
-  ratios: ['GOLD', 'SILVER', 'GOLDSILVER', 'ALTSBTC']
+  ratios: ['GOLD', 'SILVER', 'GOLDSILVER']
 };
-const groupLabels = ['Market Size', 'Dominance', 'Sectors & Ecosystems', 'Metals & Ratios'];
+const groupLabels = ['Market Size', 'Dominance', 'Sectors & Ecosystems', 'Precious Metals'];
 const symbolMap = {
   TOTAL: 'CRYPTOCAP:TOTAL', TOTAL2: 'CRYPTOCAP:TOTAL2', TOTAL3: 'CRYPTOCAP:TOTAL3', TOTAL3ES: 'CRYPTOCAP:TOTAL3ES',
   OTHERS: 'CRYPTOCAP:OTHERS', STABLECAP: 'CRYPTOCAP:STABLE.C', BTCD: 'CRYPTOCAP:BTC.D', STABLED: 'CRYPTOCAP:STABLE.C.D',
@@ -340,6 +340,12 @@ try {
       await chooseChart(page, 'ALTSBTC', result);
       const relative = await page.locator('#mi-market-guide').innerText();
       assert.match(relative, /market cap/i); assert.match(relative, /relative|compared|comparison|divided/i);
+      assert.match(relative, /0\.50.*half as much as Bitcoin/i);
+      assert.match(relative, /0\.40.*0\.60/i);
+      assert.match(relative, /decline less than Bitcoin/i);
+      assert.match(relative, /both sides are rising/i);
+      assert.match(relative, /does not prove money is flowing/i);
+      assert.match(relative, /Fear & Greed/i);
       result.cases.push('Gold/Silver direction remains correct; DeFi and Altcoins vs. BTC distinguish their measurements');
       if (width === 390) await stateChecks(browser, page, result);
       assert.deepEqual(result.consoleErrors, [], 'Owned JavaScript emitted errors');
