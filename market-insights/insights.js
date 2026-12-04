@@ -53,7 +53,7 @@
     GOLD:['TVC:GOLD','Gold: TradingView’s indicative U.S. dollar price per troy ounce, not its total market capitalization.','https://www.tradingview.com/symbols/GOLD/'],
     SILVER:['TVC:SILVER','Silver: TradingView’s indicative CFD price in U.S. dollars per troy ounce, not its total market capitalization.','https://www.tradingview.com/symbols/SILVER/'],
     GOLDSILVER:['TVC:GOLDSILVER','Gold/Silver Ratio — how many troy ounces of silver have the same value as one troy ounce of gold.','https://www.tradingview.com/symbols/TVC-GOLDSILVER/'],
-    ALTSBTC:['CRYPTOCAP:TOTAL3ESBTC','Altcoins vs. BTC: market capitalization excluding BTC, ETH and stablecoins, divided by Bitcoin’s market capitalization.']
+    ALTSBTC:['CRYPTOCAP:TOTAL3ESBTC','Altcoins vs. BTC: see whether the tracked altcoin market is gaining or losing value relative to Bitcoin.']
   };
   const marketGuides = {
     TOTAL:{group:'size',title:'TOTAL',
@@ -121,11 +121,11 @@
       rises:'Gold gains value relative to silver: it takes more ounces of silver to match one ounce of gold.',
       falls:'Silver gains value relative to gold: it takes fewer ounces of silver to match one ounce of gold.',
       compare:'Check both Gold and Silver for their dollar direction. Silver can strengthen relative to gold while both dollar prices are falling.'},
-    ALTSBTC:{group:'ratios',title:'Altcoins vs. BTC',
-      shows:'TOTAL3ES divided by Bitcoin’s market capitalization: the tracked altcoin basket excluding BTC, ETH and stablecoins, compared with Bitcoin.',
-      rises:'That altcoin basket’s market value gains relative to Bitcoin’s. Both sides could still be falling in dollar terms.',
-      falls:'The basket’s market value loses ground relative to Bitcoin’s. This does not establish that every altcoin is falling.',
-      compare:'Check TOTAL3ES and the BTC price chart for dollar direction. Supply and membership changes affect this ratio; it is not an investable portfolio’s return.'}
+    ALTSBTC:{group:'size',title:'Altcoins vs. BTC',
+      shows:'This chart divides the combined market capitalization of the tracked altcoin basket (excluding Bitcoin, Ethereum and stablecoins) by Bitcoin’s market capitalization. Think of it as a measure of altcoin strength against Bitcoin, not a dollar price. For example, if Bitcoin is worth $2 trillion and the tracked altcoins are worth $1 trillion, the ratio is 0.50: the basket is worth half as much as Bitcoin. At $800 billion the ratio is 0.40; at $1.2 trillion it is 0.60, assuming Bitcoin’s market cap stays unchanged.',
+      rises:'The tracked altcoin basket is gaining market value relative to Bitcoin. This can indicate growing interest in altcoins or an early sign of a potential altcoin-led market. Both sides could still be falling in dollar terms if altcoins decline less than Bitcoin.',
+      falls:'Bitcoin is gaining market value relative to the tracked altcoin basket. This may indicate a Bitcoin-led market, even if both sides are rising in dollar terms. It does not mean every altcoin is falling.',
+      compare:'Compare TOTAL3ES and the BTC price chart for dollar direction, BTC Dominance and Stablecoin Dominance for market share, and Fear & Greed for sentiment. This ratio does not prove money is flowing into or out of altcoins or confirm an altcoin season. Circulating supply and index membership changes can affect it; it is not an investable portfolio’s return.'}
   };
   const marketGroupSelections={size:'TOTAL3',dominance:'BTCD',sectors:'DEFI',ratios:'GOLD'};
   const priceAssets = {
@@ -589,7 +589,7 @@
 
   function reportText(){
     const score=cbbiNewest?'CBBI: '+(cbbiNewest.value*100).toFixed(1)+'/100 ('+fmtDate(cbbiNewest.ts)+' UTC; provider observation).':'CBBI: current observation not verified.';
-    return ['TREE MARKET INSIGHTS','Bitcoin research dashboard',score,'TradingView charts: TOTAL, TOTAL2, TOTAL3, TOTAL3ES, OTHERS, Stablecoin Market Cap, BTC.D, Stablecoin Dominance, ETH Dominance, DeFi Market Cap, Gold, Silver, Gold/Silver Ratio and Altcoins vs. BTC.','Cycle figures: historical references, not price forecasts.','Sources: TradingView · Axel Adler Jr. · ColinTalksCrypto CBBI','Explore on tree-token.xyz · Not financial advice.'].join('\n');
+    return ['TREE MARKET INSIGHTS','Bitcoin research dashboard',score,'TradingView charts: TOTAL, TOTAL2, TOTAL3, TOTAL3ES, Altcoins vs. BTC, OTHERS, Stablecoin Market Cap, BTC.D, Stablecoin Dominance, ETH Dominance, DeFi Market Cap, Gold, Silver and Gold/Silver Ratio.','Cycle figures: historical references, not price forecasts.','Sources: TradingView · Axel Adler Jr. · ColinTalksCrypto CBBI','Explore on tree-token.xyz · Not financial advice.'].join('\n');
   }
   $('mi-copy-report')?.addEventListener('click',async()=>{
     const button=$('mi-copy-report');
