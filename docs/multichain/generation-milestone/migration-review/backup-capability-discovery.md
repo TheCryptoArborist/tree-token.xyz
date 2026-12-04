@@ -1,3 +1,5 @@
+Latest result: [completed native snapshot inventory](native-backup-inventory.md).
+
 # Hosted backup capability discovery — December 3, 2026
 
 ## Confirmed documentation and account facts
@@ -48,7 +50,7 @@ The push containing the inventory workflow is
 `1341afb824b34f435d4c74294085f6cad23881c1`. At this milestone's check, GitHub had not
 registered an Actions run for that push (workflow lookup returned HTTP 404; commit
 run list was empty). This is not a Netlify API failure or an empty snapshot list.
-No hosted snapshot result is available yet. Do not mark the backup gate complete.
+That historical status is superseded by the linked completed inventory. Do not mark the backup gate complete.
 
 ## Review-packet correction and remaining requirements
 

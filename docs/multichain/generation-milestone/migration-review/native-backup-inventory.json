@@ -1,0 +1,12 @@
+{
+  "workflowRun": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47244339632",
+  "sourceCommit": "0614c7a443b94bc9c7fdbe8a45ceacda7d60546b",
+  "retrievedVia": "GitHub check annotation; same projected JSON as artifact",
+  "checkedAt": "2026-12-04T01:32:42.219Z",
+  "readOnly": true,
+  "totalSnapshots": 24,
+  "branch": "feature/treeforce89-play-integration",
+  "snapshots": [],
+  "coverageVerified": false,
+  "restoreVerified": false
+}

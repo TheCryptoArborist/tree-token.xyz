@@ -1,3 +1,15 @@
+# Native snapshot inventory result — December 3, 2026
+
+Read-only inventory succeeded: 24 site snapshots, zero source-ID matches for the
+native logical branch. This does not prove backup absence; provider ID mapping
+and native-branch coverage remain unverified. Three tests passed. Durable report
+retrieved via redacted GitHub notice after artifact downloads returned Forbidden.
+Next: resolve native provider/source identity through documented read-only metadata.
+No hosted mutation, migration or live behavior change.
+Details: docs/multichain/generation-milestone/migration-review/native-backup-inventory.md.
+
+---
+
 # Native-branch backup capability discovery — December 3, 2026
 
 Confirmed Pro/Owner account metadata and documented production-branch backup
