@@ -1,0 +1,68 @@
+import type { SwapQuoteRequest } from './tree-swap-route.ts';
+
+export type PreviewRoute = {
+  id: string;
+  type: 'direct' | 'multi-hop';
+  venue: 'suidex' | 'v3' | 'turbos' | 'cetus' | 'aftermath';
+  venueLabel: string;
+  executionKind: string;
+  pairId: string;
+  poolIds: string[];
+  tokenIn: string;
+  tokenOut: string;
+  amountIn: string;
+  amountOut: string;
+  minAmountOut: string;
+  priceImpactPercent: number;
+  priceImpactTier?: string;
+  gasEstimate: string | null;
+  feePercent: number;
+  coinAType: string | null;
+  coinBType: string | null;
+  aToB?: boolean;
+  feeType?: string;
+  nextTickIndex?: number;
+  hops?: PreviewRoute[];
+  adapterData?: Record<string, unknown>;
+};
+
+export type Coverage = {
+  id: string;
+  venue: string;
+  label: string;
+  status: 'available' | 'unavailable';
+  reason?: string;
+  poolIds: string[];
+  availableForAmountIn?: string[];
+};
+
+export type QuoteSet = {
+  routes: PreviewRoute[];
+  coverage: Coverage[];
+  warnings?: string[];
+  expiresAt?: string;
+};
+
+export type SplitPlan = {
+  id: string;
+  type: 'direct' | 'split';
+  tokenIn: string;
+  tokenOut: string;
+  amountIn: string;
+  amountOut: string;
+  minAmountOut: string;
+  legs: PreviewRoute[];
+  slippageBps: number;
+  minVisibleBps: number;
+  visibleAmountIn: string;
+  outputLossBps: number;
+  gasEstimate: string | null;
+  generatedAt: string;
+  expiresAt: string;
+};
+
+export type SplitQuoteRequest = SwapQuoteRequest & {
+  maxOutputLossBps?: number;
+};
+
+export type QuoteProvider = (request: SwapQuoteRequest) => Promise<QuoteSet>;

@@ -1,0 +1,351 @@
+{
+  "classification": "READ_ONLY_OWNER_SPLIT_PTB_SIMULATION",
+  "generatedAt": "2026-12-04T22:58:09.073Z",
+  "sdkVersion": "2.23.1",
+  "browserSdkVersion": "2.23.1 (unchanged)",
+  "network": "mainnet",
+  "owner": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+  "ownerSource": "Public NFTree MintConfig treasury 0xe83616020f61f73b30c40fd3f888ed397626afd071bd4666374c306d8e98b06b",
+  "checksEnabled": true,
+  "signed": false,
+  "submitted": false,
+  "limitations": [
+    "Simulation does not publish swaps and cannot prove chart-indexer behavior.",
+    "The public NFTree treasury is a read-only test fixture, not a connected user wallet. Successful simulation is not a signed execution or an indexer test."
+  ],
+  "results": [
+    {
+      "direction": "buy",
+      "mainId": "suidex-v3",
+      "visibleId": "cetus",
+      "minVisibleBps": 1000,
+      "owner": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "checksEnabled": true,
+      "inputSource": "owner coins",
+      "quoteGeneratedAt": "2026-12-04T22:56:27.911Z",
+      "simulatedAt": "2026-12-04T22:56:36.038Z",
+      "tokenIn": "0x2::sui::SUI",
+      "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "1000000000",
+      "quotedAmountOut": "37576303589",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "37576303589",
+      "minAmountOut": "37200540555",
+      "netSuiChange": "-999448049",
+      "gasCost": "-551951",
+      "warnings": [],
+      "commandCount": 26,
+      "pools": [
+        "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+        "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+      ],
+      "allocations": [
+        {
+          "id": "suidex-v3",
+          "amountIn": "900000000",
+          "amountOut": "33820641290",
+          "minAmountOut": "33482434878"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "100000000",
+          "amountOut": "3755662299",
+          "minAmountOut": "3718105677"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "-999448049"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "37576303589"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "15838400",
+        "storageRebate": "16490351",
+        "nonRefundableStorageFee": "1649"
+      },
+      "gasIncludesSyntheticSetup": false,
+      "simulatedSender": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "simulatedGasOwner": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "gasPayment": [
+        {
+          "objectId": "0xe10cb9c1e7d033863cc59a7cc05695f2347b3ccb3c2d07a4550870552b475fad",
+          "version": "0",
+          "digest": "8GhDtTf87LvoLX82Vu2DWKe189vPTJey3F2fTHSgpeA7"
+        },
+        {
+          "objectId": "0x476068faa32b76473a13367aa58ae7d88b831349af5f525386a1328957a3d1fc",
+          "version": "1025296086",
+          "digest": "22QKSU6jk1Wj8CvbP1oHUghz2wWaz361cpnLgiEzCuDW"
+        },
+        {
+          "objectId": "0x9daa79a6568c892e86263d2214679f045d5100aea4c7d93de99abdc4aca731ba",
+          "version": "998528401",
+          "digest": "4ueG1bMKLQFHk2wg2AvMQzgPYagRMFUM3etdFokdpN2s"
+        }
+      ],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "suidex-v3",
+      "visibleId": "cetus",
+      "minVisibleBps": 1000,
+      "owner": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "checksEnabled": true,
+      "inputSource": "owner coins",
+      "quoteGeneratedAt": "2026-12-04T22:56:36.040Z",
+      "simulatedAt": "2026-12-04T22:56:37.234Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "quotedAmountOut": "264791692",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "264791692",
+      "minAmountOut": "262143776",
+      "netSuiChange": "264689911",
+      "gasCost": "101781",
+      "warnings": [],
+      "commandCount": 27,
+      "pools": [
+        "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+        "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+      ],
+      "allocations": [
+        {
+          "id": "suidex-v3",
+          "amountIn": "9000000000",
+          "amountOut": "238298424",
+          "minAmountOut": "235915440"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "1000000000",
+          "amountOut": "26493268",
+          "minAmountOut": "26228336"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "264689911"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "-10000000000"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "17814400",
+        "storageRebate": "17812619",
+        "nonRefundableStorageFee": "1781"
+      },
+      "gasIncludesSyntheticSetup": false,
+      "simulatedSender": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "simulatedGasOwner": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "gasPayment": [
+        {
+          "objectId": "0x476068faa32b76473a13367aa58ae7d88b831349af5f525386a1328957a3d1fc",
+          "version": "1025296086",
+          "digest": "22QKSU6jk1Wj8CvbP1oHUghz2wWaz361cpnLgiEzCuDW"
+        },
+        {
+          "objectId": "0x9daa79a6568c892e86263d2214679f045d5100aea4c7d93de99abdc4aca731ba",
+          "version": "998528401",
+          "digest": "4ueG1bMKLQFHk2wg2AvMQzgPYagRMFUM3etdFokdpN2s"
+        }
+      ],
+      "ownedInputObjects": [
+        {
+          "objectId": "0xd2869f37bb1465d7d260c05e0856d254ac7b9a7d78add0ebc537b1753a54ce8b",
+          "version": "983528673",
+          "digest": "9Q2riu8jgdZwsT4rbBnsLvksZ6ZLH7WV6669Xmrcb7qX"
+        }
+      ],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "aftermath-boom",
+      "visibleId": "cetus",
+      "minVisibleBps": 500,
+      "owner": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "checksEnabled": true,
+      "inputSource": "owner coins",
+      "quoteGeneratedAt": "2026-12-04T22:57:26.931Z",
+      "simulatedAt": "2026-12-04T22:57:35.619Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "100000000000",
+      "quotedAmountOut": "2619594664",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "2619594664",
+      "minAmountOut": "2593398719",
+      "netSuiChange": "2616846202",
+      "gasCost": "2748462",
+      "warnings": [],
+      "commandCount": 31,
+      "pools": [
+        "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+        "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+        "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+      ],
+      "allocations": [
+        {
+          "id": "aftermath-boom",
+          "amountIn": "95000000000",
+          "amountOut": "2487129274",
+          "minAmountOut": "2462257982"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "5000000000",
+          "amountOut": "132465390",
+          "minAmountOut": "131140737"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "2616846202"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "-100000000000"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "39261600",
+        "storageRebate": "36613138",
+        "nonRefundableStorageFee": "3662"
+      },
+      "gasIncludesSyntheticSetup": false,
+      "simulatedSender": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "simulatedGasOwner": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "gasPayment": [
+        {
+          "objectId": "0x476068faa32b76473a13367aa58ae7d88b831349af5f525386a1328957a3d1fc",
+          "version": "1025296086",
+          "digest": "22QKSU6jk1Wj8CvbP1oHUghz2wWaz361cpnLgiEzCuDW"
+        },
+        {
+          "objectId": "0x9daa79a6568c892e86263d2214679f045d5100aea4c7d93de99abdc4aca731ba",
+          "version": "998528401",
+          "digest": "4ueG1bMKLQFHk2wg2AvMQzgPYagRMFUM3etdFokdpN2s"
+        }
+      ],
+      "ownedInputObjects": [
+        {
+          "objectId": "0xd2869f37bb1465d7d260c05e0856d254ac7b9a7d78add0ebc537b1753a54ce8b",
+          "version": "983528673",
+          "digest": "9Q2riu8jgdZwsT4rbBnsLvksZ6ZLH7WV6669Xmrcb7qX"
+        }
+      ],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "aftermath-boom",
+      "visibleId": "cetus",
+      "minVisibleBps": 1000,
+      "owner": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "checksEnabled": true,
+      "inputSource": "owner coins",
+      "quoteGeneratedAt": "2026-12-04T22:58:04.076Z",
+      "simulatedAt": "2026-12-04T22:58:09.070Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "100000000000",
+      "quotedAmountOut": "2623031843",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "2623031843",
+      "minAmountOut": "2596801526",
+      "netSuiChange": "2620283381",
+      "gasCost": "2748462",
+      "warnings": [],
+      "commandCount": 31,
+      "pools": [
+        "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+        "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+        "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+      ],
+      "allocations": [
+        {
+          "id": "aftermath-boom",
+          "amountIn": "90000000000",
+          "amountOut": "2358103449",
+          "minAmountOut": "2334522415"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "10000000000",
+          "amountOut": "264928394",
+          "minAmountOut": "262279111"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "2620283381"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "-100000000000"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "39261600",
+        "storageRebate": "36613138",
+        "nonRefundableStorageFee": "3662"
+      },
+      "gasIncludesSyntheticSetup": false,
+      "simulatedSender": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "simulatedGasOwner": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+      "gasPayment": [
+        {
+          "objectId": "0x476068faa32b76473a13367aa58ae7d88b831349af5f525386a1328957a3d1fc",
+          "version": "1025296086",
+          "digest": "22QKSU6jk1Wj8CvbP1oHUghz2wWaz361cpnLgiEzCuDW"
+        },
+        {
+          "objectId": "0x9daa79a6568c892e86263d2214679f045d5100aea4c7d93de99abdc4aca731ba",
+          "version": "998528401",
+          "digest": "4ueG1bMKLQFHk2wg2AvMQzgPYagRMFUM3etdFokdpN2s"
+        }
+      ],
+      "ownedInputObjects": [
+        {
+          "objectId": "0xd2869f37bb1465d7d260c05e0856d254ac7b9a7d78add0ebc537b1753a54ce8b",
+          "version": "983528673",
+          "digest": "9Q2riu8jgdZwsT4rbBnsLvksZ6ZLH7WV6669Xmrcb7qX"
+        }
+      ],
+      "signed": false,
+      "submitted": false
+    }
+  ]
+}

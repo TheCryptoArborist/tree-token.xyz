@@ -1,0 +1,96 @@
+# TREE split-routing preview
+
+This feature adds a review page at `/dapp/swap-preview/` and a read-only `GET /api/tree-swap-plan` comparison endpoint. It compares a complete-order baseline with experimental allocations that give direct TREE/SUI trading activity to Cetus or Turbos. The page loads real quotes without a wallet. Connecting the existing wallet and simulating a selected route are explicit actions; this preview has no signing or submission flow.
+
+This is a preview implementation. A real swap and third-party indexing still require a separately approved test; read-only simulations do not publish trading activity.
+
+## Pool coverage
+
+The allowlist covers six TREE liquidity pools. Availability is determined from validated live portion quotes; coverage does not mean every pool can fill every order or will be used together.
+
+| Venue | Pair | Pool or wrapper object |
+| --- | --- | --- |
+| SuiDex V2 | SUI/TREE | `0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc` |
+| SuiDex V3 | SUI/TREE | `0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf` |
+| Turbos | SUI/TREE | `0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee` |
+| Cetus | SUI/TREE | `0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355` |
+| Aftermath | BOOM/TREE, DAO wrapper | `0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1` |
+| Aftermath | SHOCK/TREE | `0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53` |
+
+The BOOM/TREE wrapper points to underlying pool `0x2eb0b762b9625ddb82b296542662c74d297cfc508e04523f69f3ebf73c372334`. These are one economic pool. Quotes include its verified 200 bps DAO fee in addition to the pool fee and the live protocol fee. The protocol fee was 5 bps during validation; the pinned SDK's output math assumed 0.5 bps, so the preview obtains output from a native read-only swap simulation instead. The quote parser requires agreement between the typed swap event and the output coin's balance change.
+
+Two bridge pools enable complete SUI/TREE routes through Aftermath:
+
+| Venue | Bridge pair | Pool object |
+| --- | --- | --- |
+| Cetus | SUI/BOOM | `0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043` |
+| SuiDex V2 | SUI/SHOCK | `0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158` |
+
+These bridge pools are not additional TREE pools. Neither Aftermath nor the Cetus SUI/BOOM bridge receives credit toward the direct TREE/SUI participation floor.
+
+## Experimental policy and quote limits
+
+| Comparison | Requirement |
+| --- | --- |
+| Baseline | Highest quoted output from one complete route for the full order; that route may contain multiple hops. |
+| 5% floor | At least 5% of total input assigned to direct TREE/SUI Cetus and/or Turbos legs combined. |
+| 10% floor | At least 10% of total input assigned to those same qualifying legs combined. |
+
+Either qualifying venue can satisfy a floor. These are minimum combined shares, not a requirement to send that percentage to each venue. The selected allocation can exceed the floor, including a full-order direct route when it wins the comparison.
+
+The preview also requires **0.01 SUI** of qualifying activity: SUI input when buying TREE, or quoted SUI output from qualifying legs when selling TREE. This is an experimental absolute minimum, not an oracle conversion. The default output-loss cap is **50 bps (0.5%) below the baseline before gas**; the endpoint accepts a preview cap from 0 to 100 bps. None of the participation floors, absolute minimum, or output-loss cap is an approved production default.
+
+The UI requests **100 bps (1%) slippage**, separately from the output-loss cap. Every final leg's minimum is checked against its quote using integer arithmetic, and the plan minimum is the sum of those protected minima. Fees and quoted price impact are included in output; gas is unknown during ranking and is never assumed to be zero.
+
+The planner requests actual quotes for 5%, 10%, 90%, 95%, and 100% of the input, with integer rounding and exact complements. It evaluates singles and at most **two complete routes with disjoint pool IDs**. It does not prorate a full-order quote or claim a global optimum across arbitrary allocations. Coverage records usable portion amounts, including pools that can fill a small portion but not the full order. Invalid, incomplete, or greater-than-5%-impact routes are excluded. Quotes expire within 30 seconds of collection start.
+
+When no allocation satisfies the floor, absolute minimum, and output-loss cap, that policy is unavailable with a reason. The UI never silently substitutes the baseline; selecting it is a separate action. Expired or changed plans require a fresh comparison.
+
+## Construction and validation
+
+The [planner](../netlify/lib/tree-split-planner.ts) combines production SuiDex/Turbos read-only quotes with verified Cetus fetcher simulation and native Aftermath swap simulation through the [provider](../netlify/lib/tree-split-quote-provider.ts). Aftermath pool-state math is used only for spot-price comparison, not to determine output. The [transaction builder](../dapp/tree-split-transaction.js) accepts allowlisted pools, targets, exact coin types, fresh plans, and reconciled amounts. It constructs one atomic PTB, passes actual intermediate outputs through multihop routes, enforces final-leg minima, merges final outputs, and returns them to the reviewed owner. Cetus and Turbos reject unspent input rather than accepting partial fills. One failing leg reverts the swap effects; there is no automatic fallback inside the transaction.
+
+Validation evidence must keep these levels separate:
+
+1. **Live quotes:** [recorded quote JSON](tree-swap-preview-quotes-20261204.json) contains timestamped, read-only estimates. It does not establish wallet spendability, gas selection, execution, or indexing. Refresh quotes before simulation.
+2. **Synthetic PTB simulations:** CLI fixtures can supply synthetic input with checks disabled to test composed pool calls and output accounting against live state. Their results do not validate real wallet inputs or gas selection.
+3. **Checked wallet simulation:** the browser builds the exact selected plan and calls `client.core.simulateTransaction` with `checksEnabled: true`. The inspector checks success, owner-bound asset changes, gas ownership, exact input, and minimum output. A successful run would validate that wallet and state at that moment; it still would not submit a trade. Results are discarded if the reviewed wallet or quote changes.
+4. **Real execution and indexing:** a separately user-approved genuine test transaction remains necessary to verify actual pool events, receipt amounts, purchase eligibility, and third-party visibility. Alerts and accounting must treat one trade with multiple legs as one trade, with its executed legs identified.
+
+TREE input selection retains the existing `core.listCoins` strategy. It does not materialize TREE held in address balances. Insufficient TREE coin objects therefore produces a specific preview limitation, not a claim that the wallet owns no TREE. Gas remains outside quote ranking even when a simulation reports it.
+
+Recorded simulation evidence is in [the synthetic route matrix](tree-swap-preview-simulations-20261204.json) and [the checked public-owner simulations](tree-swap-preview-owner-simulations-20261204.json). All 20 synthetic cases and four checked owner cases passed, with output matching the corresponding quote exactly at the tested state. The checked cases use an already-published project treasury address and the website's pinned SDK 2.23.1, with actual owned inputs and gas selection, without signatures or submission. They include both directions through V3/Cetus and 100,000 TREE sells through Aftermath BOOM/Cetus at 95/5 and 90/10. This is a public-owner fixture, not a claim that Peter's wallet was connected or tested. Storage rebates can make net gas negative for that particular coin selection; do not reuse those amounts as a universal estimate.
+
+The [selected-plan gas comparison](tree-swap-preview-gas-comparison-20261204.json) adds six successful checked simulations: the actual baseline, 5% plan, and 10% plan for a 10 SUI buy and a 10,000 TREE sell. All six outputs matched their fresh quotes exactly. Gas did not change the ranking among those three selected plans in either case. This comparison uses SDK 2.26.1 and the same public treasury fixture; it is not an exhaustive comparison of every alternative after gas. The UI retains measurements for all three rows within the same quote and wallet, and clears them when that context changes.
+
+### Reproduce the review
+
+```sh
+npm ci --ignore-scripts --no-audit --no-fund
+node --test tests/tree-split-planner.test.ts tests/tree-external-swap-quotes.test.ts tests/tree-split-transaction.test.mjs tests/tree-swap-preview-ui.test.mjs
+npm run build:preview
+node scripts/benchmark-tree-split.mjs --out=docs/tree-swap-preview-quotes-20261204.json
+node scripts/simulate-tree-split.mjs --matrix --out docs/tree-swap-preview-simulations-20261204.json
+```
+
+These commands do not sign or submit transactions. The gas-comparison script reads the public treasury fixture address specified in its source and also performs simulations only.
+
+## Production preservation and review gates
+
+The preview adds files rather than replacing the production swapper, wallet, or purchase-eligibility flow. Both deploy-preview and `feature/tree-split-routing-preview` Netlify contexts use the preview build and GET-only preview-function directory. A review build is not a production release package. Any production release must first capture and preserve the full current live inventory, following [AGENTS.md](../AGENTS.md) and the newest [production README](../production/README.md).
+
+Dependencies and the lock remain unchanged. Installed Node versions are `@mysten/sui` 2.26.1, `aftermath-ts-sdk` 2.3.0, and `turbos-clmm-sdk` 4.0.1. The existing browser integration stays on `@mysten/sui` 2.23.1 and wallet-standard 0.21.14; the preview's Transaction import matches that browser pin. Node fixture results do not substitute for checking the pinned browser path.
+
+Before production integration, record actual preview/browser review, checked simulation with suitable wallet coin objects, an agreed policy based on output and gas comparisons, and the authorized execution/indexing/eligibility test above. No default allocation or indexing guarantee follows from this implementation alone.
+
+## MystenLabs guidance consulted
+
+The current [MystenLabs/skills README](https://github.com/MystenLabs/skills) was checked live for this work on December 4, 2026. Relevant files read were:
+
+- [`ptbs/SKILL.md`](https://github.com/MystenLabs/skills/blob/main/ptbs/SKILL.md), `ptbs/building.md`, and `ptbs/commands.md`: atomic composition, coin/result handling, and gas responsibilities.
+- [`frontend-apps/SKILL.md`](https://github.com/MystenLabs/skills/blob/main/frontend-apps/SKILL.md) and `frontend-apps/transactions.md`: explicit wallet actions and transaction-state handling.
+- [`accessing-data/SKILL.md`](https://github.com/MystenLabs/skills/blob/main/accessing-data/SKILL.md) and `accessing-data/grpc.md`: typed reads and simulation results.
+- [`move-security/SKILL.md`](https://github.com/MystenLabs/skills/blob/main/move-security/SKILL.md) and `move-security/best-practices.md`: input validation and asset-accounting boundaries.
+- [`sui-sdks/SKILL.md`](https://github.com/MystenLabs/skills/blob/main/sui-sdks/SKILL.md) and `sui-sdks/typescript.md`: SDK selection and transaction API guidance checked against the installed versions.
+
+Guidance was checked against installed APIs and repository preservation instructions. It did not authorize an SDK migration or wallet rewrite.

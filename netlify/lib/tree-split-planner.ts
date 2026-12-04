@@ -1,0 +1,171 @@
+import { SUI_TYPE, TREE_TYPE, TURBOS_SUI_TREE_POOL, normalizeMoveType, validateSwapRequest } from './tree-swap-route.ts';
+import { normalizeStructTag } from '@mysten/sui/utils';
+import type { Coverage, PreviewRoute, QuoteProvider, SplitPlan, SplitQuoteRequest, QuoteSet } from './tree-split-types.ts';
+
+export const CETUS_TREE_POOL = '0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355';
+// Preview experiment values. They are not production routing defaults.
+export const PREVIEW_POLICY_BPS = [500, 1000] as const;
+export const PREVIEW_MIN_VISIBLE_SUI = 10_000_000n; // 0.01 SUI equivalent, before gas.
+const MAX_ROUTE_IMPACT = 5;
+const U64_MAX = (1n << 64n) - 1n;
+const VALID_UNITS = /^\d+$/;
+
+export function sameCoinType(left: unknown, right: string): boolean {
+  try { return typeof left === 'string' && normalizeStructTag(left) === normalizeStructTag(right); }
+  catch { return false; }
+}
+
+export function validateSplitQuoteRequest(input: Partial<SplitQuoteRequest>) {
+  // Move module/struct names are case-sensitive; normalize only the address.
+  if (!((sameCoinType(input.tokenIn, SUI_TYPE) && sameCoinType(input.tokenOut, TREE_TYPE))
+    || (sameCoinType(input.tokenIn, TREE_TYPE) && sameCoinType(input.tokenOut, SUI_TYPE)))) {
+    throw new Error('Only the exact SUI and TREE coin types are supported.');
+  }
+  return validateSwapRequest(input);
+}
+
+function units(value: unknown): bigint {
+  if (typeof value !== 'string' || !VALID_UNITS.test(value)) throw new Error('Invalid integer quote amount.');
+  const amount = BigInt(value);
+  if (amount <= 0n || amount > U64_MAX) throw new Error('Quote amount is outside u64 bounds.');
+  return amount;
+}
+
+export function isVisibleTreeRoute(route: PreviewRoute): boolean {
+  // Intermediate Cetus/Turbos swaps in another pair do not create TREE/SUI activity.
+  return route.type === 'direct' && (
+    (route.venue === 'cetus' && route.pairId === CETUS_TREE_POOL) ||
+    (route.venue === 'turbos' && route.pairId === TURBOS_SUI_TREE_POOL)
+  );
+}
+
+export function validateQuotedRoute(route: PreviewRoute, request: SplitQuoteRequest): boolean {
+  try {
+    if (!route || !['direct', 'multi-hop'].includes(route.type) || !route.id) return false;
+    if (!sameCoinType(route.tokenIn, request.tokenIn) || !sameCoinType(route.tokenOut, request.tokenOut)) return false;
+    if (units(route.amountIn) !== units(request.amountIn)) return false;
+    const output = units(route.amountOut), minimum = units(route.minAmountOut);
+    // Do not accept an upstream minimum looser than the requested tolerance.
+    const expectedMinimum = output - output * BigInt(request.slippageBps) / 10_000n;
+    if (minimum !== expectedMinimum) return false;
+    if (!Number.isFinite(route.priceImpactPercent) || route.priceImpactPercent < 0 || route.priceImpactPercent > MAX_ROUTE_IMPACT) return false;
+    if (!Number.isFinite(route.feePercent) || route.feePercent < 0 || route.feePercent > 100) return false;
+    if (!Array.isArray(route.poolIds) || !route.poolIds.length || route.poolIds.some(id => !/^0x[0-9a-f]{64}$/.test(id))) return false;
+    if (new Set(route.poolIds).size !== route.poolIds.length || !route.poolIds.includes(route.pairId)) return false;
+    return true;
+  } catch { return false; }
+}
+
+function sum(legs: PreviewRoute[], field: 'amountIn' | 'amountOut' | 'minAmountOut'): bigint {
+  return legs.reduce((total, leg) => total + BigInt(leg[field]), 0n);
+}
+
+function haveDisjointPools(left: PreviewRoute, right: PreviewRoute): boolean {
+  const used = new Set(left.poolIds);
+  return right.poolIds.every(id => !used.has(id));
+}
+
+function comparePlans(left: SplitPlan, right: SplitPlan): number {
+  const a = BigInt(left.amountOut), b = BigInt(right.amountOut);
+  // Fees and impact are in amountOut. Gas is deliberately NOT guessed or zero-filled.
+  return a === b ? left.legs.length - right.legs.length || left.id.localeCompare(right.id) : a > b ? -1 : 1;
+}
+
+function planFor(legs: PreviewRoute[], request: SplitQuoteRequest, generatedAt: string, expiresAt: string): SplitPlan {
+  const visibleAmountIn = sum(legs.filter(isVisibleTreeRoute), 'amountIn');
+  return {
+    id: legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+'),
+    type: legs.length === 1 ? 'direct' : 'split',
+    tokenIn: request.tokenIn, tokenOut: request.tokenOut, amountIn: sum(legs, 'amountIn').toString(),
+    amountOut: sum(legs, 'amountOut').toString(), minAmountOut: sum(legs, 'minAmountOut').toString(),
+    legs, slippageBps: request.slippageBps, minVisibleBps: 0, visibleAmountIn: visibleAmountIn.toString(), outputLossBps: 0,
+    gasEstimate: null, generatedAt, expiresAt,
+  };
+}
+
+function meaningfulVisibleAmount(plan: SplitPlan): bigint {
+  const legs = plan.legs.filter(isVisibleTreeRoute);
+  return sum(legs, normalizeMoveType(plan.tokenIn) === normalizeMoveType(SUI_TYPE) ? 'amountIn' : 'amountOut');
+}
+
+export async function quoteTreeSplitPlans(input: SplitQuoteRequest, provider: QuoteProvider, now = Date.now) {
+  const request = validateSplitQuoteRequest(input);
+  const amount = units(request.amountIn);
+  const maxLossBps = input.maxOutputLossBps ?? 50;
+  if (!Number.isInteger(maxLossBps) || maxLossBps < 0 || maxLossBps > 100) throw new Error('Preview output-loss limit must be 0 to 100 basis points.');
+  // Five distinct amount requests price actual portions, never prorated full-order outputs.
+  const small = PREVIEW_POLICY_BPS.map(bps => (amount * BigInt(bps) + 9999n) / 10_000n);
+  const amounts = [...new Set([amount, ...small, ...small.map(value => amount - value)].filter(value => value > 0n))];
+  const start = now();
+  const sets = new Map<string, QuoteSet>();
+  const results = await Promise.allSettled(amounts.map(async value => {
+    const partial = { ...request, amountIn: value.toString() };
+    const quotes = await provider(partial);
+    const valid = quotes.routes.filter(route => validateQuotedRoute(route, partial));
+    sets.set(value.toString(), { ...quotes, routes: valid });
+  }));
+  const generatedAt = new Date(start).toISOString();
+  const expiryMs = Math.min(start + 30_000, ...[...sets.values()].map(set => Date.parse(set.expiresAt ?? '')).filter(Number.isFinite));
+  const expiresAt = new Date(expiryMs).toISOString();
+  const full = sets.get(amount.toString()) ?? { routes: [], coverage: [] };
+  // A shallow pool can be useful for a small split despite failing at the full
+  // order amount. Coverage describes all validated portion quotes, not just 100%.
+  const coverageById = new Map<string, Coverage>();
+  for (const [portion, set] of sets) {
+    for (const entry of set.coverage) {
+      const accepted = set.routes.some(route => route.id === entry.id);
+      const previous = coverageById.get(entry.id);
+      const availableForAmountIn = [...new Set([...(previous?.availableForAmountIn ?? []), ...(accepted ? [portion] : [])])];
+      coverageById.set(entry.id, { ...entry,
+        status: availableForAmountIn.length ? 'available' : 'unavailable',
+        availableForAmountIn,
+        reason: availableForAmountIn.length ? undefined : entry.reason ?? previous?.reason ?? 'No portion passed the preview validation and impact limits.',
+      });
+    }
+  }
+  const singles = full.routes.map(route => planFor([route], request, generatedAt, expiresAt)).sort(comparePlans);
+  const baseline = singles[0] ?? null;
+  const all = [...singles];
+  const seen = new Set(all.map(plan => plan.id));
+  for (const piece of small) {
+    if (piece <= 0n || piece >= amount) continue;
+    for (const left of sets.get(piece.toString())?.routes ?? []) {
+      for (const right of sets.get((amount - piece).toString())?.routes ?? []) {
+        if (!haveDisjointPools(left, right)) continue;
+        const legs = [left, right].sort((a, b) => a.id.localeCompare(b.id));
+        const plan = planFor(legs, request, generatedAt, expiresAt);
+        if (!seen.has(plan.id)) { seen.add(plan.id); all.push(plan); }
+      }
+    }
+  }
+  for (const plan of all) {
+    if (baseline) plan.outputLossBps = Number((BigInt(baseline.amountOut) - BigInt(plan.amountOut)) * 1_000_000n / BigInt(baseline.amountOut)) / 100;
+  }
+  const policies = PREVIEW_POLICY_BPS.map(minVisibleBps => {
+    if (!baseline) return { minVisibleBps, plan: null, reason: 'A complete-order baseline quote is unavailable.' };
+    const visible = all.filter(plan => BigInt(plan.visibleAmountIn) * 10_000n >= amount * BigInt(minVisibleBps)
+      && meaningfulVisibleAmount(plan) >= PREVIEW_MIN_VISIBLE_SUI);
+    const acceptable = visible.filter(plan => BigInt(plan.amountOut) * 10_000n >= BigInt(baseline.amountOut) * BigInt(10_000 - maxLossBps)).sort(comparePlans);
+    if (!acceptable.length) return { minVisibleBps, plan: null,
+      reason: visible.length ? 'Available visible routes exceed the preview output-loss limit.' : 'No quoted allocation meets the visible-pool share and 0.01 SUI minimum.' };
+    return { minVisibleBps, plan: { ...acceptable[0], minVisibleBps } };
+  });
+  const warnings = [...new Set([...sets.values()].flatMap(set => set.warnings ?? []))];
+  if (results.some(result => result.status === 'rejected')) warnings.push('One or more portion quotes could not be obtained.');
+  if (now() >= expiryMs) {
+    for (const policy of policies) { policy.plan = null; policy.reason = 'The quote expired during collection. Refresh before simulation.'; }
+    warnings.push('The quote collection exceeded its freshness window.');
+  }
+  return {
+    schemaVersion: 1, status: policies.some(policy => policy.plan) ? 'ok' : 'unavailable',
+    tokenIn: request.tokenIn, tokenOut: request.tokenOut, amountIn: request.amountIn,
+    decimalsIn: normalizeMoveType(request.tokenIn) === normalizeMoveType(SUI_TYPE) ? 9 : 6,
+    decimalsOut: normalizeMoveType(request.tokenOut) === normalizeMoveType(TREE_TYPE) ? 6 : 9,
+    slippageBps: request.slippageBps, generatedAt, expiresAt,
+    baseline, policies, coverage: [...coverageById.values()], warnings,
+    costPolicy: { previewOnly: true, productionDefaultsSelected: false, maxOutputLossBps: maxLossBps,
+      minVisibleSui: PREVIEW_MIN_VISIBLE_SUI.toString(), gasIncludedInRanking: false },
+    search: { method: 'quoted portions', sampledInputBps: [500, 1000, 9000, 9500, 10000], maxParallelLegs: 2,
+      globalOptimumClaimed: false },
+  };
+}

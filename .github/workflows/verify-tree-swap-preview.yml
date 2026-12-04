@@ -1,0 +1,39 @@
+name: Verify TREE split swap preview
+
+on:
+  pull_request:
+    paths:
+      - 'dapp/swap-preview/**'
+      - 'dapp/tree-split-transaction.js'
+      - 'netlify/lib/tree-split-*.ts'
+      - 'netlify/lib/tree-external-swap-quotes.ts'
+      - 'netlify/preview-functions/tree-swap-plan.ts'
+      - 'scripts/build-feature-preview.mjs'
+      - 'scripts/tree-swap-preview-files.mjs'
+      - 'scripts/benchmark-tree-split.mjs'
+      - 'scripts/compare-tree-split-gas.mjs'
+      - 'scripts/simulate-tree-split.mjs'
+      - 'tests/tree-split-*.test.*'
+      - 'tests/tree-external-swap-quotes.test.ts'
+      - 'tests/tree-swap-preview-ui.test.mjs'
+      - 'netlify.toml'
+      - '.github/workflows/verify-tree-swap-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate routing, exact amounts, transactions, and preview data flow
+        run: node --test tests/tree-split-planner.test.ts tests/tree-external-swap-quotes.test.ts tests/tree-split-transaction.test.mjs tests/tree-swap-preview-ui.test.mjs
+      - run: npm run build:preview
+      - run: git diff --check
