@@ -70,3 +70,16 @@ test('constructor and binding reject mismatched endpoint and pass configuration'
  assert.equal(await adapter.pass(),ZeroAddress);
  assert.equal(await adapter.allowInitializePath({srcEid:30378,sender:id('peer'),nonce:1}),false);
 }));
+test('outbound sends use locked state, exact native fee and rollback failed endpoint receipts',()=>setup(async({a,b,ep,p,adapter,w,m,deliver,send,n})=>{
+ await reject(()=>adapter.quote(n,2));await deliver();await send(p.setPaused(false));await send(adapter.activate(n,1,a.getAddress()));
+ await send(p.requestReturn(await p.tokenId(n,1),id('recipient')));
+ assert.equal((await adapter.quote(n,2)).nativeFee,100n);
+ for(const value of [0,99,101])await reject(()=>adapter.send(n,2,{value}));
+ for(const mode of [1,2,3,4]){await send(ep.setMode(mode));await reject(()=>adapter.send(n,2,{value:100,gasLimit:800000}));assert.equal(await ep.sends(),0n);}
+ await send(ep.setMode(0));await send(adapter.connect(b).send(n,2,{value:100,gasLimit:800000}));
+ assert.equal(await ep.lastMessage(),await adapter.outboundPayload(n,2));assert.equal(await ep.lastRefund(),await b.getAddress());
+ assert.equal(await ep.lastReceiver(),(await adapter.suiPeer()));
+ const o=await p.allocation(n);await deliver({...m,kind:3,request:o.request,recipient:o.recipient},id('ack'));
+ await reject(()=>adapter.send(n,2,{value:100}));await send(adapter.send(n,4,{value:100}));await send(adapter.send(n,4,{value:100}));
+ assert.equal((await w.decode(await ep.lastMessage())).kind,4n);assert.equal(await ep.sends(),3n);
+}));

@@ -1,3 +1,14 @@
+# Sui message validation and BNB send source milestone — December 3, 2026
+
+Expanded custody validates v4 registry/original/artwork domain and derives outgoing
+reserve/ack messages. BNB supports fixed-state return/completion sends with exact
+native fee and receipt checks. Passed 70 Move tests and 68 EVM checks; Move build
+passed. Sui authenticated endpoint wrapper and atomic sending remain unfinished.
+No live deployment or gameplay change. Details:
+docs/multichain/generation-milestone/pass-expansion/README.md.
+
+---
+
 # Expanded BNB receiver source milestone — December 3, 2026
 
 Added an isolated authenticated receive boundary for v4 reserve/ack messages.

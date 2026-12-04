@@ -26,13 +26,17 @@ checks after redeposit. No ordering requirement is imposed beyond the lifecycle.
 
 `outboundPayload` derives return/completion bytes from the locked/retired pass,
 including the stored request and recipient. It cannot create a payload for an
-unapproved phase. There is **no outbound send, payment collection or activation
-entry point** in the production adapter. Existing `IndividualPass` can only be
+unapproved phase. `send` quotes the endpoint and requires the exact nonzero native fee, rejects
+LZ-token fees, validates the receipt and refunds through the endpoint to the
+fee sponsor. Retries derive identical payloads from state. Fixed receive options
+request 30 million Sui gas units with no native value; live gas/configuration
+review remains required. There is **no payment collection or activation entry
+point** in the production adapter. Existing `IndividualPass` can only be
 activated by its adapter, so this component cannot sell/mint a pass yet.
 
 ## Validation
 
-Six adapter scenarios cover endpoint/source/value validation, every identity and
+Seven adapter scenarios cover endpoint/source/value validation, every identity and
 artwork substitution, fixed binding, GUID collision and rollback, locked/burned
 pass retries, stale messages, two-original isolation and invalid deployment
 configuration. `AdapterHarness.sol` is explicitly test-only: it simulates an
@@ -49,7 +53,7 @@ runs the expansion wildcard. Compiler/dependency locks are unchanged. See
 
 - Sui singleton initialization, image-URI commitment and authenticated v4 receive
   integration, including full-domain validation before custody mutation.
-- Atomic Sui deposit/reserve send, BNB return/completion send and fee handling;
+- Atomic Sui deposit/reserve send and acknowledgment fee handling;
   failed send/delivery recovery tests spanning both sides.
 - Reviewed purchase/activation and payment authorization. Do not add an admin mint
   shortcut or deploy the activation fixture.

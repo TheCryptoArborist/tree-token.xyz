@@ -12,7 +12,7 @@ The previously deployed `nftree-generation` package is unchanged.
   destination IDs/routes in that registry. Admission survives retirement.
 - The registry fixes the original Move type. Owned NFTs enter by value and remain
   discoverable dynamic object children. Names/serials cannot substitute identity.
-- Route, destination, peer and 32-byte media commitment are immutable per original.
+- Route, destination, peer, 32-byte media commitment and image-URI commitment are immutable per original.
   Admission is capability-controlled; a capability from another registry fails.
   Media commitments are supplied by the administrator, not verified against art.
 - Each original has its own checked generation counter. Funding is allowed only
@@ -57,3 +57,17 @@ SUI_CONFIG_DIR=/tmp/generation-build-config MOVE_HOME=/tmp/generation-move-cache
 
 The same workflow tests the old deployed package separately. No existing SDK,
 wallet integration, production runtime or publication artifact is changed.
+
+## v4 custody integration
+
+Admission now requires nonzero artwork and exact image-URI SHA-256 commitments.
+`outbound` derives reserve/ack bytes solely from custody state, including the
+registry ID and SHA-256 of its canonical original Move type. Package-only
+`receive_message` checks the entire v4 domain and the transport-supplied source
+and sender before release/completion. These arguments must come from a future
+endpoint-authenticated wrapper; no public raw-byte entry point is exposed.
+
+The endpoint wrapper, GUID conflict handling, singleton initialization and atomic
+Sui sends are still required. Tests invoke the package boundary directly, and do
+not establish network authentication or real delivery. The existing deployment
+is not upgraded by this change. Nonzero hashes do not prove artwork correctness.

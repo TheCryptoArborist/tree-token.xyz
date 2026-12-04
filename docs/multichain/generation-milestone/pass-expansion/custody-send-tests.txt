@@ -1,0 +1,198 @@
+Local checks, December 3, 2026 America/Chicago.
+
+Move:
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING nftree_expansion
+Running Move unit tests
+[ PASS    ] nftree_expansion::wire_tests::empty
+[ PASS    ] nftree_expansion::wire_tests::kind_1_generation_1
+[ PASS    ] nftree_expansion::wire_tests::kind_1_generation_18446744073709551615
+[ PASS    ] nftree_expansion::wire_tests::kind_1_generation_72623859790382856
+[ PASS    ] nftree_expansion::wire_tests::kind_2_generation_1
+[ PASS    ] nftree_expansion::wire_tests::kind_2_generation_18446744073709551615
+[ PASS    ] nftree_expansion::wire_tests::kind_2_generation_72623859790382856
+[ PASS    ] nftree_expansion::wire_tests::kind_2_zero_recipient
+[ PASS    ] nftree_expansion::wire_tests::kind_2_zero_request
+[ PASS    ] nftree_expansion::wire_tests::kind_3_generation_1
+[ PASS    ] nftree_expansion::wire_tests::kind_3_generation_18446744073709551615
+[ PASS    ] nftree_expansion::wire_tests::kind_3_generation_72623859790382856
+[ PASS    ] nftree_expansion::wire_tests::kind_3_zero_recipient
+[ PASS    ] nftree_expansion::wire_tests::kind_3_zero_request
+[ PASS    ] nftree_expansion::wire_tests::kind_4_generation_1
+[ PASS    ] nftree_expansion::wire_tests::kind_4_generation_18446744073709551615
+[ PASS    ] nftree_expansion::wire_tests::kind_4_generation_72623859790382856
+[ PASS    ] nftree_expansion::wire_tests::kind_4_zero_recipient
+[ PASS    ] nftree_expansion::wire_tests::kind_4_zero_request
+[ PASS    ] nftree_expansion::wire_tests::legacy_version
+[ PASS    ] nftree_expansion::wire_tests::reserve_recipient
+[ PASS    ] nftree_expansion::wire_tests::reserve_request
+[ PASS    ] nftree_expansion::wire_tests::same_chains
+[ PASS    ] nftree_expansion::wire_tests::trailing_byte
+[ PASS    ] nftree_expansion::wire_tests::truncated
+[ PASS    ] nftree_expansion::wire_tests::unknown_kind
+[ PASS    ] nftree_expansion::wire_tests::zero_collection
+[ PASS    ] nftree_expansion::wire_tests::zero_destination
+[ PASS    ] nftree_expansion::wire_tests::zero_generation
+[ PASS    ] nftree_expansion::wire_tests::zero_image_hash
+[ PASS    ] nftree_expansion::wire_tests::zero_kind
+[ PASS    ] nftree_expansion::wire_tests::zero_media_hash
+[ PASS    ] nftree_expansion::wire_tests::zero_original
+[ PASS    ] nftree_expansion::wire_tests::zero_peer
+[ PASS    ] nftree_expansion::wire_tests::zero_registry
+[ PASS    ] nftree_expansion::wire_tests::zero_route
+[ PASS    ] nftree_expansion::wire_tests::zero_source
+[ PASS    ] nftree_expansion::message_tests::cannot_acknowledge_held_nft
+[ PASS    ] nftree_expansion::message_tests::stale_generation
+[ PASS    ] nftree_expansion::message_tests::state_derived_reserve_return_ack_completion
+[ PASS    ] nftree_expansion::message_tests::substituted_artwork
+[ PASS    ] nftree_expansion::custody_tests::completion_before_release
+[ PASS    ] nftree_expansion::message_tests::substituted_image_uri
+[ PASS    ] nftree_expansion::custody_tests::completion_without_ack
+[ PASS    ] nftree_expansion::custody_tests::conflicting_return_retry
+[ PASS    ] nftree_expansion::custody_tests::different_collection_cannot_fund
+[ PASS    ] nftree_expansion::custody_tests::duplicate_original_on_another_chain
+[ PASS    ] nftree_expansion::custody_tests::foreign_admin_cannot_admit
+[ PASS    ] nftree_expansion::custody_tests::foreign_admin_cannot_unpause
+[ PASS    ] nftree_expansion::message_tests::wrong_adapter
+[ PASS    ] nftree_expansion::custody_tests::old_message_after_redeposit
+[ PASS    ] nftree_expansion::custody_tests::pause_blocks_new_custody
+[ PASS    ] nftree_expansion::custody_tests::returned_nft_still_allocated
+[ PASS    ] nftree_expansion::message_tests::wrong_authenticated_sender
+[ PASS    ] nftree_expansion::custody_tests::two_originals_release_retry_burn_and_next_generation
+[ PASS    ] nftree_expansion::custody_tests::unannounced_return
+[ PASS    ] nftree_expansion::custody_tests::unapproved_original_cannot_fund
+[ PASS    ] nftree_expansion::custody_tests::wrong_chain
+[ PASS    ] nftree_expansion::message_tests::wrong_authenticated_source
+[ PASS    ] nftree_expansion::custody_tests::wrong_generation
+[ PASS    ] nftree_expansion::custody_tests::wrong_original_route
+[ PASS    ] nftree_expansion::custody_tests::wrong_peer
+[ PASS    ] nftree_expansion::message_tests::wrong_collection
+[ PASS    ] nftree_expansion::message_tests::wrong_destination
+[ PASS    ] nftree_expansion::message_tests::wrong_direction
+[ PASS    ] nftree_expansion::message_tests::wrong_registry
+[ PASS    ] nftree_expansion::message_tests::wrong_route
+[ PASS    ] nftree_expansion::message_tests::wrong_sui_domain
+[ PASS    ] nftree_expansion::message_tests::zero_image_commitment_is_rejected
+[ PASS    ] nftree_expansion::message_tests::zero_media_commitment_is_rejected
+Test result: OK. Total tests: 70; passed: 70; failed: 0
+
+EVM:
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+✔ receiver authenticates endpoint, peer, nonce, GUID and rejects unexpected value (1955.730379ms)
+✔ every identity and artwork mismatch fails without reserving or recording GUID (1476.27681ms)
+✔ bound pass cannot be replaced; foreign binder fails (408.680403ms)
+✔ authenticated reserve retries preserve lock; ack burns; stale messages cannot resurrect pass (4985.287213ms)
+✔ two admitted originals cannot substitute artwork or affect each other (1574.283284ms)
+✔ constructor and binding reject mismatched endpoint and pass configuration (543.407543ms)
+✔ outbound sends use locked state, exact native fee and rollback failed endpoint receipts (3624.685583ms)
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+✔ two originals retain distinct immutable artwork and transfer provenance (3576.198148ms)
+✔ unauthorized admission and adapter messages, malformed media and premature activation fail (418.635895ms)
+✔ duplicate activation, stale generations and redemption cannot leave a transferable token (1363.409815ms)
+✔ competing activation transactions mint one token and leave the other original independent (1230.487108ms)
+✔ rejected receiver rolls back activation; pause blocks mint/transfer but not return (595.928207ms)
+✔ redemption of one original leaves another token and artwork unchanged (1403.658848ms)
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+▶ Solidity encoder/decoder match shared Move wire vectors and reject malformed messages
+  ✔ kind_1_generation_1 (124.672441ms)
+  ✔ kind_2_generation_1 (61.727508ms)
+  ✔ kind_3_generation_1 (53.561896ms)
+  ✔ kind_4_generation_1 (58.975608ms)
+  ✔ kind_1_generation_72623859790382856 (53.619383ms)
+  ✔ kind_2_generation_72623859790382856 (53.678322ms)
+  ✔ kind_3_generation_72623859790382856 (46.784203ms)
+  ✔ kind_4_generation_72623859790382856 (43.34982ms)
+  ✔ kind_1_generation_18446744073709551615 (38.523303ms)
+  ✔ kind_2_generation_18446744073709551615 (51.472206ms)
+  ✔ kind_3_generation_18446744073709551615 (51.595251ms)
+  ✔ kind_4_generation_18446744073709551615 (53.132573ms)
+  ✔ legacy_version (10.264383ms)
+  ✔ truncated (9.901125ms)
+  ✔ trailing_byte (8.811413ms)
+  ✔ empty (7.733067ms)
+  ✔ zero_kind (28.243045ms)
+  ✔ unknown_kind (18.240897ms)
+  ✔ zero_source (20.576958ms)
+  ✔ zero_destination (12.714958ms)
+  ✔ same_chains (21.544888ms)
+  ✔ zero_generation (12.932314ms)
+  ✔ zero_registry (22.804126ms)
+  ✔ zero_collection (23.099301ms)
+  ✔ zero_original (13.739756ms)
+  ✔ zero_route (28.974707ms)
+  ✔ zero_peer (20.425731ms)
+  ✔ zero_media_hash (36.040659ms)
+  ✔ zero_image_hash (20.758813ms)
+  ✔ reserve_request (36.410186ms)
+  ✔ reserve_recipient (19.51612ms)
+  ✔ kind_2_zero_request (37.800452ms)
+  ✔ kind_2_zero_recipient (18.609643ms)
+  ✔ kind_3_zero_request (31.044006ms)
+  ✔ kind_3_zero_recipient (36.528474ms)
+  ✔ kind_4_zero_request (19.678033ms)
+  ✔ kind_4_zero_recipient (35.177709ms)
+  ✔ encoder also rejects invalid semantic fields (152.10973ms)
+✔ Solidity encoder/decoder match shared Move wire vectors and reject malformed messages (1895.881625ms)
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+✔ deployment rejects wrong chain, missing currency, six decimals, and wrong adapter binding (972.440736ms)
+✔ endpoint, peer, chain, GUID, wire and route authenticate every incoming reserve (1496.116156ms)
+✔ private 25 USDT sale; transfer invalidates old owner; only current owner can lock; no resale after lock (2137.102294ms)
+✔ false-return rolls back payment and mint (738.611525ms)
+✔ short transfer rolls back payment and mint (640.065992ms)
+✔ no return data cannot duplicate purchase (1046.180989ms)
+✔ reentrant token cannot duplicate purchase (1308.636775ms)
+✔ currency runtime changes after reserve fail closed (627.620292ms)
+✔ identical reserves never unlock or remint; later generation forbidden while ready, active or locked (2624.068637ms)
+✔ acknowledgement requires exact locked generation, request and recipient; duplicates are safe (2082.272843ms)
+✔ permissionless fixed-payload retry and retirement confirmation; pause cannot block exit (4430.167595ms)
+✔ endpoint failure, token fees and malformed receipt leave pass locked and retryable (1907.486916ms)
+✔ two complete generations: burned IDs stay burned; every stale message is rejected (4180.123983ms)
+✔ reusing GUID with a changed payload cannot apply a later reserve (1343.172261ms)
+✔ ERC721 receiver rejection rolls back treasury; callback cannot redeem during mint (1369.626045ms)
+✔ wire v3 matches Move golden vectors, including multi-byte generation endian order (1.926722ms)
+ℹ tests 68
+ℹ suites 0
+ℹ pass 68
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34655.043027
+
+Build:
+INCLUDING DEPENDENCY MoveStdlib
+INCLUDING DEPENDENCY Sui
+BUILDING nftree_expansion

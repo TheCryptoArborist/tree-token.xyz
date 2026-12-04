@@ -1,3 +1,33 @@
+# Sui v4 custody boundary and BNB sending — December 3, 2026
+
+Sui admission now permanently records a nonzero image-URI commitment alongside
+the artwork commitment. State-derived reserve/ack payloads include registry and
+canonical collection-type SHA-256. Package-only receive validates the entire v4
+identity domain plus transport-supplied source/peer before release/completion.
+No public raw-byte authorization shortcut is introduced.
+
+BNB return/completion sending now uses the locked/retired pass payload, quotes
+the endpoint, requires exact nonzero native fees, rejects LZ-token fees and
+validates receipts. Endpoint failure or invalid receipts roll back; callers can
+retry without changing the NFT or recipient. No purchase/activation added.
+
+Validation: 70 expanded Move tests and 68 EVM checks passed, including original
+EVM pass regressions. Non-test Move build passed. Results: `custody-send-tests.txt`.
+CI already includes these suites. Pinned compiler/dependencies unchanged.
+Mysten README was refreshed; upstream remained
+`17a4abff01c9c5149662ce5521a711ea815d2ed6`; reviewed applicable security, testing
+and access-control references before Move changes.
+
+Remaining: connect the Sui endpoint-authenticated wrapper (including GUID checks),
+singleton initialization and atomic deposit/reserve and acknowledgment sends.
+The package-only receive tests supply authenticated-origin inputs directly; they
+do not establish real endpoint delivery. BNB sender tests use a local endpoint
+fixture. End-to-end security/configuration review, purchase authorization and
+controlled launch are still required. Existing live contracts/routes, payments,
+games, scoring and tournaments remain unchanged. No deployment or NFT deposit.
+
+---
+
 # Expanded BNB authenticated receiver — December 3, 2026
 
 Added an isolated LayerZero receiver connecting v4 reserve/ack messages to the

@@ -8,8 +8,8 @@ public struct Other has key, store { id: UID }
 fun fixture(ctx: &mut TxContext): (Registry, AdminCap, NFT, NFT) {
     let (mut r, cap) = custody::new<NFT>(ctx);
     let a = NFT { id: object::new(ctx) }; let b = NFT { id: object::new(ctx) };
-    custody::admit(&mut r, &cap, object::id(&a), @0x11, 30102, @0x22, vector[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
-    custody::admit(&mut r, &cap, object::id(&b), @0x12, 30102, @0x22, vector[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]);
+    custody::admit(&mut r, &cap, object::id(&a), @0x11, 30102, @0x22, vector[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], @0x55);
+    custody::admit(&mut r, &cap, object::id(&b), @0x12, 30102, @0x22, vector[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], @0x55);
     custody::set_paused(&mut r, &cap, false);
     (r, cap, a, b)
 }
@@ -40,7 +40,7 @@ fun two_originals_release_retry_burn_and_next_generation() {
 #[test, expected_failure(abort_code = 2, location = custody)]
 fun duplicate_original_on_another_chain() {
     let (mut r, cap, a, b) = fixture(&mut tx_context::dummy());
-    custody::admit(&mut r, &cap, object::id(&a), @0x99, 30101, @0x88, vector[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]);
+    custody::admit(&mut r, &cap, object::id(&a), @0x99, 30101, @0x88, vector[3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], @0x55);
     destroy(r); destroy(cap); destroy(a); destroy(b);
 }
 #[test, expected_failure(abort_code = 1, location = custody)]
@@ -48,7 +48,7 @@ fun foreign_admin_cannot_admit() {
     let ctx = &mut tx_context::dummy();
     let (mut r, cap, a, b) = fixture(ctx);
     let (other, foreign) = custody::new<NFT>(ctx);
-    custody::admit(&mut r, &foreign, object::id(&a), @0x11, 30102, @0x22, vector[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]);
+    custody::admit(&mut r, &foreign, object::id(&a), @0x11, 30102, @0x22, vector[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], @0x55);
     destroy(r); destroy(cap); destroy(a); destroy(b); destroy(other); destroy(foreign);
 }
 #[test, expected_failure(abort_code = 3, location = custody)]

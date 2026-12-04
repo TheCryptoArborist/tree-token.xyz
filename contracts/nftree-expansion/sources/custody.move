@@ -1,6 +1,9 @@
 /// Undeployed custody kernel. Transport transitions are package-only and have
 /// no production caller yet. Do not publish or deposit into this prototype.
 module nftree_expansion::custody;
+use nftree_expansion::wire;
+use sui::address;
+use std::hash;
 use std::type_name::{Self, TypeName};
 use sui::{table::{Self, Table}, dynamic_object_field as dof, event};
 const EAdmin: u64 = 1;
@@ -15,12 +18,12 @@ public struct Registry has key {
     id: UID, collection: TypeName, originals: Table<ID, Allocation>, paused: bool,
 }
 public struct Allocation has store, drop {
-    route: address, destination: u32, peer: address, media_hash: vector<u8>,
+    route: address, destination: u32, peer: address, media_hash: vector<u8>, image_hash: address,
     generation: u64, phase: u8, announced: bool, ack_sent: bool,
     request: address, recipient: address,
 }
 public struct Changed has copy, drop { original: ID, generation: u64, phase: u8 }
-public struct Admission has copy, drop { original: ID, route: address, destination: u32, peer: address, media_hash: vector<u8> }
+public struct Admission has copy, drop { original: ID, route: address, destination: u32, peer: address, media_hash: vector<u8>, image_hash: address }
 public struct PauseChanged has copy, drop { registry: ID, paused: bool }
 // No public constructor: the future transport initializer must create exactly
 // one registry and pin its identity on every supported destination.
@@ -36,12 +39,12 @@ public fun set_paused(r: &mut Registry, cap: &AdminCap, paused: bool) {
 }
 /// Permanent identity admission, including after retirement. Metadata and route
 /// cannot be overwritten. A different destination requires a reviewed migration.
-public fun admit(r: &mut Registry, cap: &AdminCap, original: ID, route: address, destination: u32, peer: address, media_hash: vector<u8>) {
+public fun admit(r: &mut Registry, cap: &AdminCap, original: ID, route: address, destination: u32, peer: address, media_hash: vector<u8>, image_hash: address) {
     authorize(r, cap);
-    assert!(original.to_address() != @0x0 && route != @0x0 && destination > 0 && peer != @0x0 && media_hash.length() == 32, EInput);
+    assert!(original.to_address() != @0x0 && route != @0x0 && destination > 0 && peer != @0x0 && media_hash.length() == 32 && image_hash != @0x0 && address::from_bytes(media_hash) != @0x0 && destination != 30378, EInput);
     assert!(!table::contains(&r.originals, original), EDuplicate);
-    event::emit(Admission { original, route, destination, peer, media_hash });
-    table::add(&mut r.originals, original, Allocation { route, destination, peer, media_hash, generation: 0, phase: 0, announced: false, ack_sent: false, request: @0x0, recipient: @0x0 });
+    event::emit(Admission { original, route, destination, peer, media_hash, image_hash });
+    table::add(&mut r.originals, original, Allocation { route, destination, peer, media_hash, image_hash, generation: 0, phase: 0, announced: false, ack_sent: false, request: @0x0, recipient: @0x0 });
 }
 /// Future adapter must combine this with reserve send atomically.
 public(package) fun fund<T: key + store>(r: &mut Registry, nft: T) {
@@ -100,4 +103,38 @@ public(package) fun complete(r: &mut Registry, original: ID, route: address, des
 public fun state(r: &Registry, original: ID): (u64, u8, bool) {
     let a = table::borrow(&r.originals, original);
     (a.generation, a.phase, dof::exists(&r.id, original))
+}
+
+/// Canonical type commitment, separate from the collection package metadata.
+public fun collection_hash(r: &Registry): address {
+    address::from_bytes(hash::sha2_256(r.collection.into_string().into_bytes()))
+}
+/// State-derived reserve/ack. Caller cannot substitute original, URI or recipient.
+public fun outbound(r: &Registry, original: ID, kind: u8): vector<u8> {
+    let a = table::borrow(&r.originals, original);
+    if (kind == 1) {
+        assert!(!r.paused && a.phase == 1 && dof::exists(&r.id, original), EState);
+    } else {
+        assert!(kind == 3 && (a.phase == 2 || a.phase == 3) && !dof::exists(&r.id, original), EState);
+    };
+    wire::encode(&wire::new(kind, 30378, a.destination, object::id_address(r), collection_hash(r),
+        original.to_address(), a.route, a.peer, address::from_bytes(a.media_hash), a.image_hash,
+        a.generation, a.request, a.recipient))
+}
+/// Only the future authenticated transport may call this. Decoding is not authority.
+/// src/sender must come from endpoint-verified delivery, never user arguments.
+public(package) fun receive_message<T: key + store>(r: &mut Registry, src: u32, sender: address, bytes: &vector<u8>) {
+    let m = wire::decode(bytes);
+    assert!(wire::sui_eid(&m) == 30378 && wire::registry(&m) == object::id_address(r) && wire::collection(&m) == collection_hash(r), EMessage);
+    let original = object::id_from_address(wire::original(&m));
+    let a = table::borrow(&r.originals, original);
+    assert!(src == a.destination && sender == a.peer && wire::destination_eid(&m) == a.destination && wire::peer(&m) == a.peer && wire::route(&m) == a.route, EMessage);
+    assert!(wire::media_hash(&m) == address::from_bytes(a.media_hash) && wire::image_hash(&m) == a.image_hash, EMessage);
+    let kind = wire::kind(&m);
+    if (kind == 2) {
+        release<T>(r, original, wire::route(&m), src, sender, wire::generation(&m), wire::request(&m), wire::recipient(&m));
+    } else {
+        assert!(kind == 4, EMessage);
+        complete(r, original, wire::route(&m), src, sender, wire::generation(&m), wire::request(&m), wire::recipient(&m));
+    }
 }

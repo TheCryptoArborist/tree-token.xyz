@@ -49,11 +49,10 @@ then match every identity and metadata field to immutable admitted state. Bind
 GUID reuse to identical full payload bytes, and still revalidate lifecycle on
 retries. Do not short-circuit stale generations just because a GUID was seen.
 
-The current custody kernel stores media_hash but not image_hash; the pass stores
-an image URI and a collection identifier. They are deliberately not connected
-to this codec yet. Integration must add the URI commitment on Sui and clarify
-collection package identity versus type commitment in the pass metadata, rather
-than silently reinterpreting the existing `collection` value. It must also
+The custody kernel now stores both media_hash and image_hash, validates the v4
+domain and derives reserve/ack payloads. The BNB adapter keeps collection package
+metadata separate from the canonical type hash and supports return/completion
+sending. Sui endpoint authentication and atomic sends remain unconnected. It must also
 provide the singleton initializer, immutable registry/peer pinning and secure
 package-internal message consumers. No public bypass or test harness may become
 a production authentication mechanism.

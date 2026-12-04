@@ -2,10 +2,10 @@
 pragma solidity 0.8.30;
 import {IndividualPass} from './IndividualPass.sol';
 import {ExpansionWire} from './ExpansionWire.sol';
-import {Origin, ILayerZeroEndpointV2} from '@layerzerolabs/lz-evm-protocol-v2/contracts/interfaces/ILayerZeroEndpointV2.sol';
+import {Origin, MessagingParams, MessagingFee, MessagingReceipt, ILayerZeroEndpointV2} from '@layerzerolabs/lz-evm-protocol-v2/contracts/interfaces/ILayerZeroEndpointV2.sol';
 import {ILayerZeroReceiver} from '@layerzerolabs/lz-evm-protocol-v2/contracts/interfaces/ILayerZeroReceiver.sol';
 import {ReentrancyGuard} from '@openzeppelin/contracts/utils/ReentrancyGuard.sol';
-/// Undeployed receive boundary. No sale, activation or outbound send entry point.
+/// Undeployed receive boundary. No sale or activation entry point.
 contract IndividualAdapter is ILayerZeroReceiver, ReentrancyGuard {
     ILayerZeroEndpointV2 public immutable endpoint;
     uint32 public immutable suiEid;
@@ -52,13 +52,29 @@ contract IndividualAdapter is ILayerZeroReceiver, ReentrancyGuard {
         emit MessageApplied(guid,m.original,m.generation,m.kind);
     }
     /// Fixed payload derived from state; cannot invent a release recipient.
-    /// Sending/fee handling is intentionally not implemented in this component.
-    function outboundPayload(bytes32 original,uint8 kind) external view returns(bytes memory){
+    function outboundPayload(bytes32 original,uint8 kind) public view returns(bytes memory){
         if(address(pass)==address(0))revert Invalid();
         IndividualPass.Original memory o=pass.allocation(original);
         if(kind==2){if(o.phase!=IndividualPass.Phase.Locked)revert Invalid();}
         else if(kind==4){if(o.phase!=IndividualPass.Phase.Retired)revert Invalid();}
         else revert Invalid();
         return ExpansionWire.encode(ExpansionWire.Message(kind,suiEid,destinationEid,registry,collectionTypeHash,original,o.route,bytes32(uint256(uint160(address(this)))),o.mediaHash,sha256(bytes(o.image)),o.generation,o.request,o.recipient));
+    }
+    event MessageSent(bytes32 indexed guid, bytes32 indexed original, uint8 kind);
+    function receiveOptions() public pure returns(bytes memory){
+        return abi.encodePacked(uint16(3),uint8(1),uint16(17),uint8(1),uint128(30_000_000));
+    }
+    function quote(bytes32 original,uint8 kind) external view returns(MessagingFee memory){
+        MessagingFee memory fee=endpoint.quote(MessagingParams(suiEid,suiPeer,outboundPayload(original,kind),receiveOptions(),false),address(this));
+        if(fee.nativeFee==0||fee.lzTokenFee!=0)revert Invalid();return fee;
+    }
+    /// Permissionless sponsorship/retry; no caller-supplied recipient or payload.
+    function send(bytes32 original,uint8 kind) external payable nonReentrant returns(MessagingReceipt memory receipt){
+        MessagingParams memory params=MessagingParams(suiEid,suiPeer,outboundPayload(original,kind),receiveOptions(),false);
+        MessagingFee memory fee=endpoint.quote(params,address(this));
+        if(fee.nativeFee==0||fee.lzTokenFee!=0||msg.value!=fee.nativeFee)revert Invalid();
+        receipt=endpoint.send{value:msg.value}(params,msg.sender);
+        if(receipt.guid==0||receipt.nonce==0||receipt.fee.lzTokenFee!=0||receipt.fee.nativeFee>msg.value)revert Invalid();
+        emit MessageSent(receipt.guid,original,kind);
     }
 }
