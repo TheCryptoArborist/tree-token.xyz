@@ -4,6 +4,7 @@ on:
     paths:
       - 'docs/multichain/generation-milestone/**'
       - 'contracts/nftree-generation/**'
+      - 'contracts/nftree-expansion/**'
       - 'tools/generation-publication/**'
       - 'tools/generation-slot/**'
       - 'tools/generation-registration/**'
@@ -136,6 +137,7 @@ on:
     paths:
       - 'docs/multichain/generation-milestone/**'
       - 'contracts/nftree-generation/**'
+      - 'contracts/nftree-expansion/**'
       - 'tools/generation-publication/**'
       - 'tools/generation-slot/**'
       - 'tools/generation-registration/**'
@@ -324,6 +326,7 @@ jobs:
           SUI_CONFIG_DIR: /tmp/generation-build-config
           MOVE_HOME: /tmp/generation-move-cache
         run: |
+          /tmp/sui-compiler/sui move test --path contracts/nftree-expansion --build-env mainnet
           /tmp/sui-compiler/sui move test --path contracts/nftree-generation --build-env mainnet
           /tmp/sui-compiler/sui move build --path contracts/nftree-generation --build-env mainnet --dump-bytecode-as-base64 --no-tree-shaking > /tmp/generation-bytecode.json
           cmp /tmp/generation-bytecode.json docs/multichain/generation-milestone/publication-bytecode.json

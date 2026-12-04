@@ -1,3 +1,37 @@
+# Multi-original Sui custody kernel — December 3, 2026
+
+Added `contracts/nftree-expansion/` as a separate undeployed package. A table
+permanently admits exact original IDs with immutable route/destination/peer/media
+commitments, while dynamic object fields hold the typed originals. Independent
+generations and released-but-still-allocated state prevent redeposit before burn
+completion. Capability checks bind administration to the registry.
+
+Validation: 17 new Move tests and 52 original Move regressions passed; the new
+non-test package builds. Compiler: checksum-pinned Sui mainnet 1.83.1; framework
+revision remains `05ad86a3e86c522deea116f80dc2bf2309a53363`. Output is recorded in
+`sui-tests.txt`. CI now includes this isolated package. No deployed source changed.
+
+This is a custody kernel, not the authenticated bridge. It deliberately has no
+initializer/public constructor or public deposit. Package-only transitions have
+no production caller; tests invoke them directly. Global uniqueness holds within
+one registry; the future singleton initializer and destination identity pinning
+are still required to enforce it across the deployed system. The stored media
+hash is an administrator commitment, not evidence of actual artwork bytes.
+See the [limits and reproduction instructions](../../../../contracts/nftree-expansion/README.md).
+
+Next: implement and test authenticated expanded transport with a versioned
+identity/artwork/generation commitment, atomic sends and destination composition.
+Keep the existing retired route untouched. Public purchases, game access and
+live inventory selection remain later reviewed work. The independent BNB-paid
+continues track and hosted-backup evidence blocker remain open.
+
+The current Mysten README was fetched again before this work; upstream remained
+`17a4abff01c9c5149662ce5521a711ea815d2ed6`. Applicable guidance and references
+are recorded below. Compiler APIs were verified against the pinned framework.
+No deployment, deposit, sale or game activation occurred.
+
+---
+
 # First multi-original implementation component — December 3, 2026
 
 Implemented an isolated BNB allocation and artwork component under

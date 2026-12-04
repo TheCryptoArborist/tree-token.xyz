@@ -1,0 +1,59 @@
+# Multi-original custody kernel (undeployed)
+
+This isolated package is a source/test milestone, **not deployable bridge wiring**.
+It has no initializer, public constructor, public deposit, transport entry point,
+or admin withdrawal. Only future modules in this package can create the registry,
+fund it, mark sends, process returns or confirm burns. Do not publish or deposit.
+The previously deployed `nftree-generation` package is unchanged.
+
+## Invariants implemented
+
+- One table keyed by exact original ID admits an identity once, across all
+  destination IDs/routes in that registry. Admission survives retirement.
+- The registry fixes the original Move type. Owned NFTs enter by value and remain
+  discoverable dynamic object children. Names/serials cannot substitute identity.
+- Route, destination, peer and 32-byte media commitment are immutable per original.
+  Admission is capability-controlled; a capability from another registry fails.
+  Media commitments are supplied by the administrator, not verified against art.
+- Each original has its own checked generation counter. Funding is allowed only
+  before first use or after authenticated destination burn completion.
+- Return requires matching identity/route/destination/peer/generation and nonzero
+  request/recipient. Identical retries are harmless; conflicting retries abort.
+- Release transfers only that original, but keeps its allocation reserved.
+  Acknowledgement alone cannot retire it. Completion must match the stored return.
+- Pause blocks funding/reserve announcements, while recovery can finish.
+
+`phase`: 0 admitted, 1 held, 2 released but awaiting burn completion, 3 retired.
+The destination must lock its pass before sending return, burn on acknowledgment,
+and send completion only after burn. Local state-machine tests do not establish
+that a transport peer actually did this.
+
+## Required before use
+
+Implement a singleton initializer for the approved collection and authenticated
+transport module. Pin that registry identity on every destination: creating
+independent registries would defeat global admission uniqueness. Package-only
+visibility is a code boundary, **not LayerZero authentication**. Review upgrades
+and capability custody/rotation before publication.
+
+Connect atomic deposit/reserve send and authenticated return/ack/burn/completion,
+including a versioned commitment binding original type, ID, registry, destination,
+route, generation and metadata to the BNB component. The current original's
+wire format must not be reused silently. Verify content hashes/CIDs and artwork
+wallet rendering. Test the complete cross-chain composition, competing requests,
+failed sends, delivery retries and payment behavior. Nothing here authorizes a
+new deposit, sale or gameplay activation, or reuse of the retired #2720 route.
+
+## Reproduce
+
+Use checksum-pinned Sui 1.83.1 from the existing verification workflow. Create the
+keyless configuration and use writable caches:
+
+```sh
+python contracts/nftree-generation/scripts/build-config.py /tmp/generation-build-config
+SUI_CONFIG_DIR=/tmp/generation-build-config MOVE_HOME=/tmp/generation-move-cache \
+  /tmp/sui-compiler/sui move test --path contracts/nftree-expansion --build-env mainnet
+```
+
+The same workflow tests the old deployed package separately. No existing SDK,
+wallet integration, production runtime or publication artifact is changed.

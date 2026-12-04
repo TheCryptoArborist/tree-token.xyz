@@ -1,3 +1,14 @@
+# Multi-original Sui custody source milestone — December 3, 2026
+
+Added a separate undeployed custody kernel with per-original admission, typed NFT
+storage and generations that remain allocated until destination burn completion.
+Passed 17 new Move tests and 52 existing regressions; non-test build passed.
+No production release or existing contract changes. Authenticated transport,
+singleton identity pinning and artwork commitment integration remain next.
+Details: docs/multichain/generation-milestone/pass-expansion/README.md.
+
+---
+
 # First multi-original BNB allocation/artwork component — December 3, 2026
 
 Added an isolated undeployed ERC-721 component with per-original state, immutable
