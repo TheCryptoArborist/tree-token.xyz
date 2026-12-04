@@ -1,0 +1,27 @@
+name: Native database backup inventory (read only)
+on:
+  push:
+    branches: ['feat/bnb-generation-custody']
+permissions:
+  contents: read
+jobs:
+  inventory:
+    if: contains(github.event.head_commit.message, '[native backup inventory]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/multichain-native-backup-inventory.test.mjs
+      - run: node scripts/multichain/check-native-backup-inventory.mjs
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: native-backup-inventory
+          path: /tmp/native-backup-inventory/report.json
+          if-no-files-found: error
