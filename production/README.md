@@ -1,3 +1,15 @@
+# Disposable native writer-fence prototype — December 3, 2026
+
+Traced pinned offer/redemption/recovery writes and tested a pause-only database
+fence. Passed 76 PostgreSQL 18 checks, including transaction blocking, late-write
+rejection, stale-snapshot abort and persisted counter/redemption outcomes.
+Prototype changes native triggers only in a disposable cluster; it is not in the
+shared migration. Shared writer handoff and credential recovery remain unresolved.
+No live changes. Separate public-pass and BNB-continue launch paths next.
+Details: docs/multichain/generation-milestone/writer-fence/README.md.
+
+---
+
 # Source-only cutover evidence adapter — December 3, 2026
 
 Added a per-call drain-observation adapter with runtime/database/inventory/generation

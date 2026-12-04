@@ -633,5 +633,10 @@ try{
   const {checkPaymentBackupRestore}=await import('./check-payment-backup-restore.mjs');
   await checkPaymentBackupRestore({config,dir,exe,env,owner,checks});
  }
+ if(process.env.NATIVE_WRITER_FENCE==='1'){
+  assert(hostedRoleModel,'fence-prototype-requires-observed-owner-pg18');
+  const {checkNativeWriterFence}=await import('./check-native-writer-fence.mjs');
+  await checkNativeWriterFence({owner,checks});
+ }
  console.log(JSON.stringify({localOnly:true,netlifyMode,hostedRoleModel,preservedBnbBrowser,journalBrowser,passed:checks.length,checks,nativeSourceCommit:provenance.commit,productionParityVerified:false,liveRestorationEnabled:false},null,2));
 }catch(error){if(!started&&fs.existsSync(path.join(dir,'log')))process.stderr.write(fs.readFileSync(path.join(dir,'log'),'utf8'));throw error;}finally{await pool?.end();await owner?.end();if(started)execFileSync(exe('pg_ctl'),['-D',data,'-m','immediate','-w','stop'],{env,stdio:'pipe'});fs.rmSync(dir,{recursive:true,force:true});}
