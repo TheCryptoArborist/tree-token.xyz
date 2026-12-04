@@ -1,6 +1,6 @@
 # Canopy Crown ’89 — remaining task list
 
-Updated November 30, 2026 (Central Time). This is the working checklist; update
+Updated December 4, 2026 (Central Time). This is the working checklist; update
 statuses and attach verification evidence as tasks finish. An unchecked task is
 not complete even when supporting code or fixture tests exist.
 
@@ -16,12 +16,13 @@ Integrated scene-phase checks now pass with the released update dispatcher and
 object queue. Source-backed texture metadata, hero layouts and player/group setup
 now run together. Seeded spawn/entry/projectile integration now passes for all ten isolated waves.
 Formation combat, firing and collision scoring now pass integrated seeded checks.
-Real drop/pickup and shield methods are now integrated. Capture/bonus callbacks,
-device-input timing and full-run browser comparison remain unfinished.
+Real pickups, shields, capture/rescue and bonus transitions are now integrated.
+Terminal results, full scene services, device-input timing and complete browser/run
+comparison remain unfinished.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-106 automated tests pass. Trusted score replay, real-wallet staging,
+115 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -85,6 +86,12 @@ Owner: Codex. Required before official scoring can open.
   tests verify collection, pity/caps, repeatable drops, BOOM and shield timing.
   Existing live-array shield removal behavior is retained; capture/bonus/terminal
   integration and complete-game parity remain open.
+  Transition progress: seventeen additional exact capture/rescue, bonus and round
+  methods are connected (48 combat methods total), with the captured presentation
+  timing helper. Nine tests cover reserve deployment, rescue/dual fire, corruption,
+  final-life delay, challenge outcomes, windfall scoring and round destinations.
+  Terminal results still use an explicit fixture callback; full browser/run parity,
+  device input and production-grade scene/presentation services remain unfinished.
 - [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
   controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
   Extend/version the draft format; the diagnostic journal is not score proof.

@@ -1,7 +1,8 @@
 {
   "gameSha256": "bc63ee83d3c33bb39fb369848799535c1cb9f42f93b16f93a534d5d647735b77",
   "baseEngineSha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
-  "outputSha256": "d3d906bd6643ec7fb6c28914065a9dfc2644ab22fae59d64e0db7f625d99951c",
+  "outputSha256": "9b973b289e5953b183491a5ba23c3e75cf594aa49dcbe577298e569433c2c449",
+  "roundPresentationSha256": "b4ad61a098912fa66a9825175e95207c4b57a95541431b9e64a43389e6cd3cd0",
   "methods": [
     {
       "name": "update",
@@ -126,6 +127,74 @@
     {
       "name": "updateShield",
       "sha256": "0007a6820efd63e09f425a191687aad73e49bfed5a20828da493ab25633150a0"
+    },
+    {
+      "name": "beginRootSnare",
+      "sha256": "66c8934bcbbd530cc90b8df7cddb0eaea22925b950ca4a01dd4f0658a6f98311"
+    },
+    {
+      "name": "updateCapture",
+      "sha256": "f2dc0cc4f56c716efc7a04e929a82a68099208f749549d6702a2db9164524be9"
+    },
+    {
+      "name": "capturePlayer",
+      "sha256": "8e4898a3106e15e3c9ea5ef386dbdd3da4c42f48b55d2b7d5b7dfb1c84f346e3"
+    },
+    {
+      "name": "scheduleCaptorRaid",
+      "sha256": "37421b027200e675daf36f52d76a559e5bb1a04462548b6edab4853d09d710a4"
+    },
+    {
+      "name": "captorRaid",
+      "sha256": "cf3679471079e52de0a321b3de068f4a707b7598f965ad1892045cd47a35ef0e"
+    },
+    {
+      "name": "corruptCapturedWing",
+      "sha256": "40e686eede4fe3a6a77f774282f94e76fe04ff9addfdc61d10f6734134c0e399"
+    },
+    {
+      "name": "rescueCapturedWing",
+      "sha256": "98916bb56af08c042b22d4284fda8cf0bf1c30209c1087415c74cd645dd280e2"
+    },
+    {
+      "name": "roundSequence",
+      "sha256": "f8c8669356f52a0894448965a814e1a6a54d8de2c39344d96b3e7dd2d750daff"
+    },
+    {
+      "name": "showBonusIntro",
+      "sha256": "6828747f191b83c9278816f92f72baf99ad732eb039c8254aacc10790a1b8239"
+    },
+    {
+      "name": "updateBonusIntro",
+      "sha256": "752696e6286cd5698fbd0ad8b417fe788e7bad311f9842cb0e5883a9628e5a5c"
+    },
+    {
+      "name": "startChallenge",
+      "sha256": "4f3cad6166dc3ac9748118aae8bd8f1b1b7a0837ce65350454ec9b39af064083"
+    },
+    {
+      "name": "updateChallenge",
+      "sha256": "ee09e389bbe969ae140120e4f964e8dc6816e94287720419b1422dfae13d481d"
+    },
+    {
+      "name": "finishChallenge",
+      "sha256": "b5c3bab05881f7299d9f3ccd270291d1d9a7b61f4e6d19df1f5d590c54dd53ec"
+    },
+    {
+      "name": "startWindfall",
+      "sha256": "f92ba6a917303e695cc2da44d3397a876454a198ced005c9bc8abc53827691c1"
+    },
+    {
+      "name": "updateWindfall",
+      "sha256": "fe1647080222077cbfb2e645f9c991b8ad68044ae5c470ce3a7ddf72621aa304"
+    },
+    {
+      "name": "touchWindfall",
+      "sha256": "32eafa3df6ee2a1f1ce3ee97f3c884b24b4ba56ed121a56a2ae3672d40b15a34"
+    },
+    {
+      "name": "finishWindfall",
+      "sha256": "1bd22bceeee945bff743347fec07b0746c2153194b2fd27592e96fdb7c0e4604"
     }
   ],
   "published": false

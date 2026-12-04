@@ -19,6 +19,7 @@ export function createSimulationObjects(catalog){
  scene.sys.updateList=new UpdateList(scene);
  scene.sys.events.emit(Events.BOOT);scene.sys.events.emit(Events.START);
  return {scene,Events,sceneStep,
+  displaySprite(x,y,key,frame){const object=new Sprite(scene,x,y,key,frame);object.addToDisplayList();object.addToUpdateList();return object;},
   close(){scene.sys.events.emit(Events.DESTROY);scene.sys.events.removeAllListeners();},
   sprite(world,x,y,key,frame){const object=new Sprite(scene,x,y,key,frame);object.addToDisplayList();object.addToUpdateList();world.enableBody(object,0);return object;},
   group(world,config){return new Group(world,scene,config);},

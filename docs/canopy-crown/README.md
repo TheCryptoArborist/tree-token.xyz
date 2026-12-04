@@ -517,3 +517,39 @@ S1 remains open. Next connect real capture/rescue and bonus/round transitions,
 then terminal results and complete browser/run parity. Device input recording and
 authoritative server replay remain incomplete. The approved preview and production
 are unchanged, and paid scoring remains disabled.
+
+
+## S1 capture/rescue and bonus transitions — December 4, 2026
+
+Extended source-preserving extraction to 48 combat methods, adding seven capture
+methods (snare setup/update, capture, raid scheduling/execution, corruption and
+rescue) and ten round/bonus methods (round card, introduction, challenge, windfall
+and completion). `r25-round-presentation.mjs` is a byte-identical copy of the captured
+helper, verified against the release manifest. This retains first/repeat intro
+behavior and the original round/completion delays. The combat adapter no longer
+accepts substitute capture or bonus callbacks; its original roundSequence replaces
+the wave probe's diagnostic transition callback.
+
+The scene driver exposes isActive for delayed completion guards, returning false
+after closure/failure. The object factory can create a real sprite without a
+physics body for the rescued wing. Test presentation objects now support the
+original card/text calls, and each fixture has its own presentation registry.
+Rendering is still inert; these services are not a replacement for browser parity.
+
+Nine new tests cover captured-source helper hashes; life/weapon loss and 900ms
+reserve deployment; the rescue window, 2,500-point rescue award and dual firing;
+750ms terminal callback after final-life capture; corruption cooldown and three-hit
+conversion; all 40 challenge escape paths and perfect-target scoring; windfall
+seed/hazard overlaps, life protection and full row completion; clean-run core/bonus
+idempotence and repeat intros; and regular/challenge/windfall/final round routing.
+Completion timers return to the next wave without duplicate awards. The perfect
+challenge test invokes actual hitEnemy directly for spawned targets; it does not
+claim a human-played perfect run. Controlled tests suppress unrelated spawn and
+formation updates so each transition can be evaluated independently.
+
+All 115 Canopy Crown tests passed, zero failures. The existing seeded combat tests
+now also run with real capture and bonus methods attached. Terminal endRun remains
+an explicit fixture callback, and pause/device input, complete scene services and
+full browser/run comparisons remain incomplete. Next integrate terminal results
+and run complete deterministic attempts before claiming replay parity. S1 stays
+open. The private preview and production are unchanged; paid scoring is disabled.

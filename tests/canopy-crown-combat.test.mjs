@@ -39,5 +39,5 @@ test('simultaneous hazards cost one life and terminal callback follows three sep
  assert.equal(f.log.filter(e=>e[0]==='terminal').length,1);f.p.close();
 });
 test('unintegrated gameplay callback stops the probe and prevents subsequent stepping',()=>{
- const f=fixture({missing:'updateCapture'});assert.throws(()=>f.p.step(),/Unintegrated gameplay callback: updateCapture/);assert.throws(()=>f.p.step(),/failed/);f.p.close();
+ const f=fixture({missing:'drawMeters'});assert.throws(()=>f.p.step(),/Unintegrated gameplay callback: drawMeters/);assert.throws(()=>f.p.step(),/failed/);f.p.close();
 });

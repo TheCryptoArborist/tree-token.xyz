@@ -1,5 +1,6 @@
 // Generated exact r25 combat methods; missing lifecycle callbacks must fail closed.
-import {attackPath as b,combatRules as M,enemyRules as N,growthStages as A,weapons as j,canopyRushRules as o,heldFireInterval as v,controllerState as w,coreDropPity as _,upgradeWeapon as g} from "./r25-rules.mjs";
+import {attackPath as b,combatRules as M,enemyRules as N,growthStages as A,weapons as j,canopyRushRules as o,heldFireInterval as v,controllerState as w,coreDropPity as _,upgradeWeapon as g,bonusModeForWave as s,bonusIntroPhase as a,rushFlightPath as c,rushResult as l,windfallRules as x,windfallRow as S,windfallResult as C,waves as P} from "./r25-rules.mjs";
+import {clearCardMs,markBonusIntro,introPhaseTime,wavePoints,challengePoints} from "./r25-round-presentation.mjs";
 const D={ RUN_STARTED: `RUN_STARTED`, WAVE_STARTED: `WAVE_STARTED`, ENEMY_KILLED: `ENEMY_KILLED`, WEAPON_UPGRADED: `WEAPON_UPGRADED`, PLAYER_GREW: `PLAYER_GREW`, PLAYER_PRUNED: `PLAYER_PRUNED`, PLAYER_DAMAGED: `PLAYER_DAMAGED`, PERFECT_PRUNE: `PERFECT_PRUNE`, CHAIN_CHANGED: `CHAIN_CHANGED`, RUN_ENDED: `RUN_ENDED` };
 const palette={ css: { bg: `#06110d`, bgSoft: `#0c2017`, panel: `#09170f`, cyan: `#9a68ff`, gold: `#f2c94c`, green: `#65dc79`, text: `#fff7df`, muted: `#b9c9b6`, danger: `#ff6b62` }, hex: { bg: 397581, bgSoft: 794647, panel: 595727, cyan: 10119423, gold: 15911244, green: 6675577, text: 16775135, muted: 12175798, danger: 16739170 } };
 const I=palette.css,L=palette.hex;
@@ -243,5 +244,94 @@ updateShield(e) { if (this.shieldRing) {
             return;
         }
         this.shieldRing.setPosition(this.player.x, this.player.y).setAlpha(e > this.shieldUntil - 700 ? Math.floor(e / 100) % 2 ? .3 : .9 : .85), this.pruneText.setText(`SHIELD ${(Math.max(0, this.shieldUntil - e) / 1e3).toFixed(1)}s`).setColor(I.gold);
-    } }
+    } },
+beginRootSnare() { this.captureUsed = !0; let e = this.player.x < 240 ? 420 : 60, t = this.enemies.create(e, -55, `rootCaptor`); t.kind = `borer`, t.hp = 6, t.homeX = e, t.homeY = 105, t.phase = 0, t.diving = !0, t.settled = !1, t.returning = !1, t.formationIndex = -2, t.lastFire = 0, t.setData(`isCaptor`, !0).setData(`formationRow`, -1).setData(`motionDeadline`, this.time.now + 5200).setDepth(5).setScale(1.12), this.snareEnemy = t, this.banner(`ROOT CAPTOR DESCENDING`, I.danger), this.setLesson(`CAPTOR CRAFT IS ALIGNING A ROOT BEAM`, 2600), this.tweens.add({ targets: t, x: this.player.x, y: 245, duration: 1150, ease: `Sine.inOut`, onComplete: () => { t.active && (t.diving = !1, this.snareBeam = this.add.rectangle(t.x, t.y + 24 + 350 / 2, 72, 350, 6675577, .2).setStrokeStyle(4, 15911244, .95).setDepth(2), this.tweens.add({ targets: this.snareBeam, alpha: { from: .12, to: .46 }, duration: 160, yoyo: !0, repeat: 12 }), t.setData(`snareUntil`, this.time.now + 3100), this.setLesson(`MOVE OUTSIDE THE GOLD ROOT BEAM`, 2800)); } }); },
+updateCapture(e) { if (this.rescuedWing?.active && this.player.active) {
+        let e = 54 + this.stage * 5;
+        (this.player.x + e * this.wingSide > 455 || this.player.x + e * this.wingSide < 25) && (this.wingSide *= -1), this.rescuedWing.setPosition(this.player.x + e * this.wingSide, this.player.y).setAngle(0);
+    } this.capturedWing?.active && this.snareEnemy?.active && this.capturedWing.setPosition(this.snareEnemy.x, this.snareEnemy.y + 45).setAngle(this.snareEnemy.angle); let t = this.snareEnemy; if (!t?.active || !this.snareBeam?.active)
+        return; this.snareBeam.x = t.x; let n = t.getData(`snareUntil`) || 0; this.player.active && e < n && Math.abs(this.player.x - t.x) < 36 && this.player.y > t.y ? this.capturePlayer(t) : n && e >= n && (this.snareBeam.destroy(), this.snareBeam = void 0, this.snareEnemy = void 0, t.setData(`isCaptor`, !1), this.returnToFormation(t), this.setLesson(`ROOT SNARE EVADED`, 1400)); },
+capturePlayer(e) { if (this.player.active) {
+        if (this.waveDamage = !0, this.snareBeam?.destroy(), this.snareBeam = void 0, this.capturedStage = this.stage, e.setData(`holding`, !0).setData(`corruptionHits`, 0), this.capturedWing = this.physics.add.sprite(e.x, e.y + 45, `playerSheet`, this.stage).setDepth(4).setScale(A[this.stage].scale).setTint(12610815), this.lives--, this.weaponLevel > 0 && this.weaponLevel--, this.weaponCharge = 0, this.player.setActive(!1).setVisible(!1), this.player.body.enable = !1, this.banner(`ARBORWING CAPTURED`, I.danger), this.setLesson(`CAPTOR WILL ATTACK // STRIKE DURING GOLD RESCUE WINDOW`, 3100), $(this, 72, .45, .16), this.updateHud(), this.tweens.add({ targets: e, y: -55, duration: 600, ease: `Sine.in`, onComplete: () => this.returnToFormation(e) }), this.lives <= 0) {
+            this.time.delayedCall(750, () => this.endRun());
+            return;
+        }
+        this.time.delayedCall(900, () => { this.stage = 0, this.growth = 0, this.pruneCharge = 0, this.applyStage(!1), this.player.setPosition(240, 460).setActive(!0).setVisible(!0), this.player.body.enable = !0, this.invulnUntil = this.time.now + 1600, this.banner(`RESERVE SEEDLING DEPLOYED`, I.green), this.updateHud(); });
+    } },
+scheduleCaptorRaid(e) { e.getData(`raidScheduled`) || (e.setData(`raidScheduled`, !0), this.time.delayedCall(1850, () => { e.setData(`raidScheduled`, !1), e.active && e.getData(`holding`) && this.capturedWing?.active && this.captorRaid(e); })); },
+captorRaid(e) { if (!e.active)
+        return; e.settled = !1, e.diving = !0, e.setData(`rescueWindow`, !0).setData(`motionDeadline`, this.time.now + 3600).setTint(16769131), this.banner(`RESCUE WINDOW OPEN`, I.gold), this.setLesson(`ATTACK THE CAPTOR DURING ITS DIVE`, 2100); let t = n.Math.Clamp(this.player.x + this.rng.range(-55, 55), 60, 420); this.time.delayedCall(520, () => e.active && this.enemyFire(e)), this.time.delayedCall(820, () => e.active && this.enemyFire(e)), this.tweens.add({ targets: e, x: t, y: 405, angle: e.x < 240 ? 38 : -38, duration: 1050, ease: `Sine.in`, onComplete: () => this.returnToFormation(e) }); },
+corruptCapturedWing(e) { let t = this.time.now; if (t - (e.getData(`lastCorruptAt`) || 0) < 700)
+        return; e.setData(`lastCorruptAt`, t); let n = (e.getData(`corruptionHits`) || 0) + 1; if (e.setData(`corruptionHits`, n), this.setLesson(n < 3 ? `CAPTIVE SHIELD HIT ${n}/3 // WAIT FOR THE DIVE` : `CAPTURED ARBORWING CORRUPTED`, 1800), $(this, 95, .18, .08), n < 3)
+        return; let r = e.x, i = e.y + 45; this.capturedWing?.destroy(), this.capturedWing = void 0, e.setData(`holding`, !1), this.snareEnemy = void 0; let a = this.enemies.create(r, i, `playerSheet`, this.capturedStage); a.kind = `borer`, a.hp = 3, a.homeX = 240, a.homeY = 140, a.phase = 0, a.diving = !0, a.settled = !1, a.returning = !1, a.formationIndex = -3, a.lastFire = 0, a.setData(`corrupted`, !0).setData(`formationRow`, -1).setData(`motionDeadline`, t + 4200).setDepth(4).setScale(A[this.capturedStage].scale).setTint(16732104), this.banner(`ARBORWING CORRUPTED`, I.danger), this.executeDive(a); },
+rescueCapturedWing(e) {
+        e !== this.snareEnemy || !this.capturedWing?.active || !e.getData(`rescueWindow`) || (this.capturedWing.destroy(), this.capturedWing = void 0, this.snareBeam?.destroy(), this.snareBeam = void 0, this.snareEnemy = void 0, e.setData(`holding`, !1), this.grafted = !0, this.wingSide = this.player.x > 240 ? -1 : 1, this.rescuedWing = this.add.sprite(this.player.x + (54 + this.stage * 5) * this.wingSide, this.player.y, `playerSheet`, this.stage).setDepth(4).setScale(this.player.scaleX, this.player.scaleY), this.banner(`FULL-SIZE ARBORWING RESCUED
+DUAL CANOPY ONLINE`, I.gold), this.setLesson(`MATCHED WINGS // BOTH FIRE TOGETHER`, 2800), this.run.score += 2500, Q(this, e.x, e.y, 34), W(`rescue`));
+    },
+roundSequence() { this.run.clearedWaves = Math.max(this.run.clearedWaves || 0, this.run.wave + 1), this.waveDamage || (this.run.cleanWaves = 1), this.waveClearing = !0, this.bullets.clear(!0, !0); let e = this.run.wave + 1, t = e === P.length, n = this.add.rectangle(240, 350, 402, 224, L.panel, .99).setStrokeStyle(3, L.gold), r = this.add.text(240, 282, t ? `THE TYRANT HAS FALLEN` : `CANOPY ${String(e).padStart(2, `0`)} SECURED`, R(18, I.gold)).setOrigin(.5), i = s(this.run.wave), a = i === `challenge` ? `CANOPY CHALLENGE` : i === `windfall` ? `WINDFALL GAUNTLET` : this.waveData(this.run.wave + 1).name, o = this.add.text(240, 330, `BLIGHT CLEARED  ${this.run.kills - this.waveKillsStart}\nCHAIN          ${this.chain}\n+${wavePoints(this.run.score, this.waveScoreStart)} POINTS THIS ATTEMPT\n\n${t ? `VICTORY // THE CANOPY ENDURES` : `NEXT // ${a}`}`, R(13, I.text)).setOrigin(.5, 0).setAlign(`center`).setLineSpacing(8), c = this.add.container(0, 0, [n, r, o]).setDepth(25).setAlpha(0); this.tweens.add({ targets: c, alpha: 1, duration: 220 }), W(t ? `victory` : `clear`), this.time.delayedCall(clearCardMs(e, t), () => { c.destroy(!0), t ? this.endRun(!0) : i === `challenge` ? this.startChallenge(this.run.wave + 1) : i === `windfall` ? this.startWindfall(this.run.wave + 1) : this.startWave(this.run.wave + 1); }); },
+showBonusIntro(e) {
+        this.bonusIntro?.card.destroy(!0), this.clearTouchState(), this.player.setVelocity(0, 0), this.shots.clear(!0, !0), this.bullets.clear(!0, !0), this.tweens.killTweensOf(this.notice), this.notice.setVisible(!1), this.lessonText.setY(128).setVisible(!1), this.bonusText.setVisible(!1);
+        let t = e === `challenge`, n = this.add.rectangle(240, 340, 418, 266, L.panel, .99).setStrokeStyle(3, L.gold), r = this.add.text(240, 234, `TREE ARCADE // BONUS STAGE`, R(11, I.green)).setOrigin(.5).setLetterSpacing(1), i = this.add.text(240, 278, t ? `CHALLENGE ROUND` : `BONUS ROUND`, R(26, I.gold)).setOrigin(.5), a = this.add.text(240, 316, t ? `CANOPY CHALLENGE` : `WINDFALL GAUNTLET`, R(15, I.green)).setOrigin(.5), o = this.add.text(240, 359, t ? `SHOOT ALL 40 TARGETS · NO ENEMY FIRE
+PERFECT BONUS: 10,000 POINTS` : `DODGE LIMBS · COLLECT GOLD SEEDS
+NO LIVES LOST · CLEAN RUN EARNS A CORE`, R(12, I.text)).setOrigin(.5).setAlign(`center`).setLineSpacing(9), s = this.add.text(240, 433, `GET READY`, R(22, I.gold)).setOrigin(.5), c = this.add.container(0, 0, [n, r, i, a, o, s]).setDepth(26);
+        this.bonusIntro = { elapsed: 0, phase: `title`, card: c, prompt: s, repeat: markBonusIntro(this.game, e) }, W(t ? `challenge` : `windfallIntro`);
+    },
+updateBonusIntro(e) { let t = this.bonusIntro; if (!t || this.paused)
+        return; t.elapsed += e; let n = a(introPhaseTime(t.elapsed, t.repeat)); if (n !== t.phase) {
+        if (t.phase = n, n === `complete`) {
+            t.card.destroy(!0), this.bonusIntro = void 0, this.bonusText.setVisible(!0), this.lessonText.setVisible(!0), this.setLesson(this.challenge ? `CHALLENGE ROUND // NO ENEMY FIRE · LIVES SAFE` : `WINDFALL BONUS // DODGE LIMBS · COLLECT GOLD SEEDS`, 2400);
+            return;
+        }
+        t.prompt.setText(n === `ready` ? `READY…` : `GO!`).setColor(n === `go` ? I.green : I.gold), W(n === `ready` ? `ready` : `go`);
+    } },
+startChallenge(e) {
+        this.challenge || (this.clearTouchState(), this.controllerFireHeld = !1, this.shots.clear(!0, !0), this.bullets.clear(!0, !0), this.pickups.clear(!0, !0), this.enemies.clear(!0, !0), this.challenge = { elapsed: 0, spawned: 0, escaped: 0, nextWave: e, finishing: !1 }, this.waveClearing = !1, this.rushDestroyed = 0, this.rushShotsFired = 0, this.rushShotsHit = 0, this.rushTargets = o.targets, this.player.setVelocity(0, 0).setPosition(240, 460).setAlpha(1), this.waveText.setText(`BONUS
+SHOOT`), this.turboText.setVisible(!1), this.bonusText = this.add.text(240, 86, ``, R(11, I.gold)).setOrigin(.5).setAlign(`center`).setDepth(22).setBackgroundColor(`#020906`).setPadding(8, 4, 8, 4), this.showBonusIntro(`challenge`), this.updateFireHud());
+    },
+updateChallenge(e) { let t = this.challenge; if (!(this.bonusIntro || !t || t.finishing)) {
+        for (t.elapsed += e; t.spawned < o.targets && t.elapsed >= o.firstSpawn + t.spawned * o.interval;) {
+            let e = t.spawned++, r = c(e, +(t.nextWave === 6)), i = this.enemies.create(r.start.x, r.start.y, `bat`);
+            i.kind = `bat`, i.hp = 1, i.formationIndex = e, i.setDepth(3).setTint(16770195).setData(`challengeTarget`, !0).setData(`expiresAt`, this.time.now + r.duration + 250);
+            let a = new n.Curves.CubicBezier(new n.Math.Vector2(r.start.x, r.start.y), new n.Math.Vector2(r.c1.x, r.c1.y), new n.Math.Vector2(r.c2.x, r.c2.y), new n.Math.Vector2(r.end.x, r.end.y));
+            this.tweens.addCounter({ from: 0, to: 1, duration: r.duration, ease: `Linear`, onUpdate: e => { if (i.active) {
+                    let t = a.getPoint(e.getValue() ?? 0);
+                    i.setPosition(t.x, t.y);
+                } }, onComplete: () => { i.active && this.challenge === t && (i.destroy(), t.escaped++); } });
+        }
+        this.enemies.getChildren().forEach(e => { let n = e; n.active && this.time.now > n.getData(`expiresAt`) && (n.destroy(), t.escaped++); }), this.bonusText.setText(`HITS ${this.rushDestroyed}/${o.targets} · MISSED ${t.escaped} · LEFT ${o.targets - this.rushDestroyed - t.escaped}`), t.spawned === o.targets && this.rushDestroyed + t.escaped === o.targets && this.finishChallenge();
+    } },
+finishChallenge() { let e = this.challenge; if (!e || e.finishing)
+        return; e.finishing = !0, this.shots.clear(!0, !0), this.player.setVelocityX(0), this.bonusText.destroy(); let t = l({ destroyed: this.rushDestroyed, escaped: e.escaped, shots: this.rushShotsFired, hits: this.rushShotsHit }); this.run.score += t.bonus; let n = this.add.rectangle(240, 342, 402, 224, L.panel, .99).setStrokeStyle(3, L.gold), r = this.add.text(240, 342, `${t.perfect ? `PERFECT CANOPY!` : `CANOPY CHALLENGE COMPLETE`}\n\nTARGETS ${this.rushDestroyed} / ${o.targets} · MISSED ${e.escaped}\nSHOT ACCURACY ${t.accuracy}%\n${challengePoints(this.rushDestroyed, o.targetScore, t.bonus)}\n\nNEXT // ${this.waveData(e.nextWave).name}`, R(13, I.text)).setOrigin(.5).setAlign(`center`).setLineSpacing(5), i = this.add.container(0, 0, [n, r]).setDepth(25); W(t.perfect ? `perfect` : `clear`), this.updateHud(), this.time.delayedCall(3200, () => { this.sys.isActive() && (i.destroy(!0), this.challenge = void 0, this.startWave(e.nextWave), this.updateFireHud()); }); },
+startWindfall(e) {
+        this.windfall || (this.clearTouchState(), this.shots.clear(!0, !0), this.bullets.clear(!0, !0), this.bonusObjects.clear(!0, !0), this.windfall = { elapsed: 0, row: 0, collected: 0, bumps: 0, nextWave: e, finishing: !1 }, this.player.setVelocity(0, 0).setPosition(240, 460).setAlpha(1), this.bonusText = this.add.text(240, 84, ``, R(11, I.gold)).setOrigin(.5).setAlign(`center`).setDepth(22).setBackgroundColor(`#020906`).setPadding(8, 4, 8, 4), this.waveText.setText(`BONUS
+DODGE`), this.showBonusIntro(`windfall`), this.updateHud(), this.updateFireHud());
+    },
+updateWindfall(e) { let t = this.windfall; if (!(this.bonusIntro || !t || t.finishing)) {
+        for (t.elapsed += e; t.row < x.rows && t.elapsed >= x.firstRow + t.row * x.rowInterval;) {
+            let e = S(t.row++, this.run.seed);
+            for (let t of e.hazards) {
+                let e = this.bonusObjects.create(t, 80, `windfallLimb`);
+                e.setDepth(3).setVelocityY(x.fallSpeed).setData(`bonusKind`, `limb`), e.body.setSize(40, 12, !0);
+            }
+            let n = this.bonusObjects.create(e.seedX, 80, `bonusSeed`);
+            n.setDepth(4).setScale(1.25).setVelocityY(x.fallSpeed).setData(`bonusKind`, `seed`), n.body.setSize(13, 17, !0), this.decoratePickup(n, 23);
+        }
+        this.bonusObjects.getChildren().forEach(e => { let t = e; t.getData(`halo`)?.setPosition(t.x, t.y), t.y > 635 && t.destroy(); }), this.bonusText.setText(`WINDFALL ${Math.max(0, Math.ceil((x.duration - t.elapsed) / 1e3))}s · SEEDS ${t.collected}/${x.rows} · BUMPS ${t.bumps}`), t.elapsed >= x.duration && this.finishWindfall();
+    } },
+touchWindfall(e) { let t = this.windfall; if (!t || t.finishing || !e.active)
+        return; let n = e.getData(`bonusKind`) === `seed`, r = e.x, i = e.y; e.destroy(), n ? (t.collected++, this.run.score += 100, Q(this, r, i, 6), $(this, 580, .06, .04)) : (t.bumps++, this.cameras.main.shake(90, .006), this.setLesson(`LIMB CONTACT // KEEP DODGING · LIVES SAFE`, 1200), $(this, 120, .08, .04)), this.updateHud(); },
+finishWindfall() {
+        let e = this.windfall;
+        if (!e || e.finishing)
+            return;
+        e.finishing = !0, this.bonusObjects.clear(!0, !0), this.bonusText.destroy(), this.player.setVelocityX(0);
+        let t = C(e);
+        if (this.run.score += t.score, t.core) {
+            let e = this.pickups.create(this.player.x, this.player.y, `weaponCore`);
+            this.collectWeaponCore(e);
+        }
+        W(e.bumps === 0 ? `perfect` : `clear`), this.banner(e.bumps === 0 ? `CLEAN WINDFALL
++3,000 · WEAPON CORE` : `WINDFALL COMPLETE
++500 POINTS`, I.gold), this.updateHud(), this.time.delayedCall(2400, () => { this.sys.isActive() && (this.windfall = void 0, this.startWave(e.nextWave), this.updateHud(), this.updateFireHud()); });
+    }
 };}
