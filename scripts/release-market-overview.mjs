@@ -22,8 +22,8 @@ export const DELIVERY_SOURCES = {
   '/market-insights/insights.js': 'market-insights/insights.js',
 };
 export const REPLACED_HASHES = {
-  '/market-insights/index.html': '69187850c90dab01a96706dcd17966769e09d53d',
-  '/market-insights/insights.js': '9f60d35390e57a33dfb42c13067df6dc389731d5',
+  '/market-insights/index.html': '32fdac8d1e9fe5d4f96e7cd3f0ffc3fb31094d9f',
+  '/market-insights/insights.js': 'c50cd7bf23d06206c1dfa577e9885761234bbd53',
 };
 export const REQUIRED_CHANGES = Object.keys(DELIVERY_SOURCES);
 export const REQUIRED_PROVIDER_SYMBOLS = [
@@ -200,7 +200,7 @@ export function validateBaseline(baseline, expected) {
   assert.equal(baseline.schemaVersion, 1); assert.equal(baseline.siteId, SITE_ID); assert.equal(baseline.accountId, ACCOUNT_ID);
   assert.equal(baseline.deploy.id, expected); runtimeFor(baseline.deploy); validateBackend(baseline.deploy);
   const files = fileInventory(Object.entries(baseline.files).map(([path, sha]) => ({ path, sha })));
-  assert.equal(baseline.deploy.available_functions.length, 50, 'Expected all 50 current backend records.');
+  assert.equal(baseline.deploy.available_functions.length, 62, 'Expected all 62 current backend records.');
   assert.equal(baseline.deploy.function_schedules.length, 5, 'Expected five current schedules.');
   for (const pathname of ['/index.html', '/dapp/index.html', '/play/index.html', '/play/challenge/index.html',
     '/play/multichaintest/original/bnb/enable/index.html', '/play/multichaintest/original/bnb/enable/app.js',
