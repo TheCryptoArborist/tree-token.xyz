@@ -36,7 +36,7 @@ test('automatic mode selects the best qualifying sampled plan for both direction
     const quote = await quoteAutomaticTreePlan(input, async q => { calls.push(q.amountIn); return provider(q); }, now);
     assert.equal(quote.schemaVersion, 2); assert.equal(quote.mode, 'automatic'); assert.equal(quote.status, 'ok');
     assert.deepEqual(quote.policy, expectedPolicy); assert.deepEqual(AUTOMATIC_TREE_POLICY, expectedPolicy);
-    assert.deepEqual(new Set(calls), new Set(['10000000000', '500000000', '1000000000', '9000000000', '9500000000']));
+    assert.deepEqual(new Set(calls), new Set(Array.from({ length: 20 }, (_, index) => String(BigInt(index + 1) * 500_000_000n))));
     assert.equal(quote.tokenIn, input.tokenIn); assert.equal(quote.tokenOut, input.tokenOut);
     assert.equal(quote.amountIn, input.amountIn); assert.equal(quote.slippageBps, input.slippageBps);
     assert.equal(quote.decimalsIn, input.tokenIn === SUI_TYPE ? 9 : 6); assert.equal(quote.decimalsOut, input.tokenOut === SUI_TYPE ? 9 : 6);
@@ -49,7 +49,8 @@ test('automatic mode selects the best qualifying sampled plan for both direction
     assert.equal(Date.parse(quote.expiresAt) - Date.parse(quote.generatedAt), 30_000);
     assert.equal(plan.gasEstimate, null); assert(quote.baselineAmountOut); assert.equal(quote.reason, undefined);
     assert(quote.coverage[0].availableForAmountIn?.includes('500000000')); assert(quote.warnings.includes('Fixture quote only.'));
-    assert.equal(quote.search.globalOptimumClaimed, false); assert.equal(quote.search.maxParallelLegs, 2);
+    assert.equal(quote.search.globalOptimumClaimed, false); assert.equal(quote.search.maxParallelLegs, 6);
+    assert.equal(quote.baselineKind, 'sampled-aggregate');
     assert.equal('policies' in quote, false); assert.equal('baseline' in quote, false);
   }
 });
@@ -67,7 +68,8 @@ test('automatic selection may allocate more than five percent when that produces
     route(q, 'cetus', q.amountIn === '1000000000' ? 38_000n : 36_000n)], coverage: [] }), now);
   assert.equal(quote.status, 'ok'); assert.equal(quote.selectedPlan?.minVisibleBps, 500);
   assert.equal(quote.selectedPlan?.visibleAmountIn, '1000000000');
-  assert(BigInt(quote.selectedPlan!.amountOut) > BigInt(quote.baselineAmountOut!));
+  assert.equal(quote.selectedPlan!.amountOut, quote.baselineAmountOut);
+  assert(BigInt(quote.selectedPlan!.amountOut) > BigInt(buy.amountIn) * 37n);
 });
 
 test('an available SuiDEX baseline never substitutes for unavailable qualifying pools', async () => {
@@ -130,7 +132,9 @@ test('aggregate output outside u64 bounds cannot become an automatic selected pl
     const out = 10_000_000_000_000_000_000n;
     return { ...route(q, venue as 'v3' | 'cetus'), amountOut: out.toString(), minAmountOut: (out - out / 100n).toString() };
   }), coverage: [] }), now);
-  assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null); assert.match(quote.reason!, /consistency/);
+  assert.equal(quote.status, 'ok'); assert.equal(quote.selectedPlan?.legs.length, 1);
+  assert.equal(quote.selectedPlan?.amountOut, '10000000000000000000');
+  assert(BigInt(quote.selectedPlan!.amountOut) <= (1n << 64n) - 1n);
 });
 
 test('GET automatic requests return the fixed contract and reject policy overrides before obtaining quotes', async () => {

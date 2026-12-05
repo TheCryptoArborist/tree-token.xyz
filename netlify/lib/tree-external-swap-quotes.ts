@@ -5,7 +5,7 @@ import { normalizeStructTag, normalizeSuiAddress } from '@mysten/sui/utils';
 import { Casting, Pool, type PoolObject } from 'aftermath-ts-sdk';
 import { SUI_TYPE, TREE_TYPE, validateSwapRequest, type SwapQuoteRequest } from './tree-swap-route.ts';
 import { CETUS_CLMM_PACKAGE, CETUS_TREE_POOL_ID } from './cetus-tree-constants.ts';
-import type { Coverage, PreviewRoute } from './tree-split-types.ts';
+import type { Coverage, PreviewRoute, QuoteContext, QuoteSet } from './tree-split-types.ts';
 
 // These pools, type origins, fees and LP types were checked through mainnet gRPC.
 // Quote math: Cetus's on-chain fetcher, SuiDex's library::get_amount_out formula,
@@ -48,6 +48,7 @@ const FIXED_ONE = 1_000_000_000_000_000_000n;
 const U64_MAX = (1n << 64n) - 1n;
 const QUOTE_SENDER = normalizeSuiAddress('0x1');
 const STATE_TTL_MS = 5_000;
+const OBSERVATION_MAX_AGE_MS = 30_000;
 const MAX_QUOTE_CACHE = 64;
 const Q64 = 18_446_744_073_709_551_616;
 
@@ -65,9 +66,9 @@ export type AftermathReadRequest = {
   coinInType: string; coinOutType: string; amountIn: string; isDao: boolean;
 };
 export type ExternalQuoteDependencies = {
-  getObject: (objectId: string) => Promise<ExternalPoolObject>;
-  simulateCetus: (request: CetusReadRequest) => Promise<unknown>;
-  simulateAftermath: (request: AftermathReadRequest) => Promise<unknown>;
+  getObject: (objectId: string, context?: QuoteContext) => Promise<ExternalPoolObject>;
+  simulateCetus: (request: CetusReadRequest, context?: QuoteContext) => Promise<unknown>;
+  simulateAftermath: (request: AftermathReadRequest, context?: QuoteContext) => Promise<unknown>;
   now?: () => number;
 };
 
@@ -220,33 +221,67 @@ function protocolFeeFromVault(object: ExternalPoolObject): bigint {
   return total;
 }
 
-function bounded<T>(operation: Promise<T>, message: string): Promise<T> {
+function bounded<T>(operation: Promise<T>, message: string, signal?: AbortSignal): Promise<T> {
   let timer: ReturnType<typeof setTimeout>;
-  return Promise.race([operation, new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error(message)), 12_000); })]).finally(() => clearTimeout(timer!));
+  let onAbort: (() => void) | undefined;
+  const abort = new Promise<never>((_, reject) => {
+    if (!signal) return;
+    onAbort = () => reject(signal.reason ?? new Error('External quote collection was aborted.'));
+    if (signal.aborted) onAbort();
+    else signal.addEventListener('abort', onAbort, { once: true });
+  });
+  return Promise.race([operation, abort, new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), 12_000);
+  })]).finally(() => {
+    clearTimeout(timer!);
+    if (onAbort) signal!.removeEventListener('abort', onAbort);
+  });
+}
+
+/** One shared capacity limit; queued work keeps its own request cancellation. */
+export function createExternalSimulationQueue() {
+  let active = 0;
+  const queue: Array<{ start: () => void; cancel: () => void; signal?: AbortSignal }> = [];
+  return async function simulate<T>(operation: () => Promise<T>, signal?: AbortSignal): Promise<T> {
+    signal?.throwIfAborted();
+    if (active >= 3) {
+      if (queue.length >= 24) throw new Error('External quote capacity is busy; retry shortly.');
+      await new Promise<void>((resolve, reject) => {
+        const entry = { signal, start: () => {
+          signal?.removeEventListener('abort', entry.cancel); resolve();
+        }, cancel: () => {
+          const index = queue.indexOf(entry);
+          if (index >= 0) queue.splice(index, 1);
+          signal?.removeEventListener('abort', entry.cancel);
+          reject(signal?.reason ?? new Error('External quote collection was aborted.'));
+        } };
+        queue.push(entry); signal?.addEventListener('abort', entry.cancel, { once: true });
+      });
+    } else active += 1;
+    try {
+      signal?.throwIfAborted();
+      return await bounded(operation(), 'External quote simulation timed out.', signal);
+    }
+    finally {
+      const next = queue.shift();
+      if (next) next.start();
+      else active -= 1;
+    }
+  };
 }
 
 function defaultDependencies(): ExternalQuoteDependencies {
   const client = new SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' });
-  let active = 0;
-  const queue: Array<() => void> = [];
-  async function simulate<T>(operation: () => Promise<T>): Promise<T> {
-    if (active >= 3) {
-      if (queue.length >= 24) throw new Error('External quote capacity is busy; retry shortly.');
-      await new Promise<void>((resolve) => queue.push(resolve));
-    } else active += 1;
-    try { return await bounded(operation(), 'External quote simulation timed out.'); }
-    finally {
-      const next = queue.shift();
-      if (next) next();
-      else active -= 1;
-    }
-  }
+  const simulate = createExternalSimulationQueue();
+  const rpcSignal = (context?: QuoteContext) => context?.signal
+    ? AbortSignal.any([context.signal, AbortSignal.timeout(11_500)]) : AbortSignal.timeout(11_500);
   return {
-    getObject: async (objectId) => {
-      const { object } = await bounded(client.getObject({ objectId, include: { json: true }, signal: AbortSignal.timeout(11_500) }), 'Pool read timed out.');
+    getObject: async (objectId, context) => {
+      context?.signal?.throwIfAborted();
+      const { object } = await bounded(client.getObject({ objectId, include: { json: true }, signal: rpcSignal(context) }), 'Pool read timed out.', context?.signal);
       return object;
     },
-    simulateCetus: (request) => simulate(async () => {
+    simulateCetus: (request, context) => simulate(async () => {
         const tx = new Transaction();
         tx.setSender(QUOTE_SENDER);
         tx.moveCall({
@@ -255,10 +290,10 @@ function defaultDependencies(): ExternalQuoteDependencies {
           arguments: [tx.object(request.id), tx.pure.bool(request.aToB), tx.pure.bool(true), tx.pure.u64(request.amountIn)],
         });
         return client.simulateTransaction({
-          transaction: tx, checksEnabled: false, doGasSelection: false, include: { events: true }, signal: AbortSignal.timeout(11_500),
+          transaction: tx, checksEnabled: false, doGasSelection: false, include: { events: true }, signal: rpcSignal(context),
         });
-    }),
-    simulateAftermath: (request) => simulate(async () => {
+    }, context?.signal),
+    simulateAftermath: (request, context) => simulate(async () => {
       const tx = new Transaction();
       tx.setSender(QUOTE_SENDER);
       // Simulation-only synthetic Balance: no account/coin lookup or submission.
@@ -276,42 +311,58 @@ function defaultDependencies(): ExternalQuoteDependencies {
       });
       tx.transferObjects([output], QUOTE_SENDER);
       return client.simulateTransaction({ transaction: tx, checksEnabled: false, doGasSelection: false,
-        include: { events: true, balanceChanges: true }, signal: AbortSignal.timeout(11_500) });
-    }),
+        include: { events: true, balanceChanges: true }, signal: rpcSignal(context) });
+    }, context?.signal),
   };
 }
 
-export function createExternalTreeQuoteProvider(dependencies: ExternalQuoteDependencies) {
+type Observation = { earliest: number };
+type CachedObservation<T> = { observedAt: number; expiresAt: number; promise: Promise<T> };
+
+function createExternalQuoteSession(dependencies: ExternalQuoteDependencies, context: QuoteContext = {}) {
   const now = dependencies.now || Date.now;
-  const states = new Map<string, { expiresAt: number; promise: Promise<ExternalPoolObject> }>();
-  const simulations = new Map<string, { expiresAt: number; promise: Promise<unknown> }>();
-  function getObject(id: string): Promise<ExternalPoolObject> {
+  const states = new Map<string, CachedObservation<ExternalPoolObject>>();
+  const simulations = new Map<string, CachedObservation<unknown>>();
+  function observe(observation: Observation, observedAt: number) { observation.earliest = Math.min(observation.earliest, observedAt); }
+  function getObject(id: string, observation: Observation): Promise<ExternalPoolObject> {
+    context.signal?.throwIfAborted();
     const cached = states.get(id);
-    if (cached && cached.expiresAt > now()) return cached.promise;
-    const promise = dependencies.getObject(id).catch((error) => { states.delete(id); throw error; });
-    states.set(id, { expiresAt: now() + STATE_TTL_MS, promise });
+    if (cached && cached.expiresAt > now()) { observe(observation, cached.observedAt); return cached.promise; }
+    const observedAt = now(); observe(observation, observedAt);
+    const promise = dependencies.getObject(id, context).catch((error) => {
+      if (states.get(id)?.promise === promise) states.delete(id); throw error;
+    });
+    states.set(id, { observedAt, expiresAt: observedAt + STATE_TTL_MS, promise });
     return promise;
   }
-  function simulateCetus(request: CetusReadRequest): Promise<unknown> {
+  function simulateCetus(request: CetusReadRequest, observation: Observation): Promise<unknown> {
+    context.signal?.throwIfAborted();
     const key = `cetus:${request.id}:${request.aToB}:${request.amountIn}`;
     const cached = simulations.get(key);
-    if (cached && cached.expiresAt > now()) return cached.promise;
+    if (cached && cached.expiresAt > now()) { observe(observation, cached.observedAt); return cached.promise; }
     if (simulations.size >= MAX_QUOTE_CACHE) simulations.delete(simulations.keys().next().value!);
-    const promise = dependencies.simulateCetus(request).catch((error) => { simulations.delete(key); throw error; });
-    simulations.set(key, { expiresAt: now() + STATE_TTL_MS, promise });
+    const observedAt = now(); observe(observation, observedAt);
+    const promise = dependencies.simulateCetus(request, context).catch((error) => {
+      if (simulations.get(key)?.promise === promise) simulations.delete(key); throw error;
+    });
+    simulations.set(key, { observedAt, expiresAt: observedAt + STATE_TTL_MS, promise });
     return promise;
   }
-  function simulateAftermath(request: AftermathReadRequest): Promise<unknown> {
+  function simulateAftermath(request: AftermathReadRequest, observation: Observation): Promise<unknown> {
+    context.signal?.throwIfAborted();
     const key = `aftermath:${request.pairId}:${request.coinInType}:${request.amountIn}`;
     const cached = simulations.get(key);
-    if (cached && cached.expiresAt > now()) return cached.promise;
+    if (cached && cached.expiresAt > now()) { observe(observation, cached.observedAt); return cached.promise; }
     if (simulations.size >= MAX_QUOTE_CACHE) simulations.delete(simulations.keys().next().value!);
-    const promise = dependencies.simulateAftermath(request).catch((error) => { simulations.delete(key); throw error; });
-    simulations.set(key, { expiresAt: now() + STATE_TTL_MS, promise });
+    const observedAt = now(); observe(observation, observedAt);
+    const promise = dependencies.simulateAftermath(request, context).catch((error) => {
+      if (simulations.get(key)?.promise === promise) simulations.delete(key); throw error;
+    });
+    simulations.set(key, { observedAt, expiresAt: observedAt + STATE_TTL_MS, promise });
     return promise;
   }
-  async function cetus(spec: CetusSpec, tokenIn: string, tokenOut: string, amountIn: string, slippageBps: number): Promise<PreviewRoute> {
-    const [object, configObject] = await Promise.all([getObject(spec.id), getObject(CETUS_GLOBAL_CONFIG)]);
+  async function cetus(spec: CetusSpec, tokenIn: string, tokenOut: string, amountIn: string, slippageBps: number, observation: Observation): Promise<PreviewRoute> {
+    const [object, configObject] = await Promise.all([getObject(spec.id, observation), getObject(CETUS_GLOBAL_CONFIG, observation)]);
     const config = assertObject(configObject, CETUS_GLOBAL_CONFIG, `${CETUS_CLMM_PACKAGE}::config::GlobalConfig`);
     if (raw(config.package_version, 'Cetus active package version') > CETUS_SWAP_VERSION) throw new Error('The reviewed Cetus swap deployment is retired or the protocol is paused.');
     const json = assertObject(object, spec.id, `${CETUS_CLMM_PACKAGE}::pool::Pool<${spec.coinA},${spec.coinB}>`);
@@ -321,7 +372,7 @@ export function createExternalTreeQuoteProvider(dependencies: ExternalQuoteDepen
     const aToB = exactType(tokenIn, spec.coinA);
     if (!exactType(tokenIn, aToB ? spec.coinA : spec.coinB) || !exactType(tokenOut, aToB ? spec.coinB : spec.coinA)) throw new Error('Wrong Cetus route direction.');
     const read = { ...spec, aToB, amountIn };
-    const { amountOut, feeAmount } = parseCetusExactInputResult(await simulateCetus(read), read);
+    const { amountOut, feeAmount } = parseCetusExactInputResult(await simulateCetus(read, observation), read);
     const rawBPerA = (Number(sqrt) / Q64) ** 2;
     const spotOutputPerInput = aToB ? rawBPerA : 1 / rawBPerA;
     return route({
@@ -332,8 +383,8 @@ export function createExternalTreeQuoteProvider(dependencies: ExternalQuoteDepen
       adapterData: { spotOutputPerInput, feeAmount: feeAmount.toString(), feeRate: spec.feeRate, tickSpacing: spec.tickSpacing, poolVersion: String((object as unknown as Json).version || '') },
     }, slippageBps);
   }
-  async function shockBridge(tokenIn: string, tokenOut: string, amountIn: string, slippageBps: number): Promise<PreviewRoute> {
-    const object = await getObject(SUIDEX_SHOCK_POOL);
+  async function shockBridge(tokenIn: string, tokenOut: string, amountIn: string, slippageBps: number, observation: Observation): Promise<PreviewRoute> {
+    const object = await getObject(SUIDEX_SHOCK_POOL, observation);
     const json = assertObject(object, SUIDEX_SHOCK_POOL, `${SUIDEX_V2_TYPE_ORIGIN}::pair::Pair<${SUI_TYPE},${SHOCK_TYPE}>`);
     const aToB = exactType(tokenIn, SUI_TYPE);
     if (!exactType(tokenIn, aToB ? SUI_TYPE : SHOCK_TYPE) || !exactType(tokenOut, aToB ? SHOCK_TYPE : SUI_TYPE)) throw new Error('Wrong SuiDex SHOCK bridge direction.');
@@ -354,13 +405,13 @@ export function createExternalTreeQuoteProvider(dependencies: ExternalQuoteDepen
       coinAType: SUI_TYPE, coinBType: SHOCK_TYPE, aToB, adapterData: { spotOutputPerInput },
     }, slippageBps);
   }
-  async function aftermath(partner: typeof BOOM_TYPE | typeof SHOCK_TYPE, tokenIn: string, tokenOut: string, amountIn: string, slippageBps: number): Promise<PreviewRoute> {
+  async function aftermath(partner: typeof BOOM_TYPE | typeof SHOCK_TYPE, tokenIn: string, tokenOut: string, amountIn: string, slippageBps: number, observation: Observation): Promise<PreviewRoute> {
     const isBoom = partner === BOOM_TYPE;
     const pairId = isBoom ? AFTERMATH_BOOM_POOL : AFTERMATH_SHOCK_POOL;
     const [object, wrapper, vault] = await Promise.all([
-      getObject(isBoom ? AFTERMATH_BOOM_UNDERLYING : AFTERMATH_SHOCK_POOL),
-      isBoom ? getObject(AFTERMATH_BOOM_POOL) : Promise.resolve(undefined),
-      getObject(AFTERMATH_PROTOCOL_VAULT),
+      getObject(isBoom ? AFTERMATH_BOOM_UNDERLYING : AFTERMATH_SHOCK_POOL, observation),
+      isBoom ? getObject(AFTERMATH_BOOM_POOL, observation) : Promise.resolve(undefined),
+      getObject(AFTERMATH_PROTOCOL_VAULT, observation),
     ]);
     const snapshot = validateAftermathPool(object, wrapper);
     const pool = new Pool(snapshot);
@@ -370,7 +421,7 @@ export function createExternalTreeQuoteProvider(dependencies: ExternalQuoteDepen
     const protocolFee = protocolFeeFromVault(vault);
     const read = { pairId, underlyingPoolId: snapshot.objectId, lpCoinType: snapshot.lpCoinType,
       coinInType: inType, coinOutType: outType, amountIn, isDao: isBoom };
-    const amountOut = parseAftermathExactInputResult(await simulateAftermath(read), read);
+    const amountOut = parseAftermathExactInputResult(await simulateAftermath(read, observation), read);
     const spotOutputPerInput = 1 / pool.getSpotPrice({ coinInType: inType, coinOutType: outType, withFees: false });
     const feeIn = snapshot.coins[inType].tradeFeeIn;
     const feeOut = snapshot.coins[outType].tradeFeeOut;
@@ -389,16 +440,16 @@ export function createExternalTreeQuoteProvider(dependencies: ExternalQuoteDepen
       },
     }, slippageBps);
   }
-  async function partnerRoute(partner: typeof BOOM_TYPE | typeof SHOCK_TYPE, request: SwapQuoteRequest): Promise<PreviewRoute> {
+  async function partnerRoute(partner: typeof BOOM_TYPE | typeof SHOCK_TYPE, request: SwapQuoteRequest, observation: Observation): Promise<PreviewRoute> {
     const buying = exactType(request.tokenIn, SUI_TYPE);
     const bridge = partner === BOOM_TYPE
-      ? (input: string, output: string, amount: string) => cetus(CETUS_BOOM, input, output, amount, request.slippageBps)
-      : (input: string, output: string, amount: string) => shockBridge(input, output, amount, request.slippageBps);
+      ? (input: string, output: string, amount: string) => cetus(CETUS_BOOM, input, output, amount, request.slippageBps, observation)
+      : (input: string, output: string, amount: string) => shockBridge(input, output, amount, request.slippageBps, observation);
     const first = buying
       ? await bridge(SUI_TYPE, partner, request.amountIn)
-      : await aftermath(partner, TREE_TYPE, partner, request.amountIn, request.slippageBps);
+      : await aftermath(partner, TREE_TYPE, partner, request.amountIn, request.slippageBps, observation);
     const second = buying
-      ? await aftermath(partner, partner, TREE_TYPE, first.amountOut, request.slippageBps)
+      ? await aftermath(partner, partner, TREE_TYPE, first.amountOut, request.slippageBps, observation)
       : await bridge(partner, SUI_TYPE, first.amountOut);
     const amountOut = coinAmount(second.amountOut, 'whole route output');
     const spotOutputPerInput = Number(first.adapterData?.spotOutputPerInput) * Number(second.adapterData?.spotOutputPerInput);
@@ -413,18 +464,23 @@ export function createExternalTreeQuoteProvider(dependencies: ExternalQuoteDepen
       coinAType: null, coinBType: null, hops: [first, second], adapterData: { partnerType: partner, spotOutputPerInput },
     }, request.slippageBps);
   }
-  return async (requestInput: SwapQuoteRequest): Promise<{ routes: PreviewRoute[]; coverage: Coverage[] }> => {
+  return async (requestInput: SwapQuoteRequest): Promise<QuoteSet> => {
+    context.signal?.throwIfAborted();
     // Reject a module/struct case mismatch before the legacy validator normalizes it.
     if (!((exactType(requestInput.tokenIn, SUI_TYPE) && exactType(requestInput.tokenOut, TREE_TYPE))
       || (exactType(requestInput.tokenIn, TREE_TYPE) && exactType(requestInput.tokenOut, SUI_TYPE)))) throw new Error('Only the exact SUI/TREE coin types are supported.');
     const request = validateSwapRequest(requestInput);
     coinAmount(request.amountIn, 'swap input');
+    // Timestamps are taken before the read/queue wait, conservatively retaining
+    // the original age of reused observations rather than rejuvenating a cache.
+    const observation = { earliest: now() };
     const candidates = [
-      { id: 'cetus-tree', venue: 'cetus', label: 'Cetus TREE/SUI', poolIds: [CETUS_TREE_POOL_ID], quote: () => cetus(CETUS_TREE, request.tokenIn, request.tokenOut, request.amountIn, request.slippageBps) },
-      { id: 'aftermath-boom', venue: 'aftermath', label: 'Aftermath via BOOM', poolIds: [CETUS_BOOM_POOL, AFTERMATH_BOOM_POOL], quote: () => partnerRoute(BOOM_TYPE, request) },
-      { id: 'aftermath-shock', venue: 'aftermath', label: 'Aftermath via SHOCK', poolIds: [SUIDEX_SHOCK_POOL, AFTERMATH_SHOCK_POOL], quote: () => partnerRoute(SHOCK_TYPE, request) },
+      { id: 'cetus-tree', venue: 'cetus', label: 'Cetus TREE/SUI', poolIds: [CETUS_TREE_POOL_ID], quote: () => cetus(CETUS_TREE, request.tokenIn, request.tokenOut, request.amountIn, request.slippageBps, observation) },
+      { id: 'aftermath-boom', venue: 'aftermath', label: 'Aftermath via BOOM', poolIds: [CETUS_BOOM_POOL, AFTERMATH_BOOM_POOL], quote: () => partnerRoute(BOOM_TYPE, request, observation) },
+      { id: 'aftermath-shock', venue: 'aftermath', label: 'Aftermath via SHOCK', poolIds: [SUIDEX_SHOCK_POOL, AFTERMATH_SHOCK_POOL], quote: () => partnerRoute(SHOCK_TYPE, request, observation) },
     ];
     const results = await Promise.allSettled(candidates.map((candidate) => candidate.quote()));
+    context.signal?.throwIfAborted();
     const routes: PreviewRoute[] = [];
     const coverage: Coverage[] = [];
     results.forEach((result, index) => {
@@ -436,12 +492,31 @@ export function createExternalTreeQuoteProvider(dependencies: ExternalQuoteDepen
         coverage.push({ ...candidate, status: 'unavailable', reason: String(result.reason instanceof Error ? result.reason.message : 'Quote unavailable').slice(0, 220) });
       }
     });
-    return { routes, coverage };
+    return { routes, coverage, expiresAt: new Date(observation.earliest + OBSERVATION_MAX_AGE_MS).toISOString() };
+  };
+}
+
+export function createExternalTreeQuoteProvider(dependencies: ExternalQuoteDependencies) {
+  const shared = createExternalQuoteSession(dependencies);
+  const sessions = new WeakMap<AbortSignal, ReturnType<typeof createExternalQuoteSession>>();
+  return async (request: SwapQuoteRequest, context: QuoteContext = {}): Promise<QuoteSet> => {
+    const signal = context.signal;
+    signal?.throwIfAborted();
+    if (!signal) return shared(request);
+    let session = sessions.get(signal);
+    if (!session) {
+      session = createExternalQuoteSession(dependencies, { signal });
+      sessions.set(signal, session);
+      signal.addEventListener('abort', () => sessions.delete(signal), { once: true });
+    }
+    // Related grid rows share their request's cache. Independent requests never
+    // inherit a cancellable promise owned by another caller's AbortSignal.
+    return session(request);
   };
 }
 
 let provider: ReturnType<typeof createExternalTreeQuoteProvider> | undefined;
-export async function quoteExternalTreeRoutes(request: SwapQuoteRequest): Promise<{ routes: PreviewRoute[]; coverage: Coverage[] }> {
+export async function quoteExternalTreeRoutes(request: SwapQuoteRequest, context?: QuoteContext): Promise<QuoteSet> {
   provider ||= createExternalTreeQuoteProvider(defaultDependencies());
-  return provider(request);
+  return provider(request, context);
 }

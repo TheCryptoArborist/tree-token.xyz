@@ -5,6 +5,9 @@
  */
 export const SUI_TYPE = '0x2::sui::SUI';
 export const TREE_TYPE = '0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE';
+// Four direct TREE/SUI pools and two complete Aftermath partner-token paths.
+// Every selected route must still use only distinct, locally allowlisted pools.
+export const TREE_SPLIT_MAX_ROUTES = 6;
 const BOOM = '0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM';
 const SHOCK = '0x2fbed1da424da88f0bd56fab2d1a29a67c06bc1dc72c86428b40a1e5ce312941::shock::SHOCK';
 const CLOCK = '0x6';
@@ -149,7 +152,7 @@ export function validateSplitPlan(plan, { owner, now = Date.now() } = {}) {
   if (!plan || typeof plan !== 'object') fail('Missing split plan.');
   if (owner != null && address(owner) === address('0x0')) fail('A nonzero wallet owner is required.');
   if (!paired(plan.tokenIn, plan.tokenOut, SUI_TYPE, TREE_TYPE)) fail('Only SUI/TREE plans are supported.');
-  if (!Array.isArray(plan.legs) || plan.legs.length < 1 || plan.legs.length > 2
+  if (!Array.isArray(plan.legs) || plan.legs.length < 1 || plan.legs.length > TREE_SPLIT_MAX_ROUTES
     || plan.type !== (plan.legs.length === 1 ? 'direct' : 'split')) fail('Invalid split plan structure.');
   const generated = Date.parse(plan.generatedAt), expires = Date.parse(plan.expiresAt);
   if (!Number.isFinite(now) || !Number.isFinite(generated) || !Number.isFinite(expires)

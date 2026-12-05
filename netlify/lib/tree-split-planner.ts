@@ -6,6 +6,13 @@ export const CETUS_TREE_POOL = '0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db
 // Preview experiment values. They are not production routing defaults.
 export const PREVIEW_POLICY_BPS = [500, 1000] as const;
 export const PREVIEW_MIN_VISIBLE_SUI = 10_000_000n; // 0.01 SUI equivalent, before gas.
+export const TREE_SPLIT_MAX_ROUTES = 6;
+export const TREE_SPLIT_GRID_STEP_BPS = 500;
+const GRID_STEPS = 10_000 / TREE_SPLIT_GRID_STEP_BPS;
+// Eight rows have at most 24 active/queued external operations, below that
+// provider's 27-slot bound. Its actual simulation concurrency remains three.
+const QUOTE_CONCURRENCY = 8;
+const QUOTE_COLLECTION_MS = 25_000;
 // The automatic preview selects one route under this fixed, versioned policy.
 // Slippage remains a separate validated request value, and gas is not ranked.
 export const AUTOMATIC_TREE_POLICY: AutomaticTreePolicy = Object.freeze({
@@ -70,9 +77,13 @@ function sum(legs: PreviewRoute[], field: 'amountIn' | 'amountOut' | 'minAmountO
   return legs.reduce((total, leg) => total + BigInt(leg[field]), 0n);
 }
 
-function haveDisjointPools(left: PreviewRoute, right: PreviewRoute): boolean {
-  const used = new Set(left.poolIds);
-  return right.poolIds.every(id => !used.has(id));
+function haveDisjointPools(legs: PreviewRoute[]): boolean {
+  const used = new Set<string>();
+  for (const leg of legs) for (const id of leg.poolIds) {
+    if (used.has(id)) return false;
+    used.add(id);
+  }
+  return new Set(legs.map(leg => leg.id)).size === legs.length;
 }
 
 function comparePlans(left: SplitPlan, right: SplitPlan): number {
@@ -103,21 +114,52 @@ export async function quoteTreeSplitPlans(input: SplitQuoteRequest, provider: Qu
   const amount = units(request.amountIn);
   const maxLossBps = input.maxOutputLossBps ?? 50;
   if (!Number.isInteger(maxLossBps) || maxLossBps < 0 || maxLossBps > 100) throw new Error('Preview output-loss limit must be 0 to 100 basis points.');
-  // Five distinct amount requests price actual portions, never prorated full-order outputs.
-  const small = PREVIEW_POLICY_BPS.map(bps => (amount * BigInt(bps) + 9999n) / 10_000n);
-  const amounts = [...new Set([amount, ...small, ...small.map(value => amount - value)].filter(value => value > 0n))];
+  // A cumulative rounded grid spends every base unit exactly. A leg covering k
+  // grid cells can receive floor(A*k/20) or ceil(A*k/20), depending on its start.
+  // Quote BOTH exact amounts; never prorate a quote or add unquoted dust later.
+  const cuts = Array.from({ length: GRID_STEPS + 1 }, (_, index) =>
+    (amount * BigInt(index) + BigInt(GRID_STEPS - 1)) / BigInt(GRID_STEPS));
+  const amounts = [...new Set([amount, ...Array.from({ length: GRID_STEPS }, (_, index) => {
+    const numerator = amount * BigInt(index + 1), denominator = BigInt(GRID_STEPS);
+    return [numerator / denominator, (numerator + denominator - 1n) / denominator];
+  }).flat()].filter(value => value > 0n))];
   const start = now();
   const sets = new Map<string, QuoteSet>();
-  const results = await Promise.allSettled(amounts.map(async value => {
-    const partial = { ...request, amountIn: value.toString() };
-    const quotes = await provider(partial);
-    const valid = quotes.routes.filter(route => validateQuotedRoute(route, partial));
-    sets.set(value.toString(), { ...quotes, routes: valid });
-  }));
+  const abort = new AbortController();
+  let nextAmount = 0, failedAmounts = 0, collectionStopped = false, collectionTimedOut = false;
+  let collectionTimer: ReturnType<typeof setTimeout>;
+  const deadline = new Promise<void>(resolve => {
+    collectionTimer = setTimeout(() => {
+      collectionTimedOut = true; collectionStopped = true;
+      abort.abort(new Error('The broad quote collection deadline was reached.'));
+      resolve();
+    }, QUOTE_COLLECTION_MS);
+  });
+  async function collect() {
+    while (!collectionStopped && nextAmount < amounts.length) {
+      const value = amounts[nextAmount++];
+      const partial = { ...request, amountIn: value.toString() };
+      try {
+        const quotes = await provider(partial, { signal: abort.signal });
+        if (collectionStopped) return;
+        const valid = quotes.routes.filter(route => validateQuotedRoute(route, partial));
+        sets.set(value.toString(), { ...quotes, routes: valid });
+      } catch {
+        if (!collectionStopped) failedAmounts++;
+      }
+    }
+  }
+  // Twenty rows (at most 39 for odd base-unit amounts) must not overload the
+  // upstream services or the external provider's bounded simulation queue.
+  try {
+    await Promise.race([Promise.all(Array.from({ length: Math.min(QUOTE_CONCURRENCY, amounts.length) }, collect)), deadline]);
+  } finally {
+    collectionStopped = true;
+    clearTimeout(collectionTimer!);
+  }
   const generatedAt = new Date(start).toISOString();
   const expiryMs = Math.min(start + 30_000, ...[...sets.values()].map(set => Date.parse(set.expiresAt ?? '')).filter(Number.isFinite));
   const expiresAt = new Date(expiryMs).toISOString();
-  const full = sets.get(amount.toString()) ?? { routes: [], coverage: [] };
   // A shallow pool can be useful for a small split despite failing at the full
   // order amount. Coverage describes all validated portion quotes, not just 100%.
   const coverageById = new Map<string, Coverage>();
@@ -133,35 +175,78 @@ export async function quoteTreeSplitPlans(input: SplitQuoteRequest, provider: Qu
       });
     }
   }
-  const singles = full.routes.map(route => planFor([route], request, generatedAt, expiresAt)).sort(comparePlans);
-  const baseline = singles[0] ?? null;
-  const all = [...singles];
-  const seen = new Set(all.map(plan => plan.id));
-  for (const piece of small) {
-    if (piece <= 0n || piece >= amount) continue;
-    for (const left of sets.get(piece.toString())?.routes ?? []) {
-      for (const right of sets.get((amount - piece).toString())?.routes ?? []) {
-        if (!haveDisjointPools(left, right)) continue;
-        const legs = [left, right].sort((a, b) => a.id.localeCompare(b.id));
-        const plan = planFor(legs, request, generatedAt, expiresAt);
-        if (!seen.has(plan.id)) { seen.add(plan.id); all.push(plan); }
-      }
+  type Family = { id: string; identity: string; visible: boolean; quotes: Map<string, PreviewRoute> };
+  const familiesById = new Map<string, Family>();
+  for (const [portion, set] of sets) for (const route of set.routes) {
+    const identity = JSON.stringify([route.type, route.venue, route.executionKind, route.pairId, route.poolIds]);
+    const family = familiesById.get(route.id) ?? { id: route.id, identity, visible: isVisibleTreeRoute(route), quotes: new Map() };
+    if (family.identity !== identity || family.quotes.has(portion)) throw new Error('A route family returned inconsistent or duplicate quote identities.');
+    family.quotes.set(portion, route); familiesById.set(route.id, family);
+  }
+  if (familiesById.size > TREE_SPLIT_MAX_ROUTES) throw new Error('The quote provider returned more than six supported route families.');
+  // Visible families come first so cumulative rounding also rounds their
+  // combined share UP. Every family's allocation still uses its exact quote.
+  const families = [...familiesById.values()].sort((a, b) => Number(b.visible) - Number(a.visible) || a.id.localeCompare(b.id));
+  let baseline: SplitPlan | null = null, candidateAllocations = 0;
+  const bestVisible: Array<SplitPlan | null> = PREVIEW_POLICY_BPS.map(() => null);
+  const legs: PreviewRoute[] = [], usedPools = new Set<string>();
+  const buying = sameCoinType(request.tokenIn, SUI_TYPE);
+  function consider(output: bigint, minimum: bigint, visibleInput: bigint, visibleSui: bigint) {
+    if (!legs.length || output <= 0n || output > U64_MAX || minimum <= 0n || minimum > U64_MAX) return;
+    candidateAllocations++;
+    const canImproveBaseline = !baseline || output >= BigInt(baseline.amountOut);
+    const eligible = PREVIEW_POLICY_BPS.map((bps, index) => visibleInput * 10_000n >= amount * BigInt(bps)
+      && visibleSui >= PREVIEW_MIN_VISIBLE_SUI && (!bestVisible[index] || output >= BigInt(bestVisible[index]!.amountOut)));
+    if (!canImproveBaseline && !eligible.some(Boolean)) return;
+    const candidate = planFor([...legs].sort((a, b) => a.id.localeCompare(b.id)), request, generatedAt, expiresAt);
+    if (canImproveBaseline && (!baseline || comparePlans(candidate, baseline) < 0)) baseline = candidate;
+    eligible.forEach((accepted, index) => {
+      if (accepted && (!bestVisible[index] || comparePlans(candidate, bestVisible[index]!) < 0)) bestVisible[index] = candidate;
+    });
+  }
+  // Exhaust all 53,130 weak compositions of 20 cells across six families
+  // (fewer when families or portions are unavailable), keeping only winners.
+  // No greedy/DP pruning can discard a lower-output partial state needed to
+  // satisfy the absolute visible-SUI floor on sells.
+  function visit(index: number, consumed: number, output: bigint, minimum: bigint, visibleInput: bigint, visibleSui: bigint) {
+    if (index === families.length) {
+      if (consumed === GRID_STEPS) consider(output, minimum, visibleInput, visibleSui);
+      return;
+    }
+    const family = families[index];
+    const first = index === families.length - 1 ? GRID_STEPS - consumed : 0;
+    for (let count = first; count <= GRID_STEPS - consumed; count++) {
+      if (count === 0) { visit(index + 1, consumed, output, minimum, visibleInput, visibleSui); continue; }
+      const inputAmount = cuts[consumed + count] - cuts[consumed];
+      if (inputAmount === 0n) { visit(index + 1, consumed + count, output, minimum, visibleInput, visibleSui); continue; }
+      const leg = family.quotes.get(inputAmount.toString());
+      if (!leg || leg.poolIds.some(pool => usedPools.has(pool))) continue;
+      const legOutput = BigInt(leg.amountOut), legMinimum = BigInt(leg.minAmountOut);
+      if (output + legOutput > U64_MAX || minimum + legMinimum > U64_MAX) continue;
+      legs.push(leg); leg.poolIds.forEach(pool => usedPools.add(pool));
+      visit(index + 1, consumed + count, output + legOutput, minimum + legMinimum,
+        visibleInput + (family.visible ? inputAmount : 0n),
+        visibleSui + (family.visible ? (buying ? inputAmount : legOutput) : 0n));
+      legs.pop(); leg.poolIds.forEach(pool => usedPools.delete(pool));
     }
   }
-  for (const plan of all) {
-    if (baseline) plan.outputLossBps = Number((BigInt(baseline.amountOut) - BigInt(plan.amountOut)) * 1_000_000n / BigInt(baseline.amountOut)) / 100;
-  }
-  const policies = PREVIEW_POLICY_BPS.map(minVisibleBps => {
-    if (!baseline) return { minVisibleBps, plan: null, reason: 'A complete-order baseline quote is unavailable.' };
-    const visible = all.filter(plan => BigInt(plan.visibleAmountIn) * 10_000n >= amount * BigInt(minVisibleBps)
-      && meaningfulVisibleAmount(plan) >= PREVIEW_MIN_VISIBLE_SUI);
-    const acceptable = visible.filter(plan => BigInt(plan.amountOut) * 10_000n >= BigInt(baseline.amountOut) * BigInt(10_000 - maxLossBps)).sort(comparePlans);
-    if (!acceptable.length) return { minVisibleBps, plan: null,
-      reason: visible.length ? 'Available visible routes exceed the preview output-loss limit.' : 'No quoted allocation meets the visible-pool share and 0.01 SUI minimum.' };
-    return { minVisibleBps, plan: { ...acceptable[0], minVisibleBps } };
+  visit(0, 0, 0n, 0n, 0n, 0n);
+  // The economic reference is now the best complete sampled aggregate, not a
+  // single pool. This both tightens the visibility-cost guard and permits orders
+  // whose complete input cannot fit within any individual pool's impact limit.
+  const aggregateBaseline = baseline as SplitPlan | null;
+  const policies = PREVIEW_POLICY_BPS.map((minVisibleBps, index) => {
+    if (!aggregateBaseline) return { minVisibleBps, plan: null, reason: 'A complete-order aggregate baseline quote is unavailable.' };
+    const candidate = bestVisible[index];
+    if (!candidate) return { minVisibleBps, plan: null, reason: 'No quoted allocation meets the visible-pool share and 0.01 SUI minimum.' };
+    if (BigInt(candidate.amountOut) * 10_000n < BigInt(aggregateBaseline.amountOut) * BigInt(10_000 - maxLossBps))
+      return { minVisibleBps, plan: null, reason: 'Available visible routes exceed the preview output-loss limit.' };
+    const outputLossBps = Number((BigInt(aggregateBaseline.amountOut) - BigInt(candidate.amountOut)) * 1_000_000n / BigInt(aggregateBaseline.amountOut)) / 100;
+    return { minVisibleBps, plan: { ...candidate, minVisibleBps, outputLossBps } };
   });
   const warnings = [...new Set([...sets.values()].flatMap(set => set.warnings ?? []))];
-  if (results.some(result => result.status === 'rejected')) warnings.push('One or more portion quotes could not be obtained.');
+  if (failedAmounts || collectionTimedOut) warnings.push('One or more portion quotes could not be obtained; selection uses only the completed exact quotes.');
+  if (collectionTimedOut) warnings.push('The broad quote collection reached its time limit. Refresh to compare all sampled amounts.');
   if (now() >= expiryMs) {
     for (const policy of policies) { policy.plan = null; policy.reason = 'The quote expired during collection. Refresh before simulation.'; }
     warnings.push('The quote collection exceeded its freshness window.');
@@ -172,11 +257,12 @@ export async function quoteTreeSplitPlans(input: SplitQuoteRequest, provider: Qu
     decimalsIn: normalizeMoveType(request.tokenIn) === normalizeMoveType(SUI_TYPE) ? 9 : 6,
     decimalsOut: normalizeMoveType(request.tokenOut) === normalizeMoveType(TREE_TYPE) ? 6 : 9,
     slippageBps: request.slippageBps, generatedAt, expiresAt,
-    baseline, policies, coverage: [...coverageById.values()], warnings,
+    baseline: aggregateBaseline, baselineKind: 'sampled-aggregate' as const, policies, coverage: [...coverageById.values()], warnings,
     costPolicy: { previewOnly: true, productionDefaultsSelected: false, maxOutputLossBps: maxLossBps,
       minVisibleSui: PREVIEW_MIN_VISIBLE_SUI.toString(), gasIncludedInRanking: false },
-    search: { method: 'quoted portions', sampledInputBps: [500, 1000, 9000, 9500, 10000], maxParallelLegs: 2,
-      globalOptimumClaimed: false },
+    search: { method: 'exhaustive quoted grid', sampledInputBps: Array.from({ length: GRID_STEPS }, (_, index) => (index + 1) * TREE_SPLIT_GRID_STEP_BPS),
+      maxParallelLegs: TREE_SPLIT_MAX_ROUTES, globalOptimumClaimed: false, gridStepBps: TREE_SPLIT_GRID_STEP_BPS,
+      requestedAmountCount: amounts.length, quotedAmountCount: sets.size, complete: sets.size === amounts.length, candidateAllocations },
   };
 }
 
@@ -190,11 +276,11 @@ function validateAutomaticSelection(plan: SplitPlan, request: AutomaticTreeQuote
       || plan.tokenIn !== request.tokenIn || plan.tokenOut !== request.tokenOut
       || plan.amountIn !== request.amountIn || plan.slippageBps !== request.slippageBps
       || plan.minVisibleBps !== AUTOMATIC_TREE_POLICY.minVisibleBps || plan.gasEstimate !== null) return false;
-    if (!Array.isArray(plan.legs) || plan.legs.length < 1 || plan.legs.length > 2
+    if (!Array.isArray(plan.legs) || plan.legs.length < 1 || plan.legs.length > TREE_SPLIT_MAX_ROUTES
       || plan.type !== (plan.legs.length === 1 ? 'direct' : 'split')) return false;
     if (plan.id !== plan.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+')) return false;
     if (!plan.legs.every(leg => validateQuotedRoute(leg, { ...request, amountIn: leg.amountIn }))) return false;
-    if (plan.legs.length === 2 && !haveDisjointPools(plan.legs[0], plan.legs[1])) return false;
+    if (!haveDisjointPools(plan.legs)) return false;
     if (sum(plan.legs, 'amountIn') !== units(request.amountIn)
       || sum(plan.legs, 'amountOut') !== units(plan.amountOut)
       || sum(plan.legs, 'minAmountOut') !== units(plan.minAmountOut)) return false;
@@ -232,6 +318,7 @@ export async function quoteAutomaticTreePlan(input: AutomaticTreeQuoteRequest, p
     tokenIn: comparison.tokenIn, tokenOut: comparison.tokenOut, amountIn: comparison.amountIn,
     decimalsIn: comparison.decimalsIn, decimalsOut: comparison.decimalsOut, slippageBps: comparison.slippageBps,
     generatedAt: comparison.generatedAt, expiresAt: comparison.expiresAt, selectedPlan, baselineAmountOut,
+    baselineKind: comparison.baselineKind,
     ...(reason ? { reason } : {}), policy: { ...AUTOMATIC_TREE_POLICY },
     coverage: comparison.coverage, warnings: comparison.warnings, search: comparison.search,
   };
@@ -259,11 +346,11 @@ export async function quoteTreeWalletTestPlan(input: AutomaticTreeQuoteRequest, 
     const cetusLegs = selectedPlan.legs.filter(leg => leg.type === 'direct'
       && leg.venue === 'cetus' && leg.pairId === CETUS_TREE_POOL);
     const cetusInput = sum(cetusLegs, 'amountIn');
-    if (selectedPlan.legs.length !== 2
+    if (selectedPlan.legs.length < 2 || selectedPlan.legs.length > TREE_SPLIT_MAX_ROUTES
       || cetusInput * 10_000n < BigInt(request.amountIn) * 500n
       || sum(cetusLegs, 'amountOut') < BigInt(AUTOMATIC_TREE_POLICY.minVisibleSui)) {
       selectedPlan = null;
-      reason = 'The automatic selection does not provide two routes with at least 5% input and 0.01 SUI output through direct Cetus TREE/SUI required for this test. Refresh for a new quote.';
+      reason = 'The automatic selection does not provide two to six routes with at least 5% input and 0.01 SUI output through direct Cetus TREE/SUI required for this test. Refresh for a new quote.';
     } else if (Date.parse(quote.expiresAt) <= now()) {
       selectedPlan = null;
       reason = 'The wallet-test quote expired. Refresh before preparing the transaction.';

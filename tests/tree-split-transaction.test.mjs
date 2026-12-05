@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Transaction } from '@mysten/sui/transactions';
-import { buildSplitTransaction, inspectSplitSimulation, validateSplitPlan, SUI_TYPE, TREE_TYPE, TREE_SPLIT_POOLS as P } from '../dapp/tree-split-transaction.js';
+import { buildSplitTransaction, inspectSplitSimulation, validateSplitPlan, SUI_TYPE, TREE_TYPE, TREE_SPLIT_POOLS as P, TREE_SPLIT_MAX_ROUTES } from '../dapp/tree-split-transaction.js';
 
 const OWNER = `0x${'123'.padStart(64, '0')}`;
 const SHOCK = '0x2fbed1da424da88f0bd56fab2d1a29a67c06bc1dc72c86428b40a1e5ce312941::shock::SHOCK';
+const BOOM = '0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM';
 const FEE = '0x91bfbc386a41afcfd9b2533058d7e915a1d3829089cc268ff4333d54d6339ca1::fee10000bps::FEE10000BPS';
 function route(id = 'suidex-v3', input = '900000000', output = '34000000000', sell = false) {
   const spec = id === 'suidex-v3' ? ['v3', P.v3, 'suidex-v3-direct', SUI_TYPE, TREE_TYPE]
@@ -36,6 +37,47 @@ function simulation(p, { gas = 1000n, output = BigInt(p.amountOut), input = BigI
     ] }, commandResults: [{ returnValues: [{ bcs: new Uint8Array([1, 2, 3, 4, 5, 6, 7, 8]) }] }] };
 }
 const trustedFixtureCoin = async ({ tx, coinType }) => tx.moveCall({ target: '0x2::coin::zero', typeArguments: [coinType], arguments: [] });
+
+function aftermathRoute(name, input, output, sell) {
+  const boom = name === 'boom', partner = boom ? BOOM : SHOCK;
+  const pool = boom ? P.aftermathBoom : P.aftermathShock, bridgePool = boom ? P.cetusBoom : P.v2Shock;
+  const intermediate = '500000000';
+  const money = (amountIn, amountOut) => ({ amountIn, amountOut, minAmountOut: String(BigInt(amountOut) - BigInt(amountOut) / 100n) });
+  const bridge = { ...route(boom ? 'cetus' : 'suidex-v2', input, output, sell),
+    id: `${boom ? 'cetus' : 'suidex'}:${bridgePool}`, pairId: bridgePool, poolIds: [bridgePool],
+    tokenIn: sell ? partner : SUI_TYPE, tokenOut: sell ? SUI_TYPE : partner,
+    coinAType: boom ? BOOM : SUI_TYPE, coinBType: boom ? SUI_TYPE : SHOCK,
+    aToB: boom ? sell : !sell, ...money(sell ? intermediate : input, sell ? output : intermediate) };
+  const after = { ...route('cetus', input, output, sell), id: `aftermath:${pool}`, venue: 'aftermath',
+    executionKind: boom ? 'aftermath-dao-direct' : 'aftermath-direct', pairId: pool, poolIds: [pool],
+    tokenIn: sell ? TREE_TYPE : partner, tokenOut: sell ? partner : TREE_TYPE, coinAType: partner, coinBType: TREE_TYPE, aToB: !sell,
+    ...money(sell ? input : intermediate, sell ? intermediate : output), adapterData: boom ? {
+      lpCoinType: '0x46b50c5f465a07a429a38d45f37fa6f544e38a108004e7bb3227aa2975cf911d::af_lp::AF_LP',
+      underlyingPoolId: '0x2eb0b762b9625ddb82b296542662c74d297cfc508e04523f69f3ebf73c372334', daoFeePoolId: pool, daoFeeBps: 200,
+    } : { lpCoinType: '0x3d78eae7fda5affb7139ddb6447b4384117f6d45572c31e45e216d9e81f7ce2c::af_lp::AF_LP', underlyingPoolId: pool } };
+  const hops = sell ? [after, bridge] : [bridge, after];
+  return { ...hops.at(-1), id: `aftermath-${name}`, type: 'multi-hop', venue: 'aftermath', venueLabel: `Aftermath ${name}`,
+    executionKind: 'tree-multi-hop', pairId: pool, poolIds: hops.map(hop => hop.pairId), tokenIn: sell ? TREE_TYPE : SUI_TYPE,
+    tokenOut: sell ? SUI_TYPE : TREE_TYPE, ...money(input, output), hops };
+}
+
+function broadPlan(count, sell = false) {
+  const names = count === 3 ? ['suidex-v2', 'cetus', 'boom']
+    : count === 4 ? ['suidex-v3', 'cetus', 'turbos', 'shock']
+      : ['suidex-v2', 'suidex-v3', 'cetus', 'turbos', 'boom', 'shock'];
+  const legs = names.map((name, index) => {
+    const input = String((sell ? 1000000000n : 100000000n) + BigInt(index));
+    const output = String((sell ? 26000000n : 3500000000n) + BigInt(index) * 1000n);
+    return ['boom', 'shock'].includes(name) ? aftermathRoute(name, input, output, sell) : route(name, input, output, sell);
+  });
+  return plan(legs, 500);
+}
+
+function decodedU64(data, argument) {
+  const encoded = data.inputs[argument?.Input]?.Pure?.bytes;
+  if (!encoded) return null;
+  const buffer = Buffer.from(encoded, 'base64'); return buffer.length === 8 ? buffer.readBigUInt64LE() : null;
+}
 
 test('exact, fresh 90/10 plan validates; type identifiers retain case', () => {
   const p = plan(); assert.equal(validateSplitPlan(p, { owner: OWNER }), p);
@@ -136,4 +178,68 @@ test('address-balance gas requires returned sender and gas-owner identity when t
   assert.equal(inspectSplitSimulation({ result, owner: OWNER, plan: p }).amountOut, p.amountOut);
   result.Transaction.transaction.sender = '0x456';
   assert.throws(() => inspectSplitSimulation({ result, owner: OWNER, plan: p }), /sender or gas owner/);
+});
+
+test('three, four and six complete routes compose exact allocations and per-route minima in both directions', async () => {
+  assert.equal(TREE_SPLIT_MAX_ROUTES, 6);
+  for (const count of [3, 4, 6]) for (const sell of [false, true]) {
+    const p = broadPlan(count, sell); assert.equal(validateSplitPlan(p, { owner: OWNER }), p);
+    const tx = await buildSplitTransaction({ Transaction, owner: OWNER, plan: p, coinProvider: trustedFixtureCoin });
+    const data = tx.getData();
+    assert.equal(data.sender, OWNER); assert.equal(data.gasData.budget, null); assert.equal(data.gasData.payment, null);
+    const split = data.commands.find(command => command.SplitCoins).SplitCoins;
+    assert.deepEqual(split.amounts.map(argument => decodedU64(data, argument)), p.legs.map(leg => BigInt(leg.amountIn)));
+    const minimums = data.commands.filter(command => command.SplitCoins?.amounts.length === 1)
+      .map(command => decodedU64(data, command.SplitCoins.amounts[0])).filter(value => value !== null);
+    for (const leg of p.legs) assert.ok(minimums.includes(BigInt(leg.minAmountOut)), `${count} routes: missing ${leg.id} minimum`);
+    const finalMerge = data.commands.at(-2).MergeCoins;
+    assert.equal(finalMerge.sources.length, count - 1);
+    assert.equal(data.commands.at(-1).TransferObjects.objects.length, 1);
+    const poolInputs = new Set(data.inputs.map(input => input.UnresolvedObject?.objectId).filter(Boolean));
+    for (const pool of p.legs.flatMap(leg => leg.poolIds)) assert.ok(poolInputs.has(pool), `${count} routes: missing pool ${pool}`);
+    const inspected = inspectSplitSimulation({ result: simulation(p), owner: OWNER, plan: p });
+    assert.equal(inspected.amountIn, p.amountIn); assert.equal(inspected.amountOut, p.amountOut);
+    assert.equal(inspected.minAmountOut, p.minAmountOut);
+  }
+});
+
+test('both Aftermath paths consume actual previous-hop output inside a six-route transaction', async () => {
+  for (const sell of [false, true]) {
+    const p = broadPlan(6, sell), tx = await buildSplitTransaction({ Transaction, owner: OWNER, plan: p, coinProvider: trustedFixtureCoin });
+    const data = tx.getData(), commands = data.commands;
+    const objectId = argument => data.inputs[argument?.Input]?.UnresolvedObject?.objectId;
+    for (const name of ['boom', 'shock']) {
+      const pool = name === 'boom' ? P.aftermathBoom : P.aftermathShock, partner = name === 'boom' ? BOOM : SHOCK;
+      const afterIndex = commands.findIndex(command => command.MoveCall?.function === 'swap_exact_in' && objectId(command.MoveCall.arguments[0]) === pool);
+      assert.ok(afterIndex >= 0);
+      if (sell) {
+        const consumer = commands.find(command => name === 'boom'
+          ? command.MoveCall?.module === 'coin' && command.MoveCall.function === 'value' && command.MoveCall.typeArguments[0] === partner
+          : command.MoveCall?.function === 'swap_exact_tokens1_for_tokens0_composable' && objectId(command.MoveCall.arguments[2]) === P.v2Shock);
+        assert.equal(consumer.MoveCall.arguments[name === 'boom' ? 0 : 3].Result, afterIndex);
+      } else {
+        const previousIndex = commands.findIndex(command => name === 'boom'
+          ? command.MoveCall?.function === 'from_balance' && command.MoveCall.typeArguments[0] === partner
+          : command.MoveCall?.function === 'swap_exact_tokens0_for_tokens1_composable' && objectId(command.MoveCall.arguments[2]) === P.v2Shock);
+        assert.ok(previousIndex >= 0 && previousIndex < afterIndex);
+        assert.equal(commands[afterIndex].MoveCall.arguments[name === 'boom' ? 7 : 6].Result, previousIndex);
+      }
+    }
+  }
+});
+
+test('broader plans still reject a seventh route, repeated pools, forged late-leg amounts and hidden intermediate visibility', () => {
+  const seven = broadPlan(6); seven.legs.push(route('cetus'));
+  assert.throws(() => validateSplitPlan(seven), /structure/);
+  const duplicate = broadPlan(6); duplicate.legs[5] = structuredClone(duplicate.legs[2]);
+  assert.throws(() => validateSplitPlan(plan(duplicate.legs, 500)), /overlap/);
+  for (const change of [
+    p => { p.legs[5].amountIn = String(BigInt(p.legs[5].amountIn) + 1n); },
+    p => { p.legs[5].hops[1].minAmountOut = '1'; },
+    p => { p.visibleAmountIn = String(BigInt(p.visibleAmountIn) + BigInt(p.legs[4].amountIn)); },
+    p => { p.legs[4].hops[1].adapterData.daoFeeBps = 0; },
+  ]) { const p = broadPlan(6); change(p); assert.throws(() => validateSplitPlan(p)); }
+  const p = broadPlan(6, true);
+  assert.throws(() => inspectSplitSimulation({ result: simulation(p, { input: BigInt(p.amountIn) - 1n }), owner: OWNER, plan: p }), /exactly/);
+  assert.throws(() => inspectSplitSimulation({ result: simulation(p, { output: BigInt(p.minAmountOut) - 1n }), owner: OWNER, plan: p }), /minimum/);
 });

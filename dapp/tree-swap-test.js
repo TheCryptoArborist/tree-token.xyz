@@ -8,7 +8,7 @@
  * changes gas or any other byte requires a fresh preparation, not a fallback.
  */
 import { buildSplitTransaction, inspectSplitSimulation, validateSplitPlan,
-  TREE_TYPE, SUI_TYPE, TREE_SPLIT_POOLS } from './tree-split-transaction.js';
+  TREE_TYPE, SUI_TYPE, TREE_SPLIT_POOLS, TREE_SPLIT_MAX_ROUTES } from './tree-split-transaction.js';
 
 const ORIGIN = 'https://tree-token.xyz';
 const MAINNET_GENESIS = '4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S';
@@ -81,16 +81,17 @@ export function validateWalletTestQuote(quote, { owner, now = Date.now() } = {})
   exactObject(quote.policy, TREE_WALLET_TEST_POLICY, 'wallet-test policy');
   exactObject(quote.execution, TREE_WALLET_TEST_EXECUTION, 'wallet-test execution scope');
   const plan = validateSplitPlan(quote.selectedPlan, { owner, now });
-  if (plan.type !== 'split' || plan.legs.length !== 2 || plan.minVisibleBps !== 500 || plan.slippageBps !== 100
+  if (plan.type !== 'split' || plan.legs.length < 2 || plan.legs.length > TREE_SPLIT_MAX_ROUTES
+    || plan.minVisibleBps !== 500 || plan.slippageBps !== 100
     || plan.tokenIn !== TREE_TYPE || plan.tokenOut !== SUI_TYPE || plan.amountIn !== quote.amountIn
-    || plan.generatedAt !== quote.generatedAt || plan.expiresAt !== quote.expiresAt) fail('The reviewed two-route plan does not match its quote.');
+    || plan.generatedAt !== quote.generatedAt || plan.expiresAt !== quote.expiresAt) fail('The reviewed multi-route plan does not match its quote.');
   const cetus = plan.legs.filter(leg => leg.type === 'direct' && leg.venue === 'cetus'
     && leg.pairId === TREE_SPLIT_POOLS.cetus && leg.tokenIn === TREE_TYPE && leg.tokenOut === SUI_TYPE);
   if (cetus.length !== 1 || units(cetus[0].amountIn) * 10000n < units(plan.amountIn) * 500n
     || units(cetus[0].amountOut) < 10000000n) fail('The test requires at least 5% through the direct Cetus TREE/SUI pool and at least 0.01 SUI from that route.');
   const baseline = units(quote.baselineAmountOut, 'baseline output');
   if (units(plan.amountOut) * 10000n < baseline * 9950n) fail('The plan exceeds the 0.5% output-loss limit.');
-  if (quote.search?.maxParallelLegs !== 2 || quote.search?.globalOptimumClaimed !== false
+  if (quote.search?.maxParallelLegs !== TREE_SPLIT_MAX_ROUTES || quote.search?.globalOptimumClaimed !== false
     || quote.selectedPlan.gasEstimate != null) fail('Unexpected routing or gas-ranking metadata.');
   return quote;
 }
@@ -142,7 +143,7 @@ function pendingQuote(record) {
     amountIn: TREE_WALLET_TEST_EXECUTION.amountIn, decimalsIn: 6, decimalsOut: 9, slippageBps: 100,
     generatedAt: record.plan?.generatedAt, expiresAt: record.plan?.expiresAt, selectedPlan: record.plan,
     baselineAmountOut: record.baselineAmountOut, policy: record.policy, execution: record.execution,
-    search: { maxParallelLegs: 2, globalOptimumClaimed: false } };
+    search: { maxParallelLegs: TREE_SPLIT_MAX_ROUTES, globalOptimumClaimed: false } };
 }
 function validateRecord(record) {
   const keys = ['schemaVersion', 'kind', 'origin', 'chain', 'owner', 'digest', 'bytesSHA256', 'plan',

@@ -12,6 +12,12 @@ const SUI = '0x2::sui::SUI';
 const TREE = '0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE';
 const CETUS = '0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355';
 const V3 = '0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf';
+const V2 = '0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc';
+const TURBOS = '0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee';
+const BOOM_POOL = '0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1';
+const SHOCK_POOL = '0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53';
+const BOOM_BRIDGE = '0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043';
+const SHOCK_BRIDGE = '0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158';
 const OWNER = '0x' + '1'.repeat(64);
 const NOW = Date.parse('2026-12-05T04:00:00Z');
 const CANONICAL = 'https://tree-token.xyz';
@@ -56,7 +62,7 @@ function fixture(raw = '10000000000', sell = false, now = NOW) {
     policy: { id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000', maxOutputLossBps: 50,
       gasIncludedInRanking: false, previewOnly: true },
     coverage: [{ id: 'cetus', venue: 'cetus', label: 'Cetus', status: 'available', poolIds: [CETUS] }], warnings: [],
-    search: { method: 'quoted portions', sampledInputBps: [500, 1000, 9000, 9500, 10000], maxParallelLegs: 2, globalOptimumClaimed: false } };
+    search: { method: 'exhaustive quoted grid', sampledInputBps: Array.from({ length: 20 }, (_, index) => (index + 1) * 500), maxParallelLegs: 6, globalOptimumClaimed: false } };
 }
 
 const response = body => ({ ok: true, status: 200, json: async () => body });
@@ -95,6 +101,41 @@ function walletFixture(now = NOW) {
   const quote = fixture('10000000000', true, now);
   quote.schemaVersion = 3; quote.mode = 'wallet-test'; quote.policy.previewOnly = false;
   quote.execution = { id: 'tree-sell-10000-v1', chain: 'sui:mainnet', amountIn: '10000000000', requiredPool: CETUS, requiresWalletApproval: true };
+  return quote;
+}
+
+function broadFixture(count = 6, sell = false, raw = '10000000000', now = NOW, walletTest = false) {
+  const quote = fixture(raw, sell, now), totalIn = BigInt(raw), totalOut = BigInt(quote.selectedPlan.amountOut);
+  const descriptors = [
+    ['suidex-v2', 'suidex', 'SuiDEX V2', V2], ['suidex-v3', 'v3', 'SuiDEX V3', V3],
+    ['cetus', 'cetus', 'Cetus', CETUS], ['turbos', 'turbos', 'Turbos', TURBOS],
+    ['aftermath-boom', 'aftermath', 'Aftermath · BOOM', BOOM_POOL, BOOM_BRIDGE, 'BOOM'],
+    ['aftermath-shock', 'aftermath', 'Aftermath · SHOCK', SHOCK_POOL, SHOCK_BRIDGE, 'SHOCK'],
+  ];
+  const chosen = count === 3 ? [descriptors[1], descriptors[2], descriptors[4]]
+    : count === 4 ? descriptors.slice(0, 4) : descriptors;
+  let inputLeft = totalIn, outputLeft = totalOut;
+  quote.selectedPlan.legs = chosen.map(([id, venue, label, pool, bridge, partner], index) => {
+    const last = index === chosen.length - 1, amountIn = last ? inputLeft : totalIn / 20n, amountOut = last ? outputLeft : totalOut / 20n;
+    inputLeft -= amountIn; outputLeft -= amountOut;
+    const leg = { ...quote.selectedPlan.legs[0], id, venue, venueLabel: label, pairId: pool, poolIds: [pool],
+      type: bridge ? 'multi-hop' : 'direct', amountIn: String(amountIn), amountOut: String(amountOut), minAmountOut: String(amountOut - amountOut / 100n) };
+    if (bridge) {
+      leg.poolIds = sell ? [pool, bridge] : [bridge, pool];
+      const partnerType = `0x${'b'.repeat(64)}::partner::${partner}`;
+      leg.hops = [
+        { tokenIn: quote.tokenIn, tokenOut: partnerType, pairId: leg.poolIds[0], amountIn: leg.amountIn, amountOut: '500000000' },
+        { tokenIn: partnerType, tokenOut: quote.tokenOut, pairId: leg.poolIds[1], amountIn: '500000000', amountOut: leg.amountOut },
+      ];
+    }
+    return leg;
+  });
+  const p = quote.selectedPlan;
+  p.id = p.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+');
+  p.minAmountOut = String(p.legs.reduce((sum, leg) => sum + BigInt(leg.minAmountOut), 0n));
+  p.visibleAmountIn = String(p.legs.filter(leg => ['cetus', 'turbos'].includes(leg.venue)).reduce((sum, leg) => sum + BigInt(leg.amountIn), 0n));
+  quote.coverage = descriptors.map(([id, venue, label, pool, bridge]) => ({ id, venue, label, status: 'available', poolIds: bridge ? [pool, bridge] : [pool] }));
+  if (walletTest) { quote.schemaVersion = 3; quote.mode = 'wallet-test'; quote.policy.previewOnly = false; quote.execution = walletFixture(now).execution; }
   return quote;
 }
 
@@ -549,4 +590,102 @@ test('missing mainnet declarations, changed origin or unavailable persistence fa
   await app.read('approveTestSwap()'); assert.equal(runtime.calls.approve.length, 0);
   const failed = boot(undefined, { origin: CANONICAL, runtime: testRuntime({ loadError: 'Storage is unavailable.' }) }); await flush();
   assert.equal(failed.nodes.simulateButton.disabled, true); assert.match(failed.nodes.testStatus.textContent, /Storage is unavailable/);
+});
+
+test('three, four and six-route automatic quotes show every allocation and simulate the entire plan in both directions', async () => {
+  for (const count of [3, 4, 6]) for (const sell of [false, true]) {
+    const app = boot(async url => { const params = new URLSearchParams(url.split('?')[1]);
+      return response(broadFixture(count, params.get('tokenIn') === TREE, params.get('amountIn'))); });
+    await flush(); if (sell) { app.nodes.sellDirection.dispatch('click'); await flush(); }
+    connect(app); const simulation = installSimulation(app);
+    assert.equal(app.nodes.allocationDetails.children.length, count + 1);
+    assert.equal(app.nodes.routeSummary.textContent, `${count} selected · 8 pools checked`);
+    assert.match(app.nodes.routeCaption.textContent, new RegExp(`${count} routes selected`));
+    assert.match(app.nodes.routeExplanation.textContent, /Only these selected routes/);
+    assert.match(app.nodes.routeExplanation.textContent, /5% steps.*better allocation/);
+    assert.equal(app.nodes.networkCost.textContent, 'Estimate with simulation');
+    if (count === 6) {
+      for (const label of ['SuiDEX V2', 'SuiDEX V3', 'Cetus', 'Turbos', 'Aftermath · BOOM', 'Aftermath · SHOCK'])
+        assert.ok(app.nodes.allocationDetails.textContent.includes(label), label);
+      assert.match(app.nodes.allocationDetails.textContent, sell ? /TREE → BOOM → SUI/ : /SUI → BOOM → TREE/);
+      assert.match(app.nodes.allocationDetails.textContent, sell ? /TREE → SHOCK → SUI/ : /SUI → SHOCK → TREE/);
+    }
+    await app.read('primaryAction()');
+    assert.equal(simulation.build[0].plan.legs.length, count);
+    assert.equal(simulation.simulate.length, 1); assert.equal(simulation.signed, 0);
+    assert.equal(app.nodes.simulationResult.hidden, false);
+  }
+});
+
+test('eligible three, four and six-route 10,000 TREE winners keep all selected routes in the separate wallet review', async () => {
+  for (const count of [3, 4, 6]) {
+    const runtime = testRuntime();
+    const app = boot(async url => response(broadFixture(count, true, '10000000000', NOW, url.includes('mode=wallet-test'))), { origin: CANONICAL, runtime });
+    await flush(); connectLive(app);
+    assert.equal(app.nodes.simulateButton.textContent, 'Review test swap');
+    await app.read('primaryAction()');
+    assert.equal(runtime.calls.prepare.length, 1); assert.equal(runtime.calls.prepare[0].selectedPlan.legs.length, count);
+    assert.equal(runtime.calls.prepare[0].search.maxParallelLegs, 6);
+    assert.equal(app.nodes.testReview.hidden, false); assert.equal(app.nodes.approveSwapButton.disabled, false);
+    assert.equal(runtime.calls.approve.length, 0);
+    assert.match(app.nodes.testReviewDetails.textContent, /Cetus 5%/);
+    if (count === 6) assert.match(app.nodes.testReviewDetails.textContent, /Aftermath · BOOM.*Aftermath · SHOCK/);
+  }
+});
+
+test('ineligible automatic winners stay available for simulation without requesting a narrower live quote', async () => {
+  for (const shape of ['no-cetus', 'single-route', 'small-cetus-share', 'small-cetus-output']) {
+    const quote = broadFixture(6, true), p = quote.selectedPlan, cetus = p.legs.find(leg => leg.venue === 'cetus');
+    if (shape === 'no-cetus') {
+      p.legs[0].amountIn = String(BigInt(p.legs[0].amountIn) + BigInt(cetus.amountIn));
+      p.legs[0].amountOut = String(BigInt(p.legs[0].amountOut) + BigInt(cetus.amountOut));
+      p.legs = p.legs.filter(leg => leg !== cetus);
+    } else if (shape === 'single-route') {
+      p.legs = [{ ...cetus, amountIn: p.amountIn, amountOut: p.amountOut }]; p.type = 'direct';
+    } else if (shape === 'small-cetus-share') {
+      const moved = BigInt(p.amountIn) / 100n;
+      cetus.amountIn = String(BigInt(cetus.amountIn) - moved); p.legs[0].amountIn = String(BigInt(p.legs[0].amountIn) + moved);
+    } else {
+      const moved = BigInt(cetus.amountOut) - 9000000n;
+      cetus.amountOut = '9000000'; p.legs[0].amountOut = String(BigInt(p.legs[0].amountOut) + moved);
+    }
+    for (const leg of p.legs) leg.minAmountOut = String(BigInt(leg.amountOut) - BigInt(leg.amountOut) / 100n);
+    p.minAmountOut = String(p.legs.reduce((sum, leg) => sum + BigInt(leg.minAmountOut), 0n));
+    p.visibleAmountIn = String(p.legs.filter(leg => ['cetus', 'turbos'].includes(leg.venue)).reduce((sum, leg) => sum + BigInt(leg.amountIn), 0n));
+    p.id = p.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+');
+    const runtime = testRuntime(), app = boot(async () => response(quote), { origin: CANONICAL, runtime });
+    await flush(); connectLive(app); const simulation = installSimulation(app);
+    assert.equal(app.nodes.simulateButton.textContent, 'Simulate swap', shape);
+    assert.match(app.nodes.simulationHint.textContent, /available for simulation/, shape);
+    await app.read('primaryAction()'); await app.read('prepareTestSwap()');
+    assert.equal(simulation.simulate.length, 1, shape); assert.equal(runtime.calls.prepare.length, 0, shape);
+    assert.equal(runtime.calls.approve.length, 0, shape); assert.equal(app.nodes.testReview.hidden, true, shape);
+    assert.ok(app.requests.every(request => !request.url.includes('wallet-test')), shape);
+  }
+});
+
+test('broader UI rejects excessive routes, overlap, inconsistent final-leg totals and false search guarantees', async () => {
+  for (const mutate of [
+    q => { q.selectedPlan.legs.push({ ...q.selectedPlan.legs[0] }); },
+    q => { q.selectedPlan.legs[5].poolIds = [V2, SHOCK_BRIDGE]; q.selectedPlan.legs[5].pairId = V2; },
+    q => { q.selectedPlan.legs[5].amountOut = String(BigInt(q.selectedPlan.legs[5].amountOut) + 1n); },
+    q => { q.search.maxParallelLegs = 7; }, q => { q.search.globalOptimumClaimed = true; },
+    q => { q.search.sampledInputBps = [500, 500]; }, q => { q.search.sampledInputBps = [0, 500]; },
+  ]) {
+    const quote = broadFixture(6); mutate(quote);
+    const app = boot(async () => response(quote)); await flush();
+    assert.equal(app.read('state.quote'), null); assert.equal(app.nodes.expectedOutput.textContent, '—');
+    assert.equal(app.nodes.testReview.hidden, true);
+  }
+});
+
+test('optional search metadata reports incomplete checks without changing the single-quote flow', async () => {
+  const quote = broadFixture(6); quote.search.complete = false; quote.search.gridStepBps = 500;
+  quote.search.quotedAmountCount = 18; quote.search.requestedAmountCount = 20; quote.search.candidateAllocations = 5000;
+  quote.search.baselineKind = 'sampled-aggregate';
+  const app = boot(async () => response(quote)); await flush();
+  assert.equal(app.read('state.quote.selectedPlan.legs.length'), 6);
+  assert.match(app.nodes.routeExplanation.textContent, /Some quote checks did not finish/);
+  assert.match(app.nodes.routeExplanation.textContent, /best eligible quote found so far/);
+  assert.doesNotMatch(html, /<table|type="radio"|routePolicy|comparisonRows/);
 });

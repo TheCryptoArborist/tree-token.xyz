@@ -6,7 +6,7 @@ import {
   AFTERMATH_DAO_TYPE_ORIGIN, AFTERMATH_SHOCK_LP, AFTERMATH_SHOCK_POOL,
   AFTERMATH_TYPE_ORIGIN, AFTERMATH_PROTOCOL_VAULT, AFTERMATH_PROTOCOL_VAULT_TYPE, AFTERMATH_SWAP_PACKAGE, AFTERMATH_DAO_SWAP_PACKAGE,
   BOOM_TYPE, CETUS_BOOM_POOL, CETUS_GLOBAL_CONFIG, CETUS_QUOTE_PACKAGE, SHOCK_TYPE,
-  SUIDEX_SHOCK_POOL, SUIDEX_V2_TYPE_ORIGIN, createExternalTreeQuoteProvider,
+  SUIDEX_SHOCK_POOL, SUIDEX_V2_TYPE_ORIGIN, createExternalTreeQuoteProvider, createExternalSimulationQueue,
   parseCetusExactInputResult, parseAftermathExactInputResult, validateAftermathPool,
   type CetusReadRequest, type AftermathReadRequest, type ExternalPoolObject,
 } from '../netlify/lib/tree-external-swap-quotes.ts';
@@ -252,4 +252,101 @@ test('a retired Cetus deployment is unavailable even when a historical view gett
   assert.match(result.coverage.find((entry) => entry.id === 'cetus-tree')!.reason!, /retired or the protocol is paused/);
   assert.equal(readQuotes.length, 0);
   assert.equal(result.routes[0].id, 'aftermath-shock');
+});
+
+test('cached object and simulation observations retain their original expiry instead of gaining another 30 seconds', async () => {
+  const { quote, calls, advance, readQuotes } = harness();
+  const original = await quote(request);
+  assert.equal(Date.parse(original.expiresAt!), 31000);
+  const originalSimulations = readQuotes.length;
+  advance(4000);
+  assert.equal(Date.parse((await quote(request)).expiresAt!), 31000);
+  assert.equal(readQuotes.length, originalSimulations);
+  const second = { ...request, amountIn: '500000000' };
+  assert.equal(Date.parse((await quote(second)).expiresAt!), 31000, 'new simulations still depend on older cached pool observations');
+  assert.ok([...calls.values()].every(count => count === 1));
+  advance(1001);
+  assert.equal(Date.parse((await quote(second)).expiresAt!), 35000, 'refreshed objects do not rejuvenate a reused simulation');
+  assert.ok([...calls.values()].every(count => count === 2));
+});
+
+test('one request signal shares its grid cache, while different request signals have independently aged observations', async () => {
+  const { quote, calls, advance } = harness();
+  const first = new AbortController(), second = new AbortController();
+  await Promise.all(['100000000', '300000000'].map(amountIn => quote({ ...request, amountIn }, { signal: first.signal })));
+  assert.ok([...calls.values()].every(count => count === 1));
+  advance(4000);
+  assert.equal(Date.parse((await quote(request, { signal: first.signal })).expiresAt!), 31000);
+  assert.equal(Date.parse((await quote(request, { signal: second.signal })).expiresAt!), 35000);
+  assert.ok([...calls.values()].every(count => count === 2));
+});
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(yes => { resolve = yes; });
+  return { promise, resolve };
+}
+
+test('aborting one request cancels its operations without poisoning another request cache or result', { timeout: 3000 }, async () => {
+  const objects = fixtures(), first = new AbortController(), second = new AbortController();
+  const gates = new Map([[first.signal, deferred<void>()], [second.signal, deferred<void>()]]);
+  const simulationSignals: AbortSignal[] = [];
+  const wait = async (signal?: AbortSignal) => {
+    assert(signal); simulationSignals.push(signal);
+    signal.throwIfAborted();
+    let onAbort!: () => void;
+    const abort = new Promise<never>((_, reject) => {
+      onAbort = () => reject(signal.reason); signal.addEventListener('abort', onAbort, { once: true });
+    });
+    try { await Promise.race([gates.get(signal)!.promise, abort]); }
+    finally { signal.removeEventListener('abort', onAbort); }
+  };
+  const quote = createExternalTreeQuoteProvider({
+    getObject: async (id, context) => { context?.signal?.throwIfAborted(); return structuredClone(objects.get(id)!); },
+    simulateCetus: async (read, context) => { await wait(context?.signal); return cetusResult(read); },
+    simulateAftermath: async (read, context) => { await wait(context?.signal); return aftermathResult(read); },
+  });
+  const aborted = quote(request, { signal: first.signal }), healthy = quote(request, { signal: second.signal });
+  const rejected = assert.rejects(aborted, /collection deadline/);
+  while (!simulationSignals.includes(second.signal)) await new Promise(resolve => setImmediate(resolve));
+  first.abort(new Error('collection deadline')); await rejected;
+  assert.equal(second.signal.aborted, false);
+  gates.get(second.signal)!.resolve();
+  assert.equal((await healthy).routes.length, 3);
+  const callsBefore = simulationSignals.filter(signal => signal === second.signal).length;
+  assert.equal((await quote(request, { signal: second.signal })).routes.length, 3);
+  assert.equal(simulationSignals.filter(signal => signal === second.signal).length, callsBefore);
+  await assert.rejects(() => quote(request, { signal: first.signal }), /collection deadline/);
+});
+
+test('an aborted queued simulation is removed before execution while other requests retain their capacity', { timeout: 3000 }, async () => {
+  const run = createExternalSimulationQueue(), gates = Array.from({ length: 3 }, () => deferred<number>());
+  const started: number[] = [];
+  const active = gates.map((gate, index) => run(async () => { started.push(index); return gate.promise; }));
+  assert.deepEqual(started, [0, 1, 2]);
+  const cancelled = new AbortController();
+  const discarded = run(async () => { started.push(3); return 3; }, cancelled.signal);
+  const rejected = assert.rejects(discarded, /collection deadline/);
+  const other = run(async () => { started.push(4); return 4; });
+  cancelled.abort(new Error('collection deadline')); await rejected;
+  assert.deepEqual(started, [0, 1, 2]);
+  gates[0].resolve(0); assert.equal(await other, 4);
+  gates[1].resolve(1); gates[2].resolve(2);
+  assert.deepEqual(await Promise.all(active), [0, 1, 2]); assert.deepEqual(started, [0, 1, 2, 4]);
+  await assert.rejects(() => run(async () => { started.push(5); return 5; }, cancelled.signal), /collection deadline/);
+  assert.equal(started.includes(5), false);
+});
+
+test('an active cancelled simulation releases its slot without starting further work for that cancelled request', { timeout: 3000 }, async () => {
+  const run = createExternalSimulationQueue(), controller = new AbortController();
+  const gates = Array.from({ length: 3 }, () => deferred<number>());
+  const active = gates.map((gate, index) => run(async () => gate.promise, index === 0 ? controller.signal : undefined));
+  const rejected = assert.rejects(active[0], /collection deadline/);
+  let cancelledStarted = false;
+  const cancelledQueued = run(async () => { cancelledStarted = true; return 3; }, controller.signal);
+  const queuedRejected = assert.rejects(cancelledQueued, /collection deadline/);
+  const healthyQueued = run(async () => 4);
+  controller.abort(new Error('collection deadline')); await Promise.all([rejected, queuedRejected]);
+  assert.equal(await healthyQueued, 4); assert.equal(cancelledStarted, false);
+  gates.forEach((gate, index) => gate.resolve(index)); await Promise.all(active.slice(1));
 });

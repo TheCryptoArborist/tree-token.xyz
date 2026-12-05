@@ -57,15 +57,15 @@ test('a better two-route Turbos selection is not silently converted into the Cet
   assert(automatic.selectedPlan?.legs.some(leg => leg.venue === 'turbos'));
   const quote = await quoteTreeWalletTestPlan(sell, alternatives, now);
   assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null);
-  assert.match(quote.reason!, /two routes.*Cetus/); assert(quote.baselineAmountOut);
+  assert.match(quote.reason!, /two to six routes.*Cetus/); assert(quote.baselineAmountOut);
 });
 
-test('a full-order Cetus route remains a valid automatic quote but cannot stand in for the two-route test', async () => {
+test('a full-order Cetus route remains a valid automatic quote but cannot stand in for the multi-route test', async () => {
   const direct: QuoteProvider = async q => ({ routes: [route(q, 'cetus', 280n), route(q, 'v3', 270n)], coverage: [] });
   const automatic = await quoteAutomaticTreePlan(sell, direct, now);
   assert.equal(automatic.status, 'ok'); assert.equal(automatic.selectedPlan?.legs.length, 1);
   const quote = await quoteTreeWalletTestPlan(sell, direct, now);
-  assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null); assert.match(quote.reason!, /two routes/);
+  assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null); assert.match(quote.reason!, /two to six routes/);
 });
 
 test('Turbos activity cannot satisfy the bounded test minimum for its direct Cetus leg', async () => {

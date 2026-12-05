@@ -30,7 +30,52 @@ function quote(now = Date.now()) {
     amountIn: '10000000000', decimalsIn: 6, decimalsOut: 9, slippageBps: 100, generatedAt, expiresAt,
     baselineAmountOut: '260500000', selectedPlan, policy: { ...TREE_WALLET_TEST_POLICY },
     execution: { ...TREE_WALLET_TEST_EXECUTION }, coverage: [], warnings: [],
-    search: { method: 'bounded-grid', sampledInputBps: [500], maxParallelLegs: 2, globalOptimumClaimed: false } };
+    search: { method: 'bounded-grid', sampledInputBps: Array.from({ length: 20 }, (_, index) => (index + 1) * 500), maxParallelLegs: 6, globalOptimumClaimed: false } };
+}
+
+function broadQuote(count, now = Date.now()) {
+  const result = quote(now), template = result.selectedPlan.legs[0];
+  const BOOM = '0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM';
+  const SHOCK = '0x2fbed1da424da88f0bd56fab2d1a29a67c06bc1dc72c86428b40a1e5ce312941::shock::SHOCK';
+  const withAmounts = (route, amountIn, amountOut) => ({ ...route, amountIn, amountOut,
+    minAmountOut: (BigInt(amountOut) - BigInt(amountOut) / 100n).toString() });
+  const direct = (venue, id, pool, kind, input, output, a = SUI_TYPE, b = TREE_TYPE) =>
+    withAmounts({ ...template, id, venue, venueLabel: id, executionKind: kind, pairId: pool, poolIds: [pool],
+      coinAType: a, coinBType: b, aToB: a === TREE_TYPE }, input, output);
+  const cetus = copy(result.selectedPlan.legs[1]);
+  let legs;
+  if (count === 3) legs = [withAmounts(template, '5000000000', '130000000'), cetus,
+    direct('suidex', 'suidex-v2', POOLS.v2, 'suidex-v2-direct', '4500000000', '117000000')];
+  else if (count === 6) {
+    const partner = boom => {
+      const type = boom ? BOOM : SHOCK, pool = boom ? POOLS.aftermathBoom : POOLS.aftermathShock;
+      const first = { ...direct('aftermath', `aftermath:${pool}`, pool, boom ? 'aftermath-dao-direct' : 'aftermath-direct',
+        '2000000000', '2000000000', type, TREE_TYPE), tokenOut: type,
+        adapterData: boom
+          ? { lpCoinType: '0x46b50c5f465a07a429a38d45f37fa6f544e38a108004e7bb3227aa2975cf911d::af_lp::AF_LP',
+            underlyingPoolId: '0x2eb0b762b9625ddb82b296542662c74d297cfc508e04523f69f3ebf73c372334', daoFeePoolId: POOLS.aftermathBoom, daoFeeBps: 200 }
+          : { lpCoinType: '0x3d78eae7fda5affb7139ddb6447b4384117f6d45572c31e45e216d9e81f7ce2c::af_lp::AF_LP', underlyingPoolId: POOLS.aftermathShock } };
+      const bridgePool = boom ? POOLS.cetusBoom : POOLS.v2Shock;
+      const second = { ...direct(boom ? 'cetus' : 'suidex', `${boom ? 'cetus' : 'suidex'}:${bridgePool}`, bridgePool,
+        boom ? 'cetus-direct' : 'suidex-v2-direct', '2000000000', '52000000', boom ? type : SUI_TYPE, boom ? SUI_TYPE : type),
+        tokenIn: type, aToB: boom };
+      return { ...withAmounts(template, first.amountIn, second.amountOut), id: boom ? 'aftermath-boom' : 'aftermath-shock',
+        type: 'multi-hop', venue: 'aftermath', venueLabel: boom ? 'Aftermath via BOOM' : 'Aftermath via SHOCK',
+        executionKind: 'tree-multi-hop', pairId: pool, poolIds: [pool, bridgePool], coinAType: null, coinBType: null,
+        hops: [first, second] };
+    };
+    legs = [withAmounts(template, '2000000000', '52000000'), cetus,
+      direct('suidex', 'suidex-v2', POOLS.v2, 'suidex-v2-direct', '2500000000', '65000000'),
+      { ...direct('turbos', 'turbos', POOLS.turbos, 'turbos-direct', '1000000000', '26000000', TREE_TYPE, SUI_TYPE),
+        feeType: '0x91bfbc386a41afcfd9b2533058d7e915a1d3829089cc268ff4333d54d6339ca1::fee10000bps::FEE10000BPS' },
+      partner(true), partner(false)];
+  } else throw new Error('Fixture supports three or six routes.');
+  const sum = field => legs.reduce((total, leg) => total + BigInt(leg[field]), 0n).toString();
+  Object.assign(result.selectedPlan, { legs, id: legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+'),
+    amountIn: sum('amountIn'), amountOut: sum('amountOut'), minAmountOut: sum('minAmountOut'),
+    visibleAmountIn: legs.filter(leg => leg.type === 'direct' && ['cetus', 'turbos'].includes(leg.venue))
+      .reduce((total, leg) => total + BigInt(leg.amountIn), 0n).toString() });
+  return result;
 }
 function storage() {
   const data = new Map();
@@ -65,6 +110,7 @@ class RecordingTransaction {
   setSender(owner) { this.sender = owner; }
   object(id) { return { id }; }
   splitCoins(_coin, amounts) { return amounts.map(amount => ({ amount })); }
+  makeMoveVec({ elements }) { return { elements }; }
   mergeCoins() {}
   transferObjects() {}
   moveCall() { return [{}, {}, {}]; }
@@ -76,6 +122,7 @@ class RecordingTransaction {
 
 function successReceipt(plan, bytes, digest) {
   const gasCost = 1200000n;
+  const cetus = plan.legs.find(leg => leg.type === 'direct' && leg.pairId === POOLS.cetus);
   return { $kind: 'Transaction', Transaction: { digest, bcs: new Uint8Array(bytes), status: { success: true },
     transaction: { sender: OWNER, gasData: { owner: OWNER, budget: '5000000' } },
     effects: { transactionDigest: digest, status: { success: true },
@@ -84,11 +131,11 @@ function successReceipt(plan, bytes, digest) {
     balanceChanges: [{ address: OWNER, coinType: TREE_TYPE, amount: `-${plan.amountIn}` },
       { address: OWNER, coinType: SUI_TYPE, amount: (BigInt(plan.amountOut) - gasCost).toString() }],
     events: [{ eventType: EVENT, sender: OWNER, json: { pool: POOLS.cetus, atob: true,
-      amount_in: plan.legs[1].amountIn, amount_out: plan.legs[1].amountOut, fee_amount: '1250000' } }] } };
+      amount_in: cetus.amountIn, amount_out: cetus.amountOut, fee_amount: '1250000' } }] } };
 }
-function harness({ sharedStorage = storage(), sharedLocks = locks(), signer, execute, wait, ledger, simulation } = {}) {
+function harness({ sharedStorage = storage(), sharedLocks = locks(), signer, execute, wait, ledger, simulation, quoteValue } = {}) {
   let clock = Date.now();
-  const q = quote(clock), account = { address: OWNER, chains: ['sui:mainnet'], features: ['sui:signTransaction'], publicKey: new Uint8Array([1, 2, 3]) };
+  const q = quoteValue ? copy(quoteValue) : quote(clock), account = { address: OWNER, chains: ['sui:mainnet'], features: ['sui:signTransaction'], publicKey: new Uint8Array([1, 2, 3]) };
   const wallet = { version: '1.0.0', name: 'Test wallet', chains: ['sui:mainnet'], accounts: [account],
     features: { 'sui:signTransaction': { version: '2.0.0', signTransaction() { throw new Error('Use the injected test signer.'); } } } };
   const context = { connected: true, owner: OWNER, wallet, account, chain: 'sui:mainnet', origin: 'https://tree-token.xyz', version: 1 };
@@ -172,6 +219,59 @@ test('preparation does owner-checked simulation, exposes gas and frozen review, 
   assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0); assert.equal(h.calls.simulate, 1);
   assert.equal(h.controller.getPending(), null);
   await assert.rejects(() => h.controller.approve(copy(review)), /fresh test/);
+});
+
+test('three- and six-route automatic allocations prepare the exact bounded test, including both complete Aftermath paths', async () => {
+  for (const count of [3, 6]) {
+    const h = harness({ quoteValue: broadQuote(count) });
+    assert.equal(walletTestEligibility(h.context).eligible, true);
+    const reviewed = await h.controller.prepare(h.q);
+    assert.equal(reviewed.plan.legs.length, count); assert.equal(reviewed.amountIn, '10000000000');
+    assert.equal(reviewed.expectedAmountOut, '260000000'); assert.equal(reviewed.minAmountOut, '257400000');
+    assert.equal(reviewed.plan.legs.reduce((total, leg) => total + BigInt(leg.amountIn), 0n), 10000000000n);
+    assert.equal(reviewed.plan.legs.filter(leg => leg.type === 'multi-hop').length, count === 6 ? 2 : 0);
+    assert.equal(reviewed.plan.visibleAmountIn, count === 6 ? '1500000000' : '500000000');
+    assert.equal(h.calls.simulate, 1); assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
+  }
+});
+
+test('broader allocations preserve count, exact sums, pool disjointness and direct Cetus requirements before preparation', async () => {
+  for (const mutate of [
+    q => q.selectedPlan.amountIn = '10000000001',
+    q => q.selectedPlan.amountOut = '260000001',
+    q => q.selectedPlan.minAmountOut = '257399999',
+    q => q.selectedPlan.legs[5].hops[1].amountIn = '1999999999',
+    q => q.selectedPlan.visibleAmountIn = q.amountIn,
+    q => q.search.maxParallelLegs = 2,
+    q => q.search.maxParallelLegs = 7,
+    q => {
+      // Preserve all monetary totals while making the distant final leg reuse
+      // the first route's exact allowlisted pool: overlap must still reject it.
+      const replaced = q.selectedPlan.legs[5];
+      q.selectedPlan.legs[5] = { ...copy(q.selectedPlan.legs[0]), amountIn: replaced.amountIn,
+        amountOut: replaced.amountOut, minAmountOut: replaced.minAmountOut };
+      q.selectedPlan.id = q.selectedPlan.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+');
+    },
+    q => {
+      // A Cetus bridge remains present, but it cannot stand in for direct TREE
+      // participation when the actual direct route contributes less than 5%.
+      q.selectedPlan.legs[1].amountIn = '499999999'; q.selectedPlan.legs[0].amountIn = '2000000001';
+      q.selectedPlan.visibleAmountIn = '1499999999';
+      q.selectedPlan.id = q.selectedPlan.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+');
+    },
+    q => {
+      q.selectedPlan.legs.push(copy(q.selectedPlan.legs[0]));
+      q.selectedPlan.id = q.selectedPlan.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+');
+    },
+  ]) {
+    const q = broadQuote(6); mutate(q); const h = harness({ quoteValue: q });
+    await assert.rejects(() => h.controller.prepare(h.q));
+    assert.equal(h.calls.simulate, 0); assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
+  }
+  const single = quote(), cetus = copy(single.selectedPlan.legs[1]);
+  Object.assign(cetus, { amountIn: '10000000000', amountOut: '260000000', minAmountOut: '257400000' });
+  Object.assign(single.selectedPlan, { type: 'direct', legs: [cetus], id: `${cetus.id}:${cetus.amountIn}`, visibleAmountIn: '10000000000' });
+  await assert.rejects(() => harness({ quoteValue: single }).controller.prepare(single), /multi-route/);
 });
 
 test('a single explicit approval opens signer synchronously, persists first, and confirms final owner/Cetus receipt', async () => {

@@ -1,7 +1,7 @@
 import { SUIDEX_V2_TREE_POOL, SUIDEX_V3_TREE_POOL, TURBOS_SUI_TREE_POOL, type SwapQuoteRequest } from './tree-swap-route.ts';
 import { sameCoinType, validateSplitQuoteRequest } from './tree-split-planner.ts';
 import { quoteExternalTreeRoutes } from './tree-external-swap-quotes.ts';
-import type { Coverage, PreviewRoute, QuoteSet } from './tree-split-types.ts';
+import type { Coverage, PreviewRoute, QuoteContext, QuoteProvider, QuoteSet } from './tree-split-types.ts';
 
 const EXISTING = [
   { id: 'suidex-v2', venue: 'suidex', label: 'SuiDEX V2', pool: SUIDEX_V2_TREE_POOL, kind: 'suidex-v2-direct' },
@@ -39,20 +39,26 @@ export function normalizeExistingRoutes(payload: any, request: SwapQuoteRequest)
     warnings: Array.isArray(payload.warnings) ? payload.warnings.filter((v: unknown) => typeof v === 'string') : [] };
 }
 
-async function existingQuotes(request: SwapQuoteRequest): Promise<QuoteSet> {
+async function existingQuotes(request: SwapQuoteRequest, context: QuoteContext, fetchImpl: typeof fetch): Promise<QuoteSet> {
+  context.signal?.throwIfAborted();
   const query = new URLSearchParams({ tokenIn: request.tokenIn, tokenOut: request.tokenOut, amountIn: request.amountIn, slippageBps: String(request.slippageBps) });
   // A preview uses this existing public GET service without rebuilding any protected production handler.
-  const response = await fetch(`https://tree-token.xyz/api/tree-swap-quote?${query}`, {
-    method: 'GET', credentials: 'omit', redirect: 'error', signal: AbortSignal.timeout(14_000),
+  const response = await fetchImpl(`https://tree-token.xyz/api/tree-swap-quote?${query}`, {
+    method: 'GET', credentials: 'omit', redirect: 'error', signal: context.signal
+      ? AbortSignal.any([context.signal, AbortSignal.timeout(14_000)]) : AbortSignal.timeout(14_000),
     headers: { Accept: 'application/json' },
   });
   if (!response.ok) throw new Error(`Existing venue quotes returned ${response.status}.`);
   return normalizeExistingRoutes(await response.json(), request);
 }
 
-export async function quotePreviewRoutes(input: SwapQuoteRequest): Promise<QuoteSet> {
+export function createPreviewQuoteProvider({ fetchImpl = fetch, externalProvider = quoteExternalTreeRoutes }:
+  { fetchImpl?: typeof fetch; externalProvider?: QuoteProvider } = {}): QuoteProvider {
+  return async (input: SwapQuoteRequest, context: QuoteContext = {}): Promise<QuoteSet> => {
+  context.signal?.throwIfAborted();
   const request = validateSplitQuoteRequest(input);
-  const [existing, external] = await Promise.allSettled([existingQuotes(request), quoteExternalTreeRoutes(request)]);
+  const [existing, external] = await Promise.allSettled([existingQuotes(request, context, fetchImpl), externalProvider(request, context)]);
+  context.signal?.throwIfAborted();
   const routes: PreviewRoute[] = [], coverage: Coverage[] = [], warnings: string[] = [];
   if (existing.status === 'fulfilled') {
     routes.push(...existing.value.routes); coverage.push(...existing.value.coverage); warnings.push(...existing.value.warnings ?? []);
@@ -69,5 +75,10 @@ export async function quotePreviewRoutes(input: SwapQuoteRequest): Promise<Quote
     ].map(([id, venue, label]) => ({ id, venue, label, status: 'unavailable' as const, poolIds: [], reason: 'Pool state or external route quotation is unavailable.' })));
     warnings.push('Cetus and Aftermath quotes could not be refreshed.');
   }
-  return { routes, coverage, warnings, expiresAt: existing.status === 'fulfilled' ? existing.value.expiresAt : undefined };
+  const expiries = [existing, external].flatMap(result => result.status === 'fulfilled' && result.value.expiresAt
+    ? [Date.parse(result.value.expiresAt)] : []).filter(Number.isFinite);
+  return { routes, coverage, warnings, expiresAt: expiries.length ? new Date(Math.min(...expiries)).toISOString() : undefined };
+  };
 }
+
+export const quotePreviewRoutes = createPreviewQuoteProvider();

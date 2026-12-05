@@ -19,7 +19,7 @@ const provider: QuoteProvider = async q => ({ routes: [route(q.amountIn, 'v3'), 
 test('prices actual portions and preserves input sums and both visibility floors', async () => {
   const calls: string[] = [];
   const result = await quoteTreeSplitPlans(request, async q => { calls.push(q.amountIn); return provider(q); }, now);
-  assert.deepEqual(new Set(calls), new Set(['10000000000', '500000000', '1000000000', '9500000000', '9000000000']));
+  assert.deepEqual(new Set(calls), new Set(Array.from({ length: 20 }, (_, index) => String(BigInt(index + 1) * 500_000_000n))));
   assert.equal(result.baseline?.legs[0].venue, 'v3');
   for (const policy of result.policies) {
     assert(policy.plan); assert.equal(policy.plan.type, 'split');

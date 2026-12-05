@@ -65,7 +65,8 @@ export type SplitQuoteRequest = SwapQuoteRequest & {
   maxOutputLossBps?: number;
 };
 
-export type QuoteProvider = (request: SwapQuoteRequest) => Promise<QuoteSet>;
+export type QuoteContext = { signal?: AbortSignal };
+export type QuoteProvider = (request: SwapQuoteRequest, context?: QuoteContext) => Promise<QuoteSet>;
 
 export type AutomaticTreeQuoteRequest = Pick<SwapQuoteRequest, 'tokenIn' | 'tokenOut' | 'amountIn' | 'slippageBps'>;
 
@@ -92,6 +93,7 @@ export type AutomaticTreeQuote = {
   expiresAt: string;
   selectedPlan: SplitPlan | null;
   baselineAmountOut: string | null;
+  baselineKind?: 'sampled-aggregate';
   reason?: string;
   policy: AutomaticTreePolicy;
   coverage: Coverage[];
@@ -101,6 +103,11 @@ export type AutomaticTreeQuote = {
     sampledInputBps: number[];
     maxParallelLegs: number;
     globalOptimumClaimed: boolean;
+    gridStepBps?: number;
+    requestedAmountCount?: number;
+    quotedAmountCount?: number;
+    complete?: boolean;
+    candidateAllocations?: number;
   };
 };
 

@@ -7,6 +7,7 @@ const MAX_U64 = (1n << 64n) - 1n;
 const API_URL = '/api/tree-swap-plan';
 const TEST_ORIGIN = 'https://tree-token.xyz';
 const TEST_AMOUNT = '10000000000';
+const MAX_ROUTES = 6;
 const TEST_EXECUTION = Object.freeze({ id: 'tree-sell-10000-v1', chain: 'sui:mainnet', amountIn: TEST_AMOUNT,
   requiredPool: CETUS_POOL, requiresWalletApproval: true });
 const POLICY = Object.freeze({ id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000',
@@ -115,6 +116,14 @@ function isTestAmount() {
   try { const request = currentRequest(); return request.tokenIn === TREE && request.tokenOut === SUI && request.amountIn === TEST_AMOUNT; }
   catch { return false; }
 }
+function isTestPlanEligible() {
+  if (!isTestAmount() || !quoteIsFresh()) return false;
+  const plan = selectedPlan();
+  if (!plan || plan.type !== 'split' || plan.legs.length < 2 || plan.legs.length > MAX_ROUTES) return false;
+  const cetus = plan.legs.find(leg => leg.type === 'direct' && leg.venue === 'cetus' && leg.pairId === CETUS_POOL);
+  try { return Boolean(cetus && integer(cetus.amountIn) * 10_000n >= integer(plan.amountIn) * 500n
+    && integer(cetus.amountOut) >= BigInt(POLICY.minVisibleSui)); } catch { return false; }
+}
 function testBusy() { return state.preparing || state.approving || state.reconciling; }
 function unresolvedAttempt() { return state.testPending?.status === 'pending'; }
 
@@ -155,7 +164,7 @@ function isVisibleLeg(leg) {
 
 function validatePlan(plan, quote, request) {
   if (!plan || !['direct', 'split'].includes(plan.type) || !Array.isArray(plan.legs)
-    || !plan.legs.length || plan.legs.length > 2 || (plan.type === 'direct') !== (plan.legs.length === 1))
+    || !plan.legs.length || plan.legs.length > MAX_ROUTES || (plan.type === 'direct') !== (plan.legs.length === 1))
     throw new Error('The quote has no complete automatic route.');
   if (normalizeType(plan.tokenIn) !== normalizeType(request.tokenIn) || normalizeType(plan.tokenOut) !== normalizeType(request.tokenOut)
     || integer(plan.amountIn) !== integer(request.amountIn)) throw new Error('The route does not match the requested trade.');
@@ -213,14 +222,21 @@ function validateQuote(quote, request, { walletTest = false } = {}) {
   if (quote.coverage.length > 12 || quote.coverage.some(item => !item || !['available', 'unavailable'].includes(item.status)
     || !Array.isArray(item.poolIds)) || quote.warnings.length > 20 || quote.warnings.some(value => typeof value !== 'string'))
     throw new Error('The quote contains invalid pool availability.');
+  const search = quote.search;
+  if (!search || typeof search.method !== 'string' || !search.method.trim() || search.method.length > 160
+    || search.maxParallelLegs !== MAX_ROUTES || search.globalOptimumClaimed !== false
+    || !Array.isArray(search.sampledInputBps) || !search.sampledInputBps.length || search.sampledInputBps.length > 20
+    || search.sampledInputBps.some((value, index, values) => !Number.isInteger(value) || value < 500 || value > 10_000
+      || value % 500 !== 0 || (index > 0 && value <= values[index - 1])))
+    throw new Error('The quote contains unsupported routing search information.');
   if (quote.status === 'ok') {
     validatePlan(quote.selectedPlan, quote, request);
     if (walletTest) {
       const plan = quote.selectedPlan;
       const cetus = plan.legs.find(leg => leg.type === 'direct' && leg.venue === 'cetus' && leg.pairId === CETUS_POOL);
-      if (plan.type !== 'split' || plan.legs.length !== 2 || !cetus
+      if (plan.type !== 'split' || plan.legs.length < 2 || plan.legs.length > MAX_ROUTES || !cetus
         || integer(cetus.amountIn) * 10_000n < integer(plan.amountIn) * 500n || integer(cetus.amountOut) < BigInt(POLICY.minVisibleSui))
-        throw new Error('The live test needs two routes with meaningful direct Cetus TREE/SUI participation.');
+        throw new Error('The live test needs two to six routes with meaningful direct Cetus TREE/SUI participation.');
     }
   }
   else if (quote.selectedPlan !== null || typeof quote.reason !== 'string' || !quote.reason.trim())
@@ -292,10 +308,11 @@ function renderQuote() {
   const measuredGas = currentTestReview()?.gasEstimate ?? currentMeasurement()?.result.gasCost;
   elements.networkCost.textContent = measuredGas == null ? 'Estimate with simulation' : `${formatAmount(measuredGas, 9)} SUI`;
   elements.networkCost.title = measuredGas != null && BigInt(measuredGas) < 0n ? 'This simulation includes a net storage rebate.' : '';
-  elements.routeCaption.textContent = plan ? 'Automatically routed across TREE liquidity' : state.loading ? 'Finding your route…' : state.expired ? 'Refresh for a current quote' : 'A current quote is required';
+  elements.routeCaption.textContent = plan ? `${plan.legs.length} ${plan.legs.length === 1 ? 'route selected' : 'routes selected'} across TREE liquidity` : state.loading ? 'Finding your route…' : state.expired ? 'Refresh for a current quote' : 'A current quote is required';
   elements.routeDetails.hidden = !quoteIsFresh();
   elements.routeExplanation.hidden = !plan;
-  elements.routeSummary.textContent = plan ? `${plan.legs.length} ${plan.legs.length === 1 ? 'route' : 'routes'}` : 'Availability';
+  elements.routeSummary.textContent = plan ? `${plan.legs.length} selected · ${new Set((state.quote.coverage || []).flatMap(item => item.poolIds).filter(id => /^0x[0-9a-f]{64}$/i.test(id))).size} pools checked` : 'Availability';
+  if (plan) elements.routeExplanation.textContent = `The selected ${plan.legs.length === 1 ? 'route includes' : 'routes include'} direct TREE/SUI activity on Cetus or Turbos. Only these selected routes receive an allocation. Quotes compare allocations in 5% steps; a better allocation between those steps may exist. Pool fees are included, and network cost is checked separately.${state.quote.search.complete === false ? ' Some quote checks did not finish; this is the best eligible quote found so far.' : ''}`;
   renderAllocation(); renderCoverage();
 }
 
@@ -328,7 +345,7 @@ function updateControls() {
   elements.quoteButton.disabled = state.loading || state.simulating || liveBusy;
   let validInput = true; try { currentRequest(); } catch { validInput = false; }
   const fresh = quoteIsFresh(), available = fresh && selectedPlan();
-  const liveEligible = isCanonicalOrigin() && isTestAmount();
+  const liveEligible = isCanonicalOrigin() && isTestPlanEligible();
   elements.simulateButton.disabled = busy || (!pending && (!validInput || Boolean(fresh && !available))) || Boolean(liveEligible && state.testLoadError);
   elements.simulateButton.hidden = Boolean(currentTestReview() && !liveBusy && !pending);
   elements.simulateButton.textContent = state.approving ? 'Waiting for wallet…' : state.preparing ? 'Preparing test swap…'
@@ -338,7 +355,8 @@ function updateControls() {
       : !available ? 'Route unavailable' : liveEligible ? wallet.connected ? 'Review test swap' : 'Connect wallet to review'
         : wallet.connected ? 'Simulate swap' : 'Connect wallet to simulate';
   elements.simulationHint.textContent = pending ? 'A submitted swap is still being checked. Do not submit it again.'
-    : liveEligible ? 'Live test: sell 10,000 TREE through two routes, including Cetus. Review and simulation come before a separate wallet approval.'
+    : liveEligible ? 'Live test: sell 10,000 TREE across the selected routes, including Cetus. Review and simulation come before a separate wallet approval.'
+    : isCanonicalOrigin() && isTestAmount() && available ? 'This selected route is available for simulation. Live approval needs two to six routes with the required direct Cetus participation.'
     : isCanonicalOrigin() ? 'Live test uses 10,000 TREE. Other amounts and buys support unsigned simulation.'
     : wallet.connected
     ? `Simulation uses ${shortAddress(wallet.address)} and needs enough balance for the swap and gas. No signature is requested.`
@@ -615,7 +633,7 @@ async function ensureTestController() {
 }
 
 async function prepareTestSwap() {
-  if (!isCanonicalOrigin() || !isTestAmount() || testBusy() || state.simulating || state.loading || unresolvedAttempt()) return;
+  if (!isCanonicalOrigin() || !isTestPlanEligible() || testBusy() || state.simulating || state.loading || unresolvedAttempt()) return;
   watchWalletContext();
   const context = getTestContext();
   if (!context.connected) { state.testError = 'Select an authorized Sui Mainnet account in your wallet before reviewing the live test.'; renderTestState(); return; }
@@ -688,7 +706,7 @@ async function primaryAction() {
   if (!quoteIsFresh()) { await requestQuote(); return; }
   if (!selectedPlan()) return;
   if (!connection().connected) { await connectWallet(); return; }
-  if (isCanonicalOrigin() && isTestAmount()) { await prepareTestSwap(); return; }
+  if (isCanonicalOrigin() && isTestPlanEligible()) { await prepareTestSwap(); return; }
   await simulateSwap();
 }
 
