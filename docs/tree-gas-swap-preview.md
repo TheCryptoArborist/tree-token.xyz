@@ -2,6 +2,15 @@
 
 Canonical review page: **https://tree-token.xyz/dapp/swap-preview/**
 
+Published December 5, 2026 at 7:48 a.m. America/Chicago. The ready, locked
+deployment is `6b1414cec350b480de7ececf`, built from source
+`2bccc2d102e0a324ccffe67ee854f96cb91b7ba6` and published by control commit
+`3f334d9e937bb6e175088e127d95458635fff827`.
+The [release record](../production/tree-gas-swap-preview-release-20261205.json)
+and [canonical review](tree-gas-swap-canonical-validation.json) record the
+publication, preserved inventory, actual browser observations and subsequent
+read-only venue recovery check. No wallet was connected and no swap was sent.
+
 This change adds a measured gas comparison to the existing broad aggregator.
 SuiDEX V2, SuiDEX V3, Cetus TREE/SUI, Turbos TREE/SUI, Aftermath via BOOM, and
 Aftermath via SHOCK remain in the full quote search. Customers receive one
@@ -137,15 +146,29 @@ gas math, funding stability, actual-output ranking, failed/late responses,
 owner/context binding, exact winning-byte transfer, UI state and the existing
 approval/recovery boundaries. Release tests protect the scoped update.
 
-The release is pinned to live deployment `6b1397b60f1f2e0bf34151c0` and source
-commit `e52a4050ff77cf75170b0bf08b3a54bcb5da6581`. Preparation captures the fresh
-production inventory and runs another unsigned mainnet acceptance check. The
-prepared artifact preserves all unrelated files, 62 other complete function
-records, all five schedules and site configuration. It adds
+The release used baseline deployment `6b1397b60f1f2e0bf34151c0` and protected
+source commit `e52a4050ff77cf75170b0bf08b3a54bcb5da6581`. Preparation captured the
+fresh production inventory and ran another unsigned mainnet acceptance check.
+All 202 focused tests, the preview build and archived backend source parity
+passed. Both the local and fresh preparation acceptance runs checked eight
+candidates in each of three scenarios, then separately resimulated each
+winner's exact bytes: 24 candidate measurements plus three winner checks per
+run. Each scenario included a complete six-route transaction.
+
+The published artifact preserves 850 existing static paths, 62 other complete
+function records, all five schedules and protected site configuration. It adds
 `/dapp/tree-gas-routing.js`, updates the preview page/controller, and replaces
 only the existing `tree-swap-plan` function. The builder and shared wallet are
-explicitly protected. Publication requires the actual candidate browser review,
-the exact successful artifact, a source fingerprint and a final no-race check.
+explicitly protected. Publication consumed the exact successful artifact after
+actual candidate browser review, source fingerprint verification and a final
+no-race check. There are now 854 static paths and 63 functions.
+
+During canonical browser review, SuiDEX V2 and V3 briefly returned no matching
+direct quote, which the UI disclosed. One bounded follow-up API check returned
+all six available families and the three-route buy quote without a code or
+deployment change. The exact cause of the earlier upstream response is not
+known. The canonical evidence distinguishes browser observations from this
+subsequent API observation.
 
 ## Current guidance consulted
 
