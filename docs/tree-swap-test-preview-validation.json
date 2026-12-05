@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "candidateId": "6b138ed86bb695eaf2d5a5d7",
+  "sourceCommit": "a1ea87d3d6dfe079dcf9a630a7d1a6fb907802b1",
+  "origin": "https://6b138ed86bb695eaf2d5a5d7--tree-token.netlify.app",
+  "checkedAt": "2026-12-05T04:14:17.001Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "canonicalExecutionGate": true,
+    "noSwapSubmission": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "buy": {
+      "amount": "10 SUI",
+      "estimatedOutput": "375724.933633 TREE",
+      "minimumReceived": "371967.684298 TREE",
+      "routes": [
+        "5% Cetus direct TREE/SUI",
+        "95% SuiDEX V3"
+      ]
+    },
+    "sell": {
+      "amount": "10000 TREE",
+      "estimatedOutput": "0.265389195 SUI",
+      "minimumReceived": "0.262735304 SUI",
+      "routes": [
+        "95% Aftermath TREE/BOOM with Cetus BOOM/SUI bridge",
+        "5% direct Cetus TREE/SUI"
+      ]
+    },
+    "poolCoverage": [
+      "SuiDEX V2",
+      "SuiDEX V3",
+      "Turbos",
+      "Cetus TREE/SUI",
+      "Aftermath via BOOM",
+      "Aftermath via SHOCK"
+    ],
+    "routeSelectorCount": 0,
+    "approvalHidden": true,
+    "approvalDisabled": true,
+    "primaryAction": "Connect wallet to simulate",
+    "originNotice": "This preview quotes and simulates swaps. Live test approval is available only on tree-token.xyz."
+  },
+  "limitations": [
+    "Review was performed in the actual browser against the immutable candidate.",
+    "No wallet was connected; no signature or financial transaction was requested or submitted.",
+    "The only observed console errors came from a chrome-extension content script sending browser metadata; no application error was observed.",
+    "These quotes describe the observed state and expire; they are not a transaction approval or proof of third-party indexing."
+  ]
+}
