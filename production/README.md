@@ -1,3 +1,23 @@
+# TREE wallet test preview — published December 4, 2026
+
+The [canonical TREE preview](https://tree-token.xyz/dapp/swap-preview/) now offers a separately reviewed, user-approved **10,000 TREE to SUI** test. Routing is automatic. A fresh quote and checked owner simulation precede the separate **Approve swap in wallet** action. The bounded test requires two routes, at least 5% of input and 0.01 SUI of quoted output through the direct Cetus TREE/SUI pool, 1% slippage, and the existing maximum 0.5% pre-gas loss against the single-route baseline. Other amounts and buys retain unsigned simulation.
+
+Ready, locked published deploy: `6b138ed86bb695eaf2d5a5d7`. Published `2026-12-05T04:16:56.446Z`. Verified source: `a1ea87d3d6dfe079dcf9a630a7d1a6fb907802b1`. Publication control: `4d24594a4970742c661c9a2a61b464d11d4552af`. [Publication run 47477661147](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47477661147) passed, followed by actual canonical browser review.
+
+The release replaces the three existing preview assets and existing read-only `tree-swap-plan` package, and adds `/dapp/tree-swap-test.js`. It preserves **849 other existing static paths**, **62 complete unrelated function/provider/runtime records**, all **five schedules** and protected configuration. Totals: **853 static paths and 63 functions**. The shared wallet, strict transaction builder, main swapper, provider sources and dependency lock remain unchanged. The exact prepared function ZIP has SHA-256 `8b5f304bfe480b53c247b1dd0eaa8178ba18fbf080dcaf0bfe905acd0908e797`; publication did not rebuild it.
+
+The isolated controller uses the official pinned sign-only helper and rejects any difference between signed and simulated transaction bytes. It checks owner/account/chain/session and expiry again before the sole broadcast, saves public pending metadata first, coordinates tabs, and recovers by digest without automatic resubmission. Final receipt verification requires matching transaction bytes/digest, successful effects, owner/gas identity, exact debit, protected output, direct Cetus event and checkpoint finality. A second pending attempt cannot reuse an earlier successful receipt.
+
+All **131 focused tests** and the required preview build passed. The actual controller's read-only preparation with browser SDK **2.23.1** passed using real coins from an already-public treasury fixture, including checked simulation, the direct Cetus event and exact full-byte round-trip/digest equality. Observed output was **0.265389195 SUI**, with 500 TREE assigned to direct Cetus and 9,500 TREE to the Aftermath BOOM route. These timestamped fixture results are not a user-wallet test or a current approval quote.
+
+Candidate and canonical browser checks confirmed automatic buy/sell quotes, optional route details, zero participation selectors, canonical navigation, the exact 10,000 TREE default, and the separate approval control disabled before a checked review. No user wallet was connected; no signature or real swap was submitted. The current preserved purchase-ingestion function still needs separate split-buy support, so this first executable test is a sale. Actual receipt execution, wallet compatibility/warnings and transaction-level Dexscreener indexing remain to be verified through the user's approved test.
+
+Evidence: [full release record](tree-swap-test-preview-release-20261204.json), [live preparation](../docs/tree-wallet-test-validation-20261204.json), [candidate browser review](../docs/tree-swap-test-preview-validation.json), and [canonical browser review](../docs/tree-swap-test-canonical-validation.json). Implementation and limitations: [TREE wallet test preview](../docs/tree-wallet-test-preview.md).
+
+Before any later release, capture the complete current live inventory and preserve every unrelated static path, complete backend record, schedule and protected configuration. The historical root snapshot is not a production package. Keep wallet-facing preview links on `tree-token.xyz`.
+
+---
+
 # Automatic TREE swap preview — published December 4, 2026
 
 The [TREE preview](https://tree-token.xyz/dapp/swap-preview/) now returns one automatically selected quote. The customer enters an amount and can inspect the allocation under View route, without choosing a participation percentage. The primary action explicitly connects for unsigned simulation and then simulates the exact selected plan. No swap was signed or submitted during this milestone.

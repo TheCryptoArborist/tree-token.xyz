@@ -2,7 +2,7 @@
 
 This iteration prepares a user-approved real-swap test at [tree-token.xyz/dapp/swap-preview/](https://tree-token.xyz/dapp/swap-preview/). The bounded test sells exactly **10,000 TREE for SUI** with 1% slippage. Routing remains automatic. The customer has no participation percentage or DEX selector. General SUI/TREE quotes and unsigned simulations remain available.
 
-Publication status and canonical browser evidence are recorded after the scoped release. Implementation and simulation alone do not establish that a wallet signed, a transaction executed, or Dexscreener indexed the trade.
+The test preview is published on the canonical address in ready, locked deploy `6b138ed86bb695eaf2d5a5d7`, published at `2026-12-05T04:16:56.446Z` from source `a1ea87d3d6dfe079dcf9a630a7d1a6fb907802b1`. [Publication run 47477661147](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47477661147) passed. See [the complete release record](../production/tree-swap-test-preview-release-20261204.json) and [actual canonical browser evidence](tree-swap-test-canonical-validation.json). All 131 focused tests and the preview build passed. No wallet was connected, no signature requested and no real swap submitted during this work; execution and transaction-level Dexscreener indexing remain unverified.
 
 ## Why the first test is a sale through Cetus
 

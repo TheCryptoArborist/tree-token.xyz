@@ -1,6 +1,6 @@
 # Automatic TREE swap preview
 
-The next iteration adds a bounded, user-approved **10,000 TREE to SUI** test on this same canonical page. See [TREE wallet test preview](tree-wallet-test-preview.md) for the exact scope, sign-only boundary, receipt checks and pending-submission recovery. The automatic quote and simulation behavior below remains available. This document records the preceding unsigned milestone; it does not establish that a real trade has occurred.
+The currently published iteration adds a bounded, user-approved **10,000 TREE to SUI** test on this same canonical page. See [TREE wallet test preview](tree-wallet-test-preview.md) for the exact scope, sign-only boundary, receipt checks and pending-submission recovery. The automatic quote and simulation behavior below remains available. This document records the preceding unsigned milestone; it does not establish that a real trade has occurred.
 
 This iteration implements the user's requested automatic experience: enter a SUI or TREE amount, receive one quote, and inspect the selected allocation only if desired. The customer does not choose a participation percentage or a DEX. The current development milestone ends with an exact unsigned wallet simulation; it does not enable transaction signing or submission.
 

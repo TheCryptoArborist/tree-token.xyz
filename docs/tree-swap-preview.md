@@ -1,6 +1,6 @@
 # TREE split-routing preview
 
-The next implementation milestone is the [bounded TREE wallet test](tree-wallet-test-preview.md): one explicitly reviewed 10,000 TREE sale, requiring a direct Cetus leg, on the canonical preview address. The historical comparison and automatic-quote evidence below is retained. No real execution or third-party indexing is established by those historical simulations.
+The currently published implementation is the [bounded TREE wallet test](tree-wallet-test-preview.md): one explicitly reviewed 10,000 TREE sale, requiring a direct Cetus leg, on the canonical preview address. The historical comparison and automatic-quote evidence below is retained. No real execution or third-party indexing is established by those historical simulations.
 
 The current published iteration removes customer policy selection and returns one automatic protected quote. See [Automatic TREE swap preview](tree-auto-swap-preview.md) for its fixed internal policy, single-quote interface and exact unsigned simulation. Deploy `6b1387a230b62434d7a4ffea` is live on the same canonical preview address; the release described below is the preceding comparison version.
 
