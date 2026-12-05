@@ -70,7 +70,7 @@ export type QuoteProvider = (request: SwapQuoteRequest, context?: QuoteContext) 
 
 export type AutomaticTreeQuoteRequest = Pick<SwapQuoteRequest, 'tokenIn' | 'tokenOut' | 'amountIn' | 'slippageBps'>;
 
-export type AutomaticTreePolicy = Readonly<{
+export type AutomaticTreeSellPolicy = Readonly<{
   id: 'tree-visible-5-v1';
   minVisibleBps: 500;
   minVisibleSui: '10000000';
@@ -78,6 +78,13 @@ export type AutomaticTreePolicy = Readonly<{
   gasIncludedInRanking: false;
   previewOnly: true;
 }>;
+
+export type AutomaticTreeBuyPolicy = Omit<AutomaticTreeSellPolicy, 'id'> & Readonly<{
+  id: 'tree-buy-split-visible-5-v1';
+  minParallelLegs: 2;
+}>;
+
+export type AutomaticTreePolicy = AutomaticTreeSellPolicy | AutomaticTreeBuyPolicy;
 
 export type TreeGasSearch = {
   method: 'quoted-subset-shortlist';
@@ -133,6 +140,6 @@ export type TreeWalletTestExecution = Readonly<{
 export type TreeWalletTestQuote = Omit<AutomaticTreeQuote, 'schemaVersion' | 'mode' | 'policy'> & {
   schemaVersion: 3;
   mode: 'wallet-test';
-  policy: Omit<AutomaticTreePolicy, 'previewOnly'> & { previewOnly: false };
+  policy: Omit<AutomaticTreeSellPolicy, 'previewOnly'> & { previewOnly: false };
   execution: TreeWalletTestExecution;
 };

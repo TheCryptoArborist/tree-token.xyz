@@ -19,11 +19,16 @@ on:
       - 'scripts/validate-tree-wallet-test.mjs'
       - 'scripts/validate-tree-broad-swap.mjs'
       - 'scripts/validate-tree-gas-swap.mjs'
+      - 'scripts/validate-tree-buy-split.mjs'
+      - 'scripts/package-tree-buy-split-preview.mjs'
+      - 'scripts/release-tree-buy-split-preview.mjs'
+      - 'scripts/tree-buy-split-preview-control.mjs'
       - 'scripts/package-tree-wallet-eligibility-preview.mjs'
       - 'scripts/release-tree-wallet-eligibility-preview.mjs'
       - 'scripts/tree-wallet-eligibility-preview-control.mjs'
       - 'tests/tree-gas-*.test.*'
       - 'tests/tree-wallet-eligibility-preview-*.test.mjs'
+      - 'tests/tree-buy-split-preview-*.test.mjs'
       - 'tests/tree-broad-aggregation.test.ts'
       - 'tests/tree-automatic-routing.test.ts'
       - 'tests/tree-wallet-test-routing.test.ts'
@@ -36,6 +41,10 @@ on:
       - 'docs/tree-wallet-eligibility-preview.md'
       - 'production/tree-wallet-eligibility-*.json'
       - '.github/workflows/tree-wallet-eligibility-preview.yml'
+      - 'docs/tree-buy-split-*.json'
+      - 'docs/tree-buy-split-preview.md'
+      - 'production/tree-buy-split-*.json'
+      - '.github/workflows/tree-buy-split-preview.yml'
       - '.github/workflows/verify-tree-swap-preview.yml'
   workflow_dispatch:
 
@@ -58,6 +67,13 @@ jobs:
         run: node --check scripts/validate-tree-broad-swap.mjs
       - name: Check gas validation script syntax
         run: node --check scripts/validate-tree-gas-swap.mjs
+      - name: Validate directional buy split release controls
+        run: |
+          node --test tests/tree-buy-split-preview-release.test.mjs tests/tree-buy-split-preview-control.test.mjs tests/tree-buy-split-preview-package.test.mjs
+          node --check scripts/validate-tree-buy-split.mjs
+          node --check scripts/release-tree-buy-split-preview.mjs
+          node --check scripts/package-tree-buy-split-preview.mjs
+          node --check scripts/tree-buy-split-preview-control.mjs
       - name: Validate bounded eligibility release controls and evidence
         run: |
           node --test tests/tree-wallet-eligibility-preview-release.test.mjs tests/tree-wallet-eligibility-preview-control.test.mjs tests/tree-wallet-eligibility-preview-package.test.mjs

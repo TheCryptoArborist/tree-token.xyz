@@ -60,7 +60,10 @@ function fixture(raw = '10000000000', sell = false, now = NOW) {
     decimalsIn: sell ? 6 : 9, decimalsOut: sell ? 9 : 6, slippageBps: 100, ...timestamps,
     selectedPlan, baselineAmountOut: String(baseline),
     policy: { id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000', maxOutputLossBps: 50,
-      gasIncludedInRanking: false, previewOnly: true },
+      gasIncludedInRanking: false, previewOnly: true, ...(!sell ? { id: 'tree-buy-split-visible-5-v1', minParallelLegs: 2 } : {}) },
+    gasCandidates: [selectedPlan],
+    gasSearch: { method: 'quoted-subset-shortlist', maxCandidates: 8, eligibleSubsets: 1, candidateCount: 1,
+      requiresWallet: true, globalOptimumClaimed: false },
     coverage: [{ id: 'cetus', venue: 'cetus', label: 'Cetus', status: 'available', poolIds: [CETUS] }], warnings: [],
     search: { method: 'exhaustive quoted grid', sampledInputBps: Array.from({ length: 20 }, (_, index) => (index + 1) * 500), maxParallelLegs: 6, globalOptimumClaimed: false } };
 }
@@ -106,8 +109,8 @@ function walletFixture(now = NOW) {
   return quote;
 }
 
-function singleCetusFixture(now = NOW) {
-  const quote = fixture('10000000000', true, now), plan = quote.selectedPlan;
+function singleCetusFixture(now = NOW, sell = true) {
+  const quote = fixture('10000000000', sell, now), plan = quote.selectedPlan;
   const leg = { ...plan.legs[0], amountIn: plan.amountIn, amountOut: plan.amountOut,
     minAmountOut: String(BigInt(plan.amountOut) - BigInt(plan.amountOut) / 100n) };
   Object.assign(plan, { type: 'direct', legs: [leg], id: `${leg.id}:${leg.amountIn}`,
@@ -269,6 +272,11 @@ test('one automatically selected quote replaces comparison choices and starts wi
   assert.equal(app.nodes.routeDetails.hidden, false); assert.equal(app.nodes.routeDetails.open, false);
   assert.match(app.nodes.allocationDetails.textContent, /0\.5 SUI/);
   assert.match(app.nodes.allocationDetails.textContent, /Cetus/);
+  assert.match(app.nodes.routeExplanation.textContent, /Buy swaps automatically split across at least two routes/);
+  assert.equal(app.read('state.quote.policy.id'), 'tree-buy-split-visible-5-v1');
+  assert.equal(app.read('state.quote.policy.minParallelLegs'), 2);
+  assert.equal(app.nodes.outputLabel.textContent, 'You receive · estimated');
+  assert.equal(app.nodes.gasComparisonSummary.hidden, true);
   assert.doesNotMatch(html, /<table|type="radio"|routePolicy|comparisonRows|Best single route|participation floor/i);
   assert.equal(typeof app.window.openWalletManager, 'undefined');
 });
@@ -343,6 +351,38 @@ test('malformed identity, policy, sums, route metadata and slippage fail closed'
   }
 });
 
+test('single-route buy selections, injected singleton candidates and downgraded buy policies fail before wallet or build', async () => {
+  const changes = [
+    q => { q.selectedPlan = singleCetusFixture(NOW, false).selectedPlan; },
+    q => { q.gasCandidates.push(singleCetusFixture(NOW, false).selectedPlan); },
+    q => { delete q.gasCandidates; },
+    q => { q.gasCandidates = []; },
+    q => { q.policy.id = 'tree-visible-5-v1'; delete q.policy.minParallelLegs; },
+    q => { delete q.policy.minParallelLegs; },
+    q => { q.policy.minParallelLegs = 1; },
+    q => { q.policy.minParallelLegs = 3; },
+    q => { q.policy.extra = true; },
+  ];
+  for (const change of changes) {
+    const quote = fixture(); change(quote);
+    const app = boot(async () => response(quote)); let connections = 0;
+    app.window.openWalletManager = () => { connections++; };
+    const simulation = installSimulation(app); await flush(); await app.read('primaryAction()');
+    assert.equal(app.read('state.quote'), null, String(change)); assert.equal(app.nodes.expectedOutput.textContent, '—');
+    assert.equal(app.nodes.quoteStatus.dataset.tone, 'error'); assert.equal(connections, 0);
+    assert.equal(simulation.compare.length, 0); assert.equal(simulation.build.length, 0); assert.equal(simulation.signed, 0);
+  }
+});
+
+test('sell quotes reject the buy policy while retaining their original policy without extra fields', async () => {
+  for (const mutate of [q => { q.policy = fixture().policy; }, q => { q.policy.minParallelLegs = 2; }]) {
+    const quote = fixture('10000000000', true); mutate(quote);
+    const app = boot(async url => response(new URLSearchParams(url.split('?')[1]).get('tokenIn') === TREE ? quote : fixture()));
+    await flush(); app.nodes.sellDirection.dispatch('click'); await flush();
+    assert.equal(app.read('state.quote'), null); assert.match(app.nodes.quoteStatus.textContent, /routing policy/);
+  }
+});
+
 test('insufficient visible share or meaningful SUI activity is rejected', async () => {
   const underShare = fixture(); underShare.selectedPlan.legs[0].amountIn = '400000000'; underShare.selectedPlan.legs[1].amountIn = '9600000000'; underShare.selectedPlan.visibleAmountIn = '400000000';
   const app = boot(async () => response(underShare)); await flush(); assert.equal(app.read('state.quote'), null); assert.match(app.nodes.quoteStatus.textContent, /participation/);
@@ -394,6 +434,59 @@ test('simulation uses the exact selected plan, checked balances and owner-bound 
   assert.equal(calls.inspect[0].owner, OWNER); assert.equal(calls.signed, 0);
   assert.equal(app.nodes.networkCost.textContent, '0.001 SUI'); assert.equal(app.nodes.simulationResult.hidden, false);
   assert.match(app.nodes.simulationResult.textContent, /Simulation passed/); assert.match(app.nodes.simulationStatus.textContent, /No transaction was sent/);
+});
+
+test('a malformed singleton buy gas result never becomes a simulated allocation or live review', async () => {
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime });
+  await flush(); connectLive(app); app.nodes.buyDirection.dispatch('click'); await flush();
+  const simulation = installSimulation(app, { choosePlan: () => singleCetusFixture(NOW, false).selectedPlan });
+  await app.read('primaryAction()');
+  assert.equal(app.read('state.gasComparison'), null); assert.equal(app.read('state.measurement'), null);
+  assert.equal(app.read('selectedPlan().legs.length'), 2); assert.equal(app.nodes.simulationResult.hidden, true);
+  assert.equal(app.nodes.gasComparisonSummary.hidden, true); assert.equal(app.nodes.outputLabel.textContent, 'You receive · estimated');
+  assert.match(app.nodes.simulationStatus.textContent, /invalid allocation/);
+  assert.equal(runtime.calls.prepare.length, 0); assert.equal(runtime.calls.approve.length, 0); assert.equal(simulation.signed, 0);
+});
+
+test('matching comparison context cannot retain a singleton buy plan or a changed buy policy', async () => {
+  for (const change of ['plan', 'policy']) {
+    const app = boot(); await flush(); connect(app); installSimulation(app); await app.read('simulateSwap()');
+    assert.equal(app.read('currentGasComparison() !== null'), true);
+    if (change === 'plan') {
+      app.window.invalidPlan = singleCetusFixture(NOW, false).selectedPlan;
+      app.read('state.gasComparison = { ...state.gasComparison, plan: window.invalidPlan }');
+    } else {
+      app.read('state.quote.policy.minParallelLegs = 1; state.gasComparisonContext.sourceKey = JSON.stringify(state.quote)');
+    }
+    assert.equal(app.read('currentGasComparison()'), null, change);
+    app.read('renderQuote()');
+    assert.equal(app.read('state.measurement'), null); assert.equal(app.read('state.gasComparison'), null);
+    assert.equal(app.nodes.simulationResult.hidden, true); assert.equal(app.nodes.gasComparisonSummary.hidden, true);
+    assert.equal(app.nodes.outputLabel.textContent, 'You receive · estimated');
+  }
+});
+
+test('gas comparison can select a lower gross split buy while canonical buys remain simulation-only', async () => {
+  const quote = broadFixture(6), lower = fixture().selectedPlan;
+  lower.legs[1].amountOut = String(BigInt(lower.legs[1].amountOut) - 100000000n);
+  lower.legs[1].minAmountOut = String(BigInt(lower.legs[1].amountOut) - BigInt(lower.legs[1].amountOut) / 100n);
+  lower.amountOut = String(BigInt(lower.amountOut) - 100000000n);
+  lower.minAmountOut = String(lower.legs.reduce((sum, leg) => sum + BigInt(leg.minAmountOut), 0n));
+  quote.gasCandidates = [quote.selectedPlan, lower]; quote.gasSearch.candidateCount = quote.gasSearch.eligibleSubsets = 2;
+  const runtime = testRuntime(), app = boot(async url => response(new URLSearchParams(url.split('?')[1]).get('tokenIn') === TREE
+    ? fixture('10000000000', true) : quote), { origin: CANONICAL, runtime });
+  await flush(); connectLive(app); app.nodes.buyDirection.dispatch('click'); await flush();
+  const simulation = installSimulation(app, { choosePlan: q => q.gasCandidates[1] });
+  await app.read('primaryAction()');
+  assert.equal(simulation.compare.length, 1); assert.equal(app.read('selectedPlan().id'), lower.id);
+  assert.equal(app.read('selectedPlan().legs.length'), 2); assert.equal(app.read('state.quote.selectedPlan.legs.length'), 6);
+  assert.equal(app.nodes.expectedOutput.textContent, '399,500');
+  assert.match(app.nodes.gasComparisonSummary.textContent, /TREE received per total SUI spent/);
+  assert.match(app.nodes.routeExplanation.textContent, /automatically split across at least two routes/);
+  assert.equal(app.nodes.simulationResult.hidden, false); assert.equal(app.nodes.testReview.hidden, true);
+  assert.equal(app.nodes.approveSwapButton.disabled, true);
+  await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+  assert.equal(runtime.calls.prepare.length, 0); assert.equal(runtime.calls.approve.length, 0); assert.equal(simulation.signed, 0);
 });
 
 test('an unresponsive comparison aborts at its bounded deadline and restores the form', async () => {

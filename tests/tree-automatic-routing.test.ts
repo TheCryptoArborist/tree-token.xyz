@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AUTOMATIC_TREE_POLICY, CETUS_TREE_POOL, isVisibleTreeRoute, quoteAutomaticTreePlan } from '../netlify/lib/tree-split-planner.ts';
+import { AUTOMATIC_TREE_BUY_POLICY, AUTOMATIC_TREE_POLICY, CETUS_TREE_POOL, isVisibleTreeRoute, quoteAutomaticTreePlan, quoteTreeSplitPlans } from '../netlify/lib/tree-split-planner.ts';
 import { createTreeSwapPlanHandler } from '../netlify/preview-functions/tree-swap-plan.ts';
 import { SUI_TYPE, TREE_TYPE, SUIDEX_V3_TREE_POOL, TURBOS_SUI_TREE_POOL } from '../netlify/lib/tree-swap-route.ts';
 import type { AutomaticTreeQuoteRequest, PreviewRoute, QuoteProvider } from '../netlify/lib/tree-split-types.ts';
@@ -11,6 +11,7 @@ const buy: AutomaticTreeQuoteRequest = { tokenIn: SUI_TYPE, tokenOut: TREE_TYPE,
 const sell: AutomaticTreeQuoteRequest = { ...buy, tokenIn: TREE_TYPE, tokenOut: SUI_TYPE };
 const expectedPolicy = { id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000',
   maxOutputLossBps: 50, gasIncludedInRanking: false, previewOnly: true };
+const expectedBuyPolicy = { ...expectedPolicy, id: 'tree-buy-split-visible-5-v1', minParallelLegs: 2 };
 
 function route(q: AutomaticTreeQuoteRequest, venue: 'v3' | 'cetus' | 'turbos',
   numerator = q.tokenIn === SUI_TYPE ? 37_000n : 27n, denominator = 1_000n): PreviewRoute {
@@ -30,12 +31,13 @@ function url(extra: Record<string, string> = {}, automatic = true) {
   return 'https://tree-token.xyz/api/tree-swap-plan?' + params;
 }
 
-test('automatic mode selects the best qualifying sampled plan for both directions with one fixed policy', async () => {
+test('automatic mode selects the best qualifying plan under its fixed directional policy', async () => {
   for (const input of [buy, sell]) {
     const calls: string[] = [];
     const quote = await quoteAutomaticTreePlan(input, async q => { calls.push(q.amountIn); return provider(q); }, now);
     assert.equal(quote.schemaVersion, 2); assert.equal(quote.mode, 'automatic'); assert.equal(quote.status, 'ok');
-    assert.deepEqual(quote.policy, expectedPolicy); assert.deepEqual(AUTOMATIC_TREE_POLICY, expectedPolicy);
+    assert.deepEqual(quote.policy, input.tokenIn === SUI_TYPE ? expectedBuyPolicy : expectedPolicy);
+    assert.deepEqual(AUTOMATIC_TREE_POLICY, expectedPolicy); assert.deepEqual(AUTOMATIC_TREE_BUY_POLICY, expectedBuyPolicy);
     assert.deepEqual(new Set(calls), new Set(Array.from({ length: 20 }, (_, index) => String(BigInt(index + 1) * 500_000_000n))));
     assert.equal(quote.tokenIn, input.tokenIn); assert.equal(quote.tokenOut, input.tokenOut);
     assert.equal(quote.amountIn, input.amountIn); assert.equal(quote.slippageBps, input.slippageBps);
@@ -55,11 +57,56 @@ test('automatic mode selects the best qualifying sampled plan for both direction
   }
 });
 
-test('an entire qualifying best route is selected without forcing a split', async () => {
+test('a qualifying buy splits automatically even when one visible route has the best unconstrained output', async () => {
   for (const venue of ['cetus', 'turbos'] as const) {
-    const quote = await quoteAutomaticTreePlan(buy, async q => ({ routes: [route(q, venue, 40_000n), route(q, 'v3')], coverage: [] }), now);
+    const source: QuoteProvider = async q => ({ routes: [route(q, venue, 40_000n), route(q, 'v3')], coverage: [] });
+    const quote = await quoteAutomaticTreePlan(buy, source, now);
+    assert.equal(quote.status, 'ok'); assert.equal(quote.selectedPlan?.type, 'split'); assert.equal(quote.selectedPlan?.legs.length, 2);
+    assert.equal(quote.selectedPlan?.visibleAmountIn, '9500000000');
+    assert.equal(quote.selectedPlan?.legs.find(leg => leg.venue === 'v3')?.amountIn, '500000000');
+    assert.equal(quote.baselineAmountOut, '400000000000'); assert.equal(quote.selectedPlan?.amountOut, '398500000000');
+    assert(quote.gasCandidates.length > 0); assert(quote.gasCandidates.every(plan => plan.type === 'split' && plan.legs.length >= 2));
+    const legacy = await quoteTreeSplitPlans(buy, source, now);
+    assert.equal(legacy.schemaVersion, 1);
+    assert(legacy.policies.every(policy => policy.plan?.legs.length === 1));
+    assert(legacy.gasCandidates.some(plan => plan.legs.length === 1));
+  }
+});
+
+test('sells retain a qualifying single visible winner and their existing wire policy', async () => {
+  for (const venue of ['cetus', 'turbos'] as const) {
+    const quote = await quoteAutomaticTreePlan(sell, async q => ({ routes: [route(q, venue, 40n), route(q, 'v3')], coverage: [] }), now);
     assert.equal(quote.status, 'ok'); assert.equal(quote.selectedPlan?.legs.length, 1);
-    assert.equal(quote.selectedPlan?.legs[0].venue, venue); assert.equal(quote.selectedPlan?.visibleAmountIn, buy.amountIn);
+    assert.equal(quote.selectedPlan?.legs[0].venue, venue); assert.equal(quote.selectedPlan?.visibleAmountIn, sell.amountIn);
+    assert.deepEqual(quote.policy, expectedPolicy); assert.equal('minParallelLegs' in quote.policy, false);
+  }
+});
+
+test('a buy with only one usable route family never falls back to that singleton', async () => {
+  for (const venue of ['cetus', 'turbos'] as const) {
+    const quote = await quoteAutomaticTreePlan(buy, async q => ({ routes: [route(q, venue)], coverage: [] }), now);
+    assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null); assert(quote.baselineAmountOut);
+    assert.deepEqual(quote.gasCandidates, []); assert.equal(quote.gasSearch.eligibleSubsets, 0);
+    assert.match(quote.reason!, /buy split.*at least two/); assert.deepEqual(quote.policy, expectedBuyPolicy);
+  }
+  const overlapping = await quoteAutomaticTreePlan(buy, async q => ({ routes: [route(q, 'cetus'),
+    { ...route(q, 'cetus'), id: 'same-pool-alias' }], coverage: [] }), now);
+  assert.equal(overlapping.selectedPlan, null); assert.deepEqual(overlapping.gasCandidates, []);
+  assert.match(overlapping.reason!, /buy split/);
+});
+
+test('buy splitting retains the single-route economic baseline and the exact 0.5 percent loss ceiling', async () => {
+  for (const [secondaryRate, expectedStatus] of [[36_000n, 'ok'], [35_999n, 'unavailable']] as const) {
+    const quote = await quoteAutomaticTreePlan(buy, async q => ({ routes: [route(q, 'cetus', 40_000n),
+      route(q, 'v3', secondaryRate)], coverage: [] }), now);
+    assert.equal(quote.baselineAmountOut, '400000000000'); assert.equal(quote.status, expectedStatus);
+    if (expectedStatus === 'ok') {
+      assert.equal(quote.selectedPlan?.legs.length, 2); assert.equal(quote.selectedPlan?.amountOut, '398000000000');
+      assert.equal(quote.selectedPlan?.outputLossBps, 50);
+    } else {
+      assert.equal(quote.selectedPlan, null); assert.deepEqual(quote.gasCandidates, []);
+      assert.match(quote.reason!, /buy splits.*output-loss/);
+    }
   }
 });
 
@@ -102,10 +149,15 @@ test('a Cetus BOOM bridge does not satisfy direct TREE/SUI activity', async () =
 });
 
 test('the 0.01 SUI absolute minimum applies to SUI input on buys and SUI output on sells', async () => {
-  const smallBuy = await quoteAutomaticTreePlan({ ...buy, amountIn: '9999999' }, async q => ({ routes: [route(q, 'cetus')], coverage: [] }), now);
+  const twoVisible: QuoteProvider = async q => ({ routes: [route(q, 'cetus'), route(q, 'turbos')], coverage: [] });
+  const smallBuy = await quoteAutomaticTreePlan({ ...buy, amountIn: '9999999' }, twoVisible, now);
   assert.equal(smallBuy.selectedPlan, null);
-  const boundaryBuy = await quoteAutomaticTreePlan({ ...buy, amountIn: '10000000' }, async q => ({ routes: [route(q, 'cetus')], coverage: [] }), now);
-  assert.equal(boundaryBuy.status, 'ok');
+  const boundaryBuy = await quoteAutomaticTreePlan({ ...buy, amountIn: '10000000' }, twoVisible, now);
+  assert.equal(boundaryBuy.status, 'ok'); assert.equal(boundaryBuy.selectedPlan?.legs.length, 2);
+  assert.equal(boundaryBuy.selectedPlan?.visibleAmountIn, '10000000');
+  const insufficientVisibleShare = await quoteAutomaticTreePlan({ ...buy, amountIn: '10000000' }, async q => ({
+    routes: [route(q, 'cetus'), route(q, 'v3')], coverage: [] }), now);
+  assert.equal(insufficientVisibleShare.selectedPlan, null); assert.deepEqual(insufficientVisibleShare.gasCandidates, []);
   const smallSell = await quoteAutomaticTreePlan(sell, async q => ({ routes: [route(q, 'cetus', 9_999_999n, 10_000_000_000n)], coverage: [] }), now);
   assert.equal(smallSell.selectedPlan, null);
   const boundarySell = await quoteAutomaticTreePlan(sell, async q => ({ routes: [route(q, 'cetus', 1n, 1_000n)], coverage: [] }), now);
@@ -128,13 +180,17 @@ test('freshness is checked again when the automatic selection is returned', asyn
 });
 
 test('aggregate output outside u64 bounds cannot become an automatic selected plan', async () => {
-  const quote = await quoteAutomaticTreePlan(buy, async q => ({ routes: ['v3', 'cetus'].map(venue => {
+  const source: QuoteProvider = async q => ({ routes: ['v3', 'cetus'].map(venue => {
     const out = 10_000_000_000_000_000_000n;
     return { ...route(q, venue as 'v3' | 'cetus'), amountOut: out.toString(), minAmountOut: (out - out / 100n).toString() };
-  }), coverage: [] }), now);
-  assert.equal(quote.status, 'ok'); assert.equal(quote.selectedPlan?.legs.length, 1);
-  assert.equal(quote.selectedPlan?.amountOut, '10000000000000000000');
-  assert(BigInt(quote.selectedPlan!.amountOut) <= (1n << 64n) - 1n);
+  }), coverage: [] });
+  const buyQuote = await quoteAutomaticTreePlan(buy, source, now);
+  assert.equal(buyQuote.status, 'unavailable'); assert.equal(buyQuote.selectedPlan, null);
+  assert.deepEqual(buyQuote.gasCandidates, []); assert.equal(buyQuote.baselineAmountOut, '10000000000000000000');
+  const sellQuote = await quoteAutomaticTreePlan(sell, source, now);
+  assert.equal(sellQuote.status, 'ok'); assert.equal(sellQuote.selectedPlan?.legs.length, 1);
+  assert.equal(sellQuote.selectedPlan?.amountOut, '10000000000000000000');
+  assert(BigInt(sellQuote.selectedPlan!.amountOut) <= (1n << 64n) - 1n);
 });
 
 test('GET automatic requests return the fixed contract and reject policy overrides before obtaining quotes', async () => {
@@ -142,10 +198,10 @@ test('GET automatic requests return the fixed contract and reject policy overrid
   const handler = createTreeSwapPlanHandler(async q => { calls++; return provider(q); }, now);
   const response = await handler(new Request(url()));
   assert.equal(response.status, 200); assert.equal(response.headers.get('cache-control'), 'no-store');
-  const quote = await response.json(); assert.equal(quote.mode, 'automatic'); assert.deepEqual(quote.policy, expectedPolicy);
+  const quote = await response.json(); assert.equal(quote.mode, 'automatic'); assert.deepEqual(quote.policy, expectedBuyPolicy);
   assert.equal(quote.slippageBps, 100); assert.equal(quote.status, 'ok');
   const before = calls;
-  for (const parameter of ['maxOutputLossBps', 'minVisibleBps', 'minVisibleSui', 'policy', 'policyId', 'gasIncludedInRanking', 'unexpected']) {
+  for (const parameter of ['maxOutputLossBps', 'minVisibleBps', 'minVisibleSui', 'minParallelLegs', 'policy', 'policyId', 'gasIncludedInRanking', 'unexpected']) {
     const rejected = await handler(new Request(url({ [parameter]: '0' })));
     assert.equal(rejected.status, 400); assert.match((await rejected.json()).message, /fixed policy/);
   }

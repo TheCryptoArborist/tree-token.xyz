@@ -12,6 +12,7 @@ const TEST_EXECUTION = Object.freeze({ id: 'tree-sell-10000-v1', chain: 'sui:mai
   requiredPool: CETUS_POOL, requiresWalletApproval: true });
 const POLICY = Object.freeze({ id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000',
   maxOutputLossBps: 50, gasIncludedInRanking: false, previewOnly: true });
+const BUY_POLICY = Object.freeze({ ...POLICY, id: 'tree-buy-split-visible-5-v1', minParallelLegs: 2 });
 const state = { direction: 'buy', quote: null, requestId: 0, requestController: null, quoteTimer: null,
   loading: false, simulating: false, connecting: false, measurement: null, simulationOwner: null,
   gasComparison: null, gasComparisonContext: null, gasRequestController: null, testQuote: null,
@@ -109,14 +110,27 @@ function connection() {
 }
 
 function shortAddress(address) { return `${address.slice(0, 6)}…${address.slice(-4)}`; }
+function isBuyQuote(quote) {
+  return normalizeType(quote?.tokenIn) === normalizeType(SUI) && normalizeType(quote?.tokenOut) === normalizeType(TREE);
+}
+function matchesPolicy(policy, expected) {
+  return policy && typeof policy === 'object' && !Array.isArray(policy)
+    && Object.keys(policy).length === Object.keys(expected).length
+    && Object.entries(expected).every(([key, value]) => policy[key] === value);
+}
 function currentGasComparison() {
   const comparison = state.gasComparison, context = state.gasComparisonContext;
-  return comparison && context && context.quote === state.quote && quoteIsFresh()
+  if (!(comparison && context && context.quote === state.quote && quoteIsFresh()
     && context.sourceKey === JSON.stringify(state.quote)
     && comparison.owner === connection().address?.toLowerCase() && context.version === state.simulationVersion
     && context.wallet === window.currentWallet && context.account === window.currentAccount
     && context.origin === window.location?.origin && context.fingerprint === walletContextFingerprint()
-    && Date.now() < Date.parse(comparison.summary.expiresAt) ? comparison : null;
+    && Date.now() < Date.parse(comparison.summary?.expiresAt))) return null;
+  try {
+    if (!matchesPolicy(state.quote.policy, isBuyQuote(state.quote) ? BUY_POLICY : POLICY)) return null;
+    validatePlan(comparison.plan, state.quote, state.quote);
+    return comparison;
+  } catch { return null; }
 }
 function selectedPlan() { return currentGasComparison()?.plan ?? state.quote?.selectedPlan ?? null; }
 function quoteIsFresh() { return Boolean(state.quote && Date.now() < Date.parse(state.quote.expiresAt) && requestMatchesInput(state.quote)); }
@@ -177,6 +191,8 @@ function validatePlan(plan, quote, request) {
   if (!plan || !['direct', 'split'].includes(plan.type) || !Array.isArray(plan.legs)
     || !plan.legs.length || plan.legs.length > MAX_ROUTES || (plan.type === 'direct') !== (plan.legs.length === 1))
     throw new Error('The quote has no complete automatic route.');
+  if (isBuyQuote(request) && plan.legs.length < BUY_POLICY.minParallelLegs)
+    throw new Error('TREE buys must split across at least two routes. Refresh the quote.');
   if (normalizeType(plan.tokenIn) !== normalizeType(request.tokenIn) || normalizeType(plan.tokenOut) !== normalizeType(request.tokenOut)
     || integer(plan.amountIn) !== integer(request.amountIn)) throw new Error('The route does not match the requested trade.');
   if (plan.slippageBps !== request.slippageBps) throw new Error('The route changed the requested slippage tolerance.');
@@ -219,8 +235,8 @@ function validateQuote(quote, request, { walletTest = false } = {}) {
   if (normalizeType(quote.tokenIn) !== normalizeType(request.tokenIn) || normalizeType(quote.tokenOut) !== normalizeType(request.tokenOut)
     || quote.amountIn !== request.amountIn || quote.decimalsIn !== request.decimalsIn || quote.decimalsOut !== request.decimalsOut
     || quote.slippageBps !== request.slippageBps) throw new Error('The returned quote does not match your input and slippage. Please refresh.');
-  const expectedPolicy = walletTest ? { ...POLICY, previewOnly: false } : POLICY;
-  if (!quote.policy || Object.entries(expectedPolicy).some(([key, value]) => quote.policy[key] !== value))
+  const expectedPolicy = walletTest ? { ...POLICY, previewOnly: false } : isBuyQuote(request) ? BUY_POLICY : POLICY;
+  if (!matchesPolicy(quote.policy, expectedPolicy))
     throw new Error('The quote changed the automatic routing policy.');
   if (walletTest && (!quote.execution || Object.entries(TEST_EXECUTION).some(([key, value]) => quote.execution[key] !== value)
     || request.tokenIn !== TREE || request.tokenOut !== SUI || request.amountIn !== TEST_AMOUNT))
@@ -242,6 +258,11 @@ function validateQuote(quote, request, { walletTest = false } = {}) {
     throw new Error('The quote contains unsupported routing search information.');
   if (quote.status === 'ok') {
     validatePlan(quote.selectedPlan, quote, request);
+    if (isBuyQuote(request)) {
+      if (!Array.isArray(quote.gasCandidates) || !quote.gasCandidates.length || quote.gasCandidates.length > 8)
+        throw new Error('The buy quote is missing its split-route candidates. Refresh the quote.');
+      for (const plan of quote.gasCandidates) validatePlan(plan, quote, request);
+    }
     if (walletTest) {
       const plan = quote.selectedPlan;
       const cetus = plan.legs.find(leg => leg.type === 'direct' && leg.venue === 'cetus' && leg.pairId === CETUS_POOL);
@@ -329,7 +350,7 @@ function renderQuote() {
   elements.routeDetails.hidden = !quoteIsFresh();
   elements.routeExplanation.hidden = !plan;
   elements.routeSummary.textContent = plan ? `${plan.legs.length} selected · ${new Set((state.quote.coverage || []).flatMap(item => item.poolIds).filter(id => /^0x[0-9a-f]{64}$/i.test(id))).size} pools checked` : 'Availability';
-  if (plan) elements.routeExplanation.textContent = `The selected ${plan.legs.length === 1 ? 'route includes' : 'routes include'} direct TREE/SUI activity on Cetus or Turbos. Only ${plan.legs.length === 1 ? 'this selected route receives' : 'these selected routes receive'} an allocation. Quotes compare allocations in 5% steps; a better allocation between those steps may exist. Pool fees are included.${comparison ? ' Network cost is included in this wallet’s candidate comparison.' : ' Candidate network costs are compared after you connect a wallet and request simulation or review.'}${state.quote.search.complete === false ? ' Some quote checks did not finish; the allocation search is incomplete.' : ''}`;
+  if (plan) elements.routeExplanation.textContent = `${isBuyQuote(state.quote) ? 'Buy swaps automatically split across at least two routes. ' : ''}The selected ${plan.legs.length === 1 ? 'route includes' : 'routes include'} direct TREE/SUI activity on Cetus or Turbos. Only ${plan.legs.length === 1 ? 'this selected route receives' : 'these selected routes receive'} an allocation. Quotes compare allocations in 5% steps; a better allocation between those steps may exist. Pool fees are included.${comparison ? ' Network cost is included in this wallet’s candidate comparison.' : ' Candidate network costs are compared after you connect a wallet and request simulation or review.'}${state.quote.search.complete === false ? ' Some quote checks did not finish; the allocation search is incomplete.' : ''}`;
   elements.gasComparisonSummary.hidden = !comparison;
   elements.gasComparisonSummary.textContent = comparison ? gasComparisonText(comparison) : '';
   renderAllocation(); renderCoverage();
@@ -552,6 +573,7 @@ async function simulateSwap({ allowLiveReview = false } = {}) {
       } });
     assertCurrent();
     state.gasComparison = comparison; state.gasComparisonContext = { ...startingContext, quote, sourceKey, version };
+    if (!currentGasComparison()) throw new Error('The gas comparison returned an invalid allocation. Refresh and try again.');
     recordSimulation(comparison.plan, comparison.inspection, quote, owner, version);
     renderQuote();
     // Eligibility is evaluated only after the economic winner is selected.

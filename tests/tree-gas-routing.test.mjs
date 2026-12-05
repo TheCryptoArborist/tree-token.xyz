@@ -35,12 +35,13 @@ function fixtures(buy = false) {
       visibleAmountIn: legs.find(leg => leg.venue === 'cetus').amountIn, minVisibleBps: 500,
       slippageBps: 100, outputLossBps: 0, gasEstimate: null, generatedAt, expiresAt };
   }
-  const candidates = [plan(['v3', 'cetus', 'v2'], gross), plan(['v3', 'cetus'], gross - gross / 4000n), plan(['cetus'], gross - gross / 2000n)];
+  const candidates = [plan(['v3', 'cetus', 'v2'], gross), plan(['v3', 'cetus'], gross - gross / 4000n),
+    plan(buy ? ['v2', 'cetus'] : ['cetus'], gross - gross / 2000n)];
   return { schemaVersion: 2, mode: 'automatic', status: 'ok', tokenIn, tokenOut, amountIn,
     decimalsIn: buy ? 9 : 6, decimalsOut: buy ? 6 : 9, slippageBps: 100, generatedAt, expiresAt,
     baselineAmountOut: String(gross), baselineKind: 'sampled-aggregate', selectedPlan: candidates[0], gasCandidates: candidates,
     policy: { id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000', maxOutputLossBps: 50,
-      gasIncludedInRanking: false, previewOnly: true },
+      gasIncludedInRanking: false, previewOnly: true, ...(buy ? { id: 'tree-buy-split-visible-5-v1', minParallelLegs: 2 } : {}) },
     gasSearch: { method: 'quoted-subset-shortlist', maxCandidates: 8, eligibleSubsets: 3, candidateCount: 3, requiresWallet: true, globalOptimumClaimed: false },
     search: { maxParallelLegs: 6, globalOptimumClaimed: false, complete: true }, coverage: [], warnings: [] };
 }
@@ -74,9 +75,9 @@ class RecordingTransaction {
   }
 }
 function harness({ buy = false, gas = [3000000n, 1000000n, 2000000n], output, beforeSimulation, mutateReceipt, beforeBuild, chain = GENESIS } = {}) {
-  const quote = fixtures(buy), calls = { simulate: 0, list: 0, execute: 0, active: 0, maxActive: 0, bytes: [], funding: [] };
-  const client = { beforeBuild, core: {
-    async getChainIdentifier() { return { chainIdentifier: chain }; },
+  const quote = fixtures(buy), calls = { network: 0, build: 0, simulate: 0, list: 0, execute: 0, active: 0, maxActive: 0, bytes: [], funding: [] };
+  const client = { async beforeBuild(tx) { calls.build++; await beforeBuild?.(tx); }, core: {
+    async getChainIdentifier() { calls.network++; return { chainIdentifier: chain }; },
     async listCoins() { calls.list++; return { objects: [{ objectId: '0xdef', balance: '20000000000' }], hasNextPage: false }; },
     async simulateTransaction(options) {
       assert.equal(options.checksEnabled, true); assert.equal(options.doGasSelection, false);
@@ -128,6 +129,51 @@ test('buy ranks TREE per total SUI with exact rational arithmetic, retaining sig
   const rebate = harness({ buy: true, gas: [1000000n, -5000000n, 1000000n] }), rebated = await rebate.run();
   assert.equal(rebated.plan.id, rebate.quote.gasCandidates[1].id); assert.equal(rebated.summary.totalSuiCost, '9995000000');
   assert.equal(rebated.summary.gasCost, '-5000000');
+  assert(result.plan.legs.length >= 2); assert(rebated.plan.legs.length >= 2);
+  assert(h.quote.gasCandidates.every(plan => plan.type === 'split' && plan.legs.length >= 2));
+});
+
+test('single-route buy selections and injected single-route buy candidates fail before any build or RPC', async () => {
+  for (const target of ['selected', 'candidate']) {
+    const h = harness({ buy: true }), plan = copy(h.quote.gasCandidates[1]), leg = copy(plan.legs.find(item => item.venue === 'cetus'));
+    Object.assign(leg, { amountIn: plan.amountIn, amountOut: plan.amountOut,
+      minAmountOut: String(BigInt(plan.amountOut) - BigInt(plan.amountOut) / 100n) });
+    Object.assign(plan, { type: 'direct', legs: [leg], id: `${leg.id}:${leg.amountIn}`,
+      visibleAmountIn: plan.amountIn, minAmountOut: leg.minAmountOut });
+    if (target === 'selected') { h.quote.selectedPlan = plan; h.quote.gasCandidates[0] = plan; }
+    else h.quote.gasCandidates[1] = plan;
+    await assert.rejects(h.run(), /must split across at least two routes/);
+    assert.equal(h.calls.network, 0); assert.equal(h.calls.build, 0); assert.equal(h.calls.simulate, 0);
+  }
+});
+
+test('direction-specific policies reject missing, downgraded and cross-direction buy rules before RPC', async () => {
+  for (const [buy, mutate] of [
+    [true, q => { q.policy.id = 'tree-visible-5-v1'; delete q.policy.minParallelLegs; }],
+    [true, q => { delete q.policy.minParallelLegs; }],
+    [true, q => { q.policy.minParallelLegs = 1; }],
+    [true, q => { q.policy.minParallelLegs = 3; }],
+    [false, q => { q.policy = fixtures(true).policy; }],
+    [false, q => { q.policy.minParallelLegs = 2; }],
+  ]) {
+    const h = harness({ buy }); mutate(h.quote);
+    await assert.rejects(h.run(), /Refresh the automatic quote/);
+    assert.equal(h.calls.network, 0); assert.equal(h.calls.build, 0); assert.equal(h.calls.simulate, 0);
+  }
+});
+
+test('a failed split buy alternative cannot collapse the winner to one route', async () => {
+  const h = harness({ buy: true, beforeSimulation(index) { if (index === 1) throw new Error('Pool changed.'); } });
+  const result = await h.run();
+  assert.equal(result.summary.failedCount, 1); assert.equal(result.summary.complete, false);
+  assert.equal(result.plan.type, 'split'); assert(result.plan.legs.length >= 2);
+  assert.equal(h.calls.execute, 0);
+});
+
+test('single Cetus remains eligible for gas-aware sell selection with the unchanged sell policy', async () => {
+  const h = harness({ gas: [3000000n, 2000000n, 0n] }), result = await h.run();
+  assert.equal(result.plan.legs.length, 1); assert.equal(result.plan.legs[0].venue, 'cetus');
+  assert.equal(h.quote.policy.id, 'tree-visible-5-v1'); assert.equal(Object.hasOwn(h.quote.policy, 'minParallelLegs'), false);
 });
 
 test('broader three-pool route remains selected when its extra output pays for gas', async () => {
@@ -207,6 +253,18 @@ test('one-use preparation binds exact winner, source quote, owner, original expi
   const bytes = consumeTreeGasPreparation(result, { quote: q, owner: OWNER });
   assert.deepEqual(bytes, h.calls.bytes[1]);
   assert.throws(() => consumeTreeGasPreparation(result, { quote: q, owner: OWNER }), /already used/);
+});
+
+test('buy preparation binds the minimum-route policy without changing its unsigned one-use byte handoff', async () => {
+  const h = harness({ buy: true }), result = await h.run(), quote = { ...copy(h.quote), selectedPlan: copy(result.plan) };
+  for (const mutate of [q => { q.policy.minParallelLegs = 1; }, q => { q.policy.id = 'tree-visible-5-v1'; }]) {
+    const changed = copy(quote); mutate(changed);
+    assert.throws(() => consumeTreeGasPreparation(result, { quote: changed, owner: OWNER }), /no longer matches/);
+  }
+  const bytes = consumeTreeGasPreparation(result, { quote, owner: OWNER });
+  const index = h.quote.gasCandidates.findIndex(plan => plan.id === result.plan.id);
+  assert.deepEqual(bytes, h.calls.bytes[index]); assert.equal(h.calls.execute, 0);
+  assert.throws(() => consumeTreeGasPreparation(result, { quote, owner: OWNER }), /already used/);
 });
 
 test('cancellation and wallet-context changes discard pending measurements and never return a handle', async () => {

@@ -43,6 +43,8 @@ function verifyCandidates(quote: AutomaticTreeQuote) {
   assert.equal(new Set(quote.gasCandidates.map(plan => plan.id)).size, quote.gasCandidates.length);
   assert.equal(new Set(quote.gasCandidates.map(plan => JSON.stringify(plan.legs.map(leg => leg.id).sort()))).size, quote.gasCandidates.length);
   for (const plan of quote.gasCandidates) {
+    assert(plan.legs.length >= (quote.tokenIn === SUI_TYPE ? 2 : 1) && plan.legs.length <= 6);
+    assert.equal(plan.type, plan.legs.length === 1 ? 'direct' : 'split');
     assert.equal(plan.amountIn, quote.amountIn); assert.equal(plan.generatedAt, quote.generatedAt); assert.equal(plan.expiresAt, quote.expiresAt);
     assert.equal(plan.slippageBps, quote.slippageBps); assert.equal(plan.minVisibleBps, 500); assert.equal(plan.gasEstimate, null);
     const pools = plan.legs.flatMap(leg => leg.poolIds);
@@ -57,7 +59,7 @@ function verifyCandidates(quote: AutomaticTreeQuote) {
   }
 }
 
-test('the shortlist preserves the six-route gross winner, every available route count, and both visible singles', async () => {
+test('the shortlist preserves broad winners and each eligible route count, with visible singles only for sells', async () => {
   for (const request of [buy, sell]) {
     const seen = new Map<string, PreviewRoute>(), calls: string[] = [];
     const source = curvedProvider(BigInt(request.amountIn));
@@ -71,9 +73,13 @@ test('the shortlist preserves the six-route gross winner, every available route 
     assert.equal(calls.length, 20); // Retaining candidates must not add provider work.
     assert.equal(quote.selectedPlan?.legs.length, 6);
     assert.deepEqual(quote.gasCandidates.find(plan => plan.id === quote.selectedPlan!.id), quote.selectedPlan);
-    assert.deepEqual(quote.gasCandidates.slice(0, 6).map(plan => plan.legs.length), [1, 2, 3, 4, 5, 6]);
-    assert.deepEqual(new Set(quote.gasCandidates.filter(plan => plan.legs.length === 1).map(plan => plan.legs[0].venue)), new Set(['cetus', 'turbos']));
-    assert.equal(quote.gasSearch.eligibleSubsets, 48); // All 63 nonempty sets minus 15 sets without a visible family.
+    const buying = request.tokenIn === SUI_TYPE;
+    const counts = buying ? [2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
+    assert.deepEqual(quote.gasCandidates.slice(0, counts.length).map(plan => plan.legs.length), counts);
+    assert.deepEqual(new Set(quote.gasCandidates.filter(plan => plan.legs.length === 1).map(plan => plan.legs[0].venue)),
+      new Set(buying ? [] : ['cetus', 'turbos']));
+    // All 63 nonempty sets minus 15 non-visible sets; buys also exclude two visible singletons.
+    assert.equal(quote.gasSearch.eligibleSubsets, buying ? 46 : 48);
     assert.equal(quote.gasCandidates.length, 8);
     for (const plan of quote.gasCandidates) for (const leg of plan.legs)
       assert.deepEqual(leg, seen.get(leg.id + ':' + leg.amountIn));
@@ -116,7 +122,7 @@ test('only pool-disjoint subsets that pass the aggregate gross-output floor reac
     return set;
   }, now);
   verifyCandidates(quote);
-  assert.equal(quote.gasSearch.eligibleSubsets, 12); // Cetus is required; three choices of V2/V3 and four of the two bridges.
+  assert.equal(quote.gasSearch.eligibleSubsets, 11); // Three choices of V2/V3, four of the bridges, minus singleton Cetus.
   assert(quote.gasCandidates.every(plan => !plan.legs.some(leg => leg.id === 'turbos')));
   assert(quote.gasCandidates.every(plan => !(plan.legs.some(leg => leg.id === 'suidex-v2') && plan.legs.some(leg => leg.id === 'suidex-v3'))));
 });
@@ -130,10 +136,10 @@ test('spare shortlist slots prefer fewer underlying pools before a higher gross 
     return set;
   }, now);
   verifyCandidates(quote);
-  assert.equal(quote.gasSearch.eligibleSubsets, 8); assert.equal(quote.gasCandidates.length, 8);
+  assert.equal(quote.gasSearch.eligibleSubsets, 7); assert.equal(quote.gasCandidates.length, 7);
   const extraDirect = quote.gasCandidates.findIndex(plan => plan.legs.length === 2 && plan.legs.some(leg => leg.id === 'suidex-v2'));
-  const larger = quote.gasCandidates.findIndex((plan, index) => index > 4 && plan.legs.flatMap(leg => leg.poolIds).length > 2);
-  assert(extraDirect >= 4); assert(larger > extraDirect);
+  const larger = quote.gasCandidates.findIndex((plan, index) => index >= 3 && plan.legs.flatMap(leg => leg.poolIds).length > 2);
+  assert(extraDirect >= 3); assert(larger > extraDirect);
 });
 
 test('candidate guard stays at 0.5 percent even when a legacy comparison requests a looser limit', async () => {

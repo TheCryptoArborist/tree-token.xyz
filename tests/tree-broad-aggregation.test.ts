@@ -187,7 +187,7 @@ test('provider order does not change the selected quote and more than six famili
   }, now), /more than six/);
 });
 
-test('the collection deadline aborts all in-flight rows and ignores late replies without starting more work', async t => {
+test('the collection deadline aborts late rows without starting more work or falling back to a singleton buy', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   let checkedAt = NOW;
   let calls = 0;
@@ -211,14 +211,15 @@ test('the collection deadline aborts all in-flight rows and ignores late replies
   checkedAt = NOW + 25_000;
   t.mock.timers.tick(25_000);
   const result = await task;
-  assert.equal(result.status, 'ok');
+  assert.equal(result.status, 'unavailable');
   assert.equal(result.search.requestedAmountCount, 20);
   assert.equal(result.search.quotedAmountCount, 1);
   assert.equal(result.search.complete, false);
   assert(result.warnings.some(warning => /time limit/.test(warning)));
   assert(pending.every(row => row.signal.aborted));
-  assert.equal(result.selectedPlan?.legs.length, 1);
-  assert.equal(result.selectedPlan?.legs[0].amountIn, buy.amountIn);
+  assert.equal(result.selectedPlan, null); assert.deepEqual(result.gasCandidates, []);
+  assert.equal(result.baselineAmountOut, (BigInt(buy.amountIn) * 2n).toString());
+  assert.match(result.reason!, /buy split.*at least two/);
   const returned = JSON.stringify(result);
   for (const row of pending) row.finish();
   for (let turn = 0; turn < 10; turn++) await Promise.resolve();

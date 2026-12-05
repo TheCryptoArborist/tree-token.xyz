@@ -12,6 +12,7 @@ const EXPIRY_MARGIN_MS = 1500;
 const INCLUDE = Object.freeze({ effects: true, balanceChanges: true, events: true, transaction: true, bcs: true });
 const POLICY = Object.freeze({ id: 'tree-visible-5-v1', minVisibleBps: 500,
   minVisibleSui: '10000000', maxOutputLossBps: 50, gasIncludedInRanking: false, previewOnly: true });
+const BUY_POLICY = Object.freeze({ ...POLICY, id: 'tree-buy-split-visible-5-v1', minParallelLegs: 2 });
 const prepared = new WeakMap();
 function fail(message) { throw new Error(message); }
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -45,11 +46,11 @@ function quoteBinding(quote) {
 }
 
 function validateQuote(quote, owner) {
-  if (quote?.schemaVersion !== 2 || quote.mode !== 'automatic' || quote.status !== 'ok'
-    || stable(quote.policy) !== stable(POLICY)) fail('Refresh the automatic quote before comparing gas.');
+  if (quote?.schemaVersion !== 2 || quote.mode !== 'automatic' || quote.status !== 'ok') fail('Refresh the automatic quote before comparing gas.');
   const buy = quote.tokenIn === SUI_TYPE && quote.tokenOut === TREE_TYPE;
   const sell = quote.tokenIn === TREE_TYPE && quote.tokenOut === SUI_TYPE;
   if ((!buy && !sell) || quote.decimalsIn !== (buy ? 9 : 6) || quote.decimalsOut !== (buy ? 6 : 9)) fail('Unexpected assets in the gas comparison quote.');
+  if (stable(quote.policy) !== stable(buy ? BUY_POLICY : POLICY)) fail('Refresh the automatic quote before comparing gas.');
   if (quote.search?.maxParallelLegs !== TREE_SPLIT_MAX_ROUTES || quote.search.globalOptimumClaimed !== false) fail('Unexpected quote search metadata.');
   const search = quote.gasSearch, candidates = quote.gasCandidates;
   if (!Array.isArray(candidates) || candidates.length < 1 || candidates.length > MAX_CANDIDATES
@@ -60,6 +61,7 @@ function validateQuote(quote, owner) {
   const ids = new Set();
   for (const plan of [quote.selectedPlan, ...candidates]) {
     validateSplitPlan(plan, { owner });
+    if (buy && plan.legs.length < BUY_POLICY.minParallelLegs) fail('TREE buys must split across at least two routes. Refresh the quote.');
     if (plan.tokenIn !== quote.tokenIn || plan.tokenOut !== quote.tokenOut || plan.amountIn !== quote.amountIn
       || plan.slippageBps !== quote.slippageBps || plan.minVisibleBps !== 500 || plan.gasEstimate !== null
       || plan.generatedAt !== quote.generatedAt || plan.expiresAt !== quote.expiresAt

@@ -1,6 +1,6 @@
 import { SUI_TYPE, TREE_TYPE, TURBOS_SUI_TREE_POOL, normalizeMoveType, validateSwapRequest } from './tree-swap-route.ts';
 import { normalizeStructTag } from '@mysten/sui/utils';
-import type { AutomaticTreePolicy, AutomaticTreeQuote, AutomaticTreeQuoteRequest, Coverage, PreviewRoute, QuoteProvider, SplitPlan, SplitQuoteRequest, QuoteSet, TreeGasSearch, TreeWalletTestExecution, TreeWalletTestQuote } from './tree-split-types.ts';
+import type { AutomaticTreeBuyPolicy, AutomaticTreeSellPolicy, AutomaticTreeQuote, AutomaticTreeQuoteRequest, Coverage, PreviewRoute, QuoteProvider, SplitPlan, SplitQuoteRequest, QuoteSet, TreeGasSearch, TreeWalletTestExecution, TreeWalletTestQuote } from './tree-split-types.ts';
 
 export const CETUS_TREE_POOL = '0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355';
 // Preview experiment values. They are not production routing defaults.
@@ -14,11 +14,15 @@ const GRID_STEPS = 10_000 / TREE_SPLIT_GRID_STEP_BPS;
 const QUOTE_CONCURRENCY = 8;
 const QUOTE_COLLECTION_MS = 25_000;
 export const TREE_GAS_MAX_CANDIDATES = 8;
-// The automatic preview selects one route under this fixed, versioned policy.
-// Slippage remains a separate validated request value, and gas is not ranked.
-export const AUTOMATIC_TREE_POLICY: AutomaticTreePolicy = Object.freeze({
+// Sells retain the existing policy. Buys additionally require at least two
+// distinct route families before gross selection and wallet gas comparison.
+// Slippage remains a separate validated request value, and gas is not ranked here.
+export const AUTOMATIC_TREE_POLICY: AutomaticTreeSellPolicy = Object.freeze({
   id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000', maxOutputLossBps: 50,
   gasIncludedInRanking: false, previewOnly: true,
+});
+export const AUTOMATIC_TREE_BUY_POLICY: AutomaticTreeBuyPolicy = Object.freeze({
+  ...AUTOMATIC_TREE_POLICY, id: 'tree-buy-split-visible-5-v1', minParallelLegs: 2,
 });
 export const TREE_WALLET_TEST_EXECUTION: TreeWalletTestExecution = Object.freeze({
   id: 'tree-sell-10000-v1', chain: 'sui:mainnet', amountIn: '10000000000',
@@ -118,8 +122,8 @@ function shortlistGasCandidates(eligibleSubsets: SplitPlan[]): SplitPlan[] {
     candidates.push(plan); ids.add(plan.id);
   }
   // Keep the best gross allocation at each route count, including the overall
-  // winner. Then preserve both visible single pools and a two-route direct
-  // alternative; these mandatory representatives occupy at most eight slots.
+  // winner. Where permitted by the policy, preserve both visible single pools;
+  // also preserve a two-route direct alternative. At most eight slots are used.
   for (let count = 1; count <= TREE_SPLIT_MAX_ROUTES; count++)
     include(byOutput.find(plan => plan.legs.length === count));
   for (const plan of byOutput.filter(plan => plan.legs.length === 1 && isVisibleTreeRoute(plan.legs[0]))) include(plan);
@@ -132,6 +136,12 @@ function shortlistGasCandidates(eligibleSubsets: SplitPlan[]): SplitPlan[] {
 }
 
 export async function quoteTreeSplitPlans(input: SplitQuoteRequest, provider: QuoteProvider, now = Date.now) {
+  // Keep the legacy comparison's policies and singleton behavior unchanged.
+  return quoteTreeSplitPlansForPolicy(input, provider, now, 1);
+}
+
+async function quoteTreeSplitPlansForPolicy(input: SplitQuoteRequest, provider: QuoteProvider,
+  now: () => number, minParallelLegs: 1 | 2) {
   const request = validateSplitQuoteRequest(input);
   const amount = units(request.amountIn);
   const maxLossBps = input.maxOutputLossBps ?? 50;
@@ -218,9 +228,10 @@ export async function quoteTreeSplitPlans(input: SplitQuoteRequest, provider: Qu
     if (!legs.length || output <= 0n || output > U64_MAX || minimum <= 0n || minimum > U64_MAX) return;
     candidateAllocations++;
     const canImproveBaseline = !baseline || output >= BigInt(baseline.amountOut);
-    const eligible = PREVIEW_POLICY_BPS.map((bps, index) => visibleInput * 10_000n >= amount * BigInt(bps)
+    const enoughFamilies = legs.length >= minParallelLegs;
+    const eligible = PREVIEW_POLICY_BPS.map((bps, index) => enoughFamilies && visibleInput * 10_000n >= amount * BigInt(bps)
       && visibleSui >= PREVIEW_MIN_VISIBLE_SUI && (!bestVisible[index] || output >= BigInt(bestVisible[index]!.amountOut)));
-    const visibleForGas = visibleInput * 10_000n >= amount * BigInt(AUTOMATIC_TREE_POLICY.minVisibleBps)
+    const visibleForGas = enoughFamilies && visibleInput * 10_000n >= amount * BigInt(AUTOMATIC_TREE_POLICY.minVisibleBps)
       && visibleSui >= BigInt(AUTOMATIC_TREE_POLICY.minVisibleSui);
     const subsetKey = visibleForGas ? JSON.stringify(legs.map(leg => leg.id).sort()) : null;
     const previousSubset = subsetKey === null ? undefined : bestVisibleBySubset.get(subsetKey);
@@ -267,9 +278,13 @@ export async function quoteTreeSplitPlans(input: SplitQuoteRequest, provider: Qu
   const policies = PREVIEW_POLICY_BPS.map((minVisibleBps, index) => {
     if (!aggregateBaseline) return { minVisibleBps, plan: null, reason: 'A complete-order aggregate baseline quote is unavailable.' };
     const candidate = bestVisible[index];
-    if (!candidate) return { minVisibleBps, plan: null, reason: 'No quoted allocation meets the visible-pool share and 0.01 SUI minimum.' };
+    if (!candidate) return { minVisibleBps, plan: null, reason: minParallelLegs === 2
+      ? 'No quoted buy split across at least two route families meets the visible-pool share and 0.01 SUI minimum.'
+      : 'No quoted allocation meets the visible-pool share and 0.01 SUI minimum.' };
     if (BigInt(candidate.amountOut) * 10_000n < BigInt(aggregateBaseline.amountOut) * BigInt(10_000 - maxLossBps))
-      return { minVisibleBps, plan: null, reason: 'Available visible routes exceed the preview output-loss limit.' };
+      return { minVisibleBps, plan: null, reason: minParallelLegs === 2
+        ? 'Available buy splits exceed the preview output-loss limit.'
+        : 'Available visible routes exceed the preview output-loss limit.' };
     const outputLossBps = Number((BigInt(aggregateBaseline.amountOut) - BigInt(candidate.amountOut)) * 1_000_000n / BigInt(aggregateBaseline.amountOut)) / 100;
     return { minVisibleBps, plan: { ...candidate, minVisibleBps, outputLossBps } };
   });
@@ -316,7 +331,8 @@ function validateAutomaticSelection(plan: SplitPlan, request: AutomaticTreeQuote
       || plan.tokenIn !== request.tokenIn || plan.tokenOut !== request.tokenOut
       || plan.amountIn !== request.amountIn || plan.slippageBps !== request.slippageBps
       || plan.minVisibleBps !== AUTOMATIC_TREE_POLICY.minVisibleBps || plan.gasEstimate !== null) return false;
-    if (!Array.isArray(plan.legs) || plan.legs.length < 1 || plan.legs.length > TREE_SPLIT_MAX_ROUTES
+    const minParallelLegs = sameCoinType(request.tokenIn, SUI_TYPE) ? AUTOMATIC_TREE_BUY_POLICY.minParallelLegs : 1;
+    if (!Array.isArray(plan.legs) || plan.legs.length < minParallelLegs || plan.legs.length > TREE_SPLIT_MAX_ROUTES
       || plan.type !== (plan.legs.length === 1 ? 'direct' : 'split')) return false;
     if (plan.id !== plan.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+')) return false;
     if (!plan.legs.every(leg => validateQuotedRoute(leg, { ...request, amountIn: leg.amountIn }))) return false;
@@ -343,7 +359,9 @@ export async function quoteAutomaticTreePlan(input: AutomaticTreeQuoteRequest, p
     throw new Error('Automatic routing uses a fixed policy and does not accept policy overrides or extra request fields.');
   }
   const request = validateSplitQuoteRequest(input);
-  const comparison = await quoteTreeSplitPlans({ ...request, maxOutputLossBps: AUTOMATIC_TREE_POLICY.maxOutputLossBps }, provider, now);
+  const policy = sameCoinType(request.tokenIn, SUI_TYPE) ? AUTOMATIC_TREE_BUY_POLICY : AUTOMATIC_TREE_POLICY;
+  const minParallelLegs = 'minParallelLegs' in policy ? policy.minParallelLegs : 1;
+  const comparison = await quoteTreeSplitPlansForPolicy({ ...request, maxOutputLossBps: policy.maxOutputLossBps }, provider, now, minParallelLegs);
   const selected = comparison.policies.find(policy => policy.minVisibleBps === AUTOMATIC_TREE_POLICY.minVisibleBps);
   const baselineAmountOut = comparison.baseline?.amountOut ?? null;
   let selectedPlan = selected?.plan ? structuredClone(selected.plan) : null;
@@ -363,7 +381,7 @@ export async function quoteAutomaticTreePlan(input: AutomaticTreeQuoteRequest, p
     generatedAt: comparison.generatedAt, expiresAt: comparison.expiresAt, selectedPlan, baselineAmountOut,
     gasCandidates, gasSearch: { ...comparison.gasSearch, candidateCount: gasCandidates.length },
     baselineKind: comparison.baselineKind,
-    ...(reason ? { reason } : {}), policy: { ...AUTOMATIC_TREE_POLICY },
+    ...(reason ? { reason } : {}), policy: { ...policy },
     coverage: comparison.coverage, warnings: comparison.warnings, search: comparison.search,
   };
 }
