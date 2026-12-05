@@ -1,3 +1,19 @@
+# TREE swap preview on the canonical domain — published December 4, 2026
+
+The [TREE swap routing preview](https://tree-token.xyz/dapp/swap-preview/) is now available on TREE's own domain. It compares live quotes and supports unsigned simulation. The existing main swapper, wallet integration and routing code remain unchanged. No wallet was connected and no swap was signed or submitted during this release.
+
+Ready, locked published deploy: `6b13801435ff9bc07dbb9e5d`. Published `2026-12-05T03:16:16.128Z`. Verified source: `1e0eb463f3b231864eb506b9313174824693212c`. Publication control: `49b1d8b20078a6268579ae4aaba9b1776263b9e9`. [Publication run 47472150691](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47472150691) passed.
+
+The release preserves all **848 existing static paths** and adds four preview assets, for **852 static paths**. It preserves all **62 existing complete backend package/provider/runtime records** and adds only the read-only `tree-swap-plan` function at `/api/tree-swap-plan`, for **63 functions**. All **five schedules** and protected configuration are preserved. The new function uses the exact prepared package bound to the reviewed candidate artifact; publication rebuilt no functions.
+
+The four additions are `/dapp/swap-preview/index.html`, `/dapp/swap-preview/app.js`, `/dapp/swap-preview/styles.css` and `/dapp/tree-split-transaction.js`. Existing assets are unchanged. Candidate and canonical browser reviews exercised a 10 SUI buy, a 10,000 TREE sell, the 5% and 10% policies, route allocation and canonical navigation. The post-publication browser stayed on `https://tree-token.xyz/dapp/swap-preview/`. Wallet-warning clearance, signed execution and third-party indexing were not tested.
+
+Full report: [tree-swap-preview-domain-release-20261204.json](tree-swap-preview-domain-release-20261204.json). Actual browser evidence: [candidate review](../docs/tree-swap-preview-domain-validation.json) and [canonical review](../docs/tree-swap-preview-domain-canonical-validation.json). The initial publication attempt stopped on a network reset before publication; independent Netlify inspection confirmed the previous baseline remained current before the unchanged candidate was retried.
+
+Before any later release, capture the complete current live inventory again and preserve every existing static path, complete backend record, schedule and protected configuration. The historical root snapshot and old deploy-preview inventory are not production release packages. Keep future wallet-facing preview links on `tree-token.xyz`.
+
+---
+
 # Profile Studio curved ribbons — published November 25, 2026
 
 All six ribbons now follow the circular frame with curved lettering, gold trim,
