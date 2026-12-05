@@ -2,7 +2,7 @@
 
 This iteration implements the user's requested automatic experience: enter a SUI or TREE amount, receive one quote, and inspect the selected allocation only if desired. The customer does not choose a participation percentage or a DEX. The current development milestone ends with an exact unsigned wallet simulation; it does not enable transaction signing or submission.
 
-The review address stays at [tree-token.xyz/dapp/swap-preview/](https://tree-token.xyz/dapp/swap-preview/). Canonical publication of this iteration is pending. The preceding comparison release is recorded in [the original preview notes](tree-swap-preview.md).
+The automatic preview is published at [tree-token.xyz/dapp/swap-preview/](https://tree-token.xyz/dapp/swap-preview/). Ready, locked deploy `6b1387a230b62434d7a4ffea` was published at `2026-12-05T03:44:41.852Z` from source `52d3d736c744694bdf05df1e50ee04adffe37274`. [Publication run 47474807491](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47474807491) passed. The preceding comparison release is recorded in [the original preview notes](tree-swap-preview.md).
 
 ## One internal routing policy
 
@@ -51,6 +51,8 @@ The [automatic validation script](../scripts/validate-tree-auto-swap.mjs) exerci
 - Two small-input boundary checks that must return unavailable rather than abandon the participation requirement.
 
 All ten cases passed in the run completed at 2026-12-05T03:32:49.496Z (December 4 in America/Chicago), using browser SDK version 2.23.1. All six checked simulations matched their quoted outputs exactly. Results are recorded in [tree-auto-swap-validation-20261204.json](tree-auto-swap-validation-20261204.json). A public-owner simulation does not mean the user's wallet was connected or validated. The checked cases validate actual owned inputs, gas selection and output accounting at the observed state; every quote expires and must be refreshed.
+
+All 88 focused application, transaction and release guards passed. The required preview build also passed. Actual [candidate browser review](tree-auto-swap-preview-validation.json) and [canonical browser review](tree-auto-swap-canonical-validation.json) confirmed automatic buy/sell quotes, one primary simulation action, optional route details, canonical navigation and zero participation selectors. No user wallet was connected. The final [release report](../production/tree-auto-swap-preview-release-20261204.json) records complete preservation and the exact prepared package.
 
 Before general signed-swap integration, review the automatic page and exact connected-wallet simulation, prepare a small genuine test with the amount and minimum visible to the user, obtain that transaction's wallet approval, and verify its actual receipts, pool events, third-party indexing and purchase-accounting behavior. One trade's multiple legs must not be counted as multiple purchases. No real-trade or indexer result is claimed by this milestone.
 
