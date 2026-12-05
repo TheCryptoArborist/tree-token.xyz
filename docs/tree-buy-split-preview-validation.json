@@ -1,0 +1,154 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "candidateId": "6b144071fcd6331ceb63091f",
+  "sourceCommit": "fc1b0c97947b769959acd81e96a3cc9b7a393669",
+  "origin": "https://6b144071fcd6331ceb63091f--tree-token.netlify.app",
+  "checkedAt": "2026-12-05T16:53:03.850148Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "gasDisclosure": true,
+    "simulationRequiresWallet": true,
+    "canonicalExecutionGate": true,
+    "noSwapSubmission": true,
+    "boundedTestScope": true,
+    "automaticBuySplit": true,
+    "buySimulationOnly": true,
+    "sellPolicyPreserved": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "pageTitle": "Swap TREE · Routing Preview",
+    "headline": "One quote across TREE liquidity. Routing is automatic.",
+    "buys": [
+      {
+        "amountIn": "10 SUI",
+        "estimatedOutput": "372,577.355403 TREE",
+        "minimumReceived": "368,851.581851 TREE",
+        "selectedRoutes": 3,
+        "allocation": [
+          {
+            "route": "Cetus",
+            "percent": 5,
+            "input": "0.5 SUI",
+            "output": "18,540.499158 TREE",
+            "directTreeSui": true
+          },
+          {
+            "route": "SuiDex V2",
+            "percent": 10,
+            "input": "1 SUI",
+            "output": "37,295.63048 TREE"
+          },
+          {
+            "route": "SuiDex V3",
+            "percent": 85,
+            "input": "8.5 SUI",
+            "output": "316,741.225765 TREE"
+          }
+        ]
+      },
+      {
+        "amountIn": "1 SUI",
+        "estimatedOutput": "37,289.300438 TREE",
+        "minimumReceived": "36,916.407435 TREE",
+        "selectedRoutes": 3,
+        "allocation": [
+          {
+            "route": "SuiDex V2 + Aftermath via SHOCK",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,866.539832 TREE",
+            "path": "SUI → SHOCK → TREE"
+          },
+          {
+            "route": "Cetus",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,854.106131 TREE",
+            "directTreeSui": true
+          },
+          {
+            "route": "SuiDex V2",
+            "percent": 90,
+            "input": "0.9 SUI",
+            "output": "33,568.654475 TREE"
+          }
+        ]
+      }
+    ],
+    "sell": {
+      "amountIn": "10,000 TREE",
+      "estimatedOutput": "0.268319285 SUI",
+      "minimumReceived": "0.265636093 SUI",
+      "selectedRoutes": 1,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 100,
+          "input": "10,000 TREE",
+          "output": "0.268319285 SUI",
+          "directTreeSui": true
+        }
+      ]
+    },
+    "coverage": {
+      "poolCount": 8,
+      "availableFamilies": [
+        "SuiDEX V2",
+        "SuiDEX V3",
+        "Turbos",
+        "Cetus TREE/SUI",
+        "Aftermath via BOOM",
+        "Aftermath via SHOCK"
+      ]
+    },
+    "buyPolicyDisclosure": "Buy swaps automatically split across at least two routes.",
+    "networkCostBeforeConnection": "Compare after wallet connection",
+    "routeDisclosure": "Candidate network costs are compared after you connect a wallet and request simulation or review.",
+    "canonicalNavigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "offCanonicalGate": "Simulation only. This preview quotes and simulates swaps. Live test approval is available only on tree-token.xyz.",
+    "primaryAction": "Connect wallet to simulate",
+    "approvalButton": {
+      "enabled": false,
+      "visible": false
+    },
+    "routeChoiceControls": 0,
+    "consoleApplicationErrors": 0,
+    "unrelatedConsoleMessages": [
+      "Browser extension metadata-delivery errors originated from chrome-extension://kcdongibgcplmaagnmgpjhpjgmmaaaaa/content-script.bundle.js. No TREE application errors were observed."
+    ],
+    "boundedTestScope": {
+      "offCanonical": "Both tested buys and the exact 10,000 TREE sell were simulation-only; approval was hidden and disabled.",
+      "canonicalFooter": "Only the 10,000 TREE sell test can request approval here. Your wallet authorizes the real swap; other quotes remain simulation-only.",
+      "scopeVerification": "The unchanged sell policy and controller were separately verified by source review, automated tests, and fresh read-only mainnet preparation."
+    },
+    "reviewActions": [
+      "Opened the actual immutable candidate in the cloud browser.",
+      "Expanded the automatic 10 SUI buy allocation.",
+      "Selected the 1 SUI preset and inspected its three-route allocation, including Aftermath via SHOCK.",
+      "Verified buy approval was hidden and disabled.",
+      "Selected Sell TREE and entered 10000; inspected the direct Cetus allocation and six available families.",
+      "Inspected rendered controls and canonical navigation links, and checked browser console errors.",
+      "Opened the existing canonical preview and observed its unchanged exact-10,000-TREE live-test scope notice."
+    ]
+  },
+  "limitations": [
+    "This is the actual immutable unpublished candidate review; the canonical updated page is checked separately after publication.",
+    "Browser quotes are before owner-specific gas comparison. Both buy sizes were separately measured against eight eligible candidates using checked simulations and the pinned SDK; each winning allocation retained two routes.",
+    "No wallet was connected, signature requested, or transaction submitted. Wallet warning behavior, real receipts and transaction-level chart indexing are not claimed.",
+    "The browser cannot exercise canonical approval on an off-canonical candidate. The candidate enforced simulation-only behavior; the unchanged bounded test is covered by separate automated and live read-only evidence.",
+    "These timestamped quotes can change with liquidity and network state."
+  ]
+}
