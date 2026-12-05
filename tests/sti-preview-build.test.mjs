@@ -115,6 +115,7 @@ test('production build stays byte-exact and STI preview changes only reviewed fi
     '/dapp/swap-preview/app.js',
     '/dapp/swap-preview/styles.css',
     '/dapp/tree-split-transaction.js',
+    '/dapp/tree-swap-test.js',
   ];
   const digest = file => createHash('sha1').update(readFileSync(file)).digest('hex');
   for (const file of treeSwapPreviewAdditions) {
