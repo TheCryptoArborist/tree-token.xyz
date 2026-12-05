@@ -2,6 +2,39 @@
 
 Canonical review page: **https://tree-token.xyz/dapp/swap-preview/**
 
+
+## Published result — December 5, 2026
+
+The update is published on the canonical page in ready, locked deployment
+`6b1427e4b4dd5ad49e496b9d`, published at `2026-12-05T15:11:48.148Z`
+(9:11 a.m. America/Chicago). Source commit:
+`cf1c86954e19509782aac8ce6f53cb35b9da8bf6`. Publication-control commit:
+`6237d111f4e40e598ebda17af63e8f36148496d8`.
+
+[Preparation run 47533909525](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47533909525)
+and [publication run 47534614059](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47534614059)
+passed. Publication consumed the same reviewed candidate and function ZIP,
+SHA-256 `4949bb986d1eeb610ff35082dde0a97c63020090d1b03c32ffa61d3df22cc466`.
+
+The actual canonical browser review observed **Connect wallet to review** for
+the 10,000 TREE direct Cetus winner, with separate approval hidden and disabled
+before a checked review. The 10 SUI buy selected three routes; a 100,000 TREE
+sell remained simulation-only. There are no route-policy selectors.
+
+Initial sell and buy quotes showed all six families available. A later refresh
+disclosed SuiDEX V2/V3 unavailability. One subsequent read-only API check
+returned all six families at all 20 sampled input sizes without warnings and
+without a code or deployment change. The earlier upstream cause is unknown.
+Availability labels aggregate accepted portion quotes, so a family can be
+Available even when a failed fractional quote leaves a generic warning.
+
+Evidence: [full release report](../production/tree-wallet-eligibility-preview-release-20261205.json),
+[candidate browser review](tree-wallet-eligibility-preview-validation.json),
+[canonical browser review and follow-up](tree-wallet-eligibility-canonical-validation.json),
+and [read-only preparation](tree-wallet-eligibility-validation-20261205.json).
+No user wallet was connected, signature requested or real swap submitted.
+
+
 This narrowly extends the existing exact **10,000 TREE to SUI** execution test
 to accept the automatically selected direct Cetus winner as well as qualifying
 two-through-six-route allocations. It does not change how the aggregator
@@ -114,14 +147,14 @@ has been verified by this acceptance run.
 
 ## Release boundary
 
-The reviewed baseline is ready, locked deployment `6b1414cec350b480de7ececf`,
+This release was built from ready, locked deployment `6b1414cec350b480de7ececf`,
 with 854 static paths, 63 functions and five schedules. The protected source
 baseline is `9c63140d82ef46ea8afb21e0f24eac9b92ad0dcb`.
 
 Only `/dapp/swap-preview/app.js`, `/dapp/tree-swap-test.js` and the existing
 read-only `tree-swap-plan` function are eligible to change in this stage. The
 other 852 static paths, 62 complete function/provider/runtime records, all five
-schedules and protected configuration must be preserved. The shared wallet,
+schedules and protected configuration were preserved. The shared wallet,
 strict transaction builder, gas-comparison module, provider sources and SDK
 pins remain byte-identical.
 
@@ -130,7 +163,9 @@ live inventory, source fingerprint, successful acceptance, exact function ZIP,
 prepared artifact and actual candidate browser review. Publication uses that
 exact candidate after a final build-race check, then verifies the canonical
 domain and its complete published inventory. Historical release tooling and
-evidence are retained.
+evidence are retained. Before a future release, capture the complete live inventory
+from the new published deployment `6b1427e4b4dd5ad49e496b9d`; do not use an older
+root snapshot as the production package.
 
 ## Current guidance consulted
 
