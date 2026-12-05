@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "candidateId": "6b13801435ff9bc07dbb9e5d",
+  "sourceCommit": "1e0eb463f3b231864eb506b9313174824693212c",
+  "origin": "https://6b13801435ff9bc07dbb9e5d--tree-token.netlify.app",
+  "checkedAt": "2026-12-05T03:09:56.000Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "buyQuote": true,
+    "sellQuote": true,
+    "fivePercentPolicy": true,
+    "tenPercentPolicy": true,
+    "noSwapSubmission": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "method": "Actual browser navigation and accessibility-tree interaction review of the immutable candidate.",
+    "buy": {
+      "input": "10 SUI",
+      "fivePercent": "0.5 SUI direct Cetus TREE/SUI and 9.5 SUI SuiDex V3",
+      "tenPercent": "1 SUI direct Cetus TREE/SUI and 9 SUI SuiDex V3"
+    },
+    "sell": {
+      "input": "10000 TREE",
+      "fivePercent": "500 TREE direct Cetus TREE/SUI and 9500 TREE via Aftermath BOOM and Cetus SUI/BOOM",
+      "tenPercent": "1000 TREE direct Cetus TREE/SUI and 9000 TREE via Aftermath BOOM and Cetus SUI/BOOM"
+    },
+    "coverage": "All six allowlisted TREE pool families returned available portion quotes in both directions.",
+    "canonicalNavigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "console": "Browser-extension metadata errors were observed; no application console errors were observed.",
+    "limitations": [
+      "No screenshot evidence is claimed for this review.",
+      "No wallet connection, wallet domain-classification test, signature request or swap submission.",
+      "This candidate review precedes canonical-domain publication."
+    ]
+  }
+}

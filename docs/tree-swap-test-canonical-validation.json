@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "publishedDeployId": "6b138ed86bb695eaf2d5a5d7",
+  "sourceCommit": "a1ea87d3d6dfe079dcf9a630a7d1a6fb907802b1",
+  "publicationControlCommit": "4d24594a4970742c661c9a2a61b464d11d4552af",
+  "origin": "https://tree-token.xyz",
+  "url": "https://tree-token.xyz/dapp/swap-preview/",
+  "checkedAt": "2026-12-05T04:18:40.181Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalUrl": true,
+    "canonicalLinks": true,
+    "limitedTestLabel": true,
+    "default10000TreeSell": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "connectToReviewForExactTest": true,
+    "otherTradesRemainSimulation": true,
+    "separateApprovalDisabledBeforeReview": true,
+    "noApplicationErrorObserved": true,
+    "noSwapSubmission": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "defaultSell": {
+      "amount": "10000 TREE",
+      "estimatedOutput": "0.265389195 SUI",
+      "minimumReceived": "0.262735304 SUI",
+      "primaryAction": "Connect wallet to review",
+      "routes": [
+        "95% Aftermath TREE/BOOM with Cetus BOOM/SUI bridge",
+        "5% direct Cetus TREE/SUI"
+      ]
+    },
+    "buy": {
+      "amount": "10 SUI",
+      "estimatedOutput": "375724.933633 TREE",
+      "minimumReceived": "371967.684298 TREE",
+      "primaryAction": "Connect wallet to simulate",
+      "routes": [
+        "5% direct Cetus TREE/SUI",
+        "95% SuiDEX V3"
+      ]
+    },
+    "mode": "Limited live test",
+    "routeSelectorCount": 0,
+    "reviewHiddenWithoutConnectedWallet": true,
+    "approvalDisabledWithoutCheckedReview": true,
+    "approvalLabel": "Approve swap in wallet",
+    "testStatus": ""
+  },
+  "limitations": [
+    "Actual canonical browser review used quotes and UI controls only; no wallet connection, signature or financial execution occurred.",
+    "The connected-wallet review and signing UI still require the user's own wallet and approval.",
+    "The only observed console errors came from a chrome-extension content script; no application error was observed.",
+    "Publication and simulation do not establish a real swap or transaction-level third-party indexing."
+  ]
+}

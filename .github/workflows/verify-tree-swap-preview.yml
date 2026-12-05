@@ -1,0 +1,54 @@
+name: Verify TREE split swap preview
+
+on:
+  pull_request:
+    paths:
+      - 'dapp/swap-preview/**'
+      - 'dapp/tree-split-transaction.js'
+      - 'dapp/tree-swap-test.js'
+      - 'dapp/tree-gas-routing.js'
+      - 'netlify/lib/tree-split-*.ts'
+      - 'netlify/lib/tree-external-swap-quotes.ts'
+      - 'netlify/preview-functions/tree-swap-plan.ts'
+      - 'scripts/build-feature-preview.mjs'
+      - 'scripts/tree-swap-preview-files.mjs'
+      - 'scripts/benchmark-tree-split.mjs'
+      - 'scripts/compare-tree-split-gas.mjs'
+      - 'scripts/simulate-tree-split.mjs'
+      - 'scripts/validate-tree-auto-swap.mjs'
+      - 'scripts/validate-tree-wallet-test.mjs'
+      - 'scripts/validate-tree-broad-swap.mjs'
+      - 'scripts/validate-tree-gas-swap.mjs'
+      - 'tests/tree-gas-*.test.*'
+      - 'tests/tree-broad-aggregation.test.ts'
+      - 'tests/tree-automatic-routing.test.ts'
+      - 'tests/tree-wallet-test-routing.test.ts'
+      - 'tests/tree-swap-test.test.mjs'
+      - 'tests/tree-split-*.test.*'
+      - 'tests/tree-external-swap-quotes.test.ts'
+      - 'tests/tree-swap-preview-ui.test.mjs'
+      - 'netlify.toml'
+      - '.github/workflows/verify-tree-swap-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate routing, exact amounts, transactions, and preview data flow
+        run: node --test tests/tree-gas-candidates.test.ts tests/tree-gas-routing.test.mjs tests/tree-broad-aggregation.test.ts tests/tree-automatic-routing.test.ts tests/tree-wallet-test-routing.test.ts tests/tree-split-planner.test.ts tests/tree-split-quote-provider.test.ts tests/tree-external-swap-quotes.test.ts tests/tree-split-transaction.test.mjs tests/tree-swap-test.test.mjs tests/tree-swap-preview-ui.test.mjs
+      - name: Check broad validation script syntax
+        run: node --check scripts/validate-tree-broad-swap.mjs
+      - name: Check gas validation script syntax
+        run: node --check scripts/validate-tree-gas-swap.mjs
+      - run: npm run build:preview
+      - run: git diff --check

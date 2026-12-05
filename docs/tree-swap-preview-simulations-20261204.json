@@ -1,0 +1,1252 @@
+{
+  "classification": "READ_ONLY_SYNTHETIC_SPLIT_PTB_SIMULATION",
+  "generatedAt": "2026-12-04T22:58:06.175Z",
+  "sdkVersion": "2.26.1",
+  "browserSdkVersion": "2.23.1 (unchanged)",
+  "network": "mainnet",
+  "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+  "ownerSource": "synthetic fixture address",
+  "checksEnabled": false,
+  "signed": false,
+  "submitted": false,
+  "limitations": [
+    "Synthetic Balance inputs and disabled validity checks. This validates real pool calls and output accounting, not wallet ownership, spendability, gas selection, or signed execution.",
+    "Simulation does not publish swaps and cannot prove chart-indexer behavior."
+  ],
+  "results": [
+    {
+      "direction": "buy",
+      "mainId": "suidex-v2",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:26.594Z",
+      "simulatedAt": "2026-12-04T22:57:33.872Z",
+      "tokenIn": "0x2::sui::SUI",
+      "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "1000000000",
+      "quotedAmountOut": "37525030551",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "37525030551",
+      "minAmountOut": "37149780246",
+      "netSuiChange": "-7350880",
+      "gasCost": "7350880",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 7,
+      "pools": [
+        "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+      ],
+      "allocations": [
+        {
+          "id": "suidex-v2",
+          "amountIn": "1000000000",
+          "amountOut": "37525030551",
+          "minAmountOut": "37149780246"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "-7350880"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "37525030551"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "12053600",
+        "storageRebate": "4802720",
+        "nonRefundableStorageFee": "480"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "buy",
+      "mainId": "suidex-v3",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:33.873Z",
+      "simulatedAt": "2026-12-04T22:57:34.761Z",
+      "tokenIn": "0x2::sui::SUI",
+      "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "1000000000",
+      "quotedAmountOut": "37578430918",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "37578430918",
+      "minAmountOut": "37202646609",
+      "netSuiChange": "-2411273",
+      "gasCost": "2411273",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 13,
+      "pools": [
+        "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+      ],
+      "allocations": [
+        {
+          "id": "suidex-v3",
+          "amountIn": "1000000000",
+          "amountOut": "37578430918",
+          "minAmountOut": "37202646609"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "-2411273"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "37578430918"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "11042800",
+        "storageRebate": "8731527",
+        "nonRefundableStorageFee": "873"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "buy",
+      "mainId": "turbos",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:34.761Z",
+      "simulatedAt": "2026-12-04T22:57:35.644Z",
+      "tokenIn": "0x2::sui::SUI",
+      "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "1000000000",
+      "quotedAmountOut": "37546764031",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "37546764031",
+      "minAmountOut": "37171296391",
+      "netSuiChange": "-2410776",
+      "gasCost": "2410776",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 10,
+      "pools": [
+        "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+      ],
+      "allocations": [
+        {
+          "id": "turbos",
+          "amountIn": "1000000000",
+          "amountOut": "37546764031",
+          "minAmountOut": "37171296391"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "-2410776"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "37546764031"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "6072400",
+        "storageRebate": "3761624",
+        "nonRefundableStorageFee": "376"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "buy",
+      "mainId": "cetus",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:35.645Z",
+      "simulatedAt": "2026-12-04T22:57:36.516Z",
+      "tokenIn": "0x2::sui::SUI",
+      "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "1000000000",
+      "quotedAmountOut": "37554331162",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "37554331162",
+      "minAmountOut": "37178787851",
+      "netSuiChange": "-2410978",
+      "gasCost": "2410978",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 16,
+      "pools": [
+        "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+      ],
+      "allocations": [
+        {
+          "id": "cetus-tree",
+          "amountIn": "1000000000",
+          "amountOut": "37554331162",
+          "minAmountOut": "37178787851"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "-2410978"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "37554331162"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "8094000",
+        "storageRebate": "5783022",
+        "nonRefundableStorageFee": "578"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "buy",
+      "mainId": "aftermath-boom",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:36.516Z",
+      "simulatedAt": "2026-12-04T22:57:37.412Z",
+      "tokenIn": "0x2::sui::SUI",
+      "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "1000000000",
+      "quotedAmountOut": "35162700123",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "35162700123",
+      "minAmountOut": "34811073122",
+      "netSuiChange": "-5057953",
+      "gasCost": "5057953",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 17,
+      "pools": [
+        "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+        "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+      ],
+      "allocations": [
+        {
+          "id": "aftermath-boom",
+          "amountIn": "1000000000",
+          "amountOut": "35162700123",
+          "minAmountOut": "34811073122"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "-5057953"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "35162700123"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "32490000",
+        "storageRebate": "27532047",
+        "nonRefundableStorageFee": "2753"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "buy",
+      "mainId": "aftermath-shock",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:37.413Z",
+      "simulatedAt": "2026-12-04T22:57:38.309Z",
+      "tokenIn": "0x2::sui::SUI",
+      "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "1000000000",
+      "quotedAmountOut": "35918054589",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "35918054589",
+      "minAmountOut": "35558874044",
+      "netSuiChange": "-8690481",
+      "gasCost": "8690481",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 8,
+      "pools": [
+        "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+        "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+      ],
+      "allocations": [
+        {
+          "id": "aftermath-shock",
+          "amountIn": "1000000000",
+          "amountOut": "35918054589",
+          "minAmountOut": "35558874044"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "-8690481"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "35918054589"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "33402000",
+        "storageRebate": "24811519",
+        "nonRefundableStorageFee": "2481"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "buy",
+      "mainId": "suidex-v3",
+      "visibleId": "cetus",
+      "minVisibleBps": 1000,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:38.310Z",
+      "simulatedAt": "2026-12-04T22:57:42.615Z",
+      "tokenIn": "0x2::sui::SUI",
+      "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "1000000000",
+      "quotedAmountOut": "37576303589",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "37576303589",
+      "minAmountOut": "37200540555",
+      "netSuiChange": "-2411852",
+      "gasCost": "2411852",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 26,
+      "pools": [
+        "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+        "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+      ],
+      "allocations": [
+        {
+          "id": "suidex-v3",
+          "amountIn": "900000000",
+          "amountOut": "33820641290",
+          "minAmountOut": "33482434878"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "100000000",
+          "amountOut": "3755662299",
+          "minAmountOut": "3718105677"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "-2411852"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "37576303589"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "16826400",
+        "storageRebate": "14514548",
+        "nonRefundableStorageFee": "1452"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "buy",
+      "mainId": "suidex-v2",
+      "visibleId": "turbos",
+      "minVisibleBps": 1000,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:42.616Z",
+      "simulatedAt": "2026-12-04T22:57:46.605Z",
+      "tokenIn": "0x2::sui::SUI",
+      "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "1000000000",
+      "quotedAmountOut": "37530808848",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "37530808848",
+      "minAmountOut": "37155500760",
+      "netSuiChange": "-7351257",
+      "gasCost": "7351257",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 14,
+      "pools": [
+        "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc",
+        "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+      ],
+      "allocations": [
+        {
+          "id": "suidex-v2",
+          "amountIn": "900000000",
+          "amountOut": "33775138507",
+          "minAmountOut": "33437387122"
+        },
+        {
+          "id": "turbos",
+          "amountIn": "100000000",
+          "amountOut": "3755670341",
+          "minAmountOut": "3718113638"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "-7351257"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "37530808848"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "15815600",
+        "storageRebate": "8564343",
+        "nonRefundableStorageFee": "857"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "buy",
+      "mainId": "aftermath-boom",
+      "visibleId": "cetus",
+      "minVisibleBps": 1000,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:46.606Z",
+      "simulatedAt": "2026-12-04T22:57:47.645Z",
+      "tokenIn": "0x2::sui::SUI",
+      "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "1000000000",
+      "quotedAmountOut": "35420489625",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "35420489625",
+      "minAmountOut": "35066284730",
+      "netSuiChange": "-5058532",
+      "gasCost": "5058532",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 30,
+      "pools": [
+        "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+        "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+        "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+      ],
+      "allocations": [
+        {
+          "id": "aftermath-boom",
+          "amountIn": "900000000",
+          "amountOut": "31664827326",
+          "minAmountOut": "31348179053"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "100000000",
+          "amountOut": "3755662299",
+          "minAmountOut": "3718105677"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "-5058532"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "35420489625"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "38273600",
+        "storageRebate": "33315068",
+        "nonRefundableStorageFee": "3332"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "buy",
+      "mainId": "aftermath-shock",
+      "visibleId": "turbos",
+      "minVisibleBps": 1000,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:47.649Z",
+      "simulatedAt": "2026-12-04T22:57:49.054Z",
+      "tokenIn": "0x2::sui::SUI",
+      "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "1000000000",
+      "quotedAmountOut": "36211203713",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "36211203713",
+      "minAmountOut": "35849091677",
+      "netSuiChange": "-8690858",
+      "gasCost": "8690858",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 15,
+      "pools": [
+        "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+        "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53",
+        "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+      ],
+      "allocations": [
+        {
+          "id": "aftermath-shock",
+          "amountIn": "900000000",
+          "amountOut": "32455533372",
+          "minAmountOut": "32130978039"
+        },
+        {
+          "id": "turbos",
+          "amountIn": "100000000",
+          "amountOut": "3755670341",
+          "minAmountOut": "3718113638"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "-8690858"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "36211203713"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "37164000",
+        "storageRebate": "28573142",
+        "nonRefundableStorageFee": "2858"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "suidex-v2",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:49.058Z",
+      "simulatedAt": "2026-12-04T22:57:50.012Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "quotedAmountOut": "264633125",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "264633125",
+      "minAmountOut": "261986794",
+      "netSuiChange": "255944645",
+      "gasCost": "8688480",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 7,
+      "pools": [
+        "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+      ],
+      "allocations": [
+        {
+          "id": "suidex-v2",
+          "amountIn": "10000000000",
+          "amountOut": "264633125",
+          "minAmountOut": "261986794"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "255944645"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "13391200",
+        "storageRebate": "4802720",
+        "nonRefundableStorageFee": "480"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "suidex-v3",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:50.013Z",
+      "simulatedAt": "2026-12-04T22:57:50.859Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "quotedAmountOut": "264775915",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "264775915",
+      "minAmountOut": "262128156",
+      "netSuiChange": "262699042",
+      "gasCost": "2076873",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 13,
+      "pools": [
+        "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+      ],
+      "allocations": [
+        {
+          "id": "suidex-v3",
+          "amountIn": "10000000000",
+          "amountOut": "264775915",
+          "minAmountOut": "262128156"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "262699042"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "10708400",
+        "storageRebate": "8731527",
+        "nonRefundableStorageFee": "873"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "turbos",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:50.860Z",
+      "simulatedAt": "2026-12-04T22:57:51.727Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "quotedAmountOut": "260937489",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "260937489",
+      "minAmountOut": "258328115",
+      "netSuiChange": "258861113",
+      "gasCost": "2076376",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 10,
+      "pools": [
+        "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+      ],
+      "allocations": [
+        {
+          "id": "turbos",
+          "amountIn": "10000000000",
+          "amountOut": "260937489",
+          "minAmountOut": "258328115"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "258861113"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "5738000",
+        "storageRebate": "3761624",
+        "nonRefundableStorageFee": "376"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "cetus",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:51.727Z",
+      "simulatedAt": "2026-12-04T22:57:52.604Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "quotedAmountOut": "264928394",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "264928394",
+      "minAmountOut": "262279111",
+      "netSuiChange": "262851816",
+      "gasCost": "2076578",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 16,
+      "pools": [
+        "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+      ],
+      "allocations": [
+        {
+          "id": "cetus-tree",
+          "amountIn": "10000000000",
+          "amountOut": "264928394",
+          "minAmountOut": "262279111"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "262851816"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "7759600",
+        "storageRebate": "5783022",
+        "nonRefundableStorageFee": "578"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "aftermath-boom",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:52.604Z",
+      "simulatedAt": "2026-12-04T22:57:53.742Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "quotedAmountOut": "265391808",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "265391808",
+      "minAmountOut": "262737890",
+      "netSuiChange": "260668255",
+      "gasCost": "4723553",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 17,
+      "pools": [
+        "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+        "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+      ],
+      "allocations": [
+        {
+          "id": "aftermath-boom",
+          "amountIn": "10000000000",
+          "amountOut": "265391808",
+          "minAmountOut": "262737890"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "260668255"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "32155600",
+        "storageRebate": "27532047",
+        "nonRefundableStorageFee": "2753"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "aftermath-shock",
+      "visibleId": null,
+      "minVisibleBps": 0,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:53.742Z",
+      "simulatedAt": "2026-12-04T22:57:57.739Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "quotedAmountOut": "262492130",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "262492130",
+      "minAmountOut": "259867209",
+      "netSuiChange": "252390255",
+      "gasCost": "10101875",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 8,
+      "pools": [
+        "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53",
+        "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158"
+      ],
+      "allocations": [
+        {
+          "id": "aftermath-shock",
+          "amountIn": "10000000000",
+          "amountOut": "262492130",
+          "minAmountOut": "259867209"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "252390255"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "113000",
+        "storageCost": "34739600",
+        "storageRebate": "24750725",
+        "nonRefundableStorageFee": "2475"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "suidex-v3",
+      "visibleId": "cetus",
+      "minVisibleBps": 1000,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:57:57.739Z",
+      "simulatedAt": "2026-12-04T22:58:01.406Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "quotedAmountOut": "264791692",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "264791692",
+      "minAmountOut": "262143776",
+      "netSuiChange": "262714240",
+      "gasCost": "2077452",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 26,
+      "pools": [
+        "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+        "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+      ],
+      "allocations": [
+        {
+          "id": "suidex-v3",
+          "amountIn": "9000000000",
+          "amountOut": "238298424",
+          "minAmountOut": "235915440"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "1000000000",
+          "amountOut": "26493268",
+          "minAmountOut": "26228336"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "262714240"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "16492000",
+        "storageRebate": "14514548",
+        "nonRefundableStorageFee": "1452"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "suidex-v2",
+      "visibleId": "turbos",
+      "minVisibleBps": 1000,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:58:01.407Z",
+      "simulatedAt": "2026-12-04T22:58:02.897Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "quotedAmountOut": "264270272",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "264270272",
+      "minAmountOut": "261627570",
+      "netSuiChange": "255581415",
+      "gasCost": "8688857",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 14,
+      "pools": [
+        "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc",
+        "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+      ],
+      "allocations": [
+        {
+          "id": "suidex-v2",
+          "amountIn": "9000000000",
+          "amountOut": "238174703",
+          "minAmountOut": "235792956"
+        },
+        {
+          "id": "turbos",
+          "amountIn": "1000000000",
+          "amountOut": "26095569",
+          "minAmountOut": "25834614"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "255581415"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "17153200",
+        "storageRebate": "8564343",
+        "nonRefundableStorageFee": "857"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "aftermath-boom",
+      "visibleId": "cetus",
+      "minVisibleBps": 1000,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:58:02.899Z",
+      "simulatedAt": "2026-12-04T22:58:04.718Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "quotedAmountOut": "265384420",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "265384420",
+      "minAmountOut": "262730577",
+      "netSuiChange": "260660288",
+      "gasCost": "4724132",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 30,
+      "pools": [
+        "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+        "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+        "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+      ],
+      "allocations": [
+        {
+          "id": "aftermath-boom",
+          "amountIn": "9000000000",
+          "amountOut": "238891152",
+          "minAmountOut": "236502241"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "1000000000",
+          "amountOut": "26493268",
+          "minAmountOut": "26228336"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "260660288"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "37939200",
+        "storageRebate": "33315068",
+        "nonRefundableStorageFee": "3332"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    },
+    {
+      "direction": "sell",
+      "mainId": "aftermath-shock",
+      "visibleId": "turbos",
+      "minVisibleBps": 1000,
+      "owner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "checksEnabled": false,
+      "inputSource": "synthetic Balance fixture",
+      "quoteGeneratedAt": "2026-12-04T22:58:04.720Z",
+      "simulatedAt": "2026-12-04T22:58:06.174Z",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "tokenOut": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "quotedAmountOut": "262597659",
+      "quoteDifferenceRaw": "0",
+      "success": true,
+      "amountOut": "262597659",
+      "minAmountOut": "259971684",
+      "netSuiChange": "252478407",
+      "gasCost": "10119252",
+      "warnings": [
+        "Synthetic input with checks disabled: validates composed pool calls and output accounting, not wallet balances, gas selection, or signed execution."
+      ],
+      "commandCount": 15,
+      "pools": [
+        "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53",
+        "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+        "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+      ],
+      "allocations": [
+        {
+          "id": "aftermath-shock",
+          "amountIn": "9000000000",
+          "amountOut": "236502090",
+          "minAmountOut": "234137070"
+        },
+        {
+          "id": "turbos",
+          "amountIn": "1000000000",
+          "amountOut": "26095569",
+          "minAmountOut": "25834614"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x0000000000000000000000000000000000000000000000000000000000000001",
+          "amount": "252478407"
+        }
+      ],
+      "gasUsed": {
+        "computationCost": "130000",
+        "storageCost": "38501600",
+        "storageRebate": "28512348",
+        "nonRefundableStorageFee": "2852"
+      },
+      "gasIncludesSyntheticSetup": true,
+      "simulatedSender": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "simulatedGasOwner": "0x0000000000000000000000000000000000000000000000000000000000000001",
+      "gasPayment": [],
+      "ownedInputObjects": [],
+      "signed": false,
+      "submitted": false
+    }
+  ]
+}

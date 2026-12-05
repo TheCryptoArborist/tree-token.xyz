@@ -1,3 +1,107 @@
+# Gas-aware TREE aggregation preview — published December 5, 2026
+
+The [canonical TREE preview](https://tree-token.xyz/dapp/swap-preview/) now compares measured transaction costs when a connected owner requests simulation or review. The quote search continues to consider **SuiDEX V2, SuiDEX V3, Cetus TREE/SUI, Turbos TREE/SUI, Aftermath via BOOM and Aftermath via SHOCK** automatically. Customers receive one selection without route or participation-percentage controls.
+
+Ready, locked published deploy: `6b1414cec350b480de7ececf`. Published `2026-12-05T13:48:54.516Z` (7:48 a.m. America/Chicago). Verified source: `2bccc2d102e0a324ccffe67ee854f96cb91b7ba6`. Publication control: `3f334d9e937bb6e175088e127d95458635fff827`. [Preparation run 47526286360](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47526286360) and [publication run 47526836454](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47526836454) passed, followed by actual canonical browser review.
+
+The server retains a diverse shortlist of up to eight qualifying allocations from the full six-family, 5% grid search. The shortlist includes the gross winner and available route counts up to six. The public GET quote remains a gross-output comparison; it does not claim to know a customer's gas cost. After wallet connection and a request to simulate or review, the browser measures complete transactions using the same owner, input coins and gas funding. TREE sales maximize simulated SUI output minus signed net gas; SUI purchases maximize simulated TREE output per total SUI cost. Failed, stale or incomplete measurements cannot silently become an approvable result. The original gross winner must pass checked simulation before alternatives are compared.
+
+The exact winning transaction bytes pass to the existing isolated review controller through a one-use, owner-bound handle. Context changes and expiry invalidate the result. The fixed visibility policy, output-loss ceiling, direct Cetus/Turbos thresholds and per-leg protections remain in place. This is a bounded measured comparison, not a claim of a continuous global optimum or a requirement to use all pools in every swap.
+
+All **202 focused tests**, the preview build and archived backend source parity passed. The recorded local mainnet acceptance tested a 10-SUI buy, 10,000-TREE sell and 500,000-TREE sell with the pinned browser SDK 2.23.1: **24 checked candidate simulations plus three independent winner resimulations**. Preparation repeated these acceptance cases against fresh mainnet state. Every case included a successful complete six-route transaction. All simulations were unsigned and used an already-public treasury fixture; its funding is not a connected user wallet or a promise of future cost.
+
+The 10-SUI fixture initially favored three routes on gross output, while the measured comparison selected Cetus plus SuiDEX V3 because lower net gas outweighed the small output difference. The 10,000-TREE sale selected direct Cetus; the 500,000-TREE sale selected Cetus plus Turbos. These are timestamped evidence, not fixed allocations. The exact 10,000-TREE executable test still requires two to six routes with its direct Cetus threshold after gas comparison. A single-route or otherwise ineligible winner remains simulation-only, and the app does not substitute a worse plan to unlock approval.
+
+This release changes three existing static paths: preview HTML, preview app and bounded test controller. It adds `/dapp/tree-gas-routing.js` and replaces only the existing `tree-swap-plan` function. **850 existing static paths, 62 unrelated complete function/provider/runtime records, all five schedules and protected configuration are preserved.** Totals are **854 static paths and 63 functions**. The shared wallet, strict transaction builder, main swapper, provider sources and dependency locks are preserved. The exact prepared function ZIP has SHA-256 `5ccfa6d2214186663dcb5412b205298ee28a1fdb019a1f4854c2b7d8c972b49d`; publication did not rebuild it.
+
+The canonical browser review confirmed the new network-cost disclosure, automatic buy/sell quotes, zero route selectors, optional route details, canonical navigation and disabled approval before a checked review. SuiDEX V2/V3 briefly returned no usable direct quote during the buy review; the UI disclosed this. A bounded follow-up canonical API check returned all six families and a three-route buy quote without code or deployment changes. The precise cause of the earlier upstream response is not known. No TREE application error was observed; unrelated browser-extension metadata errors were recorded separately.
+
+No wallet was connected, signature requested or real swap submitted. Actual user-wallet execution, wallet warning behavior and transaction-level chart indexing remain unverified. The current release updates the preview and its read-only quote function; it does not promote unrestricted execution to the main swapper.
+
+Evidence: [full release record](tree-gas-swap-preview-release-20261205.json), [live simulations](../docs/tree-gas-swap-validation-20261205.json), [candidate browser review](../docs/tree-gas-swap-preview-validation.json), and [canonical browser review](../docs/tree-gas-swap-canonical-validation.json). Implementation, funding compatibility and current MystenLabs guidance: [gas comparison notes](../docs/tree-gas-swap-preview.md).
+
+Before any later release, capture this complete current live inventory and preserve every unrelated static path, complete backend record, schedule and protected configuration. The historical root snapshot is not a production package. Keep wallet-facing preview links on `tree-token.xyz`.
+
+---
+
+# Broad TREE aggregation preview — published December 4, 2026
+
+The [canonical TREE preview](https://tree-token.xyz/dapp/swap-preview/) now compares complete allocations across **all six supported route families**: SuiDEX V2, SuiDEX V3, direct Cetus TREE/SUI, direct Turbos TREE/SUI, Aftermath through BOOM and Aftermath through SHOCK. It can select one through six routes, removing the previous two-route cap. Routing is automatic; customers have no participation-percentage selector. The route panel distinguishes selected allocations from the eight underlying pools checked.
+
+Ready, locked published deploy: `6b1397b60f1f2e0bf34151c0`. Published `2026-12-05T04:55:53.840Z`. Verified source: `1d96b39371a04e2be2d9b46e1e39e1ee36c7e865`. Publication control: `0baba125aa8dc72f2d14f2439645c2fcdcce6d0b`. [Publication run 47481066057](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47481066057) passed, followed by actual canonical browser review.
+
+The search exhausts a **5% allocation grid**, using native quotes for each exact input portion, preserving every raw input unit and rejecting overlapping pools. The fixed visibility policy requires at least 5% of combined input through direct Cetus/Turbos TREE/SUI and at least 0.01 SUI of qualifying activity. The 0.5% output-loss ceiling now uses the best complete sampled aggregate as its baseline. Quote collection has a fixed deadline, bounded concurrency, cancellation and original observation age. Unavailable venue quotes are disclosed.
+
+The release changes four existing static paths: preview HTML, preview app, transaction builder and bounded test controller. It replaces only the existing read-only `tree-swap-plan` function. **849 static paths, 62 unrelated complete function/provider/runtime records, all five schedules, the shared wallet, dependency locks and protected configuration are preserved.** Totals remain **853 static paths and 63 functions**. The exact prepared function ZIP has SHA-256 `b19118f39636216c0183f1d149b7d373b725ae057710a8f9efbb421ee2017197`; publication did not rebuild it.
+
+All **163 focused tests**, the preview build and archived backend source parity passed. All **seven checked, unsigned mainnet simulations** passed with browser SDK 2.23.1, including three- and six-route compositions in both directions. Automatic simulation selected three routes for 10,000 TREE and 500,000 TREE sales. Deliberate composition cases test the adapters; they are not optimizer recommendations.
+
+The final canonical browser review observed a **three-route 10,000 TREE sale**: 90% through Aftermath/BOOM with its Cetus bridge, 5% through Aftermath/SHOCK with its SuiDEX V2 bridge, and 5% through direct Cetus TREE/SUI, quoting 0.265404069 SUI. A 10 SUI buy selected 95% SuiDEX V3 and 5% direct Turbos, quoting 375,723.274081 TREE. An earlier canonical GET check selected four buy routes. These timestamped results differ as venue quotes and availability change; no fixed route count or future output is promised.
+
+The executable test remains limited to **10,000 TREE to SUI**, now supporting two through six selected routes while retaining its direct Cetus threshold, checked owner simulation, separate wallet approval, exact signed-byte match, durable pending state and receipt protections. Other amounts, buys and ineligible selections remain simulation-only. No wallet was connected and no signature or transaction was submitted during this release.
+
+**Gas is measured separately and is not included in routing rank.** Additional token output can be outweighed by extra gas, especially on small swaps. The sampled grid does not claim a continuous or net-of-gas global optimum. Actual user-wallet execution and transaction-level chart indexing remain unverified.
+
+Evidence: [full release record](tree-broad-swap-preview-release-20261204.json), [live simulations](../docs/tree-broad-swap-validation-20261204.json), [candidate browser review](../docs/tree-broad-swap-preview-validation.json), and [canonical browser review](../docs/tree-broad-swap-canonical-validation.json). Implementation and current MystenLabs guidance: [broad aggregation notes](../docs/tree-broad-swap-preview.md).
+
+Before any later release, capture this complete live inventory and preserve every unrelated static path, complete backend record, schedule and protected configuration. The historical root snapshot is not a production package. Keep wallet-facing preview links on `tree-token.xyz`.
+
+---
+
+# TREE wallet test preview — published December 4, 2026
+
+The [canonical TREE preview](https://tree-token.xyz/dapp/swap-preview/) now offers a separately reviewed, user-approved **10,000 TREE to SUI** test. Routing is automatic. A fresh quote and checked owner simulation precede the separate **Approve swap in wallet** action. The bounded test requires two routes, at least 5% of input and 0.01 SUI of quoted output through the direct Cetus TREE/SUI pool, 1% slippage, and the existing maximum 0.5% pre-gas loss against the single-route baseline. Other amounts and buys retain unsigned simulation.
+
+Ready, locked published deploy: `6b138ed86bb695eaf2d5a5d7`. Published `2026-12-05T04:16:56.446Z`. Verified source: `a1ea87d3d6dfe079dcf9a630a7d1a6fb907802b1`. Publication control: `4d24594a4970742c661c9a2a61b464d11d4552af`. [Publication run 47477661147](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47477661147) passed, followed by actual canonical browser review.
+
+The release replaces the three existing preview assets and existing read-only `tree-swap-plan` package, and adds `/dapp/tree-swap-test.js`. It preserves **849 other existing static paths**, **62 complete unrelated function/provider/runtime records**, all **five schedules** and protected configuration. Totals: **853 static paths and 63 functions**. The shared wallet, strict transaction builder, main swapper, provider sources and dependency lock remain unchanged. The exact prepared function ZIP has SHA-256 `8b5f304bfe480b53c247b1dd0eaa8178ba18fbf080dcaf0bfe905acd0908e797`; publication did not rebuild it.
+
+The isolated controller uses the official pinned sign-only helper and rejects any difference between signed and simulated transaction bytes. It checks owner/account/chain/session and expiry again before the sole broadcast, saves public pending metadata first, coordinates tabs, and recovers by digest without automatic resubmission. Final receipt verification requires matching transaction bytes/digest, successful effects, owner/gas identity, exact debit, protected output, direct Cetus event and checkpoint finality. A second pending attempt cannot reuse an earlier successful receipt.
+
+All **131 focused tests** and the required preview build passed. The actual controller's read-only preparation with browser SDK **2.23.1** passed using real coins from an already-public treasury fixture, including checked simulation, the direct Cetus event and exact full-byte round-trip/digest equality. Observed output was **0.265389195 SUI**, with 500 TREE assigned to direct Cetus and 9,500 TREE to the Aftermath BOOM route. These timestamped fixture results are not a user-wallet test or a current approval quote.
+
+Candidate and canonical browser checks confirmed automatic buy/sell quotes, optional route details, zero participation selectors, canonical navigation, the exact 10,000 TREE default, and the separate approval control disabled before a checked review. No user wallet was connected; no signature or real swap was submitted. The current preserved purchase-ingestion function still needs separate split-buy support, so this first executable test is a sale. Actual receipt execution, wallet compatibility/warnings and transaction-level Dexscreener indexing remain to be verified through the user's approved test.
+
+Evidence: [full release record](tree-swap-test-preview-release-20261204.json), [live preparation](../docs/tree-wallet-test-validation-20261204.json), [candidate browser review](../docs/tree-swap-test-preview-validation.json), and [canonical browser review](../docs/tree-swap-test-canonical-validation.json). Implementation and limitations: [TREE wallet test preview](../docs/tree-wallet-test-preview.md).
+
+Before any later release, capture the complete current live inventory and preserve every unrelated static path, complete backend record, schedule and protected configuration. The historical root snapshot is not a production package. Keep wallet-facing preview links on `tree-token.xyz`.
+
+---
+
+# Automatic TREE swap preview — published December 4, 2026
+
+The [TREE preview](https://tree-token.xyz/dapp/swap-preview/) now returns one automatically selected quote. The customer enters an amount and can inspect the allocation under View route, without choosing a participation percentage. The primary action explicitly connects for unsigned simulation and then simulates the exact selected plan. No swap was signed or submitted during this milestone.
+
+Ready, locked published deploy: `6b1387a230b62434d7a4ffea`. Published `2026-12-05T03:44:41.852Z`. Verified source: `52d3d736c744694bdf05df1e50ee04adffe37274`. Publication control: `7db3af5aa680cd0a9eaaf4b7a1fcb4ad98533ff4`. [Publication run 47474807491](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47474807491) passed, followed by actual canonical browser review.
+
+Only the three existing `/dapp/swap-preview/` assets and the existing `tree-swap-plan` package changed. The release preserved the other **849 static paths**, **62 complete function/provider/runtime records**, all **five schedules** and protected configuration. Totals remain **852 static paths and 63 functions**. Wallet code, the strict transaction builder, the main swapper and dependency pins remain unchanged. Publication consumed the exact prepared function ZIP, SHA-256 `9742837b1e57de00f024d71fc1fed26ddfb9a869795c49840af8bbe3a6681383`, without rebuilding.
+
+The internal policy requires at least 5% of input through the direct TREE/SUI Cetus or Turbos pools, with at least 0.01 SUI of qualifying activity and a 0.5% pre-gas output-loss ceiling. Actual participation can be higher. The server considers SuiDEX V2/V3, Cetus, Turbos and both supported Aftermath routes. It returns unavailable when the participation and output protections cannot be met, and does not fall back to an unconstrained quote. The sampled search is not a claim of a global or gas-adjusted optimum.
+
+All **88 focused guards** and the required preview build passed. All **ten live validation cases** passed, including **six checked owner simulations with SDK 2.23.1** whose outputs exactly matched the selected quotes. Candidate and canonical browser checks confirmed automatic 10 SUI buy and 10,000 TREE sell quotes, route details, canonical navigation and zero route selectors. No user wallet was connected; signed execution, wallet-warning clearance and third-party indexing remain untested.
+
+Full report: [tree-auto-swap-preview-release-20261204.json](tree-auto-swap-preview-release-20261204.json). Evidence: [live simulation matrix](../docs/tree-auto-swap-validation-20261204.json), [candidate browser review](../docs/tree-auto-swap-preview-validation.json), and [canonical browser review](../docs/tree-auto-swap-canonical-validation.json). Implementation and limitations: [automatic preview notes](../docs/tree-auto-swap-preview.md).
+
+Before any later release, capture this current complete live inventory and preserve every unrelated static path, complete backend record, schedule and protected configuration. The historical root snapshot is not a production release package. Keep wallet-facing preview links on `tree-token.xyz`.
+
+---
+
+# TREE swap preview on the canonical domain — published December 4, 2026
+
+The [TREE swap routing preview](https://tree-token.xyz/dapp/swap-preview/) is now available on TREE's own domain. It compares live quotes and supports unsigned simulation. The existing main swapper, wallet integration and routing code remain unchanged. No wallet was connected and no swap was signed or submitted during this release.
+
+Ready, locked published deploy: `6b13801435ff9bc07dbb9e5d`. Published `2026-12-05T03:16:16.128Z`. Verified source: `1e0eb463f3b231864eb506b9313174824693212c`. Publication control: `49b1d8b20078a6268579ae4aaba9b1776263b9e9`. [Publication run 47472150691](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47472150691) passed.
+
+The release preserves all **848 existing static paths** and adds four preview assets, for **852 static paths**. It preserves all **62 existing complete backend package/provider/runtime records** and adds only the read-only `tree-swap-plan` function at `/api/tree-swap-plan`, for **63 functions**. All **five schedules** and protected configuration are preserved. The new function uses the exact prepared package bound to the reviewed candidate artifact; publication rebuilt no functions.
+
+The four additions are `/dapp/swap-preview/index.html`, `/dapp/swap-preview/app.js`, `/dapp/swap-preview/styles.css` and `/dapp/tree-split-transaction.js`. Existing assets are unchanged. Candidate and canonical browser reviews exercised a 10 SUI buy, a 10,000 TREE sell, the 5% and 10% policies, route allocation and canonical navigation. The post-publication browser stayed on `https://tree-token.xyz/dapp/swap-preview/`. Wallet-warning clearance, signed execution and third-party indexing were not tested.
+
+Full report: [tree-swap-preview-domain-release-20261204.json](tree-swap-preview-domain-release-20261204.json). Actual browser evidence: [candidate review](../docs/tree-swap-preview-domain-validation.json) and [canonical review](../docs/tree-swap-preview-domain-canonical-validation.json). The initial publication attempt stopped on a network reset before publication; independent Netlify inspection confirmed the previous baseline remained current before the unchanged candidate was retried.
+
+Before any later release, capture the complete current live inventory again and preserve every existing static path, complete backend record, schedule and protected configuration. The historical root snapshot and old deploy-preview inventory are not production release packages. Keep future wallet-facing preview links on `tree-token.xyz`.
+
+---
+
 # Profile Studio curved ribbons — published November 25, 2026
 
 All six ribbons now follow the circular frame with curved lettering, gold trim,

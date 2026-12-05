@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "deployId": "6b1387a230b62434d7a4ffea",
+  "sourceCommit": "52d3d736c744694bdf05df1e50ee04adffe37274",
+  "publicationControl": "7db3af5aa680cd0a9eaaf4b7a1fcb4ad98533ff4",
+  "url": "https://tree-token.xyz/dapp/swap-preview/",
+  "origin": "https://tree-token.xyz",
+  "checkedAt": "2026-12-05T03:45:12.983Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalDomain": true,
+    "canonicalLinks": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "noSwapSubmission": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "buy": {
+      "input": "10 SUI",
+      "output": "375724.933633 TREE",
+      "minimum": "371967.684298 TREE",
+      "allocation": [
+        "5% Cetus TREE/SUI",
+        "95% SuiDEX V3"
+      ]
+    },
+    "sell": {
+      "input": "10000 TREE",
+      "output": "0.265389195 SUI",
+      "minimum": "0.262735304 SUI",
+      "allocation": [
+        "95% Aftermath via BOOM with Cetus bridge",
+        "5% direct Cetus TREE/SUI"
+      ]
+    },
+    "routeSelectors": 0,
+    "primaryAction": "Connect wallet to simulate",
+    "networkCost": "Estimate with simulation",
+    "canonicalNavigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "visual": "Rendered desktop card checked with browser screenshot; no wallet interaction.",
+    "console": "No application errors observed. Browser-extension metadata errors were recorded separately and did not originate from the application."
+  }
+}

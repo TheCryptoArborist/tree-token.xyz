@@ -10,6 +10,14 @@
 [context.deploy-preview.functions]
   directory = "netlify/preview-functions"
 
+# This feature branch is review-only even if branch deploys are enabled.
+[context."feature/tree-split-routing-preview"]
+  command = "npm run build:preview"
+  publish = "dist-preview"
+
+[context."feature/tree-split-routing-preview".functions]
+  directory = "netlify/preview-functions"
+
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
