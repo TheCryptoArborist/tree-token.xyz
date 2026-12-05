@@ -1,0 +1,267 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  SITE_ID, REVIEWED_BASELINE, FUNCTION_NAME, CURRENT_QUOTE_DIGEST, API_PATH,
+  DELIVERY_SOURCES, REPLACED_PATHS, ADDED_PATHS, WALLET_TEST_EXECUTION,
+  assembleFiles, validateInventory, validateSourceScope,
+  validatePreviewSources, existingQuoteFunction, comparePreservedBackend,
+  validateUploadRequirements, validateCandidateIdentity, validateBrowserReview,
+  validateAutomaticQuote, validateWalletTestQuote, requestBytes,
+} from '../scripts/release-tree-swap-test-preview.mjs';
+
+const h = c => c.repeat(40), d = c => c.repeat(64);
+const SOURCE = h('a'), CANDIDATE = '6b2000000000000000000001';
+function originalFiles() {
+  const files = Object.fromEntries(['/index.html', '/dapp/index.html', '/scripts/wallet.js',
+    '/assets/tree-command-logo-v2-512.png', '/assets/sui-token.svg', '/assets/tree-token.png',
+    '/dapp/tree-split-transaction.js', '/netlify.toml', '/play/index.html'].map((p, i) => [p, h(String(i))]));
+  for (const p of REPLACED_PATHS) files[p] = h('b');
+  return files;
+}
+function overlays() { return Object.fromEntries(Object.keys(DELIVERY_SOURCES).map((p, i) => [p, h(String(i + 1))])); }
+function fn(name) {
+  return { n: name, d: d('1'), id: d('2'), oid: d('3'), a: '123456789012', c: '2026-12-01T00:00:00Z',
+    r: 'nodejs24.x', rg: 'us-east-2', m: 1024, im: 'stream', s: 1024,
+    bd: { bootstrapVersion: '2.24.0', runtimeAPIVersion: 2 },
+    ro: [{ p: '/api/' + name, l: '/api/' + name, e: null, m: ['GET'], ps: false }],
+    unfamiliarProviderField: { keep: true } };
+}
+function quoteFunction() { return { ...fn(FUNCTION_NAME), d: CURRENT_QUOTE_DIGEST, s: 2078041, p: 10,
+  ro: [{ p: API_PATH, l: API_PATH, e: null, m: [], ps: false }] }; }
+function baseline() {
+  return { id: REVIEWED_BASELINE, site_id: SITE_ID, state: 'ready', locked: true,
+    created_at: '2026-12-05T03:08:09Z', available_functions: [fn('arcade-monthly'), fn('tree-swap-quote'), quoteFunction()],
+    function_schedules: [{ name: 'arcade-monthly', cron: '17 * * * *' }],
+    branch: 'main', context: 'production', functions_region: 'cmh', functions_region_overrides: [],
+    database_branch_id: null, blobs_region: 'us-east-2', framework: '#static',
+    edge_functions_present: false, server: null, database_migrations: { files: [] } };
+}
+function pack() { return { sha256: d('9'), bytes: 2048000, runtimeVersion: 'nodejs24.x', invocationMode: 'stream' }; }
+function replacementQuote() { return { ...quoteFunction(), d: pack().sha256, s: pack().bytes,
+  id: d('4'), oid: d('5'), a: '987654321098', c: '2026-12-05T04:00:01Z' }; }
+function candidate() { return { ...baseline(), id: CANDIDATE, locked: false, created_at: '2026-12-05T04:00:01Z',
+  title: 'TREE wallet-approved swap test preview source ' + SOURCE, commit_ref: SOURCE,
+  available_functions: [fn('arcade-monthly'), fn('tree-swap-quote'), replacementQuote()] }; }
+function state() { return { id: CANDIDATE, sourceCommit: SOURCE, createdAt: '2026-12-05T04:00:01Z',
+  requestStartedAt: '2026-12-05T04:00:00Z', baseline: { deploy: baseline() } }; }
+
+test('replaces exactly three preview files and adds only the scoped test module', () => {
+  const before = originalFiles(), result = assembleFiles(before, overlays());
+  assert.equal(Object.keys(result).length, Object.keys(before).length + 1);
+  assert.deepEqual(Object.keys(before).filter(p => result[p] !== before[p]).sort(), [...REPLACED_PATHS].sort());
+  assert.deepEqual(Object.keys(result).filter(p => !Object.hasOwn(before, p)), ADDED_PATHS);
+  assert.equal(result['/dapp/tree-split-transaction.js'], before['/dapp/tree-split-transaction.js']);
+  assert.equal(result['/scripts/wallet.js'], before['/scripts/wallet.js']);
+});
+
+test('rejects unapproved additions, existing-module collision, dependency removal and broader source edits', () => {
+  const missing = originalFiles(); delete missing['/dapp/swap-preview/app.js'];
+  assert.throws(() => assembleFiles(missing, overlays()), /existing preview file/);
+  assert.throws(() => assembleFiles(originalFiles(), { ...overlays(), '/index.html': h('c') }), /allowlist/);
+  assert.throws(() => assembleFiles({ ...originalFiles(), '/dapp/tree-swap-test.js': h('c') }, overlays()), /already exists/);
+  assert.throws(() => assembleFiles({ ...originalFiles(), '/dapp/TREE-swap-test.js': h('c') }, overlays()), /Case-colliding/);
+  const dependencyMissing = originalFiles(); delete dependencyMissing['/scripts/wallet.js'];
+  assert.throws(() => assembleFiles(dependencyMissing, overlays()), /dependency is missing/);
+  assert.throws(() => assembleFiles(originalFiles(), { ...overlays(), '/dapp/swap-preview/app.js': h('b') }), /must change/);
+  assert.throws(() => validateInventory({ '/Case.js': h('a'), '/case.js': h('b') }), /Case-colliding/);
+  validateSourceScope(['dapp/swap-preview/app.js', 'dapp/tree-swap-test.js', 'netlify/lib/tree-split-planner.ts', 'scripts/validate-tree-wallet-test.mjs']);
+  for (const p of ['package-lock.json', 'dapp/tree-split-transaction.js', 'scripts/wallet.js', 'netlify/functions/tree-swap-quote.ts',
+    'netlify/lib/tree-split-quote-provider.ts', 'scripts/release-tree-auto-swap-preview.mjs', 'netlify.toml'])
+    assert.throws(() => validateSourceScope([p]), /outside this preview scope/);
+});
+
+test('requires explicit review and recovery controls with a scoped canonical test controller', () => {
+  const html = ['routeDetails', 'testReview', 'approveSwapButton', 'cancelReviewButton', 'checkSwapButton', 'testDigest']
+    .map(id => `<div id="${id}"></div>`).join('');
+  const app = "import { createTreeSwapTestController } from '../tree-swap-test.js'; const TEST_ORIGIN = 'https://tree-token.xyz'; window.location?.origin === TEST_ORIGIN; elements.approveSwapButton.addEventListener('click', approveTestSwap);";
+  const execution = "const origin = 'https://tree-token.xyz'; createTreeSwapTestController; validateWalletTestQuote; walletTestEligibility; TREE_WALLET_TEST_POLICY; TREE_WALLET_TEST_EXECUTION; TREE_SWAP_TEST_STORAGE_KEY;";
+  validatePreviewSources(html, app, execution);
+  validatePreviewSources(html, app.replace("import { createTreeSwapTestController } from '../tree-swap-test.js';",
+    "const { createTreeSwapTestController } = await import('/dapp/tree-swap-test.js');"), execution);
+  for (const html of ['<select></select>', '<input type="radio">', '<div id="comparisonRows"></div>'])
+    assert.throws(() => validatePreviewSources('<details id="routeDetails"></details>' + html, app, execution));
+  assert.throws(() => validatePreviewSources(html.replace('approveSwapButton', 'wrongButton'), app, execution), /control/);
+  assert.throws(() => validatePreviewSources(html, app + 'wallet.signAndExecuteTransaction(tx)', execution), /scoped controller/);
+  assert.throws(() => validatePreviewSources(html, app + 'client.core.executeTransaction({})', execution), /scoped controller/);
+  assert.throws(() => validatePreviewSources(html, app.replace('https://tree-token.xyz', 'https://tree-token.xyz.evil.invalid'), execution), /canonical origin/);
+  assert.throws(() => validatePreviewSources(html, app.replace("'click'", "'load'"), execution), /user click/);
+  assert.throws(() => validatePreviewSources(html, app, execution.replace('https://tree-token.xyz', 'https://other.invalid')), /canonical-origin/);
+  assert.throws(() => validatePreviewSources(html, app, execution + 'wallet.signAndExecuteTransaction(tx)'), /sign-only/);
+});
+
+test('retains the complete function inventory and every unrelated provider record', () => {
+  assert.deepEqual(existingQuoteFunction(baseline()), quoteFunction());
+  assert.deepEqual(comparePreservedBackend(candidate(), baseline(), quoteFunction(), pack()), replacementQuote());
+  for (const change of [c => { c.available_functions[0].id = d('4'); },
+    c => { c.available_functions[0].unfamiliarProviderField.keep = false; },
+    c => { c.available_functions[0].mo = 1024; }, c => { c.available_functions.push(fn('unexpected')); },
+    c => { c.available_functions.splice(0, 1); }]) {
+    const data = candidate(); change(data); assert.throws(() => comparePreservedBackend(data, baseline(), quoteFunction(), pack()));
+  }
+});
+
+test('allows only the replacement archive and fresh allocation metadata then pins the full record', () => {
+  for (const change of [c => { c.available_functions[2].d = CURRENT_QUOTE_DIGEST; },
+    c => { c.available_functions[2].s++; }, c => { c.available_functions[2].r = 'nodejs22.x'; },
+    c => { c.available_functions[2].im = 'buffer'; }, c => { c.available_functions[2].m = 2048; },
+    c => { c.available_functions[2].a = 'invalid'; }, c => { c.available_functions[2].ro[0].p = '/api/*'; },
+    c => { c.available_functions[2].unfamiliarProviderField.keep = false; }]) {
+    const data = candidate(); change(data); assert.throws(() => comparePreservedBackend(data, baseline(), quoteFunction(), pack()));
+  }
+  const changed = candidate(); changed.available_functions[2].id = d('6');
+  assert.throws(() => comparePreservedBackend(changed, baseline(), quoteFunction(), pack(), replacementQuote()), /Pinned complete/);
+});
+
+test('preserves schedules and all deployment runtime settings', () => {
+  for (const change of [c => { c.function_schedules[0].cron = '* * * * *'; }, c => { c.function_schedules = []; },
+    c => { c.context = 'deploy-preview'; }, c => { c.functions_region_overrides.push({ name: FUNCTION_NAME, region: 'cmh' }); },
+    c => { c.blobs_region = 'us-west-2'; }, c => { c.server = { bundle: 'unexpected' }; }]) {
+    const data = candidate(); change(data); assert.throws(() => comparePreservedBackend(data, baseline(), quoteFunction(), pack()));
+  }
+});
+
+test('permits only the four reviewed static assets and one prepared quote archive upload', () => {
+  const request = { required: [Object.values(overlays())[0]], required_functions: [pack().sha256], required_edge_functions: [], required_server: [] };
+  validateUploadRequirements(request, overlays(), pack());
+  for (const key of ['required_edge_functions', 'required_server'])
+    assert.throws(() => validateUploadRequirements({ ...request, [key]: [pack().sha256] }, overlays(), pack()));
+  assert.throws(() => validateUploadRequirements({ ...request, required_functions: [CURRENT_QUOTE_DIGEST] }, overlays(), pack()));
+  assert.throws(() => validateUploadRequirements({ ...request, required: [h('a')] }, overlays(), pack()));
+});
+
+test('candidate identity refuses baseline restoration, older candidates or changed source bindings', () => {
+  validateCandidateIdentity(candidate(), state(), SOURCE);
+  for (const change of [s => { s.id = REVIEWED_BASELINE; }, s => { s.createdAt = '2026-12-04T00:00:00Z'; },
+    s => { s.requestStartedAt = '2026-12-06T00:00:00Z'; }]) {
+    const data = state(); change(data); assert.throws(() => validateCandidateIdentity(candidate(), data, SOURCE));
+  }
+  assert.throws(() => validateCandidateIdentity({ ...candidate(), title: 'Another release' }, state(), SOURCE));
+  assert.throws(() => validateCandidateIdentity({ ...candidate(), commit_ref: h('b') }, state(), SOURCE));
+});
+
+test('browser review binds actual candidate UI and off-canonical execution blocking without a wallet', () => {
+  const review = { schemaVersion: 1, validated: true, candidateId: CANDIDATE, sourceCommit: SOURCE,
+    origin: `https://${CANDIDATE}--tree-token.netlify.app`, checkedAt: '2026-12-05T04:02:00Z',
+    checks: Object.fromEntries(['pageLoaded', 'canonicalLinks', 'automaticBuyQuote', 'automaticSellQuote', 'noRouteSelectors', 'routeDetails', 'canonicalExecutionGate', 'noSwapSubmission'].map(k => [k, true])),
+    walletConnected: false, signatureRequested: false, swapSubmitted: false, errors: [] };
+  const now = Date.parse('2026-12-05T04:03:00Z'); validateBrowserReview(review, state(), now);
+  for (const change of [r => { r.candidateId = REVIEWED_BASELINE; }, r => { r.sourceCommit = h('b'); },
+    r => { r.origin = 'https://tree-token.xyz'; }, r => { r.checkedAt = '2026-12-04T00:00:00Z'; },
+    r => { r.checks.noRouteSelectors = false; }, r => { r.checks.canonicalExecutionGate = false; }, r => { r.errors = ['application error']; },
+    r => { r.signatureRequested = true; }, r => { r.swapSubmitted = true; }]) {
+    const data = structuredClone(review); change(data); assert.throws(() => validateBrowserReview(data, state(), now));
+  }
+});
+
+test('live automatic quote verification rejects policy drift and unavailable or stale plans', () => {
+  const request = { tokenIn: 'sui', tokenOut: 'tree', amountIn: '10000000000' }, now = Date.now();
+  const quote = { ...request, schemaVersion: 2, mode: 'automatic', status: 'ok',
+    expiresAt: new Date(now + 30000).toISOString(),
+    policy: { id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000', maxOutputLossBps: 50, gasIncludedInRanking: false, previewOnly: true },
+    selectedPlan: { ...request, amountOut: '100000000', minAmountOut: '99000000', minVisibleBps: 500,
+      visibleAmountIn: '500000000', expiresAt: new Date(now + 30000).toISOString() } };
+  validateAutomaticQuote(quote, request, now);
+  for (const change of [q => { q.policy.minVisibleBps = 1000; }, q => { q.policy.maxOutputLossBps = 100; },
+    q => { q.policy.minVisibleSui = '1'; }, q => { q.selectedPlan = null; },
+    q => { q.selectedPlan.visibleAmountIn = '499999999'; }, q => { q.expiresAt = new Date(now - 1).toISOString(); }]) {
+    const data = structuredClone(quote); change(data); assert.throws(() => validateAutomaticQuote(data, request, now));
+  }
+});
+
+function walletQuote(now) {
+  const tokenIn = '0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE', tokenOut = '0x2::sui::SUI';
+  const generatedAt = new Date(now - 1000).toISOString(), expiresAt = new Date(now + 29000).toISOString();
+  const base = { tokenIn, tokenOut, amountIn: WALLET_TEST_EXECUTION.amountIn };
+  const legs = [{ type: 'direct', venue: 'suidex', pairId: 'v2pool', poolIds: ['v2pool'], tokenIn, tokenOut,
+    amountIn: '9000000000', amountOut: '234000000', minAmountOut: '231660000' },
+  { type: 'direct', venue: 'cetus', pairId: WALLET_TEST_EXECUTION.requiredPool, poolIds: [WALLET_TEST_EXECUTION.requiredPool], tokenIn, tokenOut,
+    amountIn: '1000000000', amountOut: '26000000', minAmountOut: '25740000' }];
+  return { ...base, schemaVersion: 3, mode: 'wallet-test', status: 'ok', decimalsIn: 6, decimalsOut: 9,
+    slippageBps: 100, generatedAt, expiresAt, baselineAmountOut: '260000000',
+    execution: { ...WALLET_TEST_EXECUTION },
+    policy: { id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000',
+      maxOutputLossBps: 50, gasIncludedInRanking: false, previewOnly: false },
+    selectedPlan: { ...base, type: 'split', slippageBps: 100, minVisibleBps: 500, generatedAt, expiresAt,
+      amountOut: '260000000', minAmountOut: '257400000', visibleAmountIn: '1000000000', legs } };
+}
+
+test('live small-test quote is bound to the exact sell, policy and user-approval contract', () => {
+  const now = Date.now(), quote = walletQuote(now);
+  const checked = validateWalletTestQuote(quote, now);
+  assert.equal(checked.executionId, 'tree-sell-10000-v1'); assert.equal(checked.quoteOnly, true);
+  assert.equal(checked.cetusAmountIn, '1000000000');
+  for (const change of [q => { q.schemaVersion = 2; }, q => { q.mode = 'automatic'; },
+    q => { q.status = 'unavailable'; }, q => { q.tokenIn = '0x2::sui::SUI'; },
+    q => { q.amountIn = '10000000001'; }, q => { q.slippageBps = 300; },
+    q => { q.execution.amountIn = '10000000001'; }, q => { q.execution.chain = 'sui:testnet'; },
+    q => { q.execution.requiresWalletApproval = false; }, q => { q.execution.requiredPool = 'another-pool'; },
+    q => { q.policy.previewOnly = true; }, q => { q.policy.maxOutputLossBps = 100; },
+    q => { q.policy.minVisibleSui = '1'; }, q => { q.execution.override = true; }]) {
+    const changed = structuredClone(quote); change(changed);
+    assert.throws(() => validateWalletTestQuote(changed, now));
+  }
+});
+
+test('small-test quote requires two disjoint routes and direct Cetus participation', () => {
+  const now = Date.now(), quote = walletQuote(now);
+  for (const change of [q => { q.selectedPlan = null; }, q => { q.selectedPlan.type = 'direct'; },
+    q => { q.selectedPlan.legs.pop(); }, q => { q.selectedPlan.legs.push(structuredClone(q.selectedPlan.legs[0])); },
+    q => { q.selectedPlan.legs[1].type = 'multi-hop'; }, q => { q.selectedPlan.legs[1].venue = 'turbos'; },
+    q => { q.selectedPlan.legs[1].pairId = 'another-pool'; },
+    q => { q.selectedPlan.legs[1].poolIds = ['another-pool']; },
+    q => { q.selectedPlan.legs[0].poolIds.push(WALLET_TEST_EXECUTION.requiredPool); },
+    q => { q.selectedPlan.legs[1].amountIn = '499999999'; q.selectedPlan.legs[0].amountIn = '9500000001'; q.selectedPlan.visibleAmountIn = '499999999'; },
+    q => { q.selectedPlan.visibleAmountIn = '9999999999'; }]) {
+    const changed = structuredClone(quote); change(changed);
+    assert.throws(() => validateWalletTestQuote(changed, now));
+  }
+});
+
+test('small-test quote enforces output protection, meaningful visibility, conserved totals and freshness', () => {
+  const now = Date.now(), quote = walletQuote(now);
+  for (const change of [q => { q.baselineAmountOut = '262000000'; },
+    q => { q.selectedPlan.amountIn = '1'; }, q => { q.selectedPlan.legs[0].amountOut = '234000001'; },
+    q => { q.selectedPlan.legs[1].minAmountOut = '25740001'; },
+    q => { q.selectedPlan.minAmountOut = '260000001'; },
+    q => { q.selectedPlan.legs[1].amountOut = '9000000'; q.selectedPlan.legs[0].amountOut = '251000000';
+      q.selectedPlan.legs[1].minAmountOut = '8910000'; q.selectedPlan.legs[0].minAmountOut = '248490000'; },
+    q => { q.selectedPlan.legs[0].venue = 'turbos';
+      q.selectedPlan.legs[0].pairId = '0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee';
+      q.selectedPlan.legs[0].poolIds = [q.selectedPlan.legs[0].pairId]; q.selectedPlan.visibleAmountIn = q.amountIn;
+      q.selectedPlan.legs[1].amountOut = '9000000'; q.selectedPlan.legs[0].amountOut = '251000000';
+      q.selectedPlan.legs[1].minAmountOut = '8910000'; q.selectedPlan.legs[0].minAmountOut = '248490000'; },
+    q => { q.expiresAt = q.selectedPlan.expiresAt = new Date(now - 1).toISOString(); },
+    q => { q.expiresAt = q.selectedPlan.expiresAt = new Date(now + 60000).toISOString(); },
+    q => { q.selectedPlan.generatedAt = new Date(now - 2000).toISOString(); },
+    q => { q.generatedAt = q.selectedPlan.generatedAt = new Date(now + 5000).toISOString(); }]) {
+    const changed = structuredClone(quote); change(changed);
+    assert.throws(() => validateWalletTestQuote(changed, now));
+  }
+});
+
+test('read-only network retry covers connection and body resets and is bounded', async () => {
+  let calls = 0;
+  const noWait = async () => {};
+  const bodyReset = { status: 200, ok: true, headers: new Headers(), arrayBuffer: async () => { throw Object.assign(Error('reset'), { code: 'ECONNRESET' }); } };
+  const reply = await requestBytes('https://example.invalid/read', {}, async () => {
+    calls++; if (calls === 1) throw Object.assign(Error('reset'), { code: 'ECONNRESET' });
+    if (calls === 2) return bodyReset; return new Response('complete');
+  }, noWait);
+  assert.equal(calls, 3); assert.equal(reply.bytes.toString(), 'complete');
+  calls = 0;
+  await assert.rejects(requestBytes('https://example.invalid/read', {}, async () => { calls++; throw Error('reset'); }, noWait));
+  assert.equal(calls, 3);
+  calls = 0;
+  const invalid = await requestBytes('https://example.invalid/read', {}, async () => { calls++; return new Response('invalid', { status: 400 }); }, noWait);
+  assert.equal(invalid.status, 400); assert.equal(calls, 1);
+});
+
+test('publication and upload mutations are never automatically retried', async () => {
+  for (const method of ['POST', 'PUT']) {
+    let calls = 0;
+    await assert.rejects(requestBytes('https://example.invalid/mutation', { method }, async () => {
+      calls++; return { arrayBuffer: async () => { throw Object.assign(Error('reset'), { code: 'ECONNRESET' }); } };
+    }, async () => {}), /Inspect deployment state/);
+    assert.equal(calls, 1);
+  }
+});

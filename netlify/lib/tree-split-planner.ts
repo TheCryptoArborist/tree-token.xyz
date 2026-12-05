@@ -1,6 +1,6 @@
 import { SUI_TYPE, TREE_TYPE, TURBOS_SUI_TREE_POOL, normalizeMoveType, validateSwapRequest } from './tree-swap-route.ts';
 import { normalizeStructTag } from '@mysten/sui/utils';
-import type { AutomaticTreePolicy, AutomaticTreeQuote, AutomaticTreeQuoteRequest, Coverage, PreviewRoute, QuoteProvider, SplitPlan, SplitQuoteRequest, QuoteSet } from './tree-split-types.ts';
+import type { AutomaticTreePolicy, AutomaticTreeQuote, AutomaticTreeQuoteRequest, Coverage, PreviewRoute, QuoteProvider, SplitPlan, SplitQuoteRequest, QuoteSet, TreeWalletTestExecution, TreeWalletTestQuote } from './tree-split-types.ts';
 
 export const CETUS_TREE_POOL = '0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355';
 // Preview experiment values. They are not production routing defaults.
@@ -11,6 +11,10 @@ export const PREVIEW_MIN_VISIBLE_SUI = 10_000_000n; // 0.01 SUI equivalent, befo
 export const AUTOMATIC_TREE_POLICY: AutomaticTreePolicy = Object.freeze({
   id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000', maxOutputLossBps: 50,
   gasIncludedInRanking: false, previewOnly: true,
+});
+export const TREE_WALLET_TEST_EXECUTION: TreeWalletTestExecution = Object.freeze({
+  id: 'tree-sell-10000-v1', chain: 'sui:mainnet', amountIn: '10000000000',
+  requiredPool: CETUS_TREE_POOL, requiresWalletApproval: true,
 });
 const MAX_ROUTE_IMPACT = 5;
 const U64_MAX = (1n << 64n) - 1n;
@@ -231,4 +235,41 @@ export async function quoteAutomaticTreePlan(input: AutomaticTreeQuoteRequest, p
     ...(reason ? { reason } : {}), policy: { ...AUTOMATIC_TREE_POLICY },
     coverage: comparison.coverage, warnings: comparison.warnings, search: comparison.search,
   };
+}
+
+/** The first real-test proposal is one small sell; this GET service never signs or submits. */
+export function validateTreeWalletTestRequest(input: AutomaticTreeQuoteRequest): AutomaticTreeQuoteRequest {
+  const allowed = new Set(['tokenIn', 'tokenOut', 'amountIn', 'slippageBps']);
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(key => !allowed.has(key)))
+    throw new Error('The wallet test accepts only its fixed trade request; overrides are not supported.');
+  const request = validateSplitQuoteRequest(input);
+  if (request.tokenIn !== TREE_TYPE || request.tokenOut !== SUI_TYPE
+    || request.amountIn !== TREE_WALLET_TEST_EXECUTION.amountIn || request.slippageBps !== 100)
+    throw new Error('The first wallet test is exactly 10,000 TREE to SUI with 1% slippage. Other trades remain available for quote and simulation.');
+  return request;
+}
+
+export async function quoteTreeWalletTestPlan(input: AutomaticTreeQuoteRequest, provider: QuoteProvider,
+  now = Date.now): Promise<TreeWalletTestQuote> {
+  const request = validateTreeWalletTestRequest(input);
+  const quote = await quoteAutomaticTreePlan(request, provider, now);
+  let selectedPlan = quote.selectedPlan;
+  let reason = quote.reason;
+  if (selectedPlan) {
+    const cetusLegs = selectedPlan.legs.filter(leg => leg.type === 'direct'
+      && leg.venue === 'cetus' && leg.pairId === CETUS_TREE_POOL);
+    const cetusInput = sum(cetusLegs, 'amountIn');
+    if (selectedPlan.legs.length !== 2
+      || cetusInput * 10_000n < BigInt(request.amountIn) * 500n
+      || sum(cetusLegs, 'amountOut') < BigInt(AUTOMATIC_TREE_POLICY.minVisibleSui)) {
+      selectedPlan = null;
+      reason = 'The automatic selection does not provide two routes with at least 5% input and 0.01 SUI output through direct Cetus TREE/SUI required for this test. Refresh for a new quote.';
+    } else if (Date.parse(quote.expiresAt) <= now()) {
+      selectedPlan = null;
+      reason = 'The wallet-test quote expired. Refresh before preparing the transaction.';
+    }
+  }
+  return { ...quote, schemaVersion: 3, mode: 'wallet-test', status: selectedPlan ? 'ok' : 'unavailable', selectedPlan,
+    ...(reason ? { reason } : {}), policy: { ...AUTOMATIC_TREE_POLICY, previewOnly: false },
+    execution: { ...TREE_WALLET_TEST_EXECUTION } };
 }

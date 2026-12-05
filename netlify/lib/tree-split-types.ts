@@ -103,3 +103,18 @@ export type AutomaticTreeQuote = {
     globalOptimumClaimed: boolean;
   };
 };
+
+export type TreeWalletTestExecution = Readonly<{
+  id: 'tree-sell-10000-v1';
+  chain: 'sui:mainnet';
+  amountIn: '10000000000';
+  requiredPool: string;
+  requiresWalletApproval: true;
+}>;
+
+export type TreeWalletTestQuote = Omit<AutomaticTreeQuote, 'schemaVersion' | 'mode' | 'policy'> & {
+  schemaVersion: 3;
+  mode: 'wallet-test';
+  policy: Omit<AutomaticTreePolicy, 'previewOnly'> & { previewOnly: false };
+  execution: TreeWalletTestExecution;
+};

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Get one automatically routed TREE quote and preview the swap with an unsigned simulation.">
+  <meta name="description" content="Get an automatic TREE quote, simulate your route, and review the limited wallet-approved TREE sell test.">
   <title>Swap TREE · Routing Preview</title>
   <link rel="icon" type="image/png" href="/assets/tree-command-logo-v2-512.png">
   <link rel="stylesheet" href="./styles.css">
@@ -33,7 +33,7 @@
     </section>
 
     <section class="swap-card" aria-label="Automatic TREE swap preview">
-      <div class="card-heading"><span class="network"><span aria-hidden="true"></span>Sui Mainnet</span><span class="preview-tag">Simulation only</span></div>
+      <div class="card-heading"><span class="network"><span aria-hidden="true"></span>Sui Mainnet</span><span id="modeBadge" class="preview-tag">Simulation only</span></div>
       <form id="quoteForm" novalidate>
         <div class="direction-control" role="group" aria-label="Swap direction">
           <button id="buyDirection" type="button" aria-pressed="true">Buy TREE</button>
@@ -76,6 +76,26 @@
       <div id="simulationStatus" class="status" role="status" aria-live="polite"></div>
       <div id="simulationResult" hidden></div>
 
+      <section id="testReview" class="test-review" aria-labelledby="testReviewTitle" hidden>
+        <div class="review-heading"><h2 id="testReviewTitle">Review your test swap</h2><span id="testReviewExpiry" class="freshness"></span></div>
+        <div id="testReviewDetails"></div>
+        <p class="real-transaction-note">This is a real transaction. Approving will sell 10,000 TREE on Sui Mainnet. Network gas is paid in SUI.</p>
+        <button id="approveSwapButton" class="button button-primary" type="button" disabled>Approve swap in wallet</button>
+        <button id="cancelReviewButton" class="text-button cancel-review" type="button">Cancel review</button>
+      </section>
+      <div id="testStatus" class="status" role="status" aria-live="polite"></div>
+      <section id="testAttempt" class="test-attempt" aria-label="Test swap transaction" hidden>
+        <div id="receiptDetails"></div>
+        <span class="digest-label">Transaction digest</span>
+        <code id="testDigest" class="transaction-digest"></code>
+        <div class="receipt-actions">
+          <button id="copyDigestButton" class="text-button" type="button">Copy digest</button>
+          <a id="transactionLink" target="_blank" rel="noopener noreferrer">View transaction ↗</a>
+        </div>
+        <button id="checkSwapButton" class="button button-quiet" type="button" hidden>Check confirmation</button>
+        <p id="indexingNote" class="indexing-note" hidden>DEX Screener indexing has not been verified. <a id="cetusPairLink" href="https://dexscreener.com/sui/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355" target="_blank" rel="noopener noreferrer">Check the Cetus TREE/SUI pair ↗</a></p>
+      </section>
+
       <details id="routeDetails" class="route-details" hidden>
         <summary><span>View route</span><span id="routeSummary" class="route-summary"></span></summary>
         <div class="route-content">
@@ -91,7 +111,7 @@
       </details>
     </section>
 
-    <p class="preview-note">This preview quotes and simulates swaps. It does not send transactions.</p>
+    <p id="previewNote" class="preview-note">This preview quotes and simulates swaps. Wallet-approved test swaps are available only on tree-token.xyz.</p>
     <footer class="page-footer"><span>TREE · Rooted in liquidity</span><a href="https://tree-token.xyz/dapp/#swap">Back to the main swapper <span aria-hidden="true">↗</span></a></footer>
   </main>
 </body>

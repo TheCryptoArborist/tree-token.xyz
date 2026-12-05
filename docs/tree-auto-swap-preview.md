@@ -1,5 +1,7 @@
 # Automatic TREE swap preview
 
+The next iteration adds a bounded, user-approved **10,000 TREE to SUI** test on this same canonical page. See [TREE wallet test preview](tree-wallet-test-preview.md) for the exact scope, sign-only boundary, receipt checks and pending-submission recovery. The automatic quote and simulation behavior below remains available. This document records the preceding unsigned milestone; it does not establish that a real trade has occurred.
+
 This iteration implements the user's requested automatic experience: enter a SUI or TREE amount, receive one quote, and inspect the selected allocation only if desired. The customer does not choose a participation percentage or a DEX. The current development milestone ends with an exact unsigned wallet simulation; it does not enable transaction signing or submission.
 
 The automatic preview is published at [tree-token.xyz/dapp/swap-preview/](https://tree-token.xyz/dapp/swap-preview/). Ready, locked deploy `6b1387a230b62434d7a4ffea` was published at `2026-12-05T03:44:41.852Z` from source `52d3d736c744694bdf05df1e50ee04adffe37274`. [Publication run 47474807491](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47474807491) passed. The preceding comparison release is recorded in [the original preview notes](tree-swap-preview.md).

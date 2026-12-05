@@ -5,16 +5,25 @@ const TURBOS_POOL = '0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21f
 const SLIPPAGE_BPS = 100;
 const MAX_U64 = (1n << 64n) - 1n;
 const API_URL = '/api/tree-swap-plan';
+const TEST_ORIGIN = 'https://tree-token.xyz';
+const TEST_AMOUNT = '10000000000';
+const TEST_EXECUTION = Object.freeze({ id: 'tree-sell-10000-v1', chain: 'sui:mainnet', amountIn: TEST_AMOUNT,
+  requiredPool: CETUS_POOL, requiresWalletApproval: true });
 const POLICY = Object.freeze({ id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000',
   maxOutputLossBps: 50, gasIncludedInRanking: false, previewOnly: true });
 const state = { direction: 'buy', quote: null, requestId: 0, requestController: null, quoteTimer: null,
   loading: false, simulating: false, connecting: false, measurement: null, simulationOwner: null,
-  simulationVersion: 0, expired: false };
+  simulationVersion: 0, expired: false, testController: null, testControllerPromise: null,
+  testReview: null, testReviewContext: null, testPending: null, testReceipt: null, testPhase: 'idle', testError: '', testLoadError: '',
+  preparing: false, approving: false, reconciling: false, testRequestController: null };
 const elements = Object.fromEntries([
   'quoteForm', 'amountInput', 'amountPresets', 'quoteButton', 'quoteStatus', 'buyDirection', 'sellDirection',
   'inputIcon', 'inputSymbol', 'outputIcon', 'outputSymbol', 'expectedOutput', 'minimumReceived', 'networkCost',
   'quoteFreshness', 'routeCaption', 'routeDetails', 'routeSummary', 'routeExplanation', 'allocationDetails', 'coverageList',
   'quoteWarnings', 'walletButton', 'simulateButton', 'simulationHint', 'simulationStatus', 'simulationResult',
+  'modeBadge', 'previewNote', 'testReview', 'testReviewDetails', 'testReviewExpiry', 'approveSwapButton',
+  'cancelReviewButton', 'testStatus', 'testAttempt', 'testDigest', 'checkSwapButton', 'copyDigestButton',
+  'transactionLink', 'cetusPairLink', 'receiptDetails', 'indexingNote',
 ].map(id => [id, document.getElementById(id)]));
 
 function node(tag, className, text) {
@@ -101,6 +110,44 @@ function shortAddress(address) { return `${address.slice(0, 6)}…${address.slic
 function selectedPlan() { return state.quote?.selectedPlan ?? null; }
 function quoteIsFresh() { return Boolean(state.quote && Date.now() < Date.parse(state.quote.expiresAt) && requestMatchesInput(state.quote)); }
 
+function isCanonicalOrigin() { return window.location?.origin === TEST_ORIGIN; }
+function isTestAmount() {
+  try { const request = currentRequest(); return request.tokenIn === TREE && request.tokenOut === SUI && request.amountIn === TEST_AMOUNT; }
+  catch { return false; }
+}
+function testBusy() { return state.preparing || state.approving || state.reconciling; }
+function unresolvedAttempt() { return state.testPending?.status === 'pending'; }
+
+function getTestContext() {
+  const current = connection(), wallet = window.currentWallet, account = window.currentAccount;
+  const liveAccount = wallet?.accounts?.find(item => item?.address === current.address);
+  const mainnet = list => Array.isArray(list) && list.includes('sui:mainnet');
+  return { connected: Boolean(current.connected && wallet && account?.address === current.address && liveAccount
+      && mainnet(wallet.chains) && mainnet(account.chains) && mainnet(liveAccount.chains)),
+    owner: current.address?.toLowerCase() || null, wallet, account, chain: 'sui:mainnet', origin: window.location?.origin,
+    version: state.simulationVersion };
+}
+
+let watchedWallet = null, walletUnsubscribe = null, walletFingerprint = '';
+function walletContextFingerprint() {
+  const wallet = window.currentWallet, account = window.currentAccount;
+  return JSON.stringify([connection().address, wallet?.chains || [], account?.address, account?.chains || [],
+    (wallet?.accounts || []).map(item => [item?.address, item?.chains || []])]);
+}
+function watchWalletContext() {
+  const wallet = window.currentWallet || null;
+  if (wallet !== watchedWallet) {
+    try { walletUnsubscribe?.(); } catch { /* A disconnected wallet may already have removed its listener. */ }
+    watchedWallet = wallet; walletUnsubscribe = null;
+    try { walletUnsubscribe = wallet?.features?.['standard:events']?.on?.('change', () => {
+      walletFingerprint = walletContextFingerprint(); clearSimulation(); renderQuote(); updateControls();
+    }); } catch { /* Synchronous account validation still runs before every live action. */ }
+  }
+  const next = walletContextFingerprint();
+  if (walletFingerprint && walletFingerprint !== next) { clearSimulation(); renderQuote(); }
+  walletFingerprint = next;
+}
+
 function isVisibleLeg(leg) {
   return leg.type === 'direct' && ((leg.venue === 'cetus' && leg.pairId === CETUS_POOL)
     || (leg.venue === 'turbos' && leg.pairId === TURBOS_POOL));
@@ -146,14 +193,18 @@ function validatePlan(plan, quote, request) {
     throw new Error('The automatic route exceeds the permitted output difference.');
 }
 
-function validateQuote(quote, request) {
-  if (!quote || quote.schemaVersion !== 2 || quote.mode !== 'automatic' || !['ok', 'unavailable'].includes(quote.status)
+function validateQuote(quote, request, { walletTest = false } = {}) {
+  if (!quote || quote.schemaVersion !== (walletTest ? 3 : 2) || quote.mode !== (walletTest ? 'wallet-test' : 'automatic') || !['ok', 'unavailable'].includes(quote.status)
     || !Array.isArray(quote.coverage) || !Array.isArray(quote.warnings)) throw new Error('The quote service returned an unsupported response.');
   if (normalizeType(quote.tokenIn) !== normalizeType(request.tokenIn) || normalizeType(quote.tokenOut) !== normalizeType(request.tokenOut)
     || quote.amountIn !== request.amountIn || quote.decimalsIn !== request.decimalsIn || quote.decimalsOut !== request.decimalsOut
     || quote.slippageBps !== request.slippageBps) throw new Error('The returned quote does not match your input and slippage. Please refresh.');
-  if (!quote.policy || Object.entries(POLICY).some(([key, value]) => quote.policy[key] !== value))
+  const expectedPolicy = walletTest ? { ...POLICY, previewOnly: false } : POLICY;
+  if (!quote.policy || Object.entries(expectedPolicy).some(([key, value]) => quote.policy[key] !== value))
     throw new Error('The quote changed the automatic routing policy.');
+  if (walletTest && (!quote.execution || Object.entries(TEST_EXECUTION).some(([key, value]) => quote.execution[key] !== value)
+    || request.tokenIn !== TREE || request.tokenOut !== SUI || request.amountIn !== TEST_AMOUNT))
+    throw new Error('The live test quote does not match the 10,000 TREE sell.');
   const generated = Date.parse(quote.generatedAt), expires = Date.parse(quote.expiresAt);
   if (typeof quote.generatedAt !== 'string' || typeof quote.expiresAt !== 'string' || !Number.isFinite(generated) || !Number.isFinite(expires)
     || expires <= generated || generated > Date.now() + 5000 || expires - generated > 30_000)
@@ -162,7 +213,16 @@ function validateQuote(quote, request) {
   if (quote.coverage.length > 12 || quote.coverage.some(item => !item || !['available', 'unavailable'].includes(item.status)
     || !Array.isArray(item.poolIds)) || quote.warnings.length > 20 || quote.warnings.some(value => typeof value !== 'string'))
     throw new Error('The quote contains invalid pool availability.');
-  if (quote.status === 'ok') validatePlan(quote.selectedPlan, quote, request);
+  if (quote.status === 'ok') {
+    validatePlan(quote.selectedPlan, quote, request);
+    if (walletTest) {
+      const plan = quote.selectedPlan;
+      const cetus = plan.legs.find(leg => leg.type === 'direct' && leg.venue === 'cetus' && leg.pairId === CETUS_POOL);
+      if (plan.type !== 'split' || plan.legs.length !== 2 || !cetus
+        || integer(cetus.amountIn) * 10_000n < integer(plan.amountIn) * 500n || integer(cetus.amountOut) < BigInt(POLICY.minVisibleSui))
+        throw new Error('The live test needs two routes with meaningful direct Cetus TREE/SUI participation.');
+    }
+  }
   else if (quote.selectedPlan !== null || typeof quote.reason !== 'string' || !quote.reason.trim())
     throw new Error('The quote does not describe why the route is unavailable.');
   return quote;
@@ -229,7 +289,7 @@ function renderQuote() {
   const plan = quoteIsFresh() ? selectedPlan() : null;
   elements.expectedOutput.textContent = plan ? formatAmount(plan.amountOut, state.quote.decimalsOut) : '—';
   elements.minimumReceived.textContent = plan ? `${formatAmount(plan.minAmountOut, state.quote.decimalsOut)} ${symbol(plan.tokenOut)}` : '—';
-  const measuredGas = currentMeasurement()?.result.gasCost;
+  const measuredGas = currentTestReview()?.gasEstimate ?? currentMeasurement()?.result.gasCost;
   elements.networkCost.textContent = measuredGas == null ? 'Estimate with simulation' : `${formatAmount(measuredGas, 9)} SUI`;
   elements.networkCost.title = measuredGas != null && BigInt(measuredGas) < 0n ? 'This simulation includes a net storage rebate.' : '';
   elements.routeCaption.textContent = plan ? 'Automatically routed across TREE liquidity' : state.loading ? 'Finding your route…' : state.expired ? 'Refresh for a current quote' : 'A current quote is required';
@@ -241,6 +301,7 @@ function renderQuote() {
 
 function clearSimulation() {
   state.measurement = null; state.simulationOwner = null; state.simulationVersion += 1;
+  invalidateTestReview();
   elements.simulationResult.replaceChildren(); elements.simulationResult.hidden = true;
   setStatus(elements.simulationStatus, '');
 }
@@ -256,23 +317,37 @@ function clearQuote() {
 function updateControls() {
   const wallet = connection();
   if (state.simulationOwner && state.simulationOwner !== wallet.address) { clearSimulation(); renderQuote(); }
-  const busy = state.loading || state.simulating || state.connecting;
-  elements.walletButton.disabled = state.connecting || state.simulating;
+  const liveBusy = testBusy(), pending = unresolvedAttempt();
+  const busy = state.loading || state.simulating || state.connecting || liveBusy;
+  elements.walletButton.disabled = state.connecting || state.simulating || liveBusy;
   elements.walletButton.textContent = state.connecting ? 'Opening wallet…' : wallet.connected ? `${wallet.name || 'Wallet'} · ${shortAddress(wallet.address)}` : 'Connect wallet';
   elements.walletButton.title = wallet.connected ? wallet.address : 'Use the existing TREE wallet connection';
-  elements.amountInput.disabled = state.simulating;
-  elements.buyDirection.disabled = state.simulating; elements.sellDirection.disabled = state.simulating;
-  for (const button of elements.amountPresets.querySelectorAll('button')) button.disabled = state.simulating;
-  elements.quoteButton.disabled = state.loading || state.simulating;
+  elements.amountInput.disabled = state.simulating || liveBusy;
+  elements.buyDirection.disabled = state.simulating || liveBusy; elements.sellDirection.disabled = state.simulating || liveBusy;
+  for (const button of elements.amountPresets.querySelectorAll('button')) button.disabled = state.simulating || liveBusy;
+  elements.quoteButton.disabled = state.loading || state.simulating || liveBusy;
   let validInput = true; try { currentRequest(); } catch { validInput = false; }
   const fresh = quoteIsFresh(), available = fresh && selectedPlan();
-  elements.simulateButton.disabled = busy || !validInput || Boolean(fresh && !available);
-  elements.simulateButton.textContent = state.simulating ? 'Simulating swap…' : state.connecting ? 'Opening wallet…'
+  const liveEligible = isCanonicalOrigin() && isTestAmount();
+  elements.simulateButton.disabled = busy || (!pending && (!validInput || Boolean(fresh && !available))) || Boolean(liveEligible && state.testLoadError);
+  elements.simulateButton.hidden = Boolean(currentTestReview() && !liveBusy && !pending);
+  elements.simulateButton.textContent = state.approving ? 'Waiting for wallet…' : state.preparing ? 'Preparing test swap…'
+    : state.reconciling ? 'Checking confirmation…' : pending ? 'Check confirmation'
+    : state.simulating ? 'Simulating swap…' : state.connecting ? 'Opening wallet…'
     : state.loading ? 'Finding route…' : !validInput ? 'Enter an amount' : !fresh ? state.expired ? 'Refresh quote' : 'Get quote'
-      : !available ? 'Route unavailable' : wallet.connected ? 'Simulate swap' : 'Connect wallet to simulate';
-  elements.simulationHint.textContent = wallet.connected
+      : !available ? 'Route unavailable' : liveEligible ? wallet.connected ? 'Review test swap' : 'Connect wallet to review'
+        : wallet.connected ? 'Simulate swap' : 'Connect wallet to simulate';
+  elements.simulationHint.textContent = pending ? 'A submitted swap is still being checked. Do not submit it again.'
+    : liveEligible ? 'Live test: sell 10,000 TREE through two routes, including Cetus. Review and simulation come before a separate wallet approval.'
+    : isCanonicalOrigin() ? 'Live test uses 10,000 TREE. Other amounts and buys support unsigned simulation.'
+    : wallet.connected
     ? `Simulation uses ${shortAddress(wallet.address)} and needs enough balance for the swap and gas. No signature is requested.`
     : 'Preview the swap with your wallet address. No signature or payment is requested.';
+  elements.modeBadge.textContent = isCanonicalOrigin() ? 'Limited live test' : 'Simulation only';
+  elements.previewNote.textContent = isCanonicalOrigin()
+    ? 'Only the 10,000 TREE sell test can request approval here. Your wallet authorizes the real swap; other quotes remain simulation-only.'
+    : 'This preview quotes and simulates swaps. Live test approval is available only on tree-token.xyz.';
+  renderTestState();
 }
 
 function updateFreshness() {
@@ -288,7 +363,7 @@ function updateFreshness() {
 }
 
 async function requestQuote(event) {
-  event?.preventDefault(); if (state.simulating) return;
+  event?.preventDefault(); if (state.simulating || testBusy()) return;
   let request;
   try { request = currentRequest(); }
   catch (error) { clearQuote(); elements.amountInput.setAttribute('aria-invalid', 'true'); setStatus(elements.quoteStatus, error.message, 'error'); return; }
@@ -320,6 +395,7 @@ async function requestQuote(event) {
 }
 
 function queueQuote() {
+  if (testBusy()) return;
   clearQuote(); elements.amountInput.removeAttribute('aria-invalid');
   if (!elements.amountInput.value.trim()) { setStatus(elements.quoteStatus, 'Enter an amount to get a quote.'); return; }
   setStatus(elements.quoteStatus, 'Updating quote…', 'pending');
@@ -341,13 +417,13 @@ function renderDirection() {
 }
 
 function setDirection(direction) {
-  if (state.simulating || !['buy', 'sell'].includes(direction) || direction === state.direction) return;
+  if (state.simulating || testBusy() || !['buy', 'sell'].includes(direction) || direction === state.direction) return;
   clearQuote(); state.direction = direction; elements.amountInput.value = direction === 'buy' ? '10' : '10000';
   renderDirection(); void requestQuote();
 }
 
 async function connectWallet() {
-  if (state.connecting || state.simulating) return;
+  if (state.connecting || state.simulating || testBusy()) return;
   state.connecting = true; updateControls();
   try {
     if (typeof window.openWalletManager !== 'function') await import('/scripts/wallet.js');
@@ -391,7 +467,7 @@ async function loadSimulationModules() {
 
 async function simulateSwap() {
   const plan = selectedPlan(), wallet = connection();
-  if (!plan || !wallet.connected || !quoteIsFresh() || state.simulating || state.loading || state.connecting) return;
+  if (!plan || !wallet.connected || !quoteIsFresh() || state.simulating || state.loading || state.connecting || testBusy()) return;
   const snapshot = structuredClone(plan), quote = state.quote, owner = wallet.address;
   clearSimulation(); state.simulationOwner = owner; const version = state.simulationVersion;
   state.simulating = true; renderQuote(); updateControls();
@@ -421,11 +497,198 @@ async function simulateSwap() {
   } finally { state.simulating = false; updateFreshness(); updateControls(); }
 }
 
+function currentTestReview() {
+  const review = state.testReview, context = state.testReviewContext, current = getTestContext();
+  return review && context && isCanonicalOrigin() && isTestAmount() && current.connected
+    && quoteIsFresh() && state.quote?.mode === 'wallet-test' && review.expiresAt === state.quote.expiresAt
+    && review.owner === current.owner && context.wallet === current.wallet && context.account === current.account
+    && context.version === current.version && Date.now() < Date.parse(review.expiresAt) ? review : null;
+}
+
+function invalidateTestReview() {
+  state.testRequestController?.abort(); state.testRequestController = null;
+  state.testReview = null; state.testReviewContext = null;
+  state.testController?.invalidate();
+  elements.testReview.hidden = true; elements.approveSwapButton.disabled = true;
+}
+
+function appendSummary(container, rows) {
+  const list = node('dl', 'summary-grid');
+  for (const [label, value] of rows) list.append(node('dt', '', label), node('dd', '', value));
+  container.append(list);
+}
+
+function renderTestState() {
+  const review = currentTestReview(), pending = unresolvedAttempt(), busy = testBusy();
+  elements.testReview.hidden = !review;
+  elements.approveSwapButton.disabled = !review || busy || pending || !isCanonicalOrigin();
+  elements.approveSwapButton.hidden = !isCanonicalOrigin();
+  elements.approveSwapButton.textContent = state.approving ? 'Waiting for wallet…' : 'Approve swap in wallet';
+  elements.cancelReviewButton.disabled = busy;
+  if (review) {
+    elements.testReviewExpiry.textContent = `Review valid for ${Math.max(0, Math.ceil((Date.parse(review.expiresAt) - Date.now()) / 1000))}s`;
+    elements.testReviewDetails.replaceChildren();
+    appendSummary(elements.testReviewDetails, [
+      ['You pay', `${formatAmount(review.amountIn, 6)} TREE`],
+      ['Expected output', `${formatAmount(review.expectedAmountOut, 9)} SUI`],
+      ['Minimum received', `${formatAmount(review.minAmountOut, 9)} SUI`],
+      ['Estimated net gas', review.gasEstimate == null ? 'Not available' : `${formatAmount(review.gasEstimate, 9)} SUI`],
+      ['Gas budget', `${formatAmount(review.gasBudget, 9)} SUI`],
+      ['Slippage', '1%'], ['Wallet', review.owner], ['Network', 'Sui Mainnet'],
+      ['Route', review.plan.legs.map(leg => `${leg.venueLabel || leg.venue} ${sharePercent(leg.amountIn, review.amountIn)}%`).join(' + ')],
+    ]);
+  }
+  const attempt = state.testPending || state.testReceipt;
+  // A retained receipt belongs to its own digest. A later unresolved attempt
+  // must never inherit the prior swap's success or indexing presentation.
+  const receipt = attempt?.status !== 'pending' && state.testReceipt?.digest === attempt?.digest
+    && state.testReceipt?.status === attempt?.status ? state.testReceipt : null;
+  elements.testAttempt.hidden = !attempt;
+  elements.checkSwapButton.hidden = !pending;
+  elements.checkSwapButton.disabled = busy;
+  elements.copyDigestButton.disabled = !attempt?.digest;
+  elements.indexingNote.hidden = receipt?.status !== 'confirmed';
+  if (attempt) {
+    elements.testDigest.textContent = attempt.digest;
+    elements.transactionLink.href = `https://suiscan.xyz/mainnet/tx/${encodeURIComponent(attempt.digest)}`;
+    elements.receiptDetails.replaceChildren();
+    if (receipt?.status === 'confirmed') {
+      elements.receiptDetails.append(node('h2', '', 'Test swap confirmed'));
+      appendSummary(elements.receiptDetails, [
+        ['Sold', `${formatAmount(receipt.amountIn, 6)} TREE`], ['Received', `${formatAmount(receipt.amountOut, 9)} SUI`],
+        ['Net gas', receipt.gasCost == null ? 'Not available' : `${formatAmount(receipt.gasCost, 9)} SUI`],
+        ['Wallet', receipt.owner], ['Cetus activity', 'Verified on-chain'],
+      ]);
+    } else if (receipt?.status === 'failed') {
+      elements.receiptDetails.append(node('h2', '', 'Transaction failed on-chain'), node('p', '', 'The swap did not complete. Network gas may have been charged.'));
+    } else {
+      elements.receiptDetails.append(node('h2', '', 'Confirmation pending'),
+        node('p', '', `The saved transaction belongs to ${attempt.owner}. Check its confirmation before approving another swap.`));
+    }
+  }
+  if (state.testLoadError) setStatus(elements.testStatus, state.testLoadError, 'error');
+  else if (state.preparing) setStatus(elements.testStatus, 'Getting a fresh test quote and checking the exact transaction. No signature has been requested.', 'pending');
+  else if (state.reconciling) setStatus(elements.testStatus, 'Checking the saved transaction independently on Sui Mainnet…', 'pending');
+  else if (state.approving) setStatus(elements.testStatus, state.testPhase === 'submitting'
+    ? 'Your signature is being checked and the approved transaction is being submitted. Do not submit again.'
+    : 'Review the real swap in your wallet. Waiting for your decision; no automatic retry will occur.', 'pending');
+  else if (pending) setStatus(elements.testStatus, 'Submission status is not yet confirmed. Use Check confirmation; do not approve the swap again.', 'pending');
+  else if (state.testError) setStatus(elements.testStatus, state.testError, 'error');
+  else if (receipt?.status === 'confirmed') setStatus(elements.testStatus, 'The swap and direct Cetus activity were verified on Sui Mainnet.', 'success');
+  else if (receipt?.status === 'failed') setStatus(elements.testStatus, 'The transaction failed on-chain. See the transaction record for details.', 'error');
+  else if (review) setStatus(elements.testStatus, 'Simulation passed. Review the amounts, then approve the real swap in your wallet.', 'success');
+  else setStatus(elements.testStatus, '');
+}
+
+function applyTestControllerState(snapshot) {
+  state.testPhase = snapshot.phase; state.testPending = snapshot.pending || null; state.testReceipt = snapshot.receipt || null;
+  state.testError = typeof snapshot.error === 'string' ? snapshot.error : snapshot.error?.message || '';
+  if (snapshot.review) state.testReview = snapshot.review;
+  else if (!state.preparing) state.testReview = null;
+  updateControls();
+}
+
+async function loadTestModules() {
+  const [test, sdk, utils, walletStandard, grpc] = await Promise.all([
+    import('/dapp/tree-swap-test.js'), import('https://esm.run/@mysten/sui@2.23.1/transactions'),
+    import('https://esm.run/@mysten/sui@2.23.1/utils'), import('https://esm.run/@mysten/wallet-standard@0.21.14'),
+    import('https://esm.run/@mysten/sui@2.23.1/grpc'),
+  ]);
+  return { ...test, Transaction: sdk.Transaction, fromBase64: utils.fromBase64, toBase64: utils.toBase64,
+    signTransaction: walletStandard.signTransaction, SuiGrpcClient: grpc.SuiGrpcClient };
+}
+
+async function ensureTestController() {
+  if (!isCanonicalOrigin()) throw new Error('Live test approval is available only on https://tree-token.xyz.');
+  if (!state.testControllerPromise) state.testControllerPromise = (async () => {
+    const modules = await loadTestModules();
+    const client = window.initSuiClient?.() || new modules.SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' });
+    const controller = modules.createTreeSwapTestController({ client, Transaction: modules.Transaction,
+      signTransaction: modules.signTransaction, fromBase64: modules.fromBase64, toBase64: modules.toBase64,
+      getContext: getTestContext, storage: window.localStorage, onChange: applyTestControllerState });
+    state.testController = controller; applyTestControllerState(controller.getState()); return controller;
+  })().catch(error => {
+    state.testLoadError = `Live test unavailable: ${error.message || 'The transaction checks could not be loaded.'} Ordinary quotes and simulation remain available.`;
+    updateControls(); throw error;
+  });
+  return state.testControllerPromise;
+}
+
+async function prepareTestSwap() {
+  if (!isCanonicalOrigin() || !isTestAmount() || testBusy() || state.simulating || state.loading || unresolvedAttempt()) return;
+  watchWalletContext();
+  const context = getTestContext();
+  if (!context.connected) { state.testError = 'Select an authorized Sui Mainnet account in your wallet before reviewing the live test.'; renderTestState(); return; }
+  // A live-test request starts a new quote lifetime. Do not let the older
+  // comparison quote expire midway through preparation and invalidate it.
+  clearQuote(); state.testError = ''; state.preparing = true;
+  const version = state.simulationVersion, request = currentRequest(), controller = new AbortController();
+  state.testRequestController = controller;
+  const timeout = window.setTimeout(() => controller.abort(), 45_000);
+  updateControls();
+  try {
+    const test = await ensureTestController();
+    if (unresolvedAttempt()) throw new Error('Reconcile the saved transaction before preparing another swap.');
+    const params = new URLSearchParams({ mode: 'wallet-test', tokenIn: request.tokenIn, tokenOut: request.tokenOut,
+      amountIn: request.amountIn, slippageBps: String(SLIPPAGE_BPS) });
+    const response = await fetch(`${API_URL}?${params}`, { headers: { Accept: 'application/json' }, cache: 'no-store', signal: controller.signal });
+    if (!response.ok) throw new Error(`The live test quote is unavailable (${response.status}). Please try again.`);
+    const quote = validateQuote(await response.json(), request, { walletTest: true });
+    if (version !== state.simulationVersion || !requestMatchesInput(request) || getTestContext().owner !== context.owner) return;
+    state.quote = quote; state.expired = false; renderQuote();
+    if (quote.status !== 'ok') { setStatus(elements.quoteStatus, quote.reason, 'error'); state.testError = quote.reason; return; }
+    setStatus(elements.quoteStatus, '');
+    const preparedContext = getTestContext();
+    const review = await test.prepare(quote);
+    if (version !== state.simulationVersion || !requestMatchesInput(request) || !quoteIsFresh()
+      || getTestContext().owner !== context.owner) { test.invalidate(); return; }
+    state.testReview = review; state.testReviewContext = preparedContext; renderQuote();
+  } catch (error) {
+    if (version === state.simulationVersion) state.testError = error.name === 'AbortError' ? 'The test quote timed out. Review again to retry.' : error.message || 'The test swap could not be prepared.';
+  } finally {
+    window.clearTimeout(timeout); state.testRequestController = null; state.preparing = false;
+    updateFreshness(); updateControls();
+  }
+}
+
+async function approveTestSwap() {
+  if (!isCanonicalOrigin() || testBusy() || unresolvedAttempt()) return;
+  watchWalletContext();
+  const review = currentTestReview();
+  if (!review || !state.testController) { invalidateTestReview(); state.testError = 'The review expired or the wallet changed. Review the test swap again.'; updateControls(); return; }
+  state.approving = true; state.testError = ''; updateControls();
+  // Calling approve synchronously from this gesture opens the wallet before any
+  // network await. The controller checks signed bytes before a single broadcast.
+  let failure = '';
+  try { await state.testController.approve(review); }
+  catch (error) { failure = error.message || 'Wallet approval did not complete. No automatic retry will occur.'; }
+  finally { state.approving = false; state.testReview = null; state.testReviewContext = null;
+    applyTestControllerState(state.testController.getState()); renderQuote(); updateFreshness();
+    if (failure) state.testError = failure; updateControls(); }
+}
+
+async function checkTestConfirmation() {
+  if (!isCanonicalOrigin() || testBusy() || state.simulating) return;
+  state.reconciling = true; state.testError = ''; updateControls();
+  try { const controller = await ensureTestController(); await controller.reconcile(); }
+  catch (error) { state.testError = error.message || 'Confirmation is still unavailable. Keep the saved digest.'; }
+  finally { state.reconciling = false; if (state.testController) applyTestControllerState(state.testController.getState()); updateControls(); }
+}
+
+async function copyTestDigest() {
+  const digest = state.testPending?.digest || state.testReceipt?.digest;
+  if (!digest) return;
+  try { await window.navigator.clipboard.writeText(digest); elements.copyDigestButton.textContent = 'Copied'; }
+  catch { elements.copyDigestButton.textContent = 'Select the digest to copy'; }
+}
+
 async function primaryAction() {
-  if (state.loading || state.simulating || state.connecting) return;
+  if (state.loading || state.simulating || state.connecting || testBusy()) return;
+  if (unresolvedAttempt()) { await checkTestConfirmation(); return; }
   if (!quoteIsFresh()) { await requestQuote(); return; }
   if (!selectedPlan()) return;
   if (!connection().connected) { await connectWallet(); return; }
+  if (isCanonicalOrigin() && isTestAmount()) { await prepareTestSwap(); return; }
   await simulateSwap();
 }
 
@@ -434,12 +697,26 @@ elements.buyDirection.addEventListener('click', () => setDirection('buy'));
 elements.sellDirection.addEventListener('click', () => setDirection('sell'));
 elements.amountInput.addEventListener('input', queueQuote);
 elements.amountPresets.addEventListener('click', event => {
-  const button = event.target.closest('button[data-amount]'); if (!button || state.simulating) return;
+  const button = event.target.closest('button[data-amount]'); if (!button || state.simulating || testBusy()) return;
   elements.amountInput.value = button.dataset.amount; void requestQuote();
 });
 elements.walletButton.addEventListener('click', connectWallet);
 elements.simulateButton.addEventListener('click', primaryAction);
-window.addEventListener('tree:wallet-changed', () => { clearSimulation(); renderQuote(); updateControls(); });
-window.addEventListener('pagehide', () => { state.requestController?.abort(); window.clearTimeout(state.quoteTimer); state.requestId += 1; clearSimulation(); });
-window.setInterval(updateFreshness, 1000);
+elements.approveSwapButton.addEventListener('click', approveTestSwap);
+elements.cancelReviewButton.addEventListener('click', () => {
+  if (testBusy()) return;
+  clearSimulation(); state.testError = ''; renderQuote(); updateControls();
+});
+elements.checkSwapButton.addEventListener('click', checkTestConfirmation);
+elements.copyDigestButton.addEventListener('click', copyTestDigest);
+window.addEventListener('tree:wallet-changed', () => { watchWalletContext(); clearSimulation(); renderQuote(); updateControls(); });
+window.addEventListener('focus', () => { watchWalletContext(); updateFreshness(); });
+window.addEventListener('pagehide', () => {
+  state.requestController?.abort(); window.clearTimeout(state.quoteTimer); state.requestId += 1; clearSimulation();
+  try { walletUnsubscribe?.(); } catch { /* The page is closing. */ }
+  walletUnsubscribe = null; watchedWallet = null;
+});
+window.setInterval(() => { watchWalletContext(); updateFreshness(); }, 1000);
+if (isCanonicalOrigin()) { state.direction = 'sell'; elements.amountInput.value = '10000'; }
 renderDirection(); updateControls(); void requestQuote();
+if (isCanonicalOrigin()) void ensureTestController().catch(() => { /* The quote and simulation flow remains usable. */ });

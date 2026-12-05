@@ -14,6 +14,7 @@ const CETUS = '0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f35
 const V3 = '0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf';
 const OWNER = '0x' + '1'.repeat(64);
 const NOW = Date.parse('2026-12-05T04:00:00Z');
+const CANONICAL = 'https://tree-token.xyz';
 
 class Element {
   constructor(tag) {
@@ -60,7 +61,7 @@ function fixture(raw = '10000000000', sell = false, now = NOW) {
 
 const response = body => ({ ok: true, status: 200, json: async () => body });
 const flush = () => new Promise(resolve => setImmediate(resolve));
-function boot(fetcher) {
+function boot(fetcher, { origin = 'https://candidate--tree-token.netlify.app', runtime = null, storage = new Map() } = {}) {
   let now = NOW, timerId = 0;
   const timers = new Map(), listeners = {}, requests = [];
   const nodes = Object.fromEntries([...html.matchAll(/<(\w+)([^<>]*\bid="([^"]+)"[^<>]*)>/g)].map(m => {
@@ -69,6 +70,8 @@ function boot(fetcher) {
   }));
   class ClockDate extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now() { return now; } }
   const window = {
+    location: { origin }, navigator: { clipboard: { async writeText(value) { window.copiedDigest = value; } } },
+    localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, String(value)), removeItem: key => storage.delete(key) },
     setTimeout(fn, delay) { const id = ++timerId; timers.set(id, { at: now + delay, fn }); return id; },
     clearTimeout(id) { timers.delete(id); }, setInterval() {},
     addEventListener(k, fn) { (listeners[k] ??= []).push(fn); },
@@ -76,14 +79,79 @@ function boot(fetcher) {
   };
   const context = vm.createContext({ document: { createElement: tag => new Element(tag), getElementById: id => nodes[id] }, window,
     fetch: async (url, options) => { requests.push({ url, options }); const params = new URLSearchParams(url.split('?')[1]);
-      return fetcher ? fetcher(url, options) : response(fixture(params.get('amountIn'), params.get('tokenIn') === TREE, now)); },
+      return fetcher ? fetcher(url, options) : response(params.get('mode') === 'wallet-test'
+        ? walletFixture(now) : fixture(params.get('amountIn'), params.get('tokenIn') === TREE, now)); },
     AbortController, AbortSignal: { timeout(ms) { const controller = new AbortController();
       window.setTimeout(() => controller.abort(new DOMException('Simulation timed out. Please try again.', 'TimeoutError')), ms);
       return controller.signal; } }, URLSearchParams, structuredClone, console, Date: ClockDate, BigInt, Number, Set, Map });
-  vm.runInContext(source, context);
+  if (runtime) window.__testModules = runtime.modules;
+  vm.runInContext(source + (runtime ? '\nasync function loadTestModules() { return window.__testModules; }' : ''), context);
   return { nodes, window, requests, context, read: expression => vm.runInContext(expression, context),
     async tick(ms) { now += ms; for (const [id, timer] of [...timers]) if (timer.at <= now) { timers.delete(id); timer.fn(); } await flush(); },
     setTime(value) { now = value; } };
+}
+
+function walletFixture(now = NOW) {
+  const quote = fixture('10000000000', true, now);
+  quote.schemaVersion = 3; quote.mode = 'wallet-test'; quote.policy.previewOnly = false;
+  quote.execution = { id: 'tree-sell-10000-v1', chain: 'sui:mainnet', amountIn: '10000000000', requiredPool: CETUS, requiresWalletApproval: true };
+  return quote;
+}
+
+function connectLive(app, owner = OWNER) {
+  const listeners = new Set(), account = { address: owner, chains: ['sui:mainnet'] };
+  const wallet = { name: 'Fixture wallet', chains: ['sui:mainnet'], accounts: [account], features: {
+    'sui:signTransaction': { signTransaction() { throw new Error('UI tests never call a real wallet.'); } },
+    'standard:events': { on(event, callback) { assert.equal(event, 'change'); listeners.add(callback); return () => listeners.delete(callback); } },
+  } };
+  app.window.currentWallet = wallet; app.window.currentAccount = account; connect(app, owner);
+  return { account, wallet, changed: () => { for (const listener of listeners) listener({ accounts: wallet.accounts }); } };
+}
+
+// This controller double tests the UI contract only. The strict byte, signature,
+// persistence and on-chain checks are covered by tree-swap-test.test.mjs.
+function testRuntime({ prepareWait, approveWait, approvalError, unresolved = false, terminalStatus = 'confirmed', loadError } = {}) {
+  const calls = { prepare: [], approve: [], reconcile: 0, invalidate: 0, created: 0 };
+  let state = { phase: 'idle', review: null, pending: null, receipt: null, error: '' }, options;
+  const persist = () => options.storage.setItem('fixture:swap-attempt', JSON.stringify(state.pending));
+  const emit = () => options.onChange(state);
+  const receipt = () => ({ status: terminalStatus, digest: state.pending.digest, owner: state.pending.owner,
+    amountIn: state.pending.plan.amountIn, amountOut: state.pending.plan.amountOut, minAmountOut: state.pending.plan.minAmountOut,
+    gasCost: '1000000', checkpoint: '1', timestamp: String(NOW), cetus: { poolId: CETUS, eventCount: 1, amountIn: '500000000', amountOut: '12487500' } });
+  const controller = {
+    getState: () => state, getPending: () => state.pending,
+    invalidate() { calls.invalidate++; state.review = null;
+      if (!['signing', 'submitting'].includes(state.phase)) state.phase = state.pending?.status === 'pending' ? 'pending' : state.receipt?.status || 'idle'; emit(); },
+    async prepare(quote) {
+      calls.prepare.push(quote); state.review = null; state.error = ''; state.phase = 'preparing'; emit();
+      if (prepareWait) await prepareWait;
+      state.review = Object.freeze({ id: 'review-1', owner: options.getContext().owner, chain: 'sui:mainnet', amountIn: quote.amountIn,
+        expectedAmountOut: quote.selectedPlan.amountOut, minAmountOut: quote.selectedPlan.minAmountOut, expiresAt: quote.expiresAt,
+        digest: String(2 + calls.prepare.length).repeat(44), gasBudget: '5000000', gasEstimate: '1000000', plan: quote.selectedPlan, policy: quote.policy, execution: quote.execution });
+      state.phase = 'prepared'; emit(); return state.review;
+    },
+    async approve(review) {
+      assert.equal(review, state.review); calls.approve.push(review); state.phase = 'signing'; emit();
+      if (approveWait) await approveWait;
+      if (approvalError) { state.error = approvalError; state.phase = 'idle'; state.review = null; emit(); throw new Error(approvalError); }
+      state.pending = { schemaVersion: 1, kind: 'tree-sell-10000-v1', origin: CANONICAL, chain: 'sui:mainnet', owner: review.owner,
+        digest: review.digest, bytesSHA256: 'a'.repeat(64), plan: review.plan, policy: review.policy, execution: review.execution,
+        createdAt: new Date(NOW).toISOString(), submittedAt: new Date(NOW).toISOString(), status: 'pending' };
+      state.review = null; state.phase = 'pending'; persist(); emit();
+      if (!(typeof unresolved === 'function' ? unresolved(calls.approve.length) : unresolved)) { state.receipt = receipt(); state.pending.status = terminalStatus; state.pending.receipt = state.receipt;
+        state.phase = terminalStatus; persist(); emit(); }
+      return state;
+    },
+    async reconcile() { calls.reconcile++; if (!state.pending) throw new Error('No pending transaction.');
+      state.receipt = receipt(); state.pending.status = terminalStatus; state.pending.receipt = state.receipt;
+      state.phase = terminalStatus; persist(); emit(); return state; },
+  };
+  return { calls, controller, modules: {
+    Transaction: class {}, SuiGrpcClient: class {}, fromBase64() {}, toBase64() {}, signTransaction() {},
+    createTreeSwapTestController(input) { if (loadError) throw new Error(loadError); calls.created++; options = input;
+      const saved = input.storage.getItem('fixture:swap-attempt'); if (saved) { state.pending = JSON.parse(saved); state.phase = state.pending.status; state.receipt = state.pending.receipt || null; }
+      return controller; },
+  } };
 }
 
 function connect(app, owner = OWNER) {
@@ -297,10 +365,188 @@ test('simulation failure or quote expiry during building cannot show successful 
   assert.equal(expired.nodes.expectedOutput.textContent, '—'); assert.equal(expired.nodes.simulateButton.textContent, 'Refresh quote');
 });
 
-test('preview keeps the pinned builder/wallet imports and contains no signing or submission path', () => {
+test('preview preserves pinned dependencies and delegates live signing to the strict isolated controller', () => {
   assert.match(source, /import\('\/scripts\/wallet\.js'\)/);
   assert.match(source, /import\('\/dapp\/tree-split-transaction\.js'\)/);
   assert.match(source, /@mysten\/sui@2\.23\.1\/transactions/);
-  assert.doesNotMatch(source, /\.signAndExecute|\.signTransaction|\.executeTransaction\(/);
-  assert.match(html, /It does not send transactions/);
+  assert.match(source, /@mysten\/wallet-standard@0\.21\.14/);
+  assert.match(source, /import\('\/dapp\/tree-swap-test\.js'\)/);
+  assert.doesNotMatch(source, /\.signAndExecute|\.signTransaction\(|\.executeTransaction\(|qualifying-purchase/);
+  assert.match(html, /This is a real transaction/);
+  assert.match(html, /Approve swap in wallet/);
+});
+
+test('canonical page starts the exact sell test without asking for a signature or connecting a wallet', async () => {
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime }); await flush();
+  assert.equal(app.nodes.amountInput.value, '10000'); assert.equal(app.read('state.direction'), 'sell');
+  assert.equal(app.nodes.simulateButton.textContent, 'Connect wallet to review');
+  assert.equal(app.nodes.modeBadge.textContent, 'Limited live test');
+  assert.equal(app.nodes.testReview.hidden, true); assert.equal(app.nodes.approveSwapButton.disabled, true);
+  assert.equal(runtime.calls.prepare.length, 0); assert.equal(runtime.calls.approve.length, 0);
+  assert.equal(typeof app.window.openWalletManager, 'undefined');
+  assert.equal(app.requests.length, 1); assert.match(app.requests[0].url, /mode=automatic/);
+});
+
+test('candidate and noncanonical origins allow simulation but cannot prepare or approve a real swap', async () => {
+  for (const origin of ['https://candidate--tree-token.netlify.app', 'http://tree-token.xyz', 'https://tree-token.xyz.evil.test', 'https://www.tree-token.xyz']) {
+    const runtime = testRuntime(), app = boot(undefined, { origin, runtime }); await flush(); connectLive(app); installSimulation(app);
+    app.nodes.sellDirection.dispatch('click'); await flush(); await app.read('primaryAction()');
+    assert.equal(app.nodes.simulateButton.textContent, 'Simulate swap', origin);
+    assert.equal(app.nodes.simulationResult.hidden, false, origin);
+    assert.equal(app.nodes.approveSwapButton.hidden, true, origin);
+    await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+    assert.equal(runtime.calls.created, 0, origin); assert.equal(runtime.calls.prepare.length, 0, origin); assert.equal(runtime.calls.approve.length, 0, origin);
+    assert.ok(app.requests.every(request => !request.url.includes('wallet-test')), origin);
+  }
+});
+
+test('live review uses a fresh schema3 quote and requires a separate approval gesture', async () => {
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime }); await flush(); connectLive(app);
+  assert.equal(app.nodes.simulateButton.textContent, 'Review test swap');
+  await app.read('primaryAction()');
+  assert.equal(runtime.calls.prepare.length, 1); assert.equal(runtime.calls.prepare[0].schemaVersion, 3);
+  assert.match(app.requests.at(-1).url, /mode=wallet-test/); assert.equal(runtime.calls.approve.length, 0);
+  assert.equal(app.nodes.testReview.hidden, false); assert.equal(app.nodes.approveSwapButton.disabled, false);
+  assert.equal(app.nodes.simulateButton.hidden, true);
+  assert.match(app.nodes.testReviewDetails.textContent, /10,000 TREE/); assert.match(app.nodes.testReviewDetails.textContent, /0\.005 SUI/);
+  assert.match(app.nodes.testReviewDetails.textContent, /Cetus 5%/); assert.match(app.nodes.testReviewDetails.textContent, new RegExp(OWNER));
+  assert.match(app.nodes.testReviewExpiry.textContent, /30s/);
+  await app.read('approveTestSwap()');
+  assert.equal(runtime.calls.approve.length, 1); assert.equal(app.nodes.testReview.hidden, true);
+  assert.match(app.nodes.receiptDetails.textContent, /Test swap confirmed/); assert.match(app.nodes.receiptDetails.textContent, /0\.24975 SUI/);
+  assert.equal(app.nodes.indexingNote.hidden, false); assert.match(app.nodes.testStatus.textContent, /verified on Sui Mainnet/);
+  assert.match(app.nodes.transactionLink.href, /^https:\/\/suiscan\.xyz\/mainnet\/tx\//);
+  await app.read('copyTestDigest()'); assert.equal(app.window.copiedDigest, '3'.repeat(44));
+});
+
+test('other canonical amounts and buys retain unsigned simulation', async () => {
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime }); await flush(); connectLive(app);
+  const simulation = installSimulation(app);
+  app.nodes.amountInput.value = '20000'; await app.read('requestQuote()'); await app.read('primaryAction()');
+  assert.equal(simulation.simulate.length, 1); assert.equal(runtime.calls.prepare.length, 0);
+  assert.match(app.nodes.simulationHint.textContent, /Live test uses 10,000 TREE/);
+  app.nodes.buyDirection.dispatch('click'); await flush(); await app.read('primaryAction()');
+  assert.equal(simulation.simulate.length, 2); assert.equal(runtime.calls.approve.length, 0);
+});
+
+test('malformed or unavailable wallet-test responses never prepare or enable approval', async () => {
+  const mutations = [
+    q => { q.schemaVersion = 2; }, q => { q.mode = 'automatic'; }, q => { q.policy.previewOnly = true; },
+    q => { q.execution.requiresWalletApproval = false; }, q => { q.execution.chain = 'sui:testnet'; },
+    q => { q.execution.amountIn = '20000000000'; }, q => { q.execution.requiredPool = V3; },
+    q => { q.selectedPlan.legs[0].venue = 'turbos'; },
+    q => { q.status = 'unavailable'; q.selectedPlan = null; q.reason = 'Cetus participation is unavailable for this trade.'; },
+  ];
+  for (const mutate of mutations) {
+    const quote = walletFixture(); mutate(quote); const runtime = testRuntime();
+    const app = boot(async url => response(url.includes('mode=wallet-test') ? quote : fixture('10000000000', true)), { origin: CANONICAL, runtime });
+    await flush(); connectLive(app); await app.read('prepareTestSwap()');
+    assert.equal(runtime.calls.prepare.length, 0); assert.equal(app.nodes.testReview.hidden, true);
+    assert.equal(app.nodes.approveSwapButton.disabled, true); assert.match(app.nodes.testStatus.textContent, /quote|response|Cetus|routing|participation/i);
+  }
+});
+
+test('review expires or invalidates on amount, direction, refresh, cancellation and wallet changes', async () => {
+  for (const change of ['input', 'direction', 'refresh', 'cancel', 'expiry', 'wallet', 'chain', 'silent-chain', 'account']) {
+    const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime }); await flush(); const connected = connectLive(app);
+    await app.read('prepareTestSwap()'); assert.equal(app.nodes.testReview.hidden, false, change);
+    if (change === 'input') { app.nodes.amountInput.value = '20000'; app.nodes.amountInput.dispatch('input'); }
+    if (change === 'direction') { app.nodes.buyDirection.dispatch('click'); await flush(); }
+    if (change === 'refresh') await app.read('requestQuote()');
+    if (change === 'cancel') app.nodes.cancelReviewButton.dispatch('click');
+    if (change === 'expiry') { await app.tick(30001); app.read('updateFreshness()'); }
+    if (change === 'wallet') connectLive(app, '0x' + '2'.repeat(64));
+    if (change === 'chain') { connected.account.chains = ['sui:testnet']; connected.changed(); }
+    if (change === 'silent-chain') connected.wallet.chains = ['sui:testnet'];
+    if (change === 'account') { app.window.currentAccount = { ...connected.account }; connected.changed(); }
+    await app.read('approveTestSwap()');
+    assert.equal(runtime.calls.approve.length, 0, change); assert.equal(app.nodes.approveSwapButton.disabled, true, change);
+    assert.equal(app.nodes.testReview.hidden, true, change);
+  }
+});
+
+test('a same-address switch away and back during preparation cannot revive its review', async () => {
+  let resolve; const prepareWait = new Promise(done => { resolve = done; });
+  const runtime = testRuntime({ prepareWait }), app = boot(undefined, { origin: CANONICAL, runtime }); await flush(); const live = connectLive(app);
+  const preparing = app.read('prepareTestSwap()'); await flush();
+  live.account.chains = ['sui:testnet']; live.changed(); live.account.chains = ['sui:mainnet']; live.changed();
+  resolve(); await preparing;
+  assert.equal(app.nodes.testReview.hidden, true); assert.equal(app.nodes.approveSwapButton.disabled, true);
+  await app.read('approveTestSwap()'); assert.equal(runtime.calls.approve.length, 0);
+});
+
+test('a fresh live-test quote owns its lifetime independently of the previous automatic quote', async () => {
+  let resolve; const waitingQuote = new Promise(done => { resolve = done; });
+  const runtime = testRuntime();
+  const app = boot(url => url.includes('mode=wallet-test') ? waitingQuote : Promise.resolve(response(fixture('10000000000', true))), { origin: CANONICAL, runtime });
+  await flush(); connectLive(app); const preparing = app.read('prepareTestSwap()'); await flush();
+  assert.equal(app.nodes.expectedOutput.textContent, '—');
+  await app.tick(31000); app.read('updateFreshness()');
+  assert.equal(app.requests.at(-1).options.signal.aborted, false);
+  resolve(response(walletFixture(NOW + 31000))); await preparing;
+  assert.equal(app.nodes.testReview.hidden, false); assert.match(app.nodes.testReviewExpiry.textContent, /30s/);
+  assert.equal(runtime.calls.approve.length, 0);
+});
+
+test('signing stays single-flight while a wallet prompt is open, even after quote expiry', async () => {
+  let resolve; const approveWait = new Promise(done => { resolve = done; });
+  const runtime = testRuntime({ approveWait, approvalError: 'The quote expired before broadcast. No transaction was sent.' });
+  const app = boot(undefined, { origin: CANONICAL, runtime }); await flush(); connectLive(app); await app.read('prepareTestSwap()');
+  const waiting = app.read('approveTestSwap()'); await app.read('approveTestSwap()');
+  assert.equal(runtime.calls.approve.length, 1); assert.equal(app.nodes.amountInput.disabled, true);
+  await app.tick(31000); app.read('updateFreshness()');
+  assert.equal(app.read('state.approving'), true); assert.equal(app.nodes.amountInput.disabled, true);
+  resolve(); await waiting;
+  assert.equal(app.read('state.approving'), false); assert.equal(app.nodes.testAttempt.hidden, true);
+  assert.match(app.nodes.testStatus.textContent, /expired/); assert.equal(runtime.calls.approve.length, 1);
+});
+
+test('unknown submission persists across reload and reconciles without another approval or wallet connection', async () => {
+  const storage = new Map(), runtime = testRuntime({ unresolved: true });
+  const app = boot(undefined, { origin: CANONICAL, runtime, storage }); await flush(); connectLive(app);
+  await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+  assert.equal(app.nodes.simulateButton.textContent, 'Check confirmation'); assert.equal(app.nodes.checkSwapButton.hidden, false);
+  assert.equal(app.nodes.indexingNote.hidden, true); assert.match(app.nodes.testStatus.textContent, /not yet confirmed/);
+  await app.read('prepareTestSwap()'); await app.read('approveTestSwap()'); assert.equal(runtime.calls.approve.length, 1);
+  const recovered = testRuntime(), reloaded = boot(undefined, { origin: CANONICAL, runtime: recovered, storage }); await flush();
+  assert.equal(reloaded.nodes.testDigest.textContent, '3'.repeat(44)); assert.equal(reloaded.nodes.simulateButton.textContent, 'Check confirmation');
+  assert.equal(typeof reloaded.window.openWalletManager, 'undefined'); assert.equal(recovered.calls.approve.length, 0);
+  await reloaded.read('primaryAction()');
+  assert.equal(recovered.calls.reconcile, 1); assert.equal(recovered.calls.approve.length, 0);
+  assert.match(reloaded.nodes.receiptDetails.textContent, /Test swap confirmed/); assert.equal(reloaded.nodes.checkSwapButton.hidden, true);
+});
+
+test('on-chain failure never displays a successful swap or external indexing claim', async () => {
+  const runtime = testRuntime({ terminalStatus: 'failed' }), app = boot(undefined, { origin: CANONICAL, runtime });
+  await flush(); connectLive(app); await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+  assert.match(app.nodes.receiptDetails.textContent, /failed on-chain/); assert.doesNotMatch(app.nodes.receiptDetails.textContent, /confirmed|Verified on-chain/);
+  assert.equal(app.nodes.indexingNote.hidden, true); assert.equal(app.nodes.checkSwapButton.hidden, true);
+});
+
+test('a new unresolved attempt cannot display the prior successful receipt under its new digest', async () => {
+  const runtime = testRuntime({ unresolved: count => count > 1 });
+  const app = boot(undefined, { origin: CANONICAL, runtime }); await flush(); connectLive(app);
+  await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+  assert.equal(app.nodes.testDigest.textContent, '3'.repeat(44));
+  assert.match(app.nodes.receiptDetails.textContent, /Test swap confirmed/); assert.equal(app.nodes.indexingNote.hidden, false);
+  await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+  assert.equal(app.read('state.testReceipt.digest'), '3'.repeat(44));
+  assert.equal(app.nodes.testDigest.textContent, '4'.repeat(44));
+  assert.match(app.nodes.transactionLink.href, new RegExp('4'.repeat(44) + '$'));
+  assert.match(app.nodes.receiptDetails.textContent, /Confirmation pending/);
+  assert.doesNotMatch(app.nodes.receiptDetails.textContent, /Test swap confirmed|Received|Verified on-chain/);
+  assert.equal(app.nodes.indexingNote.hidden, true); assert.equal(app.nodes.checkSwapButton.hidden, false);
+  assert.match(app.nodes.testStatus.textContent, /not yet confirmed/);
+  assert.equal(app.nodes.simulateButton.textContent, 'Check confirmation');
+  await app.read('copyTestDigest()'); assert.equal(app.window.copiedDigest, '4'.repeat(44));
+});
+
+test('missing mainnet declarations, changed origin or unavailable persistence fail closed', async () => {
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime }); await flush(); const live = connectLive(app);
+  live.wallet.chains = ['sui']; await app.read('prepareTestSwap()'); assert.equal(runtime.calls.prepare.length, 0);
+  assert.match(app.nodes.testStatus.textContent, /Mainnet account/);
+  live.wallet.chains = ['sui:mainnet']; await app.read('prepareTestSwap()'); app.window.location.origin = 'https://candidate--tree-token.netlify.app';
+  await app.read('approveTestSwap()'); assert.equal(runtime.calls.approve.length, 0);
+  const failed = boot(undefined, { origin: CANONICAL, runtime: testRuntime({ loadError: 'Storage is unavailable.' }) }); await flush();
+  assert.equal(failed.nodes.simulateButton.disabled, true); assert.match(failed.nodes.testStatus.textContent, /Storage is unavailable/);
 });
