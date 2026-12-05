@@ -66,3 +66,40 @@ export type SplitQuoteRequest = SwapQuoteRequest & {
 };
 
 export type QuoteProvider = (request: SwapQuoteRequest) => Promise<QuoteSet>;
+
+export type AutomaticTreeQuoteRequest = Pick<SwapQuoteRequest, 'tokenIn' | 'tokenOut' | 'amountIn' | 'slippageBps'>;
+
+export type AutomaticTreePolicy = Readonly<{
+  id: 'tree-visible-5-v1';
+  minVisibleBps: 500;
+  minVisibleSui: '10000000';
+  maxOutputLossBps: 50;
+  gasIncludedInRanking: false;
+  previewOnly: true;
+}>;
+
+export type AutomaticTreeQuote = {
+  schemaVersion: 2;
+  mode: 'automatic';
+  status: 'ok' | 'unavailable';
+  tokenIn: string;
+  tokenOut: string;
+  amountIn: string;
+  decimalsIn: number;
+  decimalsOut: number;
+  slippageBps: number;
+  generatedAt: string;
+  expiresAt: string;
+  selectedPlan: SplitPlan | null;
+  baselineAmountOut: string | null;
+  reason?: string;
+  policy: AutomaticTreePolicy;
+  coverage: Coverage[];
+  warnings: string[];
+  search: {
+    method: string;
+    sampledInputBps: number[];
+    maxParallelLegs: number;
+    globalOptimumClaimed: boolean;
+  };
+};

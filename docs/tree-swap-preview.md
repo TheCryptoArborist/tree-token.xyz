@@ -1,5 +1,7 @@
 # TREE split-routing preview
 
+The next iteration removes customer policy selection and returns one automatic protected quote. See [Automatic TREE swap preview](tree-auto-swap-preview.md) for its fixed internal policy, single-quote interface and exact unsigned simulation. Canonical publication of that iteration is pending; the release described below is the preceding comparison version.
+
 This feature adds a review page at `/dapp/swap-preview/` and a read-only `GET /api/tree-swap-plan` comparison endpoint. It compares a complete-order baseline with experimental allocations that give direct TREE/SUI trading activity to Cetus or Turbos. The page loads real quotes without a wallet. Connecting the existing wallet and simulating a selected route are explicit actions; this preview has no signing or submission flow.
 
 This is a preview implementation. A real swap and third-party indexing still require a separately approved test; read-only simulations do not publish trading activity.

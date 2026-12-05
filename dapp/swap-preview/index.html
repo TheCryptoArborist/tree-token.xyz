@@ -4,111 +4,95 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="description" content="Compare live TREE swap routes, pool participation, and simulated execution in the TREE routing preview.">
-  <title>TREE Swap Routing Preview</title>
+  <meta name="description" content="Get one automatically routed TREE quote and preview the swap with an unsigned simulation.">
+  <title>Swap TREE · Routing Preview</title>
   <link rel="icon" type="image/png" href="/assets/tree-command-logo-v2-512.png">
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">Skip to route comparison</a>
+  <a class="skip-link" href="#main">Skip to swap</a>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="https://tree-token.xyz/dapp/" aria-label="TREE Command Center">
-        <img src="/assets/tree-command-logo-v2-512.png" width="44" height="44" alt="">
+        <img src="/assets/tree-command-logo-v2-512.png" width="42" height="42" alt="">
         <span><strong>TREE</strong><small>Command Center</small></span>
       </a>
       <div class="header-actions">
         <a class="back-link" href="https://tree-token.xyz/dapp/#swap">Main swapper <span aria-hidden="true">↗</span></a>
-        <button class="button button-secondary" id="walletButton" type="button">Connect for simulation</button>
+        <button class="button button-quiet" id="walletButton" type="button">Connect wallet</button>
       </div>
     </div>
   </header>
 
   <main id="main">
     <section class="intro" aria-labelledby="pageTitle">
-      <p class="eyebrow">Swap routing preview</p>
-      <h1 id="pageTitle">See where your swap goes.</h1>
-      <p class="intro-copy">Compare live output and participation across TREE pools. Review a route, then simulate it with your wallet address.</p>
-      <p class="preview-note"><span aria-hidden="true">◉</span> Quote and simulation only. This preview does not send swaps.</p>
+      <p class="eyebrow">TREE on Sui <span aria-hidden="true">/</span> Preview</p>
+      <h1 id="pageTitle">Swap TREE.</h1>
+      <p>One quote. Your route is selected automatically.</p>
     </section>
 
-    <section class="panel quote-panel" aria-labelledby="quoteTitle">
-      <div class="panel-heading">
-        <div><p class="eyebrow">01 / Your trade</p><h2 id="quoteTitle">Get a live comparison</h2></div>
-        <span class="subtle-tag">No wallet needed to quote</span>
-      </div>
+    <section class="swap-card" aria-label="Automatic TREE swap preview">
+      <div class="card-heading"><span class="network"><span aria-hidden="true"></span>Sui Mainnet</span><span class="preview-tag">Simulation only</span></div>
       <form id="quoteForm" novalidate>
         <div class="direction-control" role="group" aria-label="Swap direction">
           <button id="buyDirection" type="button" aria-pressed="true">Buy TREE</button>
           <button id="sellDirection" type="button" aria-pressed="false">Sell TREE</button>
         </div>
-        <div class="quote-fields">
-          <div class="amount-field">
-            <label for="amountInput">You pay <span id="inputSymbolLabel">SUI</span></label>
-            <div class="amount-entry">
-              <input id="amountInput" name="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="10" placeholder="0.0" aria-describedby="amountHint">
-              <span class="token-pill"><img id="inputIcon" src="/assets/sui-token.svg" width="26" height="26" alt=""><strong id="inputSymbol">SUI</strong></span>
-            </div>
-            <p id="amountHint" class="field-note">Compare quotes for this exact input amount.</p>
+
+        <div class="token-card pay-card">
+          <label for="amountInput">You pay</label>
+          <div class="amount-entry">
+            <input id="amountInput" name="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="10" placeholder="0.0" aria-label="Amount to pay" aria-describedby="inputAmountHint">
+            <span class="token-pill"><img id="inputIcon" src="/assets/sui-token.svg" width="26" height="26" alt=""><strong id="inputSymbol">SUI</strong></span>
           </div>
-          <div class="quote-action">
-            <div class="amount-presets" id="amountPresets" role="group" aria-label="Example trade sizes">
-              <button type="button" data-amount="1">1 SUI</button><button type="button" data-amount="10">10 SUI</button><button type="button" data-amount="100">100 SUI</button>
-            </div>
-            <button id="quoteButton" class="button button-primary" type="submit">Compare live routes <span aria-hidden="true">→</span></button>
-          </div>
+          <div class="amount-presets" id="amountPresets" role="group" aria-label="Example trade sizes"></div>
+          <span id="inputAmountHint" class="sr-only">Enter a positive amount. The quote refreshes automatically after you finish typing.</span>
         </div>
+
+        <div class="swap-arrow" aria-hidden="true">↓</div>
+
+        <div class="token-card receive-card">
+          <span class="field-label" id="outputLabel">You receive · estimated</span>
+          <div class="amount-entry output-entry">
+            <strong id="expectedOutput" class="output-value" aria-labelledby="outputLabel">—</strong>
+            <span class="token-pill"><img id="outputIcon" src="/assets/tree-token.png" width="26" height="26" alt=""><strong id="outputSymbol">TREE</strong></span>
+          </div>
+          <span class="route-caption" id="routeCaption">Finding your route…</span>
+        </div>
+
+        <div class="quote-refresh"><span id="quoteFreshness" class="freshness">Getting a fresh quote</span><button id="quoteButton" class="text-button" type="submit">Refresh quote <span aria-hidden="true">↻</span></button></div>
       </form>
-      <div id="quoteStatus" class="status" role="status" aria-live="polite">Ready to compare current routes.</div>
-      <div class="comparison-settings">
-        <p><strong>Participation floor</strong> The 5% and 10% policies reserve a combined minimum input share for Cetus or Turbos. Aftermath can provide additional routes.</p>
-        <p><strong>Price protection</strong> <span id="costPolicyDescription">The quote service applies a separate limit to output lost through broader routing.</span> <span id="slippageDescription">Slippage is 1% for all three comparisons.</span></p>
-      </div>
-    </section>
 
-    <section class="panel comparison-panel" aria-labelledby="comparisonTitle">
-      <div class="panel-heading">
-        <div><p class="eyebrow">02 / Compare policies</p><h2 id="comparisonTitle">Output, cost, and participation</h2></div>
-        <span id="quoteFreshness" class="freshness">Awaiting quote</span>
-      </div>
-      <p class="section-note">The 5% and 10% floors are preview trials. This comparison checks sampled allocations with up to two routes. Actual participation can be higher than the floor. Output differences exclude gas; simulation checks gas separately.</p>
-      <div class="table-wrap">
-        <table class="comparison-table">
-          <caption class="sr-only">Current quote comparison. Select an available plan to inspect its allocation.</caption>
-          <thead><tr><th scope="col">Route policy</th><th scope="col">Expected output</th><th scope="col">Minimum received</th><th scope="col">Output difference</th><th scope="col">Cetus / Turbos</th><th scope="col">Gas estimate</th></tr></thead>
-          <tbody id="comparisonRows"><tr class="empty-row"><td colspan="6">Enter an amount to compare live routes. No example prices are displayed.</td></tr></tbody>
-        </table>
-      </div>
-      <div id="quoteWarnings" class="warnings" hidden></div>
-    </section>
+      <dl class="swap-facts">
+        <div><dt>Minimum received</dt><dd id="minimumReceived">—</dd></div>
+        <div><dt>Slippage tolerance</dt><dd>1%</dd></div>
+        <div><dt>Estimated network cost</dt><dd id="networkCost">Estimate with simulation</dd></div>
+      </dl>
 
-    <div class="detail-grid">
-      <section class="panel allocation-panel" aria-labelledby="allocationTitle">
-        <div class="panel-heading"><div><p class="eyebrow">03 / Selected route</p><h2 id="allocationTitle">Pool allocation</h2></div><span id="selectedPolicyLabel" class="subtle-tag">No selection</span></div>
-        <div id="allocationDetails" class="allocation-details"><p class="empty-copy">The selected plan’s actual input and output amounts will appear here.</p></div>
-        <div class="simulation-area">
-          <button id="simulateButton" class="button button-secondary" type="button" disabled>Simulate selected route</button>
-          <button id="refreshQuoteButton" class="button button-secondary refresh-expired" type="button" hidden>Refresh expired comparison</button>
-          <p id="simulationHint" class="field-note">Connect your existing Sui wallet to simulate using its address. No signature or payment is requested.</p>
-          <div id="simulationStatus" class="status" role="status" aria-live="polite"></div>
-          <div id="simulationResult" hidden></div>
+      <div id="quoteStatus" class="status" role="status" aria-live="polite"></div>
+      <button id="simulateButton" class="button button-primary" type="button" disabled>Finding route…</button>
+      <p id="simulationHint" class="action-note">Preview the swap with your wallet address. No signature or payment is requested.</p>
+      <div id="simulationStatus" class="status" role="status" aria-live="polite"></div>
+      <div id="simulationResult" hidden></div>
+
+      <details id="routeDetails" class="route-details" hidden>
+        <summary><span>View route</span><span id="routeSummary" class="route-summary"></span></summary>
+        <div class="route-content">
+          <p class="route-explanation" id="routeExplanation">The route includes direct TREE/SUI activity on Cetus or Turbos. Pool fees are included in the quote; network cost is checked separately.</p>
+          <div id="allocationDetails" class="allocation-details"></div>
+          <div id="quoteWarnings" class="warnings" hidden></div>
+          <section class="coverage-section" aria-labelledby="coverageTitle">
+            <h2 id="coverageTitle">Pools checked</h2>
+            <p class="section-note">Availability is specific to this amount. Available pools are considered automatically.</p>
+            <ul id="coverageList" class="coverage-list"></ul>
+          </section>
         </div>
-      </section>
+      </details>
+    </section>
 
-      <section class="panel coverage-panel" aria-labelledby="coverageTitle">
-        <div class="panel-heading"><div><p class="eyebrow">Pool coverage</p><h2 id="coverageTitle">What can participate?</h2></div></div>
-        <p class="section-note">Availability is specific to this quote. A listed pool may be empty, out of range, or unavailable to this preview.</p>
-        <ul id="coverageList" class="coverage-list"><li class="empty-copy">Coverage will be checked with your quote.</li></ul>
-      </section>
-    </div>
-
-    <details class="quote-data" id="quoteDataDetails" hidden>
-      <summary>Inspect the quote data</summary>
-      <p>Exact amounts, pool identifiers, and the server’s quote timestamp.</p>
-      <pre id="quoteData"></pre>
-    </details>
-    <footer class="page-footer"><span>TREE · Sui Mainnet</span><p>A route can use several pools in one transaction. Pool activity and third-party chart indexing are separate.</p></footer>
+    <p class="preview-note">This preview quotes and simulates swaps. It does not send transactions.</p>
+    <footer class="page-footer"><span>TREE · Rooted in liquidity</span><a href="https://tree-token.xyz/dapp/#swap">Back to the main swapper <span aria-hidden="true">↗</span></a></footer>
   </main>
 </body>
 </html>
