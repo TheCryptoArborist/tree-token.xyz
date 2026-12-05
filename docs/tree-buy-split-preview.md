@@ -63,6 +63,18 @@ The new isolated release stage is `tree-buy-split-preview`. It captures the full
 
 Preparation and publication are separate, with an exact source, package, artifact and browser-review binding. Publication must wait for all queued Git deployments to reach a terminal state. The final canonical-domain check verifies the published ID, lock, exact assets and complete inventory. Historical snapshots must never replace the current site.
 
+### Published result
+
+Published to the canonical preview on December 5, 2026 at **10:55 a.m. America/Chicago** (`2026-12-05T16:55:15.581Z`). Deployment `6b144071fcd6331ceb63091f` is ready and locked. Implementation source is `fc1b0c97947b769959acd81e96a3cc9b7a393669`; publication control is `4635fe99e42ac4c36d37ac2cf51e51e9fa055ab5`.
+
+[Preparation run 47544003443](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47544003443) and [publication run 47544621696](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47544621696) passed. The 186 focused implementation tests and 26 isolated release tests passed, as did the 387-file preview build and archived backend source parity. Preparation independently repeated all **36 checked mainnet simulations**: 27 directional checks and nine unchanged sell-controller checks.
+
+The canonical browser showed three-route buys at both sizes: 1 SUI used Aftermath via SHOCK, Cetus and SuiDEX V2; 10 SUI used Cetus, SuiDEX V2 and SuiDEX V3. Both offered simulation and kept approval unavailable. The 10,000 TREE sell retained 100% Cetus and its existing review action. The measured public-owner buy winners remained 5% Cetus plus 95% SuiDEX V3 after gas comparison.
+
+Complete release preservation passed for 854 static paths, 63 functions and five schedules, with only the two intended preview modules and quote package changed. An independent post-publication API comparison matched all 62 unrelated complete function records, the exact prepared quote provider record and all five schedules. The prepared quote ZIP SHA-256 is `c5cf0b8a0eee89b0b018df22a1366d7fd41fafb2d74ccde2d7f81d92a3a071c4`; it was not rebuilt during publication.
+
+Evidence: [publication record](../production/tree-buy-split-preview-release-20261205.json), [candidate browser review](tree-buy-split-preview-validation.json), [canonical browser review](tree-buy-split-canonical-validation.json), and [independent backend comparison](tree-buy-split-canonical-backend-audit.json).
+
 ## Current guidance consulted
 
 The live [MystenLabs skills README](https://github.com/MystenLabs/skills) was checked for this request. Relevant current files were read before technical decisions:
