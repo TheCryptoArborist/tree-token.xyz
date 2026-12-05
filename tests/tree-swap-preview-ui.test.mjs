@@ -92,9 +92,11 @@ function boot(fetcher, { origin = 'https://candidate--tree-token.netlify.app', r
       return controller.signal; } }, URLSearchParams, structuredClone, console, Date: ClockDate, BigInt, Number, Set, Map });
   if (runtime) window.__testModules = runtime.modules;
   vm.runInContext(source + (runtime ? '\nasync function loadTestModules() { return window.__testModules; }' : ''), context);
-  return { nodes, window, requests, context, read: expression => vm.runInContext(expression, context),
+  const app = { nodes, window, requests, context, read: expression => vm.runInContext(expression, context),
     async tick(ms) { now += ms; for (const [id, timer] of [...timers]) if (timer.at <= now) { timers.delete(id); timer.fn(); } await flush(); },
     setTime(value) { now = value; } };
+  if (runtime) installSimulation(app);
+  return app;
 }
 
 function walletFixture(now = NOW) {
@@ -151,8 +153,8 @@ function connectLive(app, owner = OWNER) {
 
 // This controller double tests the UI contract only. The strict byte, signature,
 // persistence and on-chain checks are covered by tree-swap-test.test.mjs.
-function testRuntime({ prepareWait, approveWait, approvalError, unresolved = false, terminalStatus = 'confirmed', loadError } = {}) {
-  const calls = { prepare: [], approve: [], reconcile: 0, invalidate: 0, created: 0 };
+function testRuntime({ prepareWait, prepareError, reviewOutput, approveWait, approvalError, unresolved = false, terminalStatus = 'confirmed', loadError } = {}) {
+  const calls = { prepare: [], prepareOptions: [], approve: [], reconcile: 0, invalidate: 0, created: 0 };
   let state = { phase: 'idle', review: null, pending: null, receipt: null, error: '' }, options;
   const persist = () => options.storage.setItem('fixture:swap-attempt', JSON.stringify(state.pending));
   const emit = () => options.onChange(state);
@@ -163,11 +165,13 @@ function testRuntime({ prepareWait, approveWait, approvalError, unresolved = fal
     getState: () => state, getPending: () => state.pending,
     invalidate() { calls.invalidate++; state.review = null;
       if (!['signing', 'submitting'].includes(state.phase)) state.phase = state.pending?.status === 'pending' ? 'pending' : state.receipt?.status || 'idle'; emit(); },
-    async prepare(quote) {
-      calls.prepare.push(quote); state.review = null; state.error = ''; state.phase = 'preparing'; emit();
+    async prepare(quote, preparationOptions) {
+      calls.prepare.push(quote); calls.prepareOptions.push(preparationOptions);
+      state.review = null; state.error = ''; state.phase = 'preparing'; emit();
       if (prepareWait) await prepareWait;
+      if (prepareError) { state.error = prepareError; state.phase = 'idle'; emit(); throw new Error(prepareError); }
       state.review = Object.freeze({ id: 'review-1', owner: options.getContext().owner, chain: 'sui:mainnet', amountIn: quote.amountIn,
-        expectedAmountOut: quote.selectedPlan.amountOut, minAmountOut: quote.selectedPlan.minAmountOut, expiresAt: quote.expiresAt,
+        expectedAmountOut: reviewOutput ?? quote.selectedPlan.amountOut, minAmountOut: quote.selectedPlan.minAmountOut, expiresAt: quote.expiresAt,
         digest: String(2 + calls.prepare.length).repeat(44), gasBudget: '5000000', gasEstimate: '1000000', plan: quote.selectedPlan, policy: quote.policy, execution: quote.execution });
       state.phase = 'prepared'; emit(); return state.review;
     },
@@ -200,8 +204,8 @@ function connect(app, owner = OWNER) {
   app.window.dispatchEvent({ type: 'tree:wallet-changed' });
 }
 
-function installSimulation(app, { wait, buildWait, gasCost = '1000000', inspectError, waitForAbort = false } = {}) {
-  const calls = { validate: [], build: [], simulate: [], inspect: [], signed: 0 };
+function installSimulation(app, { wait, buildWait, gasCost = '1000000', simulatedOutput, inspectError, waitForAbort = false, choosePlan } = {}) {
+  const calls = { compare: [], validate: [], build: [], simulate: [], inspect: [], signed: 0 };
   const client = { core: { async simulateTransaction(args) { calls.simulate.push(args);
     if (waitForAbort) return new Promise((resolve, reject) => args.signal.addEventListener('abort', () => reject(args.signal.reason), { once: true }));
     return wait ? await wait : { fixture: true }; } } };
@@ -211,7 +215,33 @@ function installSimulation(app, { wait, buildWait, gasCost = '1000000', inspectE
     validateSplitPlan(plan, options) { calls.validate.push({ plan, options }); },
     async buildSplitTransaction(args) { calls.build.push(args); return { async build() { if (buildWait) await buildWait(); return new Uint8Array([1, 2, 3]); } }; },
     inspectSplitSimulation(args) { calls.inspect.push(args); if (inspectError) throw new Error(inspectError);
-      return { success: true, amountOut: args.plan.amountOut, minAmountOut: args.plan.minAmountOut, gasCost, warnings: [] }; },
+      return { success: true, amountOut: simulatedOutput ?? args.plan.amountOut, minAmountOut: args.plan.minAmountOut, gasCost, warnings: [] }; },
+  } };
+  app.window.__simulationModules.gasModule = { async compareTreeGasPlans(args) {
+    calls.compare.push(args); args.assertCurrent();
+    const plan = choosePlan ? choosePlan(args.quote) : args.quote.selectedPlan;
+    const { transactionModule } = app.window.__simulationModules;
+    transactionModule.validateSplitPlan(plan, { owner: args.owner });
+    const tx = await transactionModule.buildSplitTransaction({ Transaction: args.Transaction, client, owner: args.owner, plan });
+    args.assertCurrent(); const bytes = await tx.build({ client }); args.assertCurrent();
+    const controller = new AbortController(), abort = () => controller.abort(args.signal.reason);
+    args.signal.addEventListener('abort', abort, { once: true });
+    const timer = app.window.setTimeout(() => controller.abort(new DOMException('Simulation timed out. Please try again.', 'TimeoutError')), 15000);
+    try {
+      const raw = await client.core.simulateTransaction({ transaction: bytes, checksEnabled: true, signal: controller.signal,
+        include: { effects: true, balanceChanges: true, events: true, transaction: true } });
+      const inspection = transactionModule.inspectSplitSimulation({ result: raw, owner: args.owner, plan });
+      args.assertCurrent();
+      const sell = args.quote.tokenIn === TREE;
+      return Object.freeze({ owner: args.owner, quoteId: args.quote.selectedPlan.id, plan, inspection,
+        summary: { method: 'checked-owner-shortlist', objective: sell ? 'net-sui-output' : 'tree-per-total-sui',
+          candidateCount: args.quote.gasCandidates?.length || 1, measuredCount: args.quote.gasCandidates?.length || 1,
+          failedCount: 0, complete: true, globalOptimumClaimed: false,
+          comparedAt: new Date(app.read('Date.now()')).toISOString(), expiresAt: args.quote.expiresAt,
+          originalPlanId: args.quote.selectedPlan.id, selectedPlanId: plan.id, changed: plan.id !== args.quote.selectedPlan.id,
+          gasCost, netSuiOutput: sell ? String(BigInt(inspection.amountOut) - BigInt(gasCost)) : null,
+          totalSuiCost: sell ? null : String(BigInt(plan.amountIn) + BigInt(gasCost)) }, warnings: [] });
+    } finally { app.window.clearTimeout(timer); args.signal.removeEventListener('abort', abort); }
   } };
   app.read('loadSimulationModules = async () => window.__simulationModules');
   return calls;
@@ -222,7 +252,7 @@ test('one automatically selected quote replaces comparison choices and starts wi
   assert.equal(new URLSearchParams(app.requests[0].url.split('?')[1]).get('mode'), 'automatic');
   assert.equal(app.nodes.expectedOutput.textContent, '399,600');
   assert.match(app.nodes.minimumReceived.textContent, /395,604 TREE/);
-  assert.equal(app.nodes.networkCost.textContent, 'Estimate with simulation');
+  assert.equal(app.nodes.networkCost.textContent, 'Compare after wallet connection');
   assert.equal(app.nodes.simulateButton.textContent, 'Connect wallet to simulate');
   assert.equal(app.nodes.simulateButton.disabled, false);
   assert.equal(app.nodes.routeDetails.hidden, false); assert.equal(app.nodes.routeDetails.open, false);
@@ -355,7 +385,7 @@ test('simulation uses the exact selected plan, checked balances and owner-bound 
   assert.match(app.nodes.simulationResult.textContent, /Simulation passed/); assert.match(app.nodes.simulationStatus.textContent, /No transaction was sent/);
 });
 
-test('an unresponsive simulation aborts after 15 seconds and restores the form', async () => {
+test('an unresponsive comparison aborts at its bounded deadline and restores the form', async () => {
   const app = boot(); await flush(); connect(app); const calls = installSimulation(app, { waitForAbort: true });
   const pending = app.read('simulateSwap()'); await flush();
   assert.equal(app.nodes.amountInput.disabled, true);
@@ -383,7 +413,150 @@ test('input, direction, quote refresh and wallet changes clear every simulation 
     if (change === 'refresh') await app.read('requestQuote()');
     if (change === 'wallet') connect(app, '0x' + '2'.repeat(64));
     assert.equal(app.read('state.measurement'), null, change); assert.equal(app.nodes.simulationResult.hidden, true, change);
+    assert.equal(app.read('state.gasComparison'), null, change); assert.equal(app.nodes.gasComparisonSummary.hidden, true, change);
     assert.equal(app.nodes.networkCost.textContent, 'Estimate with simulation', change);
+  }
+});
+
+test('a lower gross-output gas winner replaces the displayed allocation and is passed unchanged into live review', async () => {
+  const quote = broadFixture(6, true), lower = fixture('10000000000', true).selectedPlan;
+  const reduction = 100000n;
+  lower.legs[1].amountOut = String(BigInt(lower.legs[1].amountOut) - reduction);
+  lower.legs[1].minAmountOut = String(BigInt(lower.legs[1].amountOut) - BigInt(lower.legs[1].amountOut) / 100n);
+  lower.amountOut = String(BigInt(lower.amountOut) - reduction);
+  lower.minAmountOut = String(lower.legs.reduce((sum, leg) => sum + BigInt(leg.minAmountOut), 0n));
+  lower.id = lower.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+');
+  quote.gasCandidates = [quote.selectedPlan, lower];
+  const grossId = quote.selectedPlan.id, grossOutput = quote.selectedPlan.amountOut;
+  const runtime = testRuntime(), app = boot(async () => response(quote), { origin: CANONICAL, runtime });
+  await flush(); connectLive(app); const simulation = installSimulation(app, { choosePlan: q => q.gasCandidates[1] });
+  await app.read('primaryAction()');
+  assert.equal(simulation.compare.length, 1); assert.equal(app.requests.length, 2);
+  assert.equal(app.read('state.quote.selectedPlan.id'), grossId); assert.equal(app.read('state.quote.selectedPlan.amountOut'), grossOutput);
+  assert.equal(app.read('state.quote.policy.gasIncludedInRanking'), false); assert.equal(app.read('state.quote.policy.previewOnly'), true);
+  assert.equal(app.read('selectedPlan().id'), lower.id); assert.equal(app.nodes.expectedOutput.textContent, '0.24965');
+  assert.equal(app.nodes.allocationDetails.children.length, 3);
+  assert.match(app.nodes.gasComparisonSummary.textContent, /2 successful allocations.*SUI received after network cost/);
+  assert.match(app.nodes.gasComparisonSummary.textContent, /Network cost changed.*bounded comparison/);
+  assert.equal(runtime.calls.prepare[0].selectedPlan, app.read('state.gasComparison.plan'));
+  assert.equal(runtime.calls.prepareOptions[0].gasComparison, app.read('state.gasComparison'));
+  assert.equal(runtime.calls.approve.length, 0); assert.equal(app.nodes.approveSwapButton.disabled, false);
+});
+
+test('the receive headline uses checked output and the final review takes precedence over the earlier comparison', async () => {
+  const simulationOnly = boot(); await flush(); connect(simulationOnly);
+  installSimulation(simulationOnly, { simulatedOutput: '399500000000' });
+  await simulationOnly.read('primaryAction()');
+  assert.equal(simulationOnly.nodes.expectedOutput.textContent, '399,500');
+  assert.equal(simulationOnly.nodes.outputLabel.textContent, 'You receive · simulated');
+  assert.equal(simulationOnly.read('selectedPlan().amountOut'), '399600000000');
+  const runtime = testRuntime({ reviewOutput: '249600000' });
+  const app = boot(undefined, { origin: CANONICAL, runtime }); await flush(); connectLive(app);
+  installSimulation(app, { simulatedOutput: '249650000' }); await app.read('primaryAction()');
+  assert.equal(app.read('state.measurement.result.amountOut'), '249650000');
+  assert.equal(app.nodes.expectedOutput.textContent, '0.2496');
+  assert.equal(app.nodes.outputLabel.textContent, 'You receive · simulated');
+  assert.equal(app.read('selectedPlan().amountOut'), '249750000');
+});
+
+test('the direct review entry compares an initially ineligible gross route before deciding live-test eligibility', async () => {
+  const quote = fixture('10000000000', true), eligible = structuredClone(quote.selectedPlan);
+  const single = quote.selectedPlan;
+  single.type = 'direct'; single.legs = [{ ...single.legs[0], amountIn: single.amountIn, amountOut: single.amountOut }];
+  single.legs[0].minAmountOut = String(BigInt(single.amountOut) - BigInt(single.amountOut) / 100n);
+  single.minAmountOut = single.legs[0].minAmountOut; single.visibleAmountIn = single.amountIn;
+  single.id = `${single.legs[0].id}:${single.amountIn}`;
+  quote.gasCandidates = [single, eligible];
+  const runtime = testRuntime(), app = boot(async () => response(quote), { origin: CANONICAL, runtime });
+  await flush(); connectLive(app); const simulation = installSimulation(app, { choosePlan: q => q.gasCandidates[1] });
+  assert.equal(app.read('isTestPlanEligible()'), false);
+  await app.read('prepareTestSwap()');
+  assert.equal(simulation.compare.length, 1); assert.equal(runtime.calls.prepare.length, 1);
+  assert.equal(runtime.calls.prepare[0].selectedPlan.id, eligible.id);
+  assert.equal(app.nodes.testReview.hidden, false); assert.equal(runtime.calls.approve.length, 0);
+});
+
+test('a failed final preparation clears the preceding gas measurement and comparison', async () => {
+  const runtime = testRuntime({ prepareError: 'The final checked simulation failed.' });
+  const app = boot(undefined, { origin: CANONICAL, runtime }); await flush(); connectLive(app);
+  await app.read('primaryAction()');
+  assert.equal(runtime.calls.prepare.length, 1); assert.equal(app.read('state.gasComparison'), null);
+  assert.equal(app.read('state.measurement'), null); assert.equal(app.read('state.testQuote'), null);
+  assert.equal(app.nodes.simulationResult.hidden, true); assert.equal(app.nodes.gasComparisonSummary.hidden, true);
+  assert.equal(app.nodes.testReview.hidden, true); assert.equal(app.nodes.approveSwapButton.disabled, true);
+  assert.equal(app.nodes.networkCost.textContent, 'Estimate with simulation');
+  assert.equal(app.nodes.outputLabel.textContent, 'You receive · estimated');
+  assert.match(app.nodes.testStatus.textContent, /final checked simulation failed/);
+});
+
+test('replaced or mutated original quotes cannot retain measured output under the same selected-plan identity', async () => {
+  for (const change of ['replacement', 'mutation']) {
+    const app = boot(); await flush(); connect(app); installSimulation(app, { simulatedOutput: '399500000000' });
+    await app.read('primaryAction()'); const originalId = app.read('state.quote.selectedPlan.id');
+    app.read(change === 'replacement' ? 'state.quote = structuredClone(state.quote)' : 'state.quote.baselineAmountOut = String(BigInt(state.quote.baselineAmountOut) - 1n)');
+    app.read('renderQuote()');
+    assert.equal(app.read('state.quote.selectedPlan.id'), originalId, change);
+    assert.equal(app.read('state.gasComparison'), null, change); assert.equal(app.read('state.measurement'), null, change);
+    assert.equal(app.nodes.expectedOutput.textContent, '399,600', change);
+    assert.equal(app.nodes.outputLabel.textContent, 'You receive · estimated', change);
+    assert.equal(app.nodes.simulationResult.hidden, true, change); assert.equal(app.nodes.gasComparisonSummary.hidden, true, change);
+  }
+});
+
+test('a source quote change during final preparation cannot restore the old comparison or review', async () => {
+  for (const change of ['replacement', 'mutation']) {
+    let resolve; const prepareWait = new Promise(done => { resolve = done; });
+    const runtime = testRuntime({ prepareWait }), app = boot(undefined, { origin: CANONICAL, runtime });
+    await flush(); connectLive(app); const pending = app.read('primaryAction()'); await flush();
+    assert.equal(runtime.calls.prepare.length, 1, change);
+    app.read(change === 'replacement' ? 'state.quote = structuredClone(state.quote)' : 'state.quote.baselineAmountOut = String(BigInt(state.quote.baselineAmountOut) - 1n)');
+    resolve(); await pending;
+    assert.equal(app.read('state.gasComparison'), null, change); assert.equal(app.read('state.measurement'), null, change);
+    assert.equal(app.nodes.testReview.hidden, true, change); assert.equal(app.nodes.approveSwapButton.disabled, true, change);
+    assert.equal(runtime.calls.approve.length, 0, change);
+  }
+});
+
+test('single-route and Turbos-only gas winners remain simulation-only even when the gross winner qualified for live review', async () => {
+  for (const shape of ['single-route', 'turbos-only']) {
+    const quote = broadFixture(6, true), lower = fixture('10000000000', true).selectedPlan;
+    if (shape === 'single-route') {
+      lower.type = 'direct'; lower.legs = [{ ...lower.legs[0], amountIn: lower.amountIn, amountOut: lower.amountOut }];
+    } else {
+      Object.assign(lower.legs[0], { id: 'turbos', venue: 'turbos', venueLabel: 'Turbos', pairId: TURBOS, poolIds: [TURBOS] });
+    }
+    for (const leg of lower.legs) leg.minAmountOut = String(BigInt(leg.amountOut) - BigInt(leg.amountOut) / 100n);
+    lower.minAmountOut = String(lower.legs.reduce((sum, leg) => sum + BigInt(leg.minAmountOut), 0n));
+    lower.visibleAmountIn = String(lower.legs.filter(leg => ['cetus', 'turbos'].includes(leg.venue)).reduce((sum, leg) => sum + BigInt(leg.amountIn), 0n));
+    lower.id = lower.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+');
+    quote.gasCandidates = [quote.selectedPlan, lower];
+    const runtime = testRuntime(), app = boot(async () => response(quote), { origin: CANONICAL, runtime });
+    await flush(); connectLive(app); const simulation = installSimulation(app, { choosePlan: q => q.gasCandidates[1] });
+    assert.equal(app.nodes.simulateButton.textContent, 'Review test swap');
+    await app.read('primaryAction()');
+    assert.equal(simulation.compare.length, 1, shape); assert.equal(app.read('selectedPlan().id'), lower.id, shape);
+    assert.equal(runtime.calls.prepare.length, 0, shape); assert.equal(runtime.calls.approve.length, 0, shape);
+    assert.equal(app.nodes.testReview.hidden, true, shape); assert.equal(app.nodes.simulationResult.hidden, false, shape);
+    assert.match(app.nodes.simulationHint.textContent, /available for simulation/, shape);
+    assert.equal(app.requests.length, 2, shape); assert.ok(app.requests.every(request => request.url.includes('mode=automatic')), shape);
+  }
+});
+
+test('late comparisons are aborted and discarded after input, account or network changes', async () => {
+  for (const change of ['input', 'account', 'network']) {
+    let resolve; const wait = new Promise(done => { resolve = done; });
+    const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime });
+    await flush(); const live = connectLive(app); const simulation = installSimulation(app, { wait });
+    const action = app.read('primaryAction()'); await flush();
+    assert.equal(simulation.compare.length, 1, change);
+    if (change === 'input') { app.nodes.amountInput.value = '20000'; app.nodes.amountInput.dispatch('input'); }
+    if (change === 'account') { app.window.currentAccount = { ...live.account }; live.changed(); }
+    if (change === 'network') { live.account.chains = ['sui:testnet']; live.changed(); }
+    assert.equal(simulation.compare[0].signal.aborted, true, change);
+    resolve({ fixture: true }); await action;
+    assert.equal(app.read('state.gasComparison'), null, change); assert.equal(app.read('state.measurement'), null, change);
+    assert.equal(app.nodes.simulationResult.hidden, true, change); assert.equal(app.nodes.gasComparisonSummary.hidden, true, change);
+    assert.equal(runtime.calls.prepare.length, 0, change); assert.equal(runtime.calls.approve.length, 0, change);
   }
 });
 
@@ -441,12 +614,16 @@ test('candidate and noncanonical origins allow simulation but cannot prepare or 
   }
 });
 
-test('live review uses a fresh schema3 quote and requires a separate approval gesture', async () => {
+test('live review wraps the fresh automatic winner in schema3 and requires a separate approval gesture', async () => {
   const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime }); await flush(); connectLive(app);
   assert.equal(app.nodes.simulateButton.textContent, 'Review test swap');
   await app.read('primaryAction()');
   assert.equal(runtime.calls.prepare.length, 1); assert.equal(runtime.calls.prepare[0].schemaVersion, 3);
-  assert.match(app.requests.at(-1).url, /mode=wallet-test/); assert.equal(runtime.calls.approve.length, 0);
+  assert.equal(app.requests.length, 2); assert.ok(app.requests.every(request => request.url.includes('mode=automatic')));
+  assert.equal(app.read('state.quote.mode'), 'automatic'); assert.equal(app.read('state.quote.policy.previewOnly'), true);
+  assert.equal(app.read('state.quote.policy.gasIncludedInRanking'), false);
+  assert.equal(runtime.calls.prepareOptions[0].gasComparison, app.read('state.gasComparison'));
+  assert.equal(runtime.calls.approve.length, 0);
   assert.equal(app.nodes.testReview.hidden, false); assert.equal(app.nodes.approveSwapButton.disabled, false);
   assert.equal(app.nodes.simulateButton.hidden, true);
   assert.match(app.nodes.testReviewDetails.textContent, /10,000 TREE/); assert.match(app.nodes.testReviewDetails.textContent, /0\.005 SUI/);
@@ -470,20 +647,19 @@ test('other canonical amounts and buys retain unsigned simulation', async () => 
   assert.equal(simulation.simulate.length, 2); assert.equal(runtime.calls.approve.length, 0);
 });
 
-test('malformed or unavailable wallet-test responses never prepare or enable approval', async () => {
+test('malformed or unavailable refreshed automatic responses never prepare or enable approval', async () => {
   const mutations = [
-    q => { q.schemaVersion = 2; }, q => { q.mode = 'automatic'; }, q => { q.policy.previewOnly = true; },
-    q => { q.execution.requiresWalletApproval = false; }, q => { q.execution.chain = 'sui:testnet'; },
-    q => { q.execution.amountIn = '20000000000'; }, q => { q.execution.requiredPool = V3; },
+    q => { q.schemaVersion = 3; }, q => { q.mode = 'wallet-test'; }, q => { q.policy.previewOnly = false; },
+    q => { q.policy.gasIncludedInRanking = true; }, q => { q.amountIn = '20000000000'; },
     q => { q.selectedPlan.legs[0].venue = 'turbos'; },
     q => { q.status = 'unavailable'; q.selectedPlan = null; q.reason = 'Cetus participation is unavailable for this trade.'; },
   ];
   for (const mutate of mutations) {
-    const quote = walletFixture(); mutate(quote); const runtime = testRuntime();
-    const app = boot(async url => response(url.includes('mode=wallet-test') ? quote : fixture('10000000000', true)), { origin: CANONICAL, runtime });
+    const quote = fixture('10000000000', true); mutate(quote); const runtime = testRuntime(); let requests = 0;
+    const app = boot(async () => response(++requests === 1 ? fixture('10000000000', true) : quote), { origin: CANONICAL, runtime });
     await flush(); connectLive(app); await app.read('prepareTestSwap()');
     assert.equal(runtime.calls.prepare.length, 0); assert.equal(app.nodes.testReview.hidden, true);
-    assert.equal(app.nodes.approveSwapButton.disabled, true); assert.match(app.nodes.testStatus.textContent, /quote|response|Cetus|routing|participation/i);
+    assert.equal(app.nodes.approveSwapButton.disabled, true); assert.match(app.nodes.quoteStatus.textContent, /quote|response|Cetus|routing|participation/i);
   }
 });
 
@@ -516,15 +692,15 @@ test('a same-address switch away and back during preparation cannot revive its r
   await app.read('approveTestSwap()'); assert.equal(runtime.calls.approve.length, 0);
 });
 
-test('a fresh live-test quote owns its lifetime independently of the previous automatic quote', async () => {
+test('a refreshed automatic quote owns its lifetime independently of the previous quote', async () => {
   let resolve; const waitingQuote = new Promise(done => { resolve = done; });
-  const runtime = testRuntime();
-  const app = boot(url => url.includes('mode=wallet-test') ? waitingQuote : Promise.resolve(response(fixture('10000000000', true))), { origin: CANONICAL, runtime });
+  const runtime = testRuntime(); let requests = 0;
+  const app = boot(() => ++requests === 1 ? Promise.resolve(response(fixture('10000000000', true))) : waitingQuote, { origin: CANONICAL, runtime });
   await flush(); connectLive(app); const preparing = app.read('prepareTestSwap()'); await flush();
   assert.equal(app.nodes.expectedOutput.textContent, '—');
   await app.tick(31000); app.read('updateFreshness()');
   assert.equal(app.requests.at(-1).options.signal.aborted, false);
-  resolve(response(walletFixture(NOW + 31000))); await preparing;
+  resolve(response(fixture('10000000000', true, NOW + 31000))); await preparing;
   assert.equal(app.nodes.testReview.hidden, false); assert.match(app.nodes.testReviewExpiry.textContent, /30s/);
   assert.equal(runtime.calls.approve.length, 0);
 });
@@ -658,7 +834,7 @@ test('ineligible automatic winners stay available for simulation without request
     assert.equal(app.nodes.simulateButton.textContent, 'Simulate swap', shape);
     assert.match(app.nodes.simulationHint.textContent, /available for simulation/, shape);
     await app.read('primaryAction()'); await app.read('prepareTestSwap()');
-    assert.equal(simulation.simulate.length, 1, shape); assert.equal(runtime.calls.prepare.length, 0, shape);
+    assert.equal(simulation.simulate.length, 2, shape); assert.equal(runtime.calls.prepare.length, 0, shape);
     assert.equal(runtime.calls.approve.length, 0, shape); assert.equal(app.nodes.testReview.hidden, true, shape);
     assert.ok(app.requests.every(request => !request.url.includes('wallet-test')), shape);
   }
@@ -686,6 +862,6 @@ test('optional search metadata reports incomplete checks without changing the si
   const app = boot(async () => response(quote)); await flush();
   assert.equal(app.read('state.quote.selectedPlan.legs.length'), 6);
   assert.match(app.nodes.routeExplanation.textContent, /Some quote checks did not finish/);
-  assert.match(app.nodes.routeExplanation.textContent, /best eligible quote found so far/);
+  assert.match(app.nodes.routeExplanation.textContent, /allocation search is incomplete/);
   assert.doesNotMatch(html, /<table|type="radio"|routePolicy|comparisonRows/);
 });

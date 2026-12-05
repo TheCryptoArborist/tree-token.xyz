@@ -1,6 +1,6 @@
 import { SUI_TYPE, TREE_TYPE, TURBOS_SUI_TREE_POOL, normalizeMoveType, validateSwapRequest } from './tree-swap-route.ts';
 import { normalizeStructTag } from '@mysten/sui/utils';
-import type { AutomaticTreePolicy, AutomaticTreeQuote, AutomaticTreeQuoteRequest, Coverage, PreviewRoute, QuoteProvider, SplitPlan, SplitQuoteRequest, QuoteSet, TreeWalletTestExecution, TreeWalletTestQuote } from './tree-split-types.ts';
+import type { AutomaticTreePolicy, AutomaticTreeQuote, AutomaticTreeQuoteRequest, Coverage, PreviewRoute, QuoteProvider, SplitPlan, SplitQuoteRequest, QuoteSet, TreeGasSearch, TreeWalletTestExecution, TreeWalletTestQuote } from './tree-split-types.ts';
 
 export const CETUS_TREE_POOL = '0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355';
 // Preview experiment values. They are not production routing defaults.
@@ -13,6 +13,7 @@ const GRID_STEPS = 10_000 / TREE_SPLIT_GRID_STEP_BPS;
 // provider's 27-slot bound. Its actual simulation concurrency remains three.
 const QUOTE_CONCURRENCY = 8;
 const QUOTE_COLLECTION_MS = 25_000;
+export const TREE_GAS_MAX_CANDIDATES = 8;
 // The automatic preview selects one route under this fixed, versioned policy.
 // Slippage remains a separate validated request value, and gas is not ranked.
 export const AUTOMATIC_TREE_POLICY: AutomaticTreePolicy = Object.freeze({
@@ -109,6 +110,27 @@ function meaningfulVisibleAmount(plan: SplitPlan): bigint {
   return sum(legs, normalizeMoveType(plan.tokenIn) === normalizeMoveType(SUI_TYPE) ? 'amountIn' : 'amountOut');
 }
 
+function shortlistGasCandidates(eligibleSubsets: SplitPlan[]): SplitPlan[] {
+  const byOutput = [...eligibleSubsets].sort(comparePlans);
+  const candidates: SplitPlan[] = [], ids = new Set<string>();
+  function include(plan: SplitPlan | undefined) {
+    if (!plan || ids.has(plan.id) || candidates.length >= TREE_GAS_MAX_CANDIDATES) return;
+    candidates.push(plan); ids.add(plan.id);
+  }
+  // Keep the best gross allocation at each route count, including the overall
+  // winner. Then preserve both visible single pools and a two-route direct
+  // alternative; these mandatory representatives occupy at most eight slots.
+  for (let count = 1; count <= TREE_SPLIT_MAX_ROUTES; count++)
+    include(byOutput.find(plan => plan.legs.length === count));
+  for (const plan of byOutput.filter(plan => plan.legs.length === 1 && isVisibleTreeRoute(plan.legs[0]))) include(plan);
+  include(byOutput.find(plan => plan.legs.length === 2 && plan.legs.every(leg => leg.type === 'direct')));
+  // Pool count is only a shortlist diversity heuristic, never a gas estimate.
+  // The connected wallet must simulate each complete transaction to rank cost.
+  const poolCount = (plan: SplitPlan) => plan.legs.reduce((count, leg) => count + leg.poolIds.length, 0);
+  for (const plan of [...byOutput].sort((a, b) => poolCount(a) - poolCount(b) || comparePlans(a, b))) include(plan);
+  return candidates;
+}
+
 export async function quoteTreeSplitPlans(input: SplitQuoteRequest, provider: QuoteProvider, now = Date.now) {
   const request = validateSplitQuoteRequest(input);
   const amount = units(request.amountIn);
@@ -189,6 +211,7 @@ export async function quoteTreeSplitPlans(input: SplitQuoteRequest, provider: Qu
   const families = [...familiesById.values()].sort((a, b) => Number(b.visible) - Number(a.visible) || a.id.localeCompare(b.id));
   let baseline: SplitPlan | null = null, candidateAllocations = 0;
   const bestVisible: Array<SplitPlan | null> = PREVIEW_POLICY_BPS.map(() => null);
+  const bestVisibleBySubset = new Map<string, SplitPlan>();
   const legs: PreviewRoute[] = [], usedPools = new Set<string>();
   const buying = sameCoinType(request.tokenIn, SUI_TYPE);
   function consider(output: bigint, minimum: bigint, visibleInput: bigint, visibleSui: bigint) {
@@ -197,12 +220,18 @@ export async function quoteTreeSplitPlans(input: SplitQuoteRequest, provider: Qu
     const canImproveBaseline = !baseline || output >= BigInt(baseline.amountOut);
     const eligible = PREVIEW_POLICY_BPS.map((bps, index) => visibleInput * 10_000n >= amount * BigInt(bps)
       && visibleSui >= PREVIEW_MIN_VISIBLE_SUI && (!bestVisible[index] || output >= BigInt(bestVisible[index]!.amountOut)));
-    if (!canImproveBaseline && !eligible.some(Boolean)) return;
+    const visibleForGas = visibleInput * 10_000n >= amount * BigInt(AUTOMATIC_TREE_POLICY.minVisibleBps)
+      && visibleSui >= BigInt(AUTOMATIC_TREE_POLICY.minVisibleSui);
+    const subsetKey = visibleForGas ? JSON.stringify(legs.map(leg => leg.id).sort()) : null;
+    const previousSubset = subsetKey === null ? undefined : bestVisibleBySubset.get(subsetKey);
+    const canImproveSubset = subsetKey !== null && (!previousSubset || output >= BigInt(previousSubset.amountOut));
+    if (!canImproveBaseline && !eligible.some(Boolean) && !canImproveSubset) return;
     const candidate = planFor([...legs].sort((a, b) => a.id.localeCompare(b.id)), request, generatedAt, expiresAt);
     if (canImproveBaseline && (!baseline || comparePlans(candidate, baseline) < 0)) baseline = candidate;
     eligible.forEach((accepted, index) => {
       if (accepted && (!bestVisible[index] || comparePlans(candidate, bestVisible[index]!) < 0)) bestVisible[index] = candidate;
     });
+    if (canImproveSubset && (!previousSubset || comparePlans(candidate, previousSubset) < 0)) bestVisibleBySubset.set(subsetKey!, candidate);
   }
   // Exhaust all 53,130 weak compositions of 20 cells across six families
   // (fewer when families or portions are unavailable), keeping only winners.
@@ -244,20 +273,31 @@ export async function quoteTreeSplitPlans(input: SplitQuoteRequest, provider: Qu
     const outputLossBps = Number((BigInt(aggregateBaseline.amountOut) - BigInt(candidate.amountOut)) * 1_000_000n / BigInt(aggregateBaseline.amountOut)) / 100;
     return { minVisibleBps, plan: { ...candidate, minVisibleBps, outputLossBps } };
   });
+  // Candidate selection uses the fixed automatic guard even when the legacy
+  // comparison endpoint was asked to display another experimental loss limit.
+  const eligibleSubsets = aggregateBaseline ? [...bestVisibleBySubset.values()]
+    .filter(plan => BigInt(plan.amountOut) * 10_000n >= BigInt(aggregateBaseline.amountOut) * BigInt(10_000 - AUTOMATIC_TREE_POLICY.maxOutputLossBps))
+    .map(plan => ({ ...plan, minVisibleBps: AUTOMATIC_TREE_POLICY.minVisibleBps,
+      outputLossBps: Number((BigInt(aggregateBaseline.amountOut) - BigInt(plan.amountOut)) * 1_000_000n / BigInt(aggregateBaseline.amountOut)) / 100 })) : [];
+  let gasCandidates = shortlistGasCandidates(eligibleSubsets);
   const warnings = [...new Set([...sets.values()].flatMap(set => set.warnings ?? []))];
   if (failedAmounts || collectionTimedOut) warnings.push('One or more portion quotes could not be obtained; selection uses only the completed exact quotes.');
   if (collectionTimedOut) warnings.push('The broad quote collection reached its time limit. Refresh to compare all sampled amounts.');
   if (now() >= expiryMs) {
     for (const policy of policies) { policy.plan = null; policy.reason = 'The quote expired during collection. Refresh before simulation.'; }
+    gasCandidates = [];
     warnings.push('The quote collection exceeded its freshness window.');
   }
+  const gasSearch: TreeGasSearch = { method: 'quoted-subset-shortlist', maxCandidates: TREE_GAS_MAX_CANDIDATES,
+    eligibleSubsets: eligibleSubsets.length, candidateCount: gasCandidates.length, requiresWallet: true, globalOptimumClaimed: false };
   return {
     schemaVersion: 1, status: policies.some(policy => policy.plan) ? 'ok' : 'unavailable',
     tokenIn: request.tokenIn, tokenOut: request.tokenOut, amountIn: request.amountIn,
     decimalsIn: normalizeMoveType(request.tokenIn) === normalizeMoveType(SUI_TYPE) ? 9 : 6,
     decimalsOut: normalizeMoveType(request.tokenOut) === normalizeMoveType(TREE_TYPE) ? 6 : 9,
     slippageBps: request.slippageBps, generatedAt, expiresAt,
-    baseline: aggregateBaseline, baselineKind: 'sampled-aggregate' as const, policies, coverage: [...coverageById.values()], warnings,
+    baseline: aggregateBaseline, baselineKind: 'sampled-aggregate' as const, policies, gasCandidates, gasSearch,
+    coverage: [...coverageById.values()], warnings,
     costPolicy: { previewOnly: true, productionDefaultsSelected: false, maxOutputLossBps: maxLossBps,
       minVisibleSui: PREVIEW_MIN_VISIBLE_SUI.toString(), gasIncludedInRanking: false },
     search: { method: 'exhaustive quoted grid', sampledInputBps: Array.from({ length: GRID_STEPS }, (_, index) => (index + 1) * TREE_SPLIT_GRID_STEP_BPS),
@@ -308,16 +348,20 @@ export async function quoteAutomaticTreePlan(input: AutomaticTreeQuoteRequest, p
   const baselineAmountOut = comparison.baseline?.amountOut ?? null;
   let selectedPlan = selected?.plan ? structuredClone(selected.plan) : null;
   let reason = selectedPlan ? undefined : selected?.reason ?? 'No allocation satisfies the automatic participation policy.';
+  const checkedAt = now();
   if (selectedPlan && (baselineAmountOut === null || !validateAutomaticSelection(selectedPlan, request,
-    baselineAmountOut, comparison.generatedAt, comparison.expiresAt, now()))) {
+    baselineAmountOut, comparison.generatedAt, comparison.expiresAt, checkedAt))) {
     selectedPlan = null;
     reason = 'The automatic quote expired or failed its policy consistency checks. Refresh before simulation.';
   }
+  const gasCandidates = selectedPlan && baselineAmountOut !== null ? structuredClone(comparison.gasCandidates.filter(plan =>
+    validateAutomaticSelection(plan, request, baselineAmountOut, comparison.generatedAt, comparison.expiresAt, checkedAt))) : [];
   return {
     schemaVersion: 2, mode: 'automatic', status: selectedPlan ? 'ok' : 'unavailable',
     tokenIn: comparison.tokenIn, tokenOut: comparison.tokenOut, amountIn: comparison.amountIn,
     decimalsIn: comparison.decimalsIn, decimalsOut: comparison.decimalsOut, slippageBps: comparison.slippageBps,
     generatedAt: comparison.generatedAt, expiresAt: comparison.expiresAt, selectedPlan, baselineAmountOut,
+    gasCandidates, gasSearch: { ...comparison.gasSearch, candidateCount: gasCandidates.length },
     baselineKind: comparison.baselineKind,
     ...(reason ? { reason } : {}), policy: { ...AUTOMATIC_TREE_POLICY },
     coverage: comparison.coverage, warnings: comparison.warnings, search: comparison.search,

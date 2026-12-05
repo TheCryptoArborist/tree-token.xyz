@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createTreeSwapTestController, readPending, validateWalletTestQuote, walletTestEligibility,
   TREE_SWAP_TEST_STORAGE_KEY, TREE_WALLET_TEST_POLICY, TREE_WALLET_TEST_EXECUTION } from '../dapp/tree-swap-test.js';
 import { TREE_TYPE, SUI_TYPE, TREE_SPLIT_POOLS as POOLS } from '../dapp/tree-split-transaction.js';
+import { compareTreeGasPlans } from '../dapp/tree-gas-routing.js';
 
 const OWNER = `0x${'123'.padStart(64, '0')}`;
 const OTHER = `0x${'456'.padStart(64, '0')}`;
@@ -114,7 +115,8 @@ class RecordingTransaction {
   mergeCoins() {}
   transferObjects() {}
   moveCall() { return [{}, {}, {}]; }
-  getData() { return { sender: this.sender, gasData: { owner: this.sender, budget: '5000000' } }; }
+  getData() { return { sender: this.sender, gasData: { owner: this.sender, budget: '5000000', price: '1000',
+    payment: [{ objectId: `0x${'def'.padStart(64, '0')}`, version: '1', digest: 'G'.repeat(44) }] } }; }
   async build() { return Uint8Array.from(Buffer.from(JSON.stringify({ sender: this.sender, serial: this.serial }))); }
   async getDigest() { return `${'D'.repeat(40)}${String(this.serial).replaceAll('0', 'A')}`.padEnd(44, 'B').slice(0, 44); }
   async toJSON() { return JSON.stringify(this.getData()); }
@@ -219,6 +221,49 @@ test('preparation does owner-checked simulation, exposes gas and frozen review, 
   assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0); assert.equal(h.calls.simulate, 1);
   assert.equal(h.controller.getPending(), null);
   await assert.rejects(() => h.controller.approve(copy(review)), /fresh test/);
+});
+
+function automaticGasQuote(walletQuote) {
+  const automatic = { ...copy(walletQuote), schemaVersion: 2, mode: 'automatic',
+    policy: { ...walletQuote.policy, previewOnly: true } };
+  delete automatic.execution;
+  automatic.gasCandidates = [copy(automatic.selectedPlan)];
+  automatic.gasSearch = { method: 'quoted-subset-shortlist', maxCandidates: 8, candidateCount: 1,
+    eligibleSubsets: 1, requiresWallet: true, globalOptimumClaimed: false };
+  return automatic;
+}
+
+function gasWalletQuote(automatic, comparison) {
+  return { ...automatic, schemaVersion: 3, mode: 'wallet-test',
+    policy: { ...automatic.policy, previewOnly: false }, execution: { ...TREE_WALLET_TEST_EXECUTION },
+    selectedPlan: comparison.plan };
+}
+
+test('gas comparison hands its exact winning bytes to a fresh owner-checked review without rebuilding or signing', async () => {
+  const h = harness(), automatic = automaticGasQuote(h.q);
+  const comparison = await compareTreeGasPlans({ Transaction: RecordingTransaction, client: h.client, owner: OWNER, quote: automatic });
+  const winningBytes = new Uint8Array(h.bytes()), winningDigest = h.digest();
+  const review = await h.controller.prepare(gasWalletQuote(automatic, comparison), { gasComparison: comparison });
+  assert.equal(h.calls.simulate, 2, 'comparison and final review each perform a checked simulation');
+  assert.deepEqual(h.bytes(), winningBytes, 'the final review must simulate the bytes selected by the comparison');
+  assert.equal(review.digest, winningDigest); assert.equal(review.plan.id, comparison.plan.id);
+  assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
+  await assert.rejects(() => h.controller.prepare(gasWalletQuote(automatic, comparison), { gasComparison: comparison }), /already used|unknown/);
+  assert.equal(h.calls.simulate, 2, 'consumed comparisons cannot silently rebuild');
+});
+
+test('unknown, copied, stale and mismatched gas preparations fail before another simulation or approval', async () => {
+  for (const kind of ['unknown', 'copied', 'stale', 'changed-baseline']) {
+    const h = harness(), automatic = automaticGasQuote(h.q);
+    const comparison = await compareTreeGasPlans({ Transaction: RecordingTransaction, client: h.client, owner: OWNER, quote: automatic });
+    const walletQuote = gasWalletQuote(automatic, comparison);
+    const handle = kind === 'unknown' ? {} : kind === 'copied' ? copy(comparison) : comparison;
+    if (kind === 'stale') h.setClock(h.clock() + 30001);
+    if (kind === 'changed-baseline') walletQuote.baselineAmountOut = String(BigInt(walletQuote.baselineAmountOut) - 1n);
+    await assert.rejects(() => h.controller.prepare(walletQuote, { gasComparison: handle }), /unknown|expired|no longer matches/i, kind);
+    assert.equal(h.calls.simulate, 1, kind); assert.equal(h.calls.sign, 0, kind); assert.equal(h.calls.execute, 0, kind);
+    assert.equal(h.controller.getState().review, null, kind);
+  }
 });
 
 test('three- and six-route automatic allocations prepare the exact bounded test, including both complete Aftermath paths', async () => {

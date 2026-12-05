@@ -67,7 +67,7 @@
       <dl class="swap-facts">
         <div><dt>Minimum received</dt><dd id="minimumReceived">—</dd></div>
         <div><dt>Slippage tolerance</dt><dd>1%</dd></div>
-        <div><dt>Estimated network cost</dt><dd id="networkCost">Estimate with simulation</dd></div>
+        <div><dt>Estimated network cost</dt><dd id="networkCost">Compare after wallet connection</dd></div>
       </dl>
 
       <div id="quoteStatus" class="status" role="status" aria-live="polite"></div>
@@ -99,7 +99,8 @@
       <details id="routeDetails" class="route-details" hidden>
         <summary><span>View route</span><span id="routeSummary" class="route-summary"></span></summary>
         <div class="route-content">
-          <p class="route-explanation" id="routeExplanation">Selected routes include direct TREE/SUI activity on Cetus or Turbos. Pool fees are included in the quote; network cost is checked separately.</p>
+          <p class="route-explanation" id="routeExplanation">Selected routes include direct TREE/SUI activity on Cetus or Turbos. Pool fees are included. Candidate network costs are compared for your connected wallet before simulation or review.</p>
+          <p class="route-explanation" id="gasComparisonSummary" hidden></p>
           <div id="allocationDetails" class="allocation-details"></div>
           <div id="quoteWarnings" class="warnings" hidden></div>
           <section class="coverage-section" aria-labelledby="coverageTitle">

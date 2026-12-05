@@ -79,6 +79,15 @@ export type AutomaticTreePolicy = Readonly<{
   previewOnly: true;
 }>;
 
+export type TreeGasSearch = {
+  method: 'quoted-subset-shortlist';
+  maxCandidates: 8;
+  eligibleSubsets: number;
+  candidateCount: number;
+  requiresWallet: true;
+  globalOptimumClaimed: false;
+};
+
 export type AutomaticTreeQuote = {
   schemaVersion: 2;
   mode: 'automatic';
@@ -92,6 +101,8 @@ export type AutomaticTreeQuote = {
   generatedAt: string;
   expiresAt: string;
   selectedPlan: SplitPlan | null;
+  gasCandidates: SplitPlan[];
+  gasSearch: TreeGasSearch;
   baselineAmountOut: string | null;
   baselineKind?: 'sampled-aggregate';
   reason?: string;

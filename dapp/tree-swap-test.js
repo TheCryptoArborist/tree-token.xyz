@@ -3,12 +3,13 @@
  * the main swapper and its wallet integration. It never chooses a new route,
  * retries a submission, or signs without a separate approve(review) call.
  *
- * For this test only, the SDK chooses gas while preparing the transaction. The
- * wallet must sign those exact, owner-checked simulated bytes. A wallet that
+ * The SDK resolves gas during preparation or the preceding route comparison.
+ * The wallet must sign those exact, owner-checked simulated bytes. A wallet that
  * changes gas or any other byte requires a fresh preparation, not a fallback.
  */
 import { buildSplitTransaction, inspectSplitSimulation, validateSplitPlan,
   TREE_TYPE, SUI_TYPE, TREE_SPLIT_POOLS, TREE_SPLIT_MAX_ROUTES } from './tree-split-transaction.js';
+import { consumeTreeGasPreparation } from './tree-gas-routing.js';
 
 const ORIGIN = 'https://tree-token.xyz';
 const MAINNET_GENESIS = '4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S';
@@ -270,7 +271,7 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
     update({ review: null, phase: state.pending?.status === 'pending' ? 'pending' : state.pending?.status ?? 'idle', error: null });
   }
 
-  async function prepare(quote) {
+  async function prepare(quote, { gasComparison } = {}) {
     requireOrigin();
     if (['preparing', 'signing', 'submitting'].includes(state.phase) || reconciling || approvalInFlight) fail('Wait for the current test operation to finish.');
     const snapshot = contextSnapshot(getContext());
@@ -282,9 +283,16 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
     update({ phase: 'preparing', review: null, error: null });
     try {
       await mainnet(); assertContext(snapshot, myEpoch);
-      const tx = await buildSplitTransaction({ Transaction, client, owner: snapshot.owner, plan: reviewedQuote.selectedPlan });
-      assertContext(snapshot, myEpoch); validateWalletTestQuote(reviewedQuote, { owner: snapshot.owner, now: now() });
-      const built = await tx.build({ client });
+      let built;
+      if (gasComparison !== undefined) {
+        // The comparison owns these exact checked bytes. A stale, copied or
+        // unknown handle must fail; rebuilding would change the gas comparison.
+        built = consumeTreeGasPreparation(gasComparison, { quote: reviewedQuote, owner: snapshot.owner, now: now() });
+      } else {
+        const tx = await buildSplitTransaction({ Transaction, client, owner: snapshot.owner, plan: reviewedQuote.selectedPlan });
+        assertContext(snapshot, myEpoch); validateWalletTestQuote(reviewedQuote, { owner: snapshot.owner, now: now() });
+        built = await tx.build({ client });
+      }
       if (!(built instanceof Uint8Array) || !built.length) fail('The transaction did not produce reviewed bytes.');
       const bytes = new Uint8Array(built), signingTransaction = Transaction.from(bytes), data = signingTransaction.getData();
       if (address(data.sender) !== snapshot.owner || address(data.gasData?.owner) !== snapshot.owner) fail('The prepared sender or gas owner changed.');
