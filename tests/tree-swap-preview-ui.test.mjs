@@ -106,6 +106,15 @@ function walletFixture(now = NOW) {
   return quote;
 }
 
+function singleCetusFixture(now = NOW) {
+  const quote = fixture('10000000000', true, now), plan = quote.selectedPlan;
+  const leg = { ...plan.legs[0], amountIn: plan.amountIn, amountOut: plan.amountOut,
+    minAmountOut: String(BigInt(plan.amountOut) - BigInt(plan.amountOut) / 100n) };
+  Object.assign(plan, { type: 'direct', legs: [leg], id: `${leg.id}:${leg.amountIn}`,
+    minAmountOut: leg.minAmountOut, visibleAmountIn: plan.amountIn });
+  return quote;
+}
+
 function broadFixture(count = 6, sell = false, raw = '10000000000', now = NOW, walletTest = false) {
   const quote = fixture(raw, sell, now), totalIn = BigInt(raw), totalOut = BigInt(quote.selectedPlan.amountOut);
   const descriptors = [
@@ -160,7 +169,9 @@ function testRuntime({ prepareWait, prepareError, reviewOutput, approveWait, app
   const emit = () => options.onChange(state);
   const receipt = () => ({ status: terminalStatus, digest: state.pending.digest, owner: state.pending.owner,
     amountIn: state.pending.plan.amountIn, amountOut: state.pending.plan.amountOut, minAmountOut: state.pending.plan.minAmountOut,
-    gasCost: '1000000', checkpoint: '1', timestamp: String(NOW), cetus: { poolId: CETUS, eventCount: 1, amountIn: '500000000', amountOut: '12487500' } });
+    gasCost: '1000000', checkpoint: '1', timestamp: String(NOW), cetus: { poolId: CETUS, eventCount: 1,
+      amountIn: state.pending.plan.legs.find(leg => leg.venue === 'cetus').amountIn,
+      amountOut: state.pending.plan.legs.find(leg => leg.venue === 'cetus').amountOut } });
   const controller = {
     getState: () => state, getPending: () => state.pending,
     invalidate() { calls.invalidate++; state.review = null;
@@ -443,6 +454,34 @@ test('a lower gross-output gas winner replaces the displayed allocation and is p
   assert.equal(runtime.calls.approve.length, 0); assert.equal(app.nodes.approveSwapButton.disabled, false);
 });
 
+test('a direct Cetus gas winner receives the same bounded review and separate approval as split winners', async () => {
+  for (const initialSingle of [false, true]) {
+    const single = singleCetusFixture(), quote = initialSingle ? single : fixture('10000000000', true);
+    quote.gasCandidates = initialSingle ? [single.selectedPlan] : [quote.selectedPlan, single.selectedPlan];
+    const runtime = testRuntime(), app = boot(async () => response(quote), { origin: CANONICAL, runtime });
+    await flush();
+    assert.equal(app.nodes.simulateButton.textContent, 'Connect wallet to review');
+    connectLive(app); const simulation = installSimulation(app, { choosePlan: q => q.gasCandidates.at(-1) });
+    await app.read('primaryAction()');
+    assert.equal(simulation.compare.length, 1); assert.equal(app.requests.length, 2);
+    assert.equal(runtime.calls.prepare.length, 1); assert.equal(runtime.calls.prepare[0].selectedPlan.type, 'direct');
+    assert.equal(runtime.calls.prepare[0].selectedPlan.legs.length, 1);
+    assert.equal(runtime.calls.prepare[0].execution.id, 'tree-sell-10000-v1');
+    assert.equal(runtime.calls.prepareOptions[0].gasComparison, app.read('state.gasComparison'));
+    assert.equal(app.nodes.testReview.hidden, false); assert.equal(app.nodes.approveSwapButton.disabled, false);
+    assert.equal(runtime.calls.approve.length, 0); assert.match(app.nodes.testReviewDetails.textContent, /Cetus 100%/);
+    assert.match(app.nodes.simulationHint.textContent, /through the direct Cetus TREE\/SUI pool/);
+    assert.match(app.nodes.routeExplanation.textContent, /Only this selected route receives/);
+    assert.equal(app.nodes.routeCaption.textContent, '1 route selected across TREE liquidity');
+    assert.ok(app.requests.every(request => request.url.includes('mode=automatic')));
+    await app.read('approveTestSwap()');
+    assert.equal(runtime.calls.approve.length, 1); assert.equal(app.nodes.testReview.hidden, true);
+    assert.match(app.nodes.receiptDetails.textContent, /Test swap confirmed/);
+    assert.equal(app.read('state.testReceipt.cetus.amountIn'), '10000000000');
+    assert.equal(app.nodes.indexingNote.hidden, false);
+  }
+});
+
 test('the receive headline uses checked output and the final review takes precedence over the earlier comparison', async () => {
   const simulationOnly = boot(); await flush(); connect(simulationOnly);
   installSimulation(simulationOnly, { simulatedOutput: '399500000000' });
@@ -464,6 +503,7 @@ test('the direct review entry compares an initially ineligible gross route befor
   const single = quote.selectedPlan;
   single.type = 'direct'; single.legs = [{ ...single.legs[0], amountIn: single.amountIn, amountOut: single.amountOut }];
   single.legs[0].minAmountOut = String(BigInt(single.amountOut) - BigInt(single.amountOut) / 100n);
+  Object.assign(single.legs[0], { id: 'turbos', venue: 'turbos', venueLabel: 'Turbos', pairId: TURBOS, poolIds: [TURBOS] });
   single.minAmountOut = single.legs[0].minAmountOut; single.visibleAmountIn = single.amountIn;
   single.id = `${single.legs[0].id}:${single.amountIn}`;
   quote.gasCandidates = [single, eligible];
@@ -517,14 +557,13 @@ test('a source quote change during final preparation cannot restore the old comp
   }
 });
 
-test('single-route and Turbos-only gas winners remain simulation-only even when the gross winner qualified for live review', async () => {
-  for (const shape of ['single-route', 'turbos-only']) {
+test('single Turbos and Turbos-only split winners remain simulation-only even when the gross winner qualified for live review', async () => {
+  for (const shape of ['single-turbos', 'turbos-only']) {
     const quote = broadFixture(6, true), lower = fixture('10000000000', true).selectedPlan;
-    if (shape === 'single-route') {
+    if (shape === 'single-turbos') {
       lower.type = 'direct'; lower.legs = [{ ...lower.legs[0], amountIn: lower.amountIn, amountOut: lower.amountOut }];
-    } else {
-      Object.assign(lower.legs[0], { id: 'turbos', venue: 'turbos', venueLabel: 'Turbos', pairId: TURBOS, poolIds: [TURBOS] });
     }
+    Object.assign(lower.legs[0], { id: 'turbos', venue: 'turbos', venueLabel: 'Turbos', pairId: TURBOS, poolIds: [TURBOS] });
     for (const leg of lower.legs) leg.minAmountOut = String(BigInt(leg.amountOut) - BigInt(leg.amountOut) / 100n);
     lower.minAmountOut = String(lower.legs.reduce((sum, leg) => sum + BigInt(leg.minAmountOut), 0n));
     lower.visibleAmountIn = String(lower.legs.filter(leg => ['cetus', 'turbos'].includes(leg.venue)).reduce((sum, leg) => sum + BigInt(leg.amountIn), 0n));
@@ -810,14 +849,15 @@ test('eligible three, four and six-route 10,000 TREE winners keep all selected r
 });
 
 test('ineligible automatic winners stay available for simulation without requesting a narrower live quote', async () => {
-  for (const shape of ['no-cetus', 'single-route', 'small-cetus-share', 'small-cetus-output']) {
+  for (const shape of ['no-cetus', 'single-turbos', 'small-cetus-share', 'small-cetus-output']) {
     const quote = broadFixture(6, true), p = quote.selectedPlan, cetus = p.legs.find(leg => leg.venue === 'cetus');
     if (shape === 'no-cetus') {
       p.legs[0].amountIn = String(BigInt(p.legs[0].amountIn) + BigInt(cetus.amountIn));
       p.legs[0].amountOut = String(BigInt(p.legs[0].amountOut) + BigInt(cetus.amountOut));
       p.legs = p.legs.filter(leg => leg !== cetus);
-    } else if (shape === 'single-route') {
+    } else if (shape === 'single-turbos') {
       p.legs = [{ ...cetus, amountIn: p.amountIn, amountOut: p.amountOut }]; p.type = 'direct';
+      Object.assign(p.legs[0], { id: 'turbos', venue: 'turbos', venueLabel: 'Turbos', pairId: TURBOS, poolIds: [TURBOS] });
     } else if (shape === 'small-cetus-share') {
       const moved = BigInt(p.amountIn) / 100n;
       cetus.amountIn = String(BigInt(cetus.amountIn) - moved); p.legs[0].amountIn = String(BigInt(p.legs[0].amountIn) + moved);

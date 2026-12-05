@@ -19,7 +19,11 @@ on:
       - 'scripts/validate-tree-wallet-test.mjs'
       - 'scripts/validate-tree-broad-swap.mjs'
       - 'scripts/validate-tree-gas-swap.mjs'
+      - 'scripts/package-tree-wallet-eligibility-preview.mjs'
+      - 'scripts/release-tree-wallet-eligibility-preview.mjs'
+      - 'scripts/tree-wallet-eligibility-preview-control.mjs'
       - 'tests/tree-gas-*.test.*'
+      - 'tests/tree-wallet-eligibility-preview-*.test.mjs'
       - 'tests/tree-broad-aggregation.test.ts'
       - 'tests/tree-automatic-routing.test.ts'
       - 'tests/tree-wallet-test-routing.test.ts'
@@ -28,6 +32,10 @@ on:
       - 'tests/tree-external-swap-quotes.test.ts'
       - 'tests/tree-swap-preview-ui.test.mjs'
       - 'netlify.toml'
+      - 'docs/tree-wallet-eligibility-*.json'
+      - 'docs/tree-wallet-eligibility-preview.md'
+      - 'production/tree-wallet-eligibility-*.json'
+      - '.github/workflows/tree-wallet-eligibility-preview.yml'
       - '.github/workflows/verify-tree-swap-preview.yml'
   workflow_dispatch:
 
@@ -50,5 +58,12 @@ jobs:
         run: node --check scripts/validate-tree-broad-swap.mjs
       - name: Check gas validation script syntax
         run: node --check scripts/validate-tree-gas-swap.mjs
+      - name: Validate bounded eligibility release controls and evidence
+        run: |
+          node --test tests/tree-wallet-eligibility-preview-release.test.mjs tests/tree-wallet-eligibility-preview-control.test.mjs tests/tree-wallet-eligibility-preview-package.test.mjs
+          node --check scripts/release-tree-wallet-eligibility-preview.mjs
+          node --check scripts/package-tree-wallet-eligibility-preview.mjs
+          node --check scripts/tree-wallet-eligibility-preview-control.mjs
+          node --check scripts/validate-tree-wallet-test.mjs
       - run: npm run build:preview
       - run: git diff --check

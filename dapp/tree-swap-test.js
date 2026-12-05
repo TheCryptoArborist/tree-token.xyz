@@ -82,10 +82,11 @@ export function validateWalletTestQuote(quote, { owner, now = Date.now() } = {})
   exactObject(quote.policy, TREE_WALLET_TEST_POLICY, 'wallet-test policy');
   exactObject(quote.execution, TREE_WALLET_TEST_EXECUTION, 'wallet-test execution scope');
   const plan = validateSplitPlan(quote.selectedPlan, { owner, now });
-  if (plan.type !== 'split' || plan.legs.length < 2 || plan.legs.length > TREE_SPLIT_MAX_ROUTES
+  if (plan.legs.length < 1 || plan.legs.length > TREE_SPLIT_MAX_ROUTES
+    || plan.type !== (plan.legs.length === 1 ? 'direct' : 'split')
     || plan.minVisibleBps !== 500 || plan.slippageBps !== 100
     || plan.tokenIn !== TREE_TYPE || plan.tokenOut !== SUI_TYPE || plan.amountIn !== quote.amountIn
-    || plan.generatedAt !== quote.generatedAt || plan.expiresAt !== quote.expiresAt) fail('The reviewed multi-route plan does not match its quote.');
+    || plan.generatedAt !== quote.generatedAt || plan.expiresAt !== quote.expiresAt) fail('The reviewed route plan does not match its quote.');
   const cetus = plan.legs.filter(leg => leg.type === 'direct' && leg.venue === 'cetus'
     && leg.pairId === TREE_SPLIT_POOLS.cetus && leg.tokenIn === TREE_TYPE && leg.tokenOut === SUI_TYPE);
   if (cetus.length !== 1 || units(cetus[0].amountIn) * 10000n < units(plan.amountIn) * 500n

@@ -78,6 +78,22 @@ function broadQuote(count, now = Date.now()) {
       .reduce((total, leg) => total + BigInt(leg.amountIn), 0n).toString() });
   return result;
 }
+
+function singleQuote(venue = 'cetus', now = Date.now()) {
+  const result = quote(now), plan = result.selectedPlan;
+  const source = venue === 'cetus' ? plan.legs[1] : venue === 'v3' ? plan.legs[0]
+    : broadQuote(6, now).selectedPlan.legs[venue === 'v2' ? 2 : venue === 'turbos' ? 3 : 4];
+  const leg = { ...copy(source), amountIn: plan.amountIn, amountOut: plan.amountOut, minAmountOut: plan.minAmountOut };
+  if (leg.hops) {
+    const [first, last] = leg.hops;
+    Object.assign(first, { amountIn: leg.amountIn, amountOut: leg.amountIn,
+      minAmountOut: String(BigInt(leg.amountIn) - BigInt(leg.amountIn) / 100n) });
+    Object.assign(last, { amountIn: first.amountOut, amountOut: leg.amountOut, minAmountOut: leg.minAmountOut });
+  }
+  Object.assign(plan, { type: 'direct', legs: [leg], id: `${leg.id}:${leg.amountIn}`,
+    visibleAmountIn: ['cetus', 'turbos'].includes(venue) ? leg.amountIn : '0' });
+  return result;
+}
 function storage() {
   const data = new Map();
   return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
@@ -252,6 +268,49 @@ test('gas comparison hands its exact winning bytes to a fresh owner-checked revi
   assert.equal(h.calls.simulate, 2, 'consumed comparisons cannot silently rebuild');
 });
 
+test('a single direct Cetus winner prepares exact bytes and reconciles its one approved test after reload', async () => {
+  for (const useGasComparison of [false, true]) {
+    const h = harness({ quoteValue: singleQuote(), execute: () => { throw new Error('Response unavailable after submission.'); } });
+    let reviewedQuote = h.q, preparationOptions, winningBytes;
+    if (useGasComparison) {
+      const automatic = automaticGasQuote(h.q);
+      const comparison = await compareTreeGasPlans({ Transaction: RecordingTransaction, client: h.client, owner: OWNER, quote: automatic });
+      winningBytes = new Uint8Array(h.bytes()); reviewedQuote = gasWalletQuote(automatic, comparison);
+      preparationOptions = { gasComparison: comparison };
+    }
+    const review = await h.controller.prepare(reviewedQuote, preparationOptions);
+    assert.equal(review.plan.type, 'direct'); assert.equal(review.plan.legs.length, 1);
+    assert.equal(review.amountIn, '10000000000'); assert.equal(review.plan.legs[0].pairId, POOLS.cetus);
+    assert.equal(review.execution.id, 'tree-sell-10000-v1'); assert.equal(review.minAmountOut, '257400000');
+    if (winningBytes) assert.deepEqual(h.bytes(), winningBytes, 'the single-route gas winner must not be rebuilt');
+    assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
+    const pending = await h.controller.approve(review);
+    assert.equal(pending.phase, 'pending'); assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1);
+    assert.equal(readPending(h.storage).plan.legs.length, 1);
+    assert.equal(TREE_SWAP_TEST_STORAGE_KEY, 'tree.wallet-test.attempt.v1');
+    const recovered = createTreeSwapTestController({ ...h.options, getContext: () => ({ origin: 'https://tree-token.xyz' }) });
+    const state = await recovered.reconcile();
+    assert.equal(state.phase, 'confirmed'); assert.equal(state.receipt.digest, review.digest);
+    assert.equal(state.receipt.amountOut, '260000000'); assert.equal(state.receipt.cetus.amountIn, '10000000000');
+    assert.equal(state.receipt.cetus.amountOut, '260000000'); assert.equal(state.receipt.cetus.eventCount, 1);
+    assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1, 'receipt recovery must not submit again');
+  }
+});
+
+test('single Turbos, SuiDEX and bridge routes cannot substitute for direct Cetus in the real test', async () => {
+  for (const venue of ['turbos', 'v2', 'v3', 'bridge']) {
+    const h = harness({ quoteValue: singleQuote(venue) });
+    await assert.rejects(() => h.controller.prepare(h.q), /Cetus|visibility|visible/i, venue);
+    assert.equal(h.calls.simulate, 0, venue); assert.equal(h.calls.sign, 0, venue); assert.equal(h.calls.execute, 0, venue);
+  }
+  for (const single of [true, false]) {
+    const q = single ? singleQuote() : quote(); q.selectedPlan.type = single ? 'split' : 'direct';
+    const h = harness({ quoteValue: q });
+    await assert.rejects(() => h.controller.prepare(h.q), /type|shape|route|plan/i);
+    assert.equal(h.calls.simulate, 0); assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
+  }
+});
+
 test('unknown, copied, stale and mismatched gas preparations fail before another simulation or approval', async () => {
   for (const kind of ['unknown', 'copied', 'stale', 'changed-baseline']) {
     const h = harness(), automatic = automaticGasQuote(h.q);
@@ -313,10 +372,6 @@ test('broader allocations preserve count, exact sums, pool disjointness and dire
     await assert.rejects(() => h.controller.prepare(h.q));
     assert.equal(h.calls.simulate, 0); assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
   }
-  const single = quote(), cetus = copy(single.selectedPlan.legs[1]);
-  Object.assign(cetus, { amountIn: '10000000000', amountOut: '260000000', minAmountOut: '257400000' });
-  Object.assign(single.selectedPlan, { type: 'direct', legs: [cetus], id: `${cetus.id}:${cetus.amountIn}`, visibleAmountIn: '10000000000' });
-  await assert.rejects(() => harness({ quoteValue: single }).controller.prepare(single), /multi-route/);
 });
 
 test('a single explicit approval opens signer synchronously, persists first, and confirms final owner/Cetus receipt', async () => {

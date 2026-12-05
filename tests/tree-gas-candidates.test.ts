@@ -158,12 +158,12 @@ test('expired or unavailable automatic quotes expose no simulation candidates', 
   assert.deepEqual(noQuotes.gasCandidates, []); assert.equal(noQuotes.gasSearch.candidateCount, 0);
 });
 
-test('the wallet-test response carries candidates without changing legacy selected-plan eligibility', async () => {
+test('the wallet-test response promotes a direct Cetus winner without changing its gas candidates', async () => {
   const source: QuoteProvider = async q => ({ routes: [route(q, 0, BigInt(q.amountIn) * 1000n), route(q, 3, BigInt(q.amountIn) * 999n)], coverage: [] });
   const automatic = await quoteAutomaticTreePlan(sell, source, now);
   const wallet = await quoteTreeWalletTestPlan(sell, source, now);
   assert.equal(automatic.selectedPlan?.legs.length, 1);
-  assert.equal(wallet.selectedPlan, null); assert.equal(wallet.status, 'unavailable');
+  assert.equal(wallet.status, 'ok'); assert.deepEqual(wallet.selectedPlan, automatic.selectedPlan);
   assert.deepEqual(wallet.gasCandidates, automatic.gasCandidates); assert.deepEqual(wallet.gasSearch, automatic.gasSearch);
   assert(wallet.gasCandidates.some((plan: SplitPlan) => plan.legs.length === 2));
 });

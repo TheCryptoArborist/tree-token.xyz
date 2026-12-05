@@ -7,9 +7,10 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { quoteTreeWalletTestPlan } from '../netlify/lib/tree-split-planner.ts';
+import { quoteAutomaticTreePlan } from '../netlify/lib/tree-split-planner.ts';
 import { quotePreviewRoutes } from '../netlify/lib/tree-split-quote-provider.ts';
 import { SUI_TYPE, TREE_TYPE, inspectSplitSimulation } from '../dapp/tree-split-transaction.js';
+import { compareTreeGasPlans, consumeTreeGasPreparation } from '../dapp/tree-gas-routing.js';
 import { createTreeSwapTestController, TREE_WALLET_TEST_EXECUTION,
   TREE_WALLET_TEST_POLICY } from '../dapp/tree-swap-test.js';
 
@@ -25,7 +26,7 @@ const sdkPackage = JSON.parse(await readFile(resolve(sdkRoot, 'package.json'), '
 assert.equal(sdkPackage.version, '2.23.1', 'Pass an isolated --sdk-root matching the browser pin; do not change the application lockfile.');
 const [{ SuiGrpcClient }, { Transaction }, { fromBase64, toBase64 }] = await Promise.all(
   ['grpc', 'transactions', 'utils'].map(name => import(pathToFileURL(resolve(sdkRoot, sdkPackage.exports[`./${name}`].import)).href)));
-const outputPath = resolve(option('--out', 'docs/tree-wallet-test-validation-20261204.json'));
+const outputPath = resolve(option('--out', 'docs/tree-wallet-eligibility-validation-20261205.json'));
 const endpoint = option('--endpoint', null);
 if (endpoint) {
   const url = new URL(endpoint);
@@ -36,11 +37,13 @@ const owner = '0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c0
 const client = new SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' });
 const report = {
   schemaVersion: 1, classification: 'READ_ONLY_BOUNDED_TEST_PREPARATION',
+  gasAware: true,
   collectedAt: new Date().toISOString(), network: 'mainnet', owner,
   ownerSource: 'Already-public project treasury fixture; not the user wallet.',
   contextSource: 'Declared wallet/account test double; no browser wallet is connected.',
   sdk: { package: '@mysten/sui', version: sdkPackage.version, runtime: process.version },
-  quoteSource: endpoint || 'quoteTreeWalletTestPlan with the production read-only quote provider',
+  quoteSource: endpoint ? `${endpoint} mode=automatic, then the checked gas winner`
+    : 'quoteAutomaticTreePlan with the production read-only quote provider, then the checked gas winner',
   policy: TREE_WALLET_TEST_POLICY, execution: TREE_WALLET_TEST_EXECUTION,
   walletConnected: false, signed: false, submitted: false, checksEnabled: true,
   limitations: [
@@ -48,14 +51,16 @@ const report = {
     'The test double is used only to exercise the real preparation controller; approve() is never called.',
     'No wallet feature, signature UI, real submission, finalized new receipt or transaction-level indexing is tested.',
     'Pair API presence and aggregate activity are not evidence that a specific digest was indexed.',
-    'Gas depends on this owner and state; the automatic planner ranks sampled routes before gas.',
+    'The public quote ranks sampled routes before gas; the checked owner comparison selects among a bounded shortlist. No global optimum is claimed.',
+    'A one-route result validates the direct Cetus preparation path; it is not proof of a submitted multi-route transaction.',
     'Quotes expire and must be refreshed; these recorded amounts are not a quote for the user to sign.',
   ],
 };
 
 const forbiddenCalls = { sign: 0, execute: 0, locks: 0 };
 const forbiddenSign = () => { forbiddenCalls.sign += 1; throw new Error('Signing is forbidden in this read-only validation.'); };
-client.core.executeTransaction = () => { forbiddenCalls.execute += 1; throw new Error('Submission is forbidden in this read-only validation.'); };
+const forbiddenExecute = () => { forbiddenCalls.execute += 1; throw new Error('Submission is forbidden in this read-only validation.'); };
+client.core.executeTransaction = forbiddenExecute; client.executeTransaction = forbiddenExecute;
 const account = { address: owner, publicKey: new Uint8Array(32), chains: ['sui:mainnet'], features: ['sui:signTransaction'] };
 const wallet = { name: 'Read-only validation test double', version: '1.0.0', chains: ['sui:mainnet'], accounts: [account],
   features: { 'sui:signTransaction': { version: '2.0.0', signTransaction: forbiddenSign } } };
@@ -63,11 +68,16 @@ const context = { connected: true, owner, account, wallet, chain: 'sui:mainnet',
 const values = new Map();
 const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key) };
 const locks = { request: () => { forbiddenCalls.locks += 1; throw new Error('Broadcast lock use is forbidden in this read-only validation.'); } };
-let checkedSimulation = null;
+let checkedSimulation = null, simulationPhase = 'comparison';
+const comparisonSimulations = [];
 const simulate = client.core.simulateTransaction.bind(client.core);
 client.core.simulateTransaction = async input => {
   const result = await simulate(input);
-  if (input.checksEnabled === true) checkedSimulation = { input, result, observedAt: new Date().toISOString() };
+  if (input.checksEnabled === true) {
+    const observation = { input, result, observedAt: new Date().toISOString() };
+    if (simulationPhase === 'comparison') comparisonSimulations.push(observation);
+    else checkedSimulation = observation;
+  }
   return result;
 };
 const controller = createTreeSwapTestController({ client, Transaction, fromBase64, toBase64,
@@ -95,20 +105,50 @@ try {
   }));
   const request = { tokenIn: TREE_TYPE, tokenOut: SUI_TYPE, amountIn: '10000000000', slippageBps: 100 };
   const started = Date.now();
-  let quote;
+  let automatic;
   if (endpoint) {
-    const query = new URLSearchParams({ mode: 'wallet-test', ...request, slippageBps: String(request.slippageBps) });
+    const query = new URLSearchParams({ mode: 'automatic', ...request, slippageBps: String(request.slippageBps) });
     const response = await fetch(`${endpoint}?${query}`, { method: 'GET', redirect: 'error',
       headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(45_000) });
     assert.equal(response.status, 200, `Quote HTTP status ${response.status}`);
-    quote = await response.json();
-  } else quote = await quoteTreeWalletTestPlan(request, quotePreviewRoutes);
-  report.quoteMs = Date.now() - started; report.quote = quote;
-  assert.equal(quote.status, 'ok', quote.reason || 'No eligible wallet-test quote.');
-  const review = await controller.prepare(quote);
+    automatic = await response.json();
+  } else automatic = await quoteAutomaticTreePlan(request, quotePreviewRoutes);
+  report.quoteMs = Date.now() - started;
+  assert.equal(automatic.status, 'ok', automatic.reason || 'No automatic quote.');
+  assert.equal(automatic.search.complete, true, 'Acceptance requires a complete quote search.');
+  const comparisonStarted = Date.now();
+  const comparison = await compareTreeGasPlans({ Transaction, client, owner, quote: automatic });
+  report.comparisonMs = Date.now() - comparisonStarted;
+  report.gasComparison = { summary: comparison.summary, candidates: comparison.candidates, warnings: comparison.warnings,
+    sourceGrossPlan: { id: automatic.selectedPlan.id, routeCount: automatic.selectedPlan.legs.length,
+      amountOut: automatic.selectedPlan.amountOut } };
+  assert.equal(comparison.summary.complete, true, 'Acceptance requires every shortlisted candidate to pass.');
+  assert.equal(comparison.summary.candidateCount, automatic.gasCandidates.length);
+  assert.equal(comparisonSimulations.length, comparison.summary.measuredCount);
+  const quote = { ...automatic, schemaVersion: 3, mode: 'wallet-test', selectedPlan: comparison.plan,
+    policy: { ...automatic.policy, previewOnly: false }, execution: { ...TREE_WALLET_TEST_EXECUTION } };
+  report.quote = quote;
+  simulationPhase = 'review';
+  const reviewStarted = Date.now();
+  const review = await controller.prepare(quote, { gasComparison: comparison });
+  report.reviewMs = Date.now() - reviewStarted;
   assert(checkedSimulation, 'The preparation must perform a checked simulation.');
   const bytes = checkedSimulation.input.transaction;
   assert(bytes instanceof Uint8Array, 'The checked simulation must use fully built transaction bytes.');
+  const winningComparison = comparisonSimulations.find(item => item.result?.Transaction?.effects?.transactionDigest === review.digest);
+  assert(winningComparison, 'The controller must review a transaction already measured by gas comparison.');
+  assert.deepEqual(bytes, winningComparison.input.transaction, 'The controller changed the winning transaction bytes.');
+  assert.deepEqual(checkedSimulation.result.Transaction.bcs, bytes, 'The controller simulation did not return the exact bytes.');
+  assert.equal(checkedSimulation.result.Transaction.effects.transactionDigest, review.digest);
+  assert.deepEqual(review.plan, comparison.plan, 'The controller changed the selected allocation.');
+  assert.throws(() => consumeTreeGasPreparation(comparison, { quote, owner }),
+    /unknown or was already used/i, 'The winning preparation handle must be consumed exactly once.');
+  const hash = value => createHash('sha256').update(value).digest('hex');
+  report.handoff = { exactWinningBytes: true, comparisonBytesSHA256: hash(winningComparison.input.transaction),
+    reviewBytesSHA256: hash(bytes), handleConsumedOnce: true, sourceQuoteExpiryPreserved: review.expiresAt === automatic.expiresAt,
+    selectedPlanId: comparison.plan.id, selectedRouteCount: comparison.plan.legs.length };
+  assert.equal(report.handoff.sourceQuoteExpiryPreserved, true);
+  report.checkedSimulationCount = comparisonSimulations.length + 1;
   const tx = Transaction.from(bytes);
   const roundTrip = await tx.build({ client });
   assert.deepEqual(roundTrip, bytes, 'Rehydrating the reviewed transaction changed its bytes.');
@@ -152,5 +192,7 @@ report.completedAt = new Date().toISOString();
 await writeFile(outputPath, JSON.stringify(report, (_, value) => typeof value === 'bigint' ? value.toString() : value, 2) + '\n');
 console.log(JSON.stringify({ success: report.success, error: report.error, outputPath,
   amountOut: report.simulation?.amountOut, gasCost: report.simulation?.gasCost,
+  selectedRoutes: report.handoff?.selectedRouteCount, compared: report.gasComparison?.summary?.measuredCount,
+  exactWinningBytes: report.handoff?.exactWinningBytes,
   directCetusInput: report.simulation?.directCetusEvent?.json?.amount_in,
   sdkVersion: sdkPackage.version, ...forbiddenCalls, signed: false, submitted: false }));

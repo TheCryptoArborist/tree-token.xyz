@@ -390,11 +390,12 @@ export async function quoteTreeWalletTestPlan(input: AutomaticTreeQuoteRequest, 
     const cetusLegs = selectedPlan.legs.filter(leg => leg.type === 'direct'
       && leg.venue === 'cetus' && leg.pairId === CETUS_TREE_POOL);
     const cetusInput = sum(cetusLegs, 'amountIn');
-    if (selectedPlan.legs.length < 2 || selectedPlan.legs.length > TREE_SPLIT_MAX_ROUTES
+    if (selectedPlan.legs.length < 1 || selectedPlan.legs.length > TREE_SPLIT_MAX_ROUTES
+      || selectedPlan.type !== (selectedPlan.legs.length === 1 ? 'direct' : 'split')
       || cetusInput * 10_000n < BigInt(request.amountIn) * 500n
       || sum(cetusLegs, 'amountOut') < BigInt(AUTOMATIC_TREE_POLICY.minVisibleSui)) {
       selectedPlan = null;
-      reason = 'The automatic selection does not provide two to six routes with at least 5% input and 0.01 SUI output through direct Cetus TREE/SUI required for this test. Refresh for a new quote.';
+      reason = 'The automatic selection does not provide one to six routes with at least 5% input and 0.01 SUI output through direct Cetus TREE/SUI required for this test. Refresh for a new quote.';
     } else if (Date.parse(quote.expiresAt) <= now()) {
       selectedPlan = null;
       reason = 'The wallet-test quote expired. Refresh before preparing the transaction.';
