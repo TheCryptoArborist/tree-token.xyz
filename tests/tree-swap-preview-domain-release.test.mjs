@@ -4,7 +4,8 @@ import {
   SITE_ID, REVIEWED_BASELINE, PREVIEW_DEPLOY, PREVIEW_COMMIT, FUNCTION_NAME,
   FUNCTION_DIGEST, API_PATH, DELIVERY_SOURCES, assembleFiles, validateInventory,
   validatePreviewFunction, validateNoRouteConflict, comparePreservedBackend,
-  validateUploadRequirements, validateCandidateIdentity, validateBrowserReview,
+  validateUploadRequirements, validateCandidateIdentity, validateBrowserReview, validateIncompleteCandidate,
+  INCOMPLETE_CANDIDATE, INCOMPLETE_SOURCE, INCOMPLETE_CREATED_AT,
 } from '../scripts/release-tree-swap-preview-domain.mjs';
 
 const h = character => character.repeat(40);
@@ -41,10 +42,15 @@ function preview() {
     context: 'deploy-preview', branch: 'feature/tree-split-routing-preview', functions_region: 'cmh',
     available_functions: [oldFunction('review-data'), quoteFunction()], functions_region_overrides: [], function_schedules: [] };
 }
+function pack() { return { sha256: d('9'), bytes: 2048000, runtimeVersion: 'nodejs24.x', invocationMode: 'stream' }; }
+function provisionedQuote() {
+  return { ...quoteFunction(), d: pack().sha256, s: pack().bytes, id: d('4'), oid: d('5'),
+    a: '987654321098', c: '2026-12-05T00:00:01Z' };
+}
 function candidate() {
   return { ...baseline(), id: CANDIDATE, locked: false, created_at: '2026-12-05T00:00:01Z',
     title: 'TREE canonical swap preview source ' + SOURCE, commit_ref: SOURCE,
-    available_functions: [...baseline().available_functions, quoteFunction()] };
+    available_functions: [...baseline().available_functions, provisionedQuote()] };
 }
 function state() {
   return { id: CANDIDATE, sourceCommit: SOURCE, createdAt: '2026-12-05T00:00:01Z',
@@ -92,18 +98,25 @@ test('rejects existing function name and literal, wildcard or expression route c
   }
 });
 
-test('preserves every old provider record and every new reused-package field', () => {
-  comparePreservedBackend(candidate(), baseline(), quoteFunction());
+test('preserves every old provider record and all new execution metadata while binding the new package', () => {
+  assert.deepEqual(comparePreservedBackend(candidate(), baseline(), quoteFunction(), pack()), provisionedQuote());
   for (const change of [c => { c.available_functions[0].id = d('4'); },
     c => { c.available_functions[0].unfamiliarProviderField.keep = false; },
     c => { c.available_functions[0].mo = 1024; },
-    c => { c.available_functions[2].a = '987654321098'; },
+    c => { c.available_functions[2].d = FUNCTION_DIGEST; },
+    c => { c.available_functions[2].s++; },
+    c => { c.available_functions[2].r = 'nodejs22.x'; },
+    c => { c.available_functions[2].im = 'buffer'; },
+    c => { c.available_functions[2].m = 2048; },
+    c => { c.available_functions[2].a = 'invalid'; },
     c => { c.available_functions[2].ro[0].m = ['GET', 'POST']; },
     c => { c.available_functions.push(oldFunction('unexpected')); },
     c => { c.available_functions.splice(0, 1); },
   ]) {
-    const data = candidate(); change(data); assert.throws(() => comparePreservedBackend(data, baseline(), quoteFunction()));
+    const data = candidate(); change(data); assert.throws(() => comparePreservedBackend(data, baseline(), quoteFunction(), pack()));
   }
+  const changed = candidate(); changed.available_functions[2].id = d('6');
+  assert.throws(() => comparePreservedBackend(changed, baseline(), quoteFunction(), pack(), provisionedQuote()), /Pinned complete/);
 });
 
 test('preserves schedules, region overrides, deployment context and unrelated runtime', () => {
@@ -112,17 +125,37 @@ test('preserves schedules, region overrides, deployment context and unrelated ru
     c => { c.functions_region_overrides.push({ name: FUNCTION_NAME, region: 'cmh' }); },
     c => { c.blobs_region = 'us-west-2'; }, c => { c.server = { bundle: 'unexpected' }; },
   ]) {
-    const data = candidate(); change(data); assert.throws(() => comparePreservedBackend(data, baseline(), quoteFunction()));
+    const data = candidate(); change(data); assert.throws(() => comparePreservedBackend(data, baseline(), quoteFunction(), pack()));
   }
 });
 
-test('permits only reviewed static uploads and refuses all function or server uploads', () => {
+test('permits only reviewed static bytes and the one prepared new quote archive', () => {
   const request = { required: [Object.values(overlays())[0]], required_functions: [], required_edge_functions: [], required_server: [] };
-  validateUploadRequirements(request, overlays());
-  for (const key of ['required_functions', 'required_edge_functions', 'required_server'])
-    assert.throws(() => validateUploadRequirements({ ...request, [key]: [FUNCTION_DIGEST] }, overlays()), /forbidden/);
-  assert.throws(() => validateUploadRequirements({ ...request, required: [h('a')] }, overlays()), /unapproved/);
-  assert.throws(() => validateUploadRequirements({ ...request, required: [...request.required, ...request.required] }, overlays()), /Duplicate/);
+  validateUploadRequirements(request, overlays(), pack());
+  validateUploadRequirements({ ...request, required_functions: [pack().sha256] }, overlays(), pack());
+  for (const key of ['required_edge_functions', 'required_server'])
+    assert.throws(() => validateUploadRequirements({ ...request, [key]: [FUNCTION_DIGEST] }, overlays(), pack()), /forbidden/);
+  assert.throws(() => validateUploadRequirements({ ...request, required_functions: [FUNCTION_DIGEST] }, overlays(), pack()), /Only the prepared/);
+  assert.throws(() => validateUploadRequirements({ ...request, required: [h('a')] }, overlays(), pack()), /unapproved/);
+  assert.throws(() => validateUploadRequirements({ ...request, required: [...request.required, ...request.required] }, overlays(), pack()), /Duplicate/);
+});
+
+test('cancels only the exact known unpublished incomplete upload and never ignores another active deploy', () => {
+  const incomplete = { id: INCOMPLETE_CANDIDATE, site_id: SITE_ID, state: 'uploading',
+    title: `TREE canonical swap preview source ${INCOMPLETE_SOURCE}`, created_at: INCOMPLETE_CREATED_AT,
+    commit_ref: INCOMPLETE_SOURCE, context: 'production', branch: 'main', build_id: null,
+    published_at: null, locked: null, required_functions: [FUNCTION_DIGEST], required: [],
+    required_edge_functions: [], required_server: [], available_functions: [] };
+  validateIncompleteCandidate(incomplete);
+  validateIncompleteCandidate({ ...incomplete, state: 'canceled' }, { terminal: true });
+  for (const change of [v => { v.id = CANDIDATE; }, v => { v.title = 'another candidate'; },
+    v => { v.commit_ref = SOURCE; }, v => { v.state = 'building'; }, v => { v.state = 'ready'; },
+    v => { v.published_at = INCOMPLETE_CREATED_AT; }, v => { v.locked = true; },
+    v => { v.build_id = CANDIDATE; }, v => { v.required_functions = [pack().sha256]; },
+    v => { v.available_functions = [quoteFunction()]; }, v => { v.created_at = '2026-12-01T00:00:00Z'; }]) {
+    const data = structuredClone(incomplete); change(data); assert.throws(() => validateIncompleteCandidate(data));
+  }
+  assert.throws(() => validateIncompleteCandidate(incomplete, { terminal: true }));
 });
 
 test('candidate identity refuses restore, preexisting candidate or a different source title', () => {

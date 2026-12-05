@@ -4,9 +4,11 @@ on:
   pull_request:
     paths:
       - 'scripts/release-tree-swap-preview-domain.mjs'
+      - 'scripts/package-tree-swap-preview-domain.mjs'
       - 'scripts/tree-swap-preview-domain-control.mjs'
       - 'tests/tree-swap-preview-domain-release.test.mjs'
       - 'tests/tree-swap-preview-domain-control.test.mjs'
+      - 'tests/tree-swap-preview-domain-package.test.mjs'
       - '.github/workflows/tree-swap-preview-domain.yml'
   push:
     branches:
@@ -34,8 +36,9 @@ jobs:
           node-version: 24
       - name: Validate narrow release, candidate binding and workflow controls
         run: |
-          node --test tests/tree-swap-preview-domain-release.test.mjs tests/tree-swap-preview-domain-control.test.mjs
+          node --test tests/tree-swap-preview-domain-release.test.mjs tests/tree-swap-preview-domain-control.test.mjs tests/tree-swap-preview-domain-package.test.mjs
           node --check scripts/release-tree-swap-preview-domain.mjs
+          node --check scripts/package-tree-swap-preview-domain.mjs
           node --check scripts/tree-swap-preview-domain-control.mjs
           git diff --check
 
@@ -67,6 +70,12 @@ jobs:
           const id=parsePreparationPin(process.env.RELEASE_MESSAGE,REVIEWED_BASELINE);
           fs.appendFileSync(process.env.GITHUB_OUTPUT,`expected_deploy=${id}\n`);
           JS
+      - name: Install the unchanged lock and package only the preview quote function
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node scripts/package-tree-swap-preview-domain.mjs
       - name: Preserve the current live inventory and verify the additive preview candidate
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
@@ -85,6 +94,9 @@ jobs:
             .netlify/tree-swap-preview-domain/state.json.sha256
             .netlify/tree-swap-preview-domain/report.json
             .netlify/tree-swap-preview-domain/report.json.sha256
+            .netlify/tree-swap-preview-domain/tree-swap-plan.zip
+            .netlify/tree-swap-preview-domain/package.json
+            .netlify/tree-swap-preview-domain/package.json.sha256
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
@@ -162,19 +174,19 @@ jobs:
             const artifact=(await github.rest.actions.getArtifact({...context.repo,artifact_id:Number(c.candidateArtifactId)})).data;
             validatePrepareArtifact(c,run,artifact,context.repo.owner+'/'+context.repo.repo);
             const response=await github.rest.actions.downloadArtifact({...context.repo,artifact_id:Number(c.candidateArtifactId),archive_format:'zip'});
-            const bytes=Buffer.from(response.data); assert(bytes.length<5000000,'Unexpected archive size.');
+            const bytes=Buffer.from(response.data); assert(bytes.length<8000000,'Unexpected archive size.');
             assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),c.candidateArtifactSHA256,'Archive digest mismatch.');
             fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'tree-swap-preview-domain-candidate.zip'),bytes);
-      - name: Extract only bounded release records
+      - name: Extract only bounded release records and the exact prepared function package
         run: |
           python3 - <<'PY'
           import os, pathlib, stat, zipfile
-          expected={'state.json','state.json.sha256','report.json','report.json.sha256'}
+          expected={'state.json','state.json.sha256','report.json','report.json.sha256','tree-swap-plan.zip','package.json','package.json.sha256'}
           with zipfile.ZipFile(pathlib.Path(os.environ['RUNNER_TEMP'])/'tree-swap-preview-domain-candidate.zip') as archive:
               entries=[entry for entry in archive.infolist() if not entry.is_dir()]
               assert len(entries)==len(expected) and {entry.filename for entry in entries}==expected, 'Unexpected archive contents'
-              assert all(not stat.S_ISLNK(entry.external_attr>>16) and entry.file_size<3000000 for entry in entries), 'Unsafe archive entry'
-              assert sum(entry.file_size for entry in entries)<6000000, 'Unexpected expanded archive size'
+              assert all(not stat.S_ISLNK(entry.external_attr>>16) and entry.file_size<(5000000 if entry.filename=='tree-swap-plan.zip' else 3000000) for entry in entries), 'Unsafe archive entry'
+              assert sum(entry.file_size for entry in entries)<12000000, 'Unexpected expanded archive size'
               destination=pathlib.Path('.netlify/tree-swap-preview-domain')
               destination.mkdir(parents=True,exist_ok=True)
               for entry in entries:(destination/entry.filename).write_bytes(archive.read(entry))
@@ -209,6 +221,9 @@ jobs:
             .netlify/tree-swap-preview-domain/state.json.sha256
             .netlify/tree-swap-preview-domain/report.json
             .netlify/tree-swap-preview-domain/report.json.sha256
+            .netlify/tree-swap-preview-domain/tree-swap-plan.zip
+            .netlify/tree-swap-preview-domain/package.json
+            .netlify/tree-swap-preview-domain/package.json.sha256
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 30

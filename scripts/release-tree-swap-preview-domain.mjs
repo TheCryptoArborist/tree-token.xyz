@@ -1,6 +1,6 @@
 // Attach the reviewed read-only swap preview to the canonical TREE origin.
-// Reuse every current production object and the one already-reviewed quote
-// package. This script never rebuilds a function or publishes the root snapshot.
+// Reuse every current production object and upload only the source-verified new
+// quote package. Never rebuild existing functions or publish the root snapshot.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -11,6 +11,7 @@ import { canonical, fingerprint, environmentFor } from './release-preserved-prod
 import { SITE_ID, ACCOUNT_ID, validateBackend, compareBackend, functionsConfig,
   activeDeploys, waitForAllBuilds, storedPlayHTML } from './release-arcade-cutoff.mjs';
 import { TREE_SWAP_PREVIEW_PATHS } from './tree-swap-preview-files.mjs';
+import { PACKAGE_SOURCE_PATHS, PACKAGE_REVIEWED_COMMIT, readPreparedPackage } from './package-tree-swap-preview-domain.mjs';
 
 export { SITE_ID, ACCOUNT_ID };
 export const REVIEWED_BASELINE = '6b133474d6c177ce2accafbc';
@@ -18,11 +19,16 @@ export const PREVIEW_DEPLOY = '6b13478598d6e45aa65a98a8';
 export const PREVIEW_COMMIT = '6da1087f42173af1fb972270b6b8244bd385faeb';
 export const FUNCTION_NAME = 'tree-swap-plan';
 export const FUNCTION_DIGEST = '715d0a42280fdc401e36efed32db50f662c29eaada39573a52046c9efc555714';
+export const INCOMPLETE_CANDIDATE = '6b137e109181d232d5645595';
+export const INCOMPLETE_SOURCE = 'ac1130437e97a069eec7dda332a0ca0752d0e94a';
+export const INCOMPLETE_CREATED_AT = '2026-12-05T02:59:28.433Z';
 export const API_PATH = '/api/tree-swap-plan';
 export const PUBLIC_PATH = '/dapp/swap-preview/';
 export const REVIEW_PATH = 'docs/tree-swap-preview-domain-validation.json';
 export const DELIVERY_SOURCES = Object.fromEntries(TREE_SWAP_PREVIEW_PATHS.map(p => ['/' + p, p]));
 export const SOURCE_PATHS = [...TREE_SWAP_PREVIEW_PATHS,
+  ...PACKAGE_SOURCE_PATHS, 'scripts/package-tree-swap-preview-domain.mjs',
+  'tests/tree-swap-preview-domain-package.test.mjs',
   'scripts/tree-swap-preview-files.mjs', 'scripts/release-tree-swap-preview-domain.mjs',
   'scripts/tree-swap-preview-domain-control.mjs', 'tests/tree-swap-preview-domain-control.test.mjs',
   'tests/tree-swap-preview-domain-release.test.mjs', '.github/workflows/tree-swap-preview-domain.yml',
@@ -103,28 +109,59 @@ export function validateNoRouteConflict(baseline) {
   }
 }
 
-export function comparePreservedBackend(actual, baseline, newFunction) {
+export function comparePreservedBackend(actual, baseline, referenceFunction, pack, pinnedNewRecord) {
   validateBackend(actual); validateBackend(baseline); validateNoRouteConflict(baseline);
   assert.equal(actual.available_functions.length, baseline.available_functions.length + 1, 'Exactly one quote function may be added.');
   const added = actual.available_functions.filter(f => f.n === FUNCTION_NAME);
   assert.equal(added.length, 1, 'Missing or duplicate new quote function.');
-  same(added[0], newFunction, 'Complete reused quote package/provider/runtime record');
+  const addedRecord = added[0];
+  assert.equal(addedRecord.d, pack.sha256, 'Only the prepared new quote archive may be deployed.');
+  assert.equal(addedRecord.s, pack.bytes, 'Prepared quote archive size differs.');
+  assert.equal(addedRecord.r, pack.runtimeVersion); assert.equal(addedRecord.im, pack.invocationMode);
+  assert(/^[a-f0-9]{64}$/.test(addedRecord.id) && /^[a-f0-9]{64}$/.test(addedRecord.oid), 'Invalid new quote provider identity.');
+  assert(/^\d{12}$/.test(addedRecord.a) && Number.isFinite(Date.parse(addedRecord.c)), 'Invalid new quote allocation metadata.');
+  const current = { ...addedRecord }, reference = { ...referenceFunction };
+  // Only the new package receives a new digest/size and provider allocation.
+  // All execution/configuration/unknown fields must match the reviewed source.
+  for (const key of ['d', 's', 'id', 'oid', 'a', 'c']) { delete current[key]; delete reference[key]; }
+  same(current, reference, 'New quote execution, routing, bootstrap and provider configuration');
+  if (pinnedNewRecord) same(addedRecord, pinnedNewRecord, 'Pinned complete new quote package/provider/runtime record');
   const preserved = actual.available_functions.filter(f => f.n !== FUNCTION_NAME);
   // Check every field, including provider allocation and unknown metadata.
   same(sorted(preserved, 'n'), sorted(baseline.available_functions, 'n'), 'Every existing complete function record');
   compareBackend({ ...actual, available_functions: preserved }, baseline);
   same(sorted(actual.function_schedules, 'name'), sorted(baseline.function_schedules, 'name'), 'Every existing schedule');
+  return structuredClone(addedRecord);
 }
 
-export function validateUploadRequirements(deploy, overlays) {
+export function validateUploadRequirements(deploy, overlays, pack) {
   for (const key of ['required', 'required_functions', 'required_edge_functions', 'required_server']) {
     assert(Array.isArray(deploy[key]), 'Missing upload inventory: ' + key);
     assert.equal(new Set(deploy[key]).size, deploy[key].length, 'Duplicate upload requirement.');
   }
-  for (const key of ['required_functions', 'required_edge_functions', 'required_server'])
-    assert.equal(deploy[key].length, 0, 'Existing packages must be reused; uploads forbidden: ' + key);
+  for (const key of ['required_edge_functions', 'required_server'])
+    assert.equal(deploy[key].length, 0, 'Uploads forbidden: ' + key);
+  assert(pack && /^[a-f0-9]{64}$/.test(pack.sha256), 'Prepared quote archive is required.');
+  assert(deploy.required_functions.length <= 1 && deploy.required_functions.every(hash => hash === pack.sha256),
+    'Only the prepared new quote function may require upload.');
   const allowed = new Set(Object.values(overlays));
   assert(deploy.required.every(hash => allowed.has(hash)), 'An unchanged or unapproved static file was requested for upload.');
+}
+
+export function validateIncompleteCandidate(deploy, { terminal = false } = {}) {
+  assert.equal(deploy.id, INCOMPLETE_CANDIDATE); assert.equal(deploy.site_id, SITE_ID);
+  assert.equal(deploy.title, `TREE canonical swap preview source ${INCOMPLETE_SOURCE}`);
+  assert.equal(deploy.created_at, INCOMPLETE_CREATED_AT);
+  if (deploy.commit_ref != null) assert.equal(deploy.commit_ref, INCOMPLETE_SOURCE);
+  assert.equal(deploy.context, 'production'); assert.equal(deploy.branch, 'main');
+  assert.equal(deploy.build_id, null); assert.equal(deploy.published_at, null); assert.notEqual(deploy.locked, true);
+  if (terminal) assert(['canceled', 'error', 'rejected'].includes(deploy.state), 'The known incomplete candidate is not terminal.');
+  else {
+    assert.equal(deploy.state, 'uploading', 'Only the observed incomplete upload may be canceled.');
+    same(deploy.required_functions, [FUNCTION_DIGEST], 'Known incomplete quote upload');
+    for (const key of ['required', 'required_edge_functions', 'required_server']) same(deploy[key], [], 'Known incomplete ' + key);
+    assert.equal(deploy.available_functions?.length, 0, 'Incomplete deployment unexpectedly acquired running packages.');
+  }
 }
 
 export function validateCandidateIdentity(deploy, state, sourceCommit) {
@@ -180,7 +217,9 @@ export async function main(mode = process.argv[2]) {
   assert.equal(git('rev-parse', 'HEAD'), sourceCommit, 'Checkout differs from the release source.');
   assert.equal(git('status', '--porcelain', '--untracked-files=no'), '', 'Commit source before releasing.');
   for (const p of SOURCE_PATHS) git('cat-file', '-e', `${sourceCommit}:${p}`);
+  assert.equal(PACKAGE_REVIEWED_COMMIT, PREVIEW_COMMIT);
   const sourceSHA256 = await sourceFingerprint();
+  const prepared = await readPreparedPackage(sourceCommit);
   const changes = Object.fromEntries(await Promise.all(Object.entries(DELIVERY_SOURCES).map(async ([p, source]) => {
     const file = path.join(ROOT, source), stat = await fs.lstat(file);
     assert(stat.isFile() && !stat.isSymbolicLink(), 'Regular committed preview sources are required.');
@@ -192,8 +231,12 @@ export async function main(mode = process.argv[2]) {
   async function api(endpoint, method = 'GET', body, binary = false) {
     const create = mode === 'candidate' && method === 'POST' && endpoint.startsWith(`sites/${SITE_ID}/deploys?title=`);
     const upload = mode === 'candidate' && method === 'PUT' && state && ADDED_PATHS.some(p => endpoint === `deploys/${state.id}/files/${p.slice(1)}`);
+    const functionUpload = mode === 'candidate' && method === 'PUT' && state &&
+      endpoint === `deploys/${state.id}/functions/${FUNCTION_NAME}?runtime=nodejs24.x&invocation_mode=stream` &&
+      binary === true && Buffer.isBuffer(body) && sha(body, 'sha256') === prepared.manifest.sha256;
+    const cancelIncomplete = mode === 'candidate' && method === 'POST' && endpoint === `deploys/${INCOMPLETE_CANDIDATE}/cancel`;
     const lock = mode === 'publish' && method === 'POST' && state && endpoint === `deploys/${state.id}/lock`;
-    assert(method === 'GET' || create || upload || lock, 'Remote mutation is outside this release phase.');
+    assert(method === 'GET' || create || upload || functionUpload || cancelIncomplete || lock, 'Remote mutation is outside this release phase.');
     assert(/^(sites|deploys|accounts)\//.test(endpoint) && !endpoint.includes('..'), 'Invalid API endpoint.');
     let response;
     for (let attempt = 0; attempt < (method === 'GET' ? 3 : 1); attempt++) {
@@ -264,10 +307,35 @@ export async function main(mode = process.argv[2]) {
   async function preserveCandidate() {
     const d = await deploy(state.id);
     assert.equal(d.state, 'ready'); validateCandidateIdentity(d, state, sourceCommit);
-    comparePreservedBackend(d, state.baseline.deploy, state.newFunction);
+    if (mode !== 'candidate') assert(state.newFunctionRecord, 'Candidate quote provider record must be verified and pinned first.');
+    const newRecord = comparePreservedBackend(d, state.baseline.deploy, state.referenceFunction, prepared.manifest, state.newFunctionRecord);
     same(await inventory(state.id), state.files, 'Complete candidate static inventory');
     same(await protectedEnvironment(await api(`sites/${SITE_ID}`)), state.baseline.environment, 'Protected settings/environment/snippets');
+    if (!state.newFunctionRecord) { state.newFunctionRecord = newRecord; await writeRecord('state', state); }
     return d;
+  }
+  async function cancelKnownIncomplete() {
+    const before = await api(`sites/${SITE_ID}`);
+    assert.equal(before.published_deploy?.id, expected); assert.equal(before.published_deploy.locked, true);
+    const current = await api(`sites/${SITE_ID}/deploys/${INCOMPLETE_CANDIDATE}`);
+    if (['canceled', 'error', 'rejected'].includes(current.state)) {
+      validateIncompleteCandidate(current, { terminal: true });
+      return { id: INCOMPLETE_CANDIDATE, previousState: current.state, finalState: current.state, canceledThisRun: false };
+    }
+    validateIncompleteCandidate(current);
+    // Official cancelSiteDeploy: POST /deploys/{deploy_id}/cancel. The identity
+    // and incomplete upload above are exact; no other deployment is eligible.
+    await api(`deploys/${INCOMPLETE_CANDIDATE}/cancel`, 'POST');
+    let completed;
+    for (let attempt = 0; attempt < 15; attempt++) {
+      completed = await api(`sites/${SITE_ID}/deploys/${INCOMPLETE_CANDIDATE}`);
+      if (['canceled', 'error', 'rejected'].includes(completed.state)) break;
+      validateIncompleteCandidate(completed); await pause(1000);
+    }
+    validateIncompleteCandidate(completed, { terminal: true });
+    const after = await api(`sites/${SITE_ID}`);
+    assert.equal(after.published_deploy?.id, expected); assert.equal(after.published_deploy.locked, true);
+    return { id: INCOMPLETE_CANDIDATE, previousState: current.state, finalState: completed.state, canceledThisRun: true };
   }
   async function getPublic(origin, pathname) {
     assert(origin === 'https://tree-token.xyz' || origin === originFor(state.id), 'Unapproved public check origin.');
@@ -311,21 +379,24 @@ export async function main(mode = process.argv[2]) {
 
   if (mode === 'candidate') {
     assert(!await fs.stat(path.join(DIRECTORY, 'state.json')).catch(() => null), 'Candidate state exists; inspect or verify it rather than creating another.');
+    const incompleteCandidateCleanup = await cancelKnownIncomplete();
     await waitForAllBuilds(api);
     const site = await api(`sites/${SITE_ID}`);
     assert.equal(site.published_deploy?.id, expected); assert.equal(site.published_deploy.locked, true);
     const baseline = await deploy(expected);
     assert.equal(baseline.state, 'ready'); assert.equal(baseline.locked, true); validateNoRouteConflict(baseline);
     const originalFiles = await inventory(expected);
-    const files = assembleFiles(originalFiles, overlays), newFunction = await reviewedPackage();
+    const files = assembleFiles(originalFiles, overlays), referenceFunction = await reviewedPackage();
     // The preview uses the already-reviewed wallet interface; never replace it.
     assert.equal(originalFiles['/scripts/wallet.js'], sha(await fs.readFile(path.join(ROOT, 'scripts/wallet.js'))), 'Current wallet source differs; review compatibility first.');
-    state = { schemaVersion: 1, sourceCommit, sourceSHA256, overlays, files, newFunction,
-      reusedFunction: { deployId: PREVIEW_DEPLOY, sourceCommit: PREVIEW_COMMIT, sha256: FUNCTION_DIGEST },
+    state = { schemaVersion: 1, sourceCommit, sourceSHA256, overlays, files, referenceFunction, newFunctionRecord: null,
+      sourceFunction: { deployId: PREVIEW_DEPLOY, sourceCommit: PREVIEW_COMMIT, sha256: FUNCTION_DIGEST },
+      preparedPackage: prepared.manifest, preparedPackageSHA256: fingerprint(prepared.manifest), incompleteCandidateCleanup,
       baseline: { deploy: snapshotDeploy(baseline), files: originalFiles, environment: await protectedEnvironment(site) } };
     await assertBaseline();
     const requestStartedAt = new Date().toISOString();
-    const combined = { ...baseline, available_functions: [...baseline.available_functions, newFunction] };
+    const combined = { ...baseline, available_functions: [...baseline.available_functions,
+      { ...referenceFunction, d: prepared.manifest.sha256, s: prepared.manifest.bytes }] };
     const title = `TREE canonical swap preview source ${sourceCommit}`;
     const d = await api(`sites/${SITE_ID}/deploys?title=${encodeURIComponent(title)}`, 'POST', {
       files, functions: Object.fromEntries(combined.available_functions.map(f => [f.n, f.d])), functions_config: functionsConfig(combined),
@@ -333,18 +404,21 @@ export async function main(mode = process.argv[2]) {
     });
     Object.assign(state, { id: d.id, createdAt: d.created_at, requestStartedAt });
     await writeRecord('state', state);
-    validateCandidateIdentity(d, state, sourceCommit); validateUploadRequirements(d, overlays);
+    validateCandidateIdentity(d, state, sourceCommit); validateUploadRequirements(d, overlays, prepared.manifest);
     for (const hash of d.required) {
       const p = Object.keys(changes).find(p => overlays[p] === hash);
       assert(p, 'Unexpected static upload.'); await api(`deploys/${d.id}/files/${p.slice(1)}`, 'PUT', changes[p], true);
     }
+    if (d.required_functions.length) await api(`deploys/${state.id}/functions/${FUNCTION_NAME}?runtime=nodejs24.x&invocation_mode=stream`, 'PUT', prepared.bytes, true);
   } else state = await readRecord('state');
 
   assert.equal(state.schemaVersion, 1); assert.equal(state.sourceCommit, sourceCommit); assert.equal(state.sourceSHA256, sourceSHA256, 'Release source bytes changed.');
   assert.equal(state.baseline.deploy.id, expected); same(state.overlays, overlays, 'Reviewed preview overlays');
   same(state.files, assembleFiles(state.baseline.files, overlays), 'Complete additive release plan');
-  same(state.reusedFunction, { deployId: PREVIEW_DEPLOY, sourceCommit: PREVIEW_COMMIT, sha256: FUNCTION_DIGEST }, 'Pinned quote package source');
-  same(state.newFunction, await reviewedPackage(), 'Reviewed source quote package');
+  same(state.sourceFunction, { deployId: PREVIEW_DEPLOY, sourceCommit: PREVIEW_COMMIT, sha256: FUNCTION_DIGEST }, 'Pinned reviewed quote source');
+  same(state.referenceFunction, await reviewedPackage(), 'Reviewed preview quote package');
+  same(state.preparedPackage, prepared.manifest, 'Exact prepared quote package artifact');
+  assert.equal(state.preparedPackageSHA256, fingerprint(prepared.manifest));
   if (mode === 'publish' || mode === 'audit') assert(safeId(process.env.EXPECTED_CANDIDATE), 'Explicit reviewed candidate ID is required.');
   if (process.env.EXPECTED_CANDIDATE) assert.equal(state.id, process.env.EXPECTED_CANDIDATE);
   let d;
@@ -373,7 +447,7 @@ export async function main(mode = process.argv[2]) {
       await assertBaseline(); await writeRecord('state', state);
       assert.equal((await activeDeploys(api, state.id)).length, 0, 'A deployment queued during verification; wait and reverify before publishing.');
       // The sole publication operation, bound to this verified new candidate.
-      // No unlock, restore, site-settings write, or function-upload path exists.
+      // No unlock, restore, site-settings write or publication-phase upload exists.
       await api(`deploys/${state.id}/lock`, 'POST');
     }
     const published = await api(`sites/${SITE_ID}`);
@@ -388,7 +462,10 @@ export async function main(mode = process.argv[2]) {
     candidateId: state.id, baselineId: expected, url: originFor(state.id) + PUBLIC_PATH, canonicalUrl: 'https://tree-token.xyz' + PUBLIC_PATH,
     staticPaths: Object.keys(state.files).length, preservedStaticPaths: Object.keys(state.baseline.files).length,
     changedExistingPaths: [], addedPaths: ADDED_PATHS, functionsPreserved: state.baseline.deploy.available_functions.length,
-    functionsTotal: d.available_functions.length, addedFunctions: [FUNCTION_NAME], reusedFunction: state.reusedFunction,
+    functionsTotal: d.available_functions.length, addedFunctions: [FUNCTION_NAME], sourceFunction: state.sourceFunction,
+    preparedPackageSHA256: state.preparedPackageSHA256, preparedFunction: { sha256: prepared.manifest.sha256,
+      bytes: prepared.manifest.bytes, sourceCommit, reviewedSourceCommit: PREVIEW_COMMIT },
+    newFunctionRecord: state.newFunctionRecord, incompleteCandidateCleanup: state.incompleteCandidateCleanup,
     schedulesPreserved: d.function_schedules.length, completeBackendRecordsPreserved: true, protectedConfigurationPreserved: true,
     sourceFiles: DELIVERY_SOURCES, files: state.files, technicalVerifiedAt: state.technicalVerifiedAt || null,
     technicalReview: state.technicalReview || null, canonicalReview: state.canonicalReview || null,
