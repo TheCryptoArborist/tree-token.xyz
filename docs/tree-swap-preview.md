@@ -4,7 +4,9 @@ This feature adds a review page at `/dapp/swap-preview/` and a read-only `GET /a
 
 This is a preview implementation. A real swap and third-party indexing still require a separately approved test; read-only simulations do not publish trading activity.
 
-Review the [deployed preview](https://deploy-preview-359--tree-token.netlify.app/dapp/swap-preview/) and [draft PR #359](https://github.com/TheCryptoArborist/tree-token.xyz/pull/359). On December 4, 2026, the deployed page was visually checked and its live 10 SUI buy comparison, 5%/10% selection, and 10,000 TREE sell comparison were exercised in the browser. All six pool families returned available portion quotes. No wallet was connected during this browser review. The focused local suite passed 49 tests; the independent preview inventory guard explicitly checks the four new frontend files and preserves exact checks on existing assets.
+The requested review address is [TREE Swap Routing Preview](https://tree-token.xyz/dapp/swap-preview/) on TREE's own domain. Its additive canonical-domain publication is being prepared by the dedicated preservation workflow below; this documentation does not yet record a successful canonical release. Implementation remains reviewable in [draft PR #359](https://github.com/TheCryptoArborist/tree-token.xyz/pull/359).
+
+On December 4, 2026, the earlier hosted candidate was visually checked and its live 10 SUI buy comparison, 5%/10% selection, and 10,000 TREE sell comparison were exercised in the browser. All six pool families returned available portion quotes. No wallet was connected during this browser review. The focused local suite passed 49 tests; the independent preview inventory guard explicitly checks the four new frontend files and preserves exact checks on existing assets. Those earlier checks do not by themselves establish canonical-domain publication or a wallet's domain-warning classification.
 
 ## Pool coverage
 
@@ -80,6 +82,18 @@ These commands do not sign or submit transactions. The gas-comparison script rea
 ## Production preservation and review gates
 
 The preview adds files rather than replacing the production swapper, wallet, or purchase-eligibility flow. Both deploy-preview and `feature/tree-split-routing-preview` Netlify contexts use the preview build and GET-only preview-function directory. A review build is not a production release package. Any production release must first capture and preserve the full current live inventory, following [AGENTS.md](../AGENTS.md) and the newest [production README](../production/README.md).
+
+### Canonical-domain preview delivery
+
+The [dedicated release workflow](../.github/workflows/tree-swap-preview-domain.yml) and [release script](../scripts/release-tree-swap-preview-domain.mjs) attach this review page to `https://tree-token.xyz/dapp/swap-preview/`. They add only the four paths in [the preview asset list](../scripts/tree-swap-preview-files.mjs) and the single read-only `tree-swap-plan` function. They reuse that function's exact package and route/runtime metadata from ready deploy `6b13478598d6e45aa65a98a8`, whose source is pinned to `6da1087f42173af1fb972270b6b8244bd385faeb`. The old preview's `review-data` proxy and historical static inventory are not part of the release.
+
+Preparation captures the full current locked production inventory and verifies preservation of every pre-existing static path, backend package/provider/runtime record, schedule and protected configuration. The currently reviewed baseline is `6b133474d6c177ce2accafbc`; a different live deployment requires a freshly reviewed baseline rather than an override. The workflow shares the `tree-production-preservation-release` concurrency group with other preservation releases, and every control commit carries `[skip netlify]` to suppress the historical Git build.
+
+Candidate creation runs only on `release/tree-swap-preview-domain-prepare`, with `[prepare tree swap preview domain]` and a single `Tree-Swap-Preview-Domain-Expected-Deploy:` commit-message pin. It uploads only the bounded state/report JSON records and their fingerprints. Actual candidate browser outcomes belong in `docs/tree-swap-preview-domain-validation.json`.
+
+Publication runs separately on `release/tree-swap-preview-domain-publish`. The `[publish tree swap preview domain]` commit carries one `Tree-Swap-Preview-Domain-Release:` JSON control that identifies the exact source commit, expected live baseline, candidate deploy, successful prepare run, immutable artifact ID and SHA-256. Only the browser-review JSON may differ from the prepared source; source/configuration changes are rejected. The workflow verifies the GitHub run and artifact metadata, checks the downloaded archive digest, checks out the exact prepared source, verifies the candidate again, then publishes and audits that candidate. A candidate-bound `[audit tree swap preview domain]` action is available to inspect an acknowledged publication without blindly retrying it.
+
+The canonical page uses the existing same-origin wallet manager and the same-origin `/api/tree-swap-plan` endpoint. Its production quote dependency remains `/api/tree-swap-quote`; no wallet, routing, dependency-lock or Sui SDK rewrite is part of domain delivery. Publication adds a quote-and-simulation preview, not an executable replacement for the main swapper. Canonical browser checks must confirm that the browser stays on `tree-token.xyz`; HTTP success alone does not establish that a wallet has cleared its domain warning.
 
 Dependencies and the lock remain unchanged. Installed Node versions are `@mysten/sui` 2.26.1, `aftermath-ts-sdk` 2.3.0, and `turbos-clmm-sdk` 4.0.1. The existing browser integration stays on `@mysten/sui` 2.23.1 and wallet-standard 0.21.14; the preview's Transaction import matches that browser pin. Node fixture results do not substitute for checking the pinned browser path.
 
