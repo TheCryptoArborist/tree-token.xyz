@@ -5,10 +5,10 @@ import {fixture} from '../../tests/helpers/canopy-combat-fixture.mjs';
 import {createR25InputProbe} from '../../treeforce89/frontend/tournament/r25-input-probe.mjs';
 import {bindR25Terminal} from '../../treeforce89/frontend/tournament/r25-terminal.mjs';
 import {BASE_ENGINE} from './game-runtime.mjs';
-const mode=process.argv[2]||'idle';assert(['idle','fire'].includes(mode));
+const mode=process.argv[2]||'idle';assert(['idle','fire','pause'].includes(mode));
 const dir='release/canopy-browser-probe/',capture=JSON.parse(fs.existsSync(dir+mode+'-browser.json')?fs.readFileSync(dir+mode+'-browser.json'):gunzipSync(fs.readFileSync('tests/fixtures/canopy-browser/'+mode+'.json.gz')));
 fs.mkdirSync(dir,{recursive:true});
-assert(capture.journal.complete);assert.equal(capture.errors.length,0);assert.equal(capture.missing.length,0);assert.equal(new Set(capture.trace.map(r=>r.tweenStart)).size,1,'Changing lag-smoothed tween origins need a richer capture');
+assert(capture.journal.complete);assert.equal(capture.errors.length,0);assert.equal(capture.missing.length,0);
 const fireIndex=capture.journal.events.findIndex(e=>e[1]==='fire');
 const fireFrame=mode==='fire'?capture.journal.events.slice(0,fireIndex).filter(e=>e[1]==='preupdate').length:-1;
 if(mode==='fire')assert(fireIndex>=0&&capture.journal.events[fireIndex-1][1]==='postupdate','Only captured between-frame keydown is supported');
@@ -20,7 +20,7 @@ for(const clockMode of ['scene-only','scene-and-tween']){
  try{
   for(let index=0;index<capture.trace.length&&!f.p.halted;index++){
    const row=capture.trace[index],wallTime=clockMode==='scene-only'?Math.floor(row.now):row.tweenNow-origin;
-   f.p.stepRecordedFrame({now:row.now,delta:row.delta,wallTime},index===fireFrame?[{type:'key',key:'Z',down:true}]:[]);frames++;
+   f.p.stepRecordedFrame({now:row.now,delta:row.delta,wallTime},capture.inputs?capture.inputs.filter(e=>e.frame===index).map(e=>e.event):index===fireFrame?[{type:'key',key:'Z',down:true}]:[]);frames++;
    if(f.p.halted)break;
    const enemies=f.s.enemies.getChildren(),bullets=f.s.bullets.getChildren();
    maxPlayerDistance=Math.max(maxPlayerDistance,Math.hypot(f.s.player.x-row.player[0],f.s.player.y-row.player[1]));

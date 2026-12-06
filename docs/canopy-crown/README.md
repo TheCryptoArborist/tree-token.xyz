@@ -709,3 +709,20 @@ campaign captures; tween lag/origin handling; and a tamper-resistant authoritati
 timing design. A submitted trace must not gain control over gameplay speed by
 choosing its own timestamps. S1/S2/S4 stay open, the original fixed-60Hz mapping is
 not accepted, and paid scoring remains disabled. No preview or production changes.
+
+### December 6 — native browser pause/resume comparison
+
+Added an independent Chromium capture with actual Z/Escape keyboard events,
+90 or more paused frames, resume and fresh firing. Saved the immutable compressed
+trace and its hashes in `pause-clock-analysis-20261206.json`. Diagnostic replay
+uses the original tween epoch throughout resume so the recovered manager applies
+its own lag smoothing. All checked preterminal states and the 900-point terminal
+result match; maximum enemy position error is about 1.14e-13 pixels. Scene-only
+timing has an approximately 11-pixel maximum position error and ends one frame
+early despite producing the same score. No browser page or asset errors occurred.
+
+The regression suite now has 133 passing tests. This is one desktop first-wave
+pause scenario, not full-game/device parity or authoritative replay acceptance.
+`TIMING-MODEL.md` records the proposed shared scheduler, input/pause boundaries,
+server limits and acceptance gates. Next work is the isolated scheduler prototype.
+The approved review payload and production remain unchanged.

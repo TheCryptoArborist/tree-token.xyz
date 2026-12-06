@@ -1,0 +1,55 @@
+# Tournament timing requirements
+
+December 6, 2026. Engineering design constraints; not an accepted score protocol.
+
+The recovered r25 browser uses three gameplay-affecting clocks: scene timestamps,
+smoothed frame deltas and a separate tween wall clock. Recorded-clock experiments
+reproduce two first-wave browser runs, but a fixed 60 Hz replay changes the held-fire
+score. Supplying all three clocks from a player's journal explains the difference;
+it does not prove that those clocks describe an honest attempt.
+
+## Proposed next implementation
+
+Prototype a shared deterministic scheduler in the isolated tournament candidate.
+Advance simulation by integer ticks, derive scene time and tween time from the
+same declared epoch, and use the same fixed delta in browser and server. Rendering
+may interpolate positions, but must not advance gameplay, timers or random draws.
+Pin the scheduler version with the engine hash in the run ticket. Keep diagnostic
+recorded-frame stepping separate from the official replay interface.
+
+Apply input changes at a declared tick boundary, in stable order. Record only
+validated device state changes and pause transitions. Specify key repeat,
+controller edges, simultaneous buttons, touch cancellation and focus loss. Neither
+render frame rate nor input callback timing may change the number of simulation
+steps. The browser must record the exact input sequence it actually applied.
+
+Pause must freeze the simulation's time, physics and tweens together. Resume must
+not inject elapsed wall time or catch-up combat. Keep attempt expiration on the
+server's clock: pausing must not extend ticket validity or the submission deadline.
+Specify a bounded backlog policy for slow/background devices; never silently drop
+simulation ticks and accept a score computed under different rules.
+
+Server replay must derive the schedule independently, authenticate the ticket,
+validate event ordering and bounds, limit duration/event count/CPU/memory, and
+recompute terminal state. Reject arbitrary scene timestamps, frame deltas or tween
+origins as scoring authority. Server wall-time checks can constrain an attempt's
+age; they cannot prove that client-supplied frame timing was honest.
+
+## Acceptance gates before selecting this model
+
+- Compare the shared scheduler in the real browser and isolated replay at multiple
+  render rates, with frame stalls, pause/resume and background/focus transitions.
+- Verify keyboard, mouse, touch and controller sequences, including held inputs
+  across pause, on desktop and mobile browsers.
+- Compare complete losses and victories, all waves/bosses, captures/rescues,
+  upgrades, shields, bonuses and terminal transition ordering.
+- Review any gameplay differences from approved r25 explicitly. Current evidence
+  does not establish that replacing native timing preserves approved game feel.
+- Exercise tampered timing, impossible input sequences, expired/reused tickets,
+  truncated journals and resource-exhaustion attempts with rejection tests.
+
+If fixed scheduling cannot preserve the approved experience, evaluate a separately
+versioned tournament build or a server-paced session design before accepting any
+paid score. Merely bounding three independently supplied client clocks is not a
+substitute for this decision. Registration/payment opening remains gated on the
+chosen model and its completed verification.

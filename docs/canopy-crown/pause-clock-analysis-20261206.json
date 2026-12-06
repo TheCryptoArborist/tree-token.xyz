@@ -1,0 +1,165 @@
+{
+  "mode": "pause",
+  "fireFrame": -1,
+  "results": [
+    {
+      "clockMode": "scene-only",
+      "frames": 857,
+      "matchedPositions": 4085,
+      "maxDistance": 11.079818612181128,
+      "maxBulletDistance": 3.416342517786771,
+      "maxPlayerDistance": 0,
+      "firstDifference": {
+        "frame": 40,
+        "now": 2274.9,
+        "id": 0,
+        "pixels": 0.032035348761218926
+      },
+      "stateMismatchFrames": 1,
+      "browserResult": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 900,
+        "wave": 0,
+        "kills": 5,
+        "shotsFired": 31,
+        "shotsHit": 6,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "game-over",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "simulationResult": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 900,
+        "wave": 0,
+        "kills": 5,
+        "shotsFired": 31,
+        "shotsHit": 6,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "game-over",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "resultMatches": true,
+      "browserTerminalTime": 24074.1,
+      "simulationTerminalTime": 24057.4
+    },
+    {
+      "clockMode": "scene-and-tween",
+      "frames": 858,
+      "matchedPositions": 4089,
+      "maxDistance": 1.1368683772161603e-13,
+      "maxBulletDistance": 0,
+      "maxPlayerDistance": 0,
+      "firstDifference": null,
+      "stateMismatchFrames": 0,
+      "browserResult": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 900,
+        "wave": 0,
+        "kills": 5,
+        "shotsFired": 31,
+        "shotsHit": 6,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "game-over",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "simulationResult": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 900,
+        "wave": 0,
+        "kills": 5,
+        "shotsFired": 31,
+        "shotsHit": 6,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "game-over",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "resultMatches": true,
+      "browserTerminalTime": 24074.1,
+      "simulationTerminalTime": 24074.1
+    }
+  ],
+  "verdict": "Diagnostic only; captured client timing is untrusted and this is not replay acceptance",
+  "browserTraceSha256": "e44826b45ee3463c85273cb49753fae484e72a407189395ee74aae08513331f8",
+  "fixtureSha256": "c1bb34375e008fb74b27a200b90cb7edb421ca7cb273d737c214e027aaa9b532",
+  "reviewEngineSha256": "821afde86feb9182f62c0b6aa45dcc5f2447b25e1c65e5c5c7d162208a6688d9",
+  "pausedFrames": 90,
+  "tweenOrigins": 2,
+  "inputs": [
+    {
+      "frame": 2,
+      "event": {
+        "type": "key",
+        "key": "Z",
+        "down": true
+      }
+    },
+    {
+      "frame": 108,
+      "event": {
+        "type": "key",
+        "key": "ESC",
+        "down": true
+      }
+    },
+    {
+      "frame": 109,
+      "event": {
+        "type": "key",
+        "key": "ESC",
+        "down": false
+      }
+    },
+    {
+      "frame": 198,
+      "event": {
+        "type": "key",
+        "key": "ESC",
+        "down": true
+      }
+    },
+    {
+      "frame": 198,
+      "event": {
+        "type": "key",
+        "key": "ESC",
+        "down": false
+      }
+    },
+    {
+      "frame": 199,
+      "event": {
+        "type": "key",
+        "key": "Z",
+        "down": false
+      }
+    },
+    {
+      "frame": 200,
+      "event": {
+        "type": "key",
+        "key": "Z",
+        "down": true
+      }
+    }
+  ]
+}
