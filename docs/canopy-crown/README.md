@@ -669,3 +669,43 @@ ignored `release/canopy-browser-probe/`; checked evidence includes their hashes.
 Both scripted browser scenarios completed. All 127 existing Canopy Crown tests
 still pass; those passes do not override the independent browser mismatch. No
 production or approved-preview changes occurred. Paid scoring remains disabled.
+
+
+## Recorded-clock isolation — December 6, 2026
+
+Added a diagnostic `stepRecordedFrame({now,delta,wallTime}, input)` to the scene
+driver. It preserves the existing fixed-step entry point, uses the original scene
+phase dispatcher, refuses mixed timing modes and validates monotonic scene/tween
+clocks before advancing. It does not treat scene timestamp differences as delta:
+the captured browser's smoothed delta is a separate input. This API is not exposed
+as an official scoring endpoint; client-supplied clocks are untrusted.
+
+`compare-recorded-clocks.mjs` replays each saved browser trace twice: with recorded
+scene time/delta only (tween time approximated from scene time), and with the
+independently recorded tween wall clock. The held-fire keydown is placed between
+the exact captured postupdate/preupdate pair rather than rounded to a 60Hz tick.
+Both captures have a single tween start origin; changing origins deliberately fail
+this diagnostic until richer capture support is established.
+
+Results in [recorded-clock-analysis-20261206.json](recorded-clock-analysis-20261206.json):
+with all three clocks, idle and held-fire results and ending times match exactly,
+with zero captured score/life/spawn/object-count mismatches before termination.
+Enemy position error is at most about 2.1e-13 pixels; player/projectile positions
+also match within floating-point tolerance. Held fire reproduces 700 points,
+four kills, 37 shots and five hits. Using scene time/delta without the recorded
+tween clock still yields 500 points, three kills and an earlier ending. Thus the
+separate tween clock materially explains the mismatch in these samples; this is
+not a claim that all possible gameplay discrepancies have been resolved.
+
+Saved the original two browser captures as compressed fixtures under
+`tests/fixtures/canopy-browser/`. Their decompressed hashes match the earlier
+checked browser evidence. Four new regressions verify captured state and terminal
+results, the scene-only control, and invalid/mixed clock rejection. All 131 Canopy
+Crown tests pass. Reproduction can use the existing local raw captures or fall back
+to these checked fixtures; no new browser run was required for the isolation.
+
+Remaining: independent pause, keyboard/touch/controller, frame-rate and broader
+campaign captures; tween lag/origin handling; and a tamper-resistant authoritative
+timing design. A submitted trace must not gain control over gameplay speed by
+choosing its own timestamps. S1/S2/S4 stay open, the original fixed-60Hz mapping is
+not accepted, and paid scoring remains disabled. No preview or production changes.

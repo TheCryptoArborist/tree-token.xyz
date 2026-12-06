@@ -1,0 +1,219 @@
+{
+  "date": "2026-12-06",
+  "scope": "Recorded-frame diagnostic reproduction of two saved native browser traces",
+  "scenarios": [
+    {
+      "mode": "idle",
+      "fireFrame": -1,
+      "results": [
+        {
+          "clockMode": "scene-only",
+          "frames": 933,
+          "matchedPositions": 6067,
+          "maxDistance": 17.901539031358706,
+          "maxBulletDistance": 2.4834092439908884,
+          "maxPlayerDistance": 0,
+          "firstDifference": {
+            "frame": 46,
+            "now": 2272.9,
+            "id": 0,
+            "pixels": 0.03284175594976837
+          },
+          "stateMismatchFrames": 1,
+          "browserResult": {
+            "eventId": "canopy-crown-89-2026-12",
+            "runId": "12345678-abcd-4abc-8abc-123456789abc",
+            "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+            "seed": 123,
+            "score": 0,
+            "wave": 0,
+            "kills": 0,
+            "shotsFired": 0,
+            "shotsHit": 0,
+            "startingLives": 3,
+            "continues": 0,
+            "terminal": "game-over",
+            "trusted": false,
+            "reviewOnly": true
+          },
+          "simulationResult": {
+            "eventId": "canopy-crown-89-2026-12",
+            "runId": "12345678-abcd-4abc-8abc-123456789abc",
+            "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+            "seed": 123,
+            "score": 0,
+            "wave": 0,
+            "kills": 0,
+            "shotsFired": 0,
+            "shotsHit": 0,
+            "startingLives": 3,
+            "continues": 0,
+            "terminal": "game-over",
+            "trusted": false,
+            "reviewOnly": true
+          },
+          "resultMatches": true,
+          "browserTerminalTime": 25472,
+          "simulationTerminalTime": 25472
+        },
+        {
+          "clockMode": "scene-and-tween",
+          "frames": 933,
+          "matchedPositions": 6067,
+          "maxDistance": 1.7053025658242404e-13,
+          "maxBulletDistance": 0,
+          "maxPlayerDistance": 0,
+          "firstDifference": null,
+          "stateMismatchFrames": 0,
+          "browserResult": {
+            "eventId": "canopy-crown-89-2026-12",
+            "runId": "12345678-abcd-4abc-8abc-123456789abc",
+            "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+            "seed": 123,
+            "score": 0,
+            "wave": 0,
+            "kills": 0,
+            "shotsFired": 0,
+            "shotsHit": 0,
+            "startingLives": 3,
+            "continues": 0,
+            "terminal": "game-over",
+            "trusted": false,
+            "reviewOnly": true
+          },
+          "simulationResult": {
+            "eventId": "canopy-crown-89-2026-12",
+            "runId": "12345678-abcd-4abc-8abc-123456789abc",
+            "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+            "seed": 123,
+            "score": 0,
+            "wave": 0,
+            "kills": 0,
+            "shotsFired": 0,
+            "shotsHit": 0,
+            "startingLives": 3,
+            "continues": 0,
+            "terminal": "game-over",
+            "trusted": false,
+            "reviewOnly": true
+          },
+          "resultMatches": true,
+          "browserTerminalTime": 25472,
+          "simulationTerminalTime": 25472
+        }
+      ],
+      "verdict": "Diagnostic only; captured client timing is untrusted and this is not replay acceptance",
+      "fixtureSha256": "c244bfc3287bddd70a84d52a2473a570969c654402c62c8c0033e85d3f020bab"
+    },
+    {
+      "mode": "fire",
+      "fireFrame": 2,
+      "results": [
+        {
+          "clockMode": "scene-only",
+          "frames": 873,
+          "matchedPositions": 3760,
+          "maxDistance": 372.10267658953984,
+          "maxBulletDistance": 285.12332810619074,
+          "maxPlayerDistance": 0,
+          "firstDifference": {
+            "frame": 36,
+            "now": 2271.8,
+            "id": 0,
+            "pixels": 0.05267134948012272
+          },
+          "stateMismatchFrames": 146,
+          "browserResult": {
+            "eventId": "canopy-crown-89-2026-12",
+            "runId": "12345678-abcd-4abc-8abc-123456789abc",
+            "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+            "seed": 123,
+            "score": 700,
+            "wave": 0,
+            "kills": 4,
+            "shotsFired": 37,
+            "shotsHit": 5,
+            "startingLives": 3,
+            "continues": 0,
+            "terminal": "game-over",
+            "trusted": false,
+            "reviewOnly": true
+          },
+          "simulationResult": {
+            "eventId": "canopy-crown-89-2026-12",
+            "runId": "12345678-abcd-4abc-8abc-123456789abc",
+            "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+            "seed": 123,
+            "score": 500,
+            "wave": 0,
+            "kills": 3,
+            "shotsFired": 36,
+            "shotsHit": 4,
+            "startingLives": 3,
+            "continues": 0,
+            "terminal": "game-over",
+            "trusted": false,
+            "reviewOnly": true
+          },
+          "resultMatches": false,
+          "browserTerminalTime": 26254.1,
+          "simulationTerminalTime": 25620.8
+        },
+        {
+          "clockMode": "scene-and-tween",
+          "frames": 896,
+          "matchedPositions": 3785,
+          "maxDistance": 2.0495186137532014e-13,
+          "maxBulletDistance": 0,
+          "maxPlayerDistance": 0,
+          "firstDifference": null,
+          "stateMismatchFrames": 0,
+          "browserResult": {
+            "eventId": "canopy-crown-89-2026-12",
+            "runId": "12345678-abcd-4abc-8abc-123456789abc",
+            "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+            "seed": 123,
+            "score": 700,
+            "wave": 0,
+            "kills": 4,
+            "shotsFired": 37,
+            "shotsHit": 5,
+            "startingLives": 3,
+            "continues": 0,
+            "terminal": "game-over",
+            "trusted": false,
+            "reviewOnly": true
+          },
+          "simulationResult": {
+            "eventId": "canopy-crown-89-2026-12",
+            "runId": "12345678-abcd-4abc-8abc-123456789abc",
+            "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+            "seed": 123,
+            "score": 700,
+            "wave": 0,
+            "kills": 4,
+            "shotsFired": 37,
+            "shotsHit": 5,
+            "startingLives": 3,
+            "continues": 0,
+            "terminal": "game-over",
+            "trusted": false,
+            "reviewOnly": true
+          },
+          "resultMatches": true,
+          "browserTerminalTime": 26254.1,
+          "simulationTerminalTime": 26254.1
+        }
+      ],
+      "verdict": "Diagnostic only; captured client timing is untrusted and this is not replay acceptance",
+      "fixtureSha256": "1a18f9e7ccee7f751101ec346c4765ccdae4b63a98756e9172f8f1b607ab989a"
+    }
+  ],
+  "acceptance": false,
+  "limitations": [
+    "Two first-wave desktop WebGL traces only",
+    "Recorded client scene/delta/wall clocks are untrusted",
+    "No proof of pause, touch/controller, varying tween origin or full-campaign browser parity"
+  ],
+  "published": false
+}
