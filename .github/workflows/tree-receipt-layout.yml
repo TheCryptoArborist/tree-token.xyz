@@ -1,0 +1,72 @@
+name: Verify TREE receipt layout only
+
+on:
+  push:
+    branches:
+      - verify/tree-receipt-layout
+    paths:
+      - scripts/verify-tree-receipt-layout.mjs
+      - .github/workflows/tree-receipt-layout.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tree-receipt-layout-only
+  cancel-in-progress: false
+
+jobs:
+  layout:
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/verify/tree-receipt-layout' &&
+      contains(github.event.head_commit.message, '[verify tree receipt layout]') &&
+      contains(github.event.head_commit.message, '[skip netlify]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      TREE_RECEIPT_LAYOUT_SOURCE: 059f0f06a16d2010179d661cb9c8569de7433e20
+      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/tree-receipt-layout-browsers
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check exact candidate source and generate labeled static fixtures
+        run: |
+          node --check scripts/verify-tree-receipt-layout.mjs
+          node scripts/verify-tree-receipt-layout.mjs --fixture-only --out "$RUNNER_TEMP/tree-receipt-layout"
+          git diff --check
+      - name: Preserve separate UI and controller behavioral evidence
+        run: |
+          node --test tests/tree-swap-preview-ui.test.mjs tests/tree-swap-test.test.mjs tests/tree-swap-receipt.test.mjs
+      - name: Install isolated pinned Playwright and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tree-receipt-layout-tools" --no-package-lock --ignore-scripts --no-audit --no-fund 'playwright@1.65.2'
+          node "$RUNNER_TEMP/tree-receipt-layout-tools/node_modules/playwright/cli.js" install --with-deps --only-shell chromium
+      - name: Check receipt layouts over loopback HTTP without wallet or external requests
+        env:
+          TREE_RECEIPT_PLAYWRIGHT_MODULE: ${{ runner.temp }}/tree-receipt-layout-tools/node_modules/playwright/index.mjs
+        run: |
+          node scripts/verify-tree-receipt-layout.mjs --out "$RUNNER_TEMP/tree-receipt-layout"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tree-receipt-layout-${{ github.run_id }}
+          path: ${{ runner.temp }}/tree-receipt-layout/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Report the layout-only outcome
+        if: always()
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          const file=path.join(process.env.RUNNER_TEMP,'tree-receipt-layout/report.json');
+          if(!fs.existsSync(file))process.exit(0);
+          const r=JSON.parse(fs.readFileSync(file));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `### TREE receipt layout fixture\n\nCandidate source: ${r.candidateSourceCommit}\nVerification commit: ${r.verificationCommit}\n\nLayout assertions run: ${r.layoutAssertionsRun}\nLayout passed: ${r.success===true}\nCases passed: ${r.cases.filter(c=>c.passed).length}/4\n\nThis is a labeled static fixture using recorded buy evidence, unchanged CSS and actual receipt markup. It performs no live reconciliation, wallet connection, signing or submission. It does not publish anything. Read the overall job conclusion and artifact report; UI/controller behavior is tested separately.\n`);
+          JS
