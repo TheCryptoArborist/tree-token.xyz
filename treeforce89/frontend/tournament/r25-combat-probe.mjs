@@ -2,7 +2,7 @@
 // This is not an input recorder, complete game bootstrap, or trusted-score boundary.
 import {createCombatMethods,createCombatState} from './r25-combat-methods.mjs';
 const installed=new WeakSet();
-const callbackNames=['drawMeters','pickupBanner','updateHud','endRun','togglePause'];
+const callbackNames=['drawMeters','pickupBanner','updateHud','endRun'];
 export function attachR25Combat(driver,{effects,services,callbacks={}}={}){
  const scene=driver.scene;
  if(driver.tick!==0||installed.has(scene))throw Error('Combat requires a fresh unbound wave probe');

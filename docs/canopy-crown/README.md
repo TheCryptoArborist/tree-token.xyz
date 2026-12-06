@@ -591,3 +591,36 @@ Next: connect and verify browser-compatible input/pause and full scene services,
 then compare captured browser attempts against the simulation. S1 and authoritative
 replay remain incomplete. The approved review preview and production are unchanged;
 paid scoring remains disabled. Target launch dates are not readiness commitments.
+
+
+## S1/S2 diagnostic input and pause integration — December 6, 2026
+
+Recovered five additional methods (53 total): bindInput, togglePause, autoPause,
+toggleAutoFire and updateAutoHud. The factory can receive a private input environment
+for navigator/gamepads, MouseEvent classification and localStorage. Their released
+method bodies remain exact; process/browser globals are not replaced. Without an
+injected environment, navigator and MouseEvent retain the prior global lookup.
+
+`r25-input-probe.mjs` supplies scene-local key emitters, pointer state and controller
+snapshots. The wave probe forwards batches into the existing pre-PRE_UPDATE input
+hook. Supported diagnostic events are key up/down, mouse/touch pointer actions and
+controller snapshots/disconnection. Batches validate before mutation, reject debug
+keys/unexpected fields/nonfinite values and copy controller data. Bounds (64 events,
+three pointer IDs, four axes/16 buttons, coordinate limits) are provisional test
+constraints, not approved tournament input rules. This is not Phaser InputPlugin,
+a browser event recorder or an authoritative replay transport.
+
+Seven new tests cover original keyboard motion/cadence and repeated-down behavior,
+mouse-versus-touch handling and drag ownership/clamping, paused timer elapsed,
+tweens and bodies while clock.now advances, resume behavior, controller deadzone,
+shield chord and start edges, auto-pause/guide-button resume, input rejection before
+mutation, and repeatable event-driven complete attempts with pause/resume. The tests
+also verify navigator/MouseEvent globals stay unchanged. All 127 Canopy Crown tests
+passed, zero failures.
+
+Remaining: collect independent browser traces and compare actual keyboard, pointer,
+controller startup/disconnection, HUD/touchbar event routing, focus and subframe
+ordering. Browser-to-simulation time mapping, pause deadlines and first-terminal
+suspension must be proven rather than inferred from these probes. Full scene
+presentation services and authoritative replay remain unfinished. S1/S2 stay open.
+The private preview and production are unchanged, and paid scoring stays disabled.

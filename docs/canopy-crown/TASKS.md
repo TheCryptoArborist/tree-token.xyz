@@ -17,12 +17,12 @@ object queue. Source-backed texture metadata, hero layouts and player/group setu
 now run together. Seeded spawn/entry/projectile integration now passes for all ten isolated waves.
 Formation combat, firing and collision scoring now pass integrated seeded checks.
 Real pickups, shields, capture/rescue and bonus transitions are now integrated.
-Diagnostic terminal results and complete game-over attempts now pass. Full scene
-services, device-input timing and complete browser/run comparison remain unfinished.
+Diagnostic terminal results and complete game-over attempts now pass. Original input/pause methods now pass diagnostic device-event tests. Full scene
+services, browser device timing and complete browser/run comparison remain unfinished.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-120 automated tests pass. Trusted score replay, real-wallet staging,
+127 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -102,6 +102,12 @@ Owner: Codex. Required before official scoring can open.
 - [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
   controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
   Extend/version the draft format; the diagnostic journal is not score proof.
+  Progress: recovered bindInput, pause/auto-pause and auto-fire methods (53 combat
+  methods total). A bounded diagnostic event adapter drives original keyboard,
+  mouse, touch and controller code before scene PRE_UPDATE. Seven tests cover
+  ownership/cadence, pause/resume, controller chords, rejection and complete
+  input-driven attempts. This is not an approved replay schema or browser recorder;
+  HUD routing, device normalization and subframe timing still need browser evidence.
 - [ ] **S3 — Implement the isolated server replay executor.** Recompute the first
   legitimate terminal state and score from the server-bound seed, pinned game
   package and inputs. Enforce CPU/memory limits and prevent network access.

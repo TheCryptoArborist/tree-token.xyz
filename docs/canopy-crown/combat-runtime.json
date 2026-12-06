@@ -1,7 +1,7 @@
 {
   "gameSha256": "bc63ee83d3c33bb39fb369848799535c1cb9f42f93b16f93a534d5d647735b77",
   "baseEngineSha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
-  "outputSha256": "9b973b289e5953b183491a5ba23c3e75cf594aa49dcbe577298e569433c2c449",
+  "outputSha256": "424318a39a3eb3bf3a75483b20667e32f65ef96af7917ec3cf3c550fc4b5d29a",
   "roundPresentationSha256": "b4ad61a098912fa66a9825175e95207c4b57a95541431b9e64a43389e6cd3cd0",
   "methods": [
     {
@@ -195,6 +195,26 @@
     {
       "name": "finishWindfall",
       "sha256": "1bd22bceeee945bff743347fec07b0746c2153194b2fd27592e96fdb7c0e4604"
+    },
+    {
+      "name": "bindInput",
+      "sha256": "bb229db96fa51226ae1d86f1aeff48c80f9146e28f5c0d27b1875877f7d51e66"
+    },
+    {
+      "name": "togglePause",
+      "sha256": "f7c72fd813c419753b790dae199f705dd048fefc7f1d997601fe89b19c51fd02"
+    },
+    {
+      "name": "autoPause",
+      "sha256": "b7925303603234c7266929d98632db9b712cfcdfdfb249ec8e831318f6fd11ef"
+    },
+    {
+      "name": "toggleAutoFire",
+      "sha256": "e36885cc71f7a9c330034dc89af377e4784dca5468cac6ae25d4499dd80d0ea9"
+    },
+    {
+      "name": "updateAutoHud",
+      "sha256": "db44c6b3017e0cb6e66bb3d24d2b5bc2022a9d3a254f24f02f510a95a3c415c6"
     }
   ],
   "published": false

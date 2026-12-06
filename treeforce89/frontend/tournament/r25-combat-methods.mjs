@@ -7,8 +7,9 @@ const I=palette.css,L=palette.hex;
 const R=(e = 12, t = I.text) => ({ fontFamily: `Verdana, Arial, sans-serif`, fontSize: `${Math.max(e, 11)}px`, fontStyle: `bold`, color: t, stroke: `#020906`, strokeThickness: e >= 15 ? 3 : 2 });
 function T(e, t) { let n = w(t, e.controllerState); return e.controllerState = n, e.controllerFireHeld = n.fire, n.pausePressed ? (e.togglePause(), n) : (e.paused || (n.shieldPressed && e.prune(), n.firePressed && e.fire(!0)), n); }
 export function createCombatState(){return {stage:0,weaponLevel:0,growth:0,pruneCharge:0,lives:3,chain:0,chainUntil:0,lastShot:0,lastAutoShot:0,turboUntil:0,invulnUntil:0,pruneKills:0,waveSpawned:0,waveStart:0,waveKillsStart:0,waveClearing:!1,waveDamage:!1,nextDiveAt:0,nextEnemyFireAt:0,captureUsed:!1,capturedStage:0,grafted:!1,paused:!1,dragging:!1,dragLast:0,dragPointerId:-1,firePointerId:-1,fireHeld:!1,controllerFireHeld:!1,controllerState:w(void 0),gamepadTaught:!1,autoFire:!1,invincible:!1,hitboxes:!1,debug:!1,coords:!1,showFps:!1,pruneTaught:!1,pruneReadyAnnounced:!1,seedTaught:!1,coreTaught:!1,turboTaught:!1,boomTaught:!1,killsSinceSeed:0,killsSinceCore:0,killsSinceTurbo:0,killsSinceBoom:0,volley:0,attackSerial:0,rushTargets:0,rushDestroyed:0,rushShotsFired:0,rushShotsHit:0,wingSide:1,bossDamageFx:[],clearedRows:new Set,escortKills:new Map,escortTargets:new Map,shieldUntil:0,weaponCharge:0,attackPatternSerial:0};}
-export function createCombatMethods({Vector2,CubicBezier,faceFlightPath,animateEnemy,applyEnemyFeedback,setDiveWarning,flashEnemyHit,enemyDeathFx,arborwingMount,sound:W,tone:$,particles:Q}){
+export function createCombatMethods({Vector2,CubicBezier,faceFlightPath,animateEnemy,applyEnemyFeedback,setDiveWarning,flashEnemyHit,enemyDeathFx,arborwingMount,sound:W,tone:$,particles:Q,inputEnvironment}){
 for(const value of [Vector2,CubicBezier,faceFlightPath,animateEnemy,applyEnemyFeedback,setDiveWarning,flashEnemyHit,enemyDeathFx,arborwingMount,W,$,Q])if(typeof value!=="function")throw Error("Combat runtime dependency required");
+const {navigator=globalThis.navigator,MouseEvent=globalThis.MouseEvent,localStorage}=inputEnvironment||{};
 const n={Math:{Vector2,Clamp:function(e,t,n){return Math.max(t,Math.min(n,e))},Distance:{Between:function(e,t,n,r){var i=e-n,a=t-r;return Math.sqrt(i*i+a*a)}}},BlendModes:{ADD:1},GameObjects:{Events:{DESTROY:"destroy"}},Curves:{CubicBezier}};
 return {
 update(e, t) {
@@ -333,5 +334,92 @@ finishWindfall() {
         W(e.bumps === 0 ? `perfect` : `clear`), this.banner(e.bumps === 0 ? `CLEAN WINDFALL
 +3,000 · WEAPON CORE` : `WINDFALL COMPLETE
 +500 POINTS`, I.gold), this.updateHud(), this.time.delayedCall(2400, () => { this.sys.isActive() && (this.windfall = void 0, this.startWave(e.nextWave), this.updateHud(), this.updateFireHud()); });
+    },
+bindInput() { this.input.addPointer(2); let e = this.input.keyboard, t = () => { this.fireHeld = !0, this.fire(); }, r = () => this.fireHeld = !1; e.addKey(`Z`).on(`down`, t).on(`up`, r), e.addKey(`X`).on(`down`, t).on(`up`, r), e.addKey(`SPACE`).on(`down`, () => this.prune()), e.addKey(`ESC`).on(`down`, () => this.togglePause()), e.addKey(`BACKTICK`).on(`down`, () => { this.debug = !this.debug, this.debugPanel.setVisible(this.debug); }); let i = e => { e.id === this.dragPointerId && (this.dragging = !1, this.dragPointerId = -1); }; this.input.on(`pointerdown`, e => { let t = e.event instanceof MouseEvent; if (t && e.button === 0 && e.y >= 155 && e.y <= 620) {
+        e.event?.preventDefault(), this.firePointerId = e.id, this.fireHeld = !0, this.fire(!0);
+        return;
+    } !t && e.y <= 620 && this.dragPointerId < 0 && (e.event?.preventDefault(), this.dragging = !0, this.dragPointerId = e.id, this.dragLast = e.x); }), this.input.on(`pointermove`, e => { if (!this.paused && this.dragging && e.id === this.dragPointerId && e.isDown) {
+        e.event?.preventDefault();
+        let t = e.x - this.dragLast;
+        this.player.x = n.Math.Clamp(this.player.x + t, 35, 445), this.dragLast = e.x;
+    } }), this.input.on(`pointerup`, e => { i(e), e.id === this.firePointerId && (this.fireHeld = !1, this.firePointerId = -1); }), this.input.on(`pointerout`, i); },
+togglePause(guide = false) {
+        if (this.guideClose) {
+            this.guideClose();
+            return;
+        }
+        if (!(guide && this.paused))
+            this.paused = !this.paused;
+        this.pauseOverlay?.destroy(true);
+        this.pauseOverlay = undefined;
+        this.clearTouchState();
+        this.bonusIntro?.card.setVisible(!this.paused);
+        this.physics.world.isPaused = this.paused;
+        this.time.paused = this.paused;
+        this.paused ? this.tweens.pauseAll() : this.tweens.resumeAll();
+        this.tweens.killTweensOf(this.notice);
+        this.notice.setVisible(false).setText('');
+        if (this.paused) {
+            const shade = this.add.rectangle(240, 360, 480, 720, L.bg, .93).setInteractive();
+            const items = [shade];
+            const text = (x, y, value, size = 12, color = I.text, center = false) => { const t = this.add.text(x, y, value, R(size, color)); if (center)
+                t.setOrigin(.5); items.push(t); return t; };
+            const rect = (x, y, w, h, color = L.green) => { const r = this.add.rectangle(x, y, w, h, L.panel, .99).setStrokeStyle(2, color); items.push(r); return r; };
+            const picture = (x, y, key, w, h = w) => { const image = this.add.image(x, y, key).setDisplaySize(w, h); items.push(image); return image; };
+            if (guide) {
+                rect(240, 350, 424, 526);
+                text(240, 126, 'SHOOT · DODGE · COLLECT', 19, I.gold, true);
+                rect(240, 214, 392, 80);
+                picture(80, 218, 'bat', 36, 28);
+                picture(122, 218, 'borer', 28, 36);
+                text(166, 185, 'SHOOT ENEMIES', 15, I.green);
+                text(166, 211, 'Enemy formations and bosses.\nFire upward to destroy them.', 11);
+                rect(240, 305, 392, 80, L.danger);
+                picture(80, 293, 'blightDart', 18, 30);
+                picture(119, 293, 'barkDrill', 20, 30);
+                picture(99, 329, 'windfallLimb', 67, 22);
+                text(166, 276, 'DODGE THESE', 15, I.danger);
+                text(166, 302, 'Red shots + falling branches.\nDodge enemy bodies, too.', 11);
+                rect(240, 396, 392, 80);
+                picture(79, 382, 'growthSeed', 25);
+                picture(121, 382, 'weaponCore', 27);
+                picture(79, 415, 'victoryTurbo', 28);
+                picture(121, 415, 'boomLogo', 28);
+                text(166, 367, 'COLLECT POWER-UPS', 14, I.green);
+                text(166, 393, 'Green seeds · violet cores\nVICTORY + BOOM tokens', 11);
+                text(240, 476, 'DRAG LEFT / RIGHT · AUTO FIRE STARTS ON\nHOLD FIRE FOR FASTER SHOTS\nSHIELD: GROW + FULL CHARGE, THEN TAP', 11, I.text, true).setAlign('center').setLineSpacing(6);
+            }
+            else {
+                rect(240, 354, 424, 382);
+                text(240, 200, 'CANOPY PAUSED', 22, I.gold, true);
+                text(240, 294, 'YOUR RUN IS PAUSED\nTAP RESUME WHEN YOU ARE READY', 12, I.text, true).setAlign('center').setLineSpacing(9);
+            }
+            const y = guide ? 550 : 438;
+            const button = rect(240, y, 284, guide ? 62 : 70);
+            button.setInteractive();
+            text(240, y, guide && !this.mobileGuideSeen ? 'START MISSION' : '▶ RESUME GAME', 17, I.green, true);
+            button.on('pointerdown', () => { this.mobileGuideSeen = true; try {
+                localStorage.setItem('treeforce89_mobile_visual_guide_v2', '1');
+            }
+            catch { } this.togglePause(); });
+            if (!guide) {
+                const help = rect(240, 506, 284, 54, L.gold).setInteractive();
+                text(240, 506, 'HOW TO PLAY', 14, I.gold, true);
+                help.on('pointerdown', () => this.togglePause(true));
+            }
+            this.pauseOverlay = this.add.container(0, 0, items).setDepth(60);
+        }
+        else {
+            this.pauseOverlay?.destroy(true);
+            this.pauseOverlay = undefined;
+        }
+        this.pauseButtonText?.setText(this.paused ? '▶ RESUME' : 'Ⅱ PAUSE');
+    },
+autoPause() { this.paused || this.togglePause(); },
+toggleAutoFire() { this.autoFire = !this.autoFire, this.fireHeld = !1, this.firePointerId = -1, this.lastAutoShot = this.time.now, this.autoFire && this.fire(), this.updateAutoHud(), this.setLesson(this.autoFire ? `AUTO FIRE ON // SLOWER, CAPPED, STRAIGHT AHEAD` : `AUTO FIRE OFF // MANUAL FIRE IS FASTEST`, 1900); },
+updateAutoHud() {
+        this.autoText && (this.autoText.setText(this.autoFire ? `AUTO FIRE
+ON` : `AUTO FIRE
+TAP TO ON`).setColor(this.autoFire ? I.gold : I.text), this.autoButtonBg.setStrokeStyle(3, this.autoFire ? L.green : L.gold));
     }
 };}
