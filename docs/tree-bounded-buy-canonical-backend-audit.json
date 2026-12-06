@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "classification": "INDEPENDENT_READ_ONLY_NETLIFY_BACKEND_AUDIT",
+  "checkedAt": "2026-12-06 18:57:52 UTC",
+  "baselineCapturedAt": "2026-12-06 18:54:09 UTC",
+  "siteId": "aa62f324-b880-47d6-85b8-4ba0700ff5bf",
+  "baselineId": "6b15932dee36dc26623c60ed",
+  "publishedId": "6b15ace8c71fbf34a9a4fff9",
+  "currentSitePublishedIdMatched": true,
+  "state": "ready",
+  "locked": true,
+  "publishedAt": "2026-12-06T18:55:28.266Z",
+  "method": "Separate authenticated Netlify current-site and complete deploy API reads. Fresh prepublication baseline compared field-for-field with the published candidate and the pinned preparation artifact using comparePreservedBackend.",
+  "helper": "scripts/release-tree-bounded-buy-preview.mjs#comparePreservedBackend",
+  "helperSourceSHA256": "0d4c22424a9aa1e2fcdcbefd58a75c15120002cfd46534a2a8a104b52ffc1844",
+  "totalFunctions": 63,
+  "functionNameInventoryUnchanged": true,
+  "completeUnrelatedFunctionRecordsPreserved": 62,
+  "completePreparedBaselineRecordsMatched": true,
+  "preparedFunctionRecordMatched": true,
+  "newFunctionPackageSHA256": "fa57a8e1fee19ce45ff31f95794a8a74cc57a19e5fda0648de3c2a0b17efde28",
+  "newFunctionPackageBytes": 2084192,
+  "changedFunctions": [
+    {
+      "name": "tree-swap-plan",
+      "fields": [
+        "a",
+        "c",
+        "d",
+        "id",
+        "oid",
+        "s"
+      ]
+    }
+  ],
+  "newFunctionRuntimeRoutingProviderConfigurationPreserved": true,
+  "completeScheduleRecordsPreserved": 5,
+  "deploymentConfigurationFieldsPreserved": [
+    "branch",
+    "context",
+    "functions_region",
+    "functions_region_overrides",
+    "database_branch_id",
+    "blobs_region",
+    "framework",
+    "edge_functions_present",
+    "server",
+    "database_migrations"
+  ],
+  "publicationWorkflow": {
+    "runId": 47687721878,
+    "jobId": 146203032317,
+    "url": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47687721878",
+    "terminalConclusion": "success",
+    "terminalConclusionSource": "Root and release-agent GitHub status observations.",
+    "artifactId": 16004096760,
+    "artifactSHA256": "2f6f84189e9170e096994d20eb111204f8fa28efd48379cf054868c8e41e27b8",
+    "artifactSource": "Release-agent GitHub artifact metadata; artifact content is not evidence of this independent API comparison."
+  },
+  "scopeLimitations": [
+    "This independent audit covers complete function records, complete schedules and deployment/runtime configuration returned by the deploy API.",
+    "Full static inventory and protected site/environment settings are verified by the publication workflow, not independently enumerated in this audit.",
+    "No quote requests, wallet connection, signing, submission or third-party transaction indexing checks were performed."
+  ],
+  "readOnly": true,
+  "remoteMutations": false,
+  "quoteRequests": 0,
+  "transactionCalls": 0,
+  "independentBackendAuditPassed": true
+}

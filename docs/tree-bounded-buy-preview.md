@@ -1,5 +1,11 @@
 # Bounded 1 SUI TREE buy
 
+## Published result
+
+The exact buy link is live at **https://tree-token.xyz/dapp/swap-preview/?test=buy-1-sui**. Published candidate `6b15ace8c71fbf34a9a4fff9` is ready and locked, with publication time `2026-12-06T18:55:28.266Z` (12:55 p.m. America/Chicago). Source `4b46fe77c153b5f647a5597c3e7f1561a91697dd` passed [preparation](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47686811925); control `e35b11e381d25837b6d49ea189c4d6feb438d194` passed [publication](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47687721878).
+
+The actual canonical browser confirmed Buy TREE, 1 SUI, all four required venues and **Connect wallet to review**. Separate approval remained hidden before review. The independent backend audit passed. Fresh CI evidence contains 25 unsigned checked simulations; all 24 paced endpoint sweeps across successful preparation and publication passed. The [complete release record](../production/tree-bounded-buy-preview-release-20261206.json), [canonical UI evidence](tree-bounded-buy-canonical-validation.json) and [independent backend comparison](tree-bounded-buy-canonical-backend-audit.json) record the observed result. The user performs the actual wallet-approved buy; no live trade or external indexing is claimed here.
+
 ## Purpose and scope
 
 The user successfully simulated a 10 SUI buy in their connected wallet and authorized a small live buy to verify actual purchase activity. This extension enables **exactly 1 SUI to TREE** in the existing preview, alongside the existing **exactly 10,000 TREE to SUI** test. Both require the direct TREE/SUI pools on Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Aftermath via BOOM and SHOCK remain optional.
