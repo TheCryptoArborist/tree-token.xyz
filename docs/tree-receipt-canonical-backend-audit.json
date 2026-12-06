@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "classification": "read-only authenticated Netlify API comparison of the published deployment",
+  "recordedAt": "2026-12-06T22:33:00.152Z",
+  "siteId": "aa62f324-b880-47d6-85b8-4ba0700ff5bf",
+  "baselineId": "6b15ace8c71fbf34a9a4fff9",
+  "publishedDeployId": "6b15ddf1045b2d564d256393",
+  "sourceCommit": "059f0f06a16d2010179d661cb9c8569de7433e20",
+  "publishedAt": "2026-12-06T22:28:01.982Z",
+  "state": "ready",
+  "locked": true,
+  "currentProjectDeployId": "6b15ddf1045b2d564d256393",
+  "currentProjectDeployMatches": true,
+  "currentProjectDeploySource": "Independent authenticated get_project response collected after publication; not inferred from the candidate record.",
+  "apiSnapshotSHA256": "c717d952ec2fe6f92e50e4c3836b844751b85d9b00ea5d08f7ad7fcef11df56a",
+  "functionCount": 63,
+  "completeFunctionRecordsPreserved": true,
+  "completeFunctionRecordsSHA256": "e64354ff1457a55ae1201742c77e5d0fa18264e11152043a487539957d98dce3",
+  "functionRecordComparison": "Complete records compared without selecting a subset of provider/runtime fields; ordered by function name.",
+  "functionSchedulesCount": 5,
+  "functionSchedulesPreserved": true,
+  "functionSchedulesSHA256": "55820196e06ecdd0d19571e521938232705cee0964a96c9023fbb3ddf7b8ea45",
+  "deploymentConfiguration": [
+    {
+      "field": "branch",
+      "preserved": true,
+      "SHA256": "e4a9e4d8baa71a9d8ebf56ec8ae3ea1e82be9f96ae6fe89e36d701d4a5337f30"
+    },
+    {
+      "field": "context",
+      "preserved": true,
+      "SHA256": "80be2eb0944c0453a6ad339a56e1c8f39f8cc57a4e627758246ccfd274176fd8"
+    },
+    {
+      "field": "functions_region",
+      "preserved": true,
+      "SHA256": "8c7a9d608a6dbd02949ae032638d2aa9dae62548bced53b1331bb24bfb4c68e6"
+    },
+    {
+      "field": "functions_region_overrides",
+      "preserved": true,
+      "SHA256": "24ddf692738e0fb21e6d8e24b6c9d26e7cb1c0ea60a9d92f0a1d518a7d746ee1"
+    },
+    {
+      "field": "database_branch_id",
+      "preserved": true,
+      "SHA256": "80be2eb0944c0453a6ad339a56e1c8f39f8cc57a4e627758246ccfd274176fd8"
+    },
+    {
+      "field": "blobs_region",
+      "preserved": true,
+      "SHA256": "4e4e5c3fb22c4c31843484f9f33d9678099f1dd2f81e6c9fa03e7665dc783807"
+    },
+    {
+      "field": "framework",
+      "preserved": true,
+      "SHA256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "field": "edge_functions_present",
+      "preserved": true,
+      "SHA256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "field": "server",
+      "preserved": true,
+      "SHA256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "field": "database_migrations",
+      "preserved": true,
+      "SHA256": "602e35a92eec4bc0a2ec6ae113f07bfc6933322fb69fe8dee416e5a67217e2a2"
+    }
+  ],
+  "publicationWorkflowEvidence": {
+    "runId": 47710151095,
+    "publishJobId": 146273779411,
+    "artifactId": 16012288424,
+    "artifactSHA256": "07b674f42b10e7df6ab9c126c768de757738a809ce04aa372df4f1c003fdfb2f",
+    "reportSHA256": "d15ae367c36736a4a2749d03b49e1254a0545f0595964705bd85ee4818f549cb",
+    "staticPaths": 855,
+    "preservedStaticPaths": 850,
+    "changedExistingPaths": [
+      "/dapp/swap-preview/index.html",
+      "/dapp/swap-preview/app.js",
+      "/dapp/swap-preview/styles.css",
+      "/dapp/tree-swap-test.js"
+    ],
+    "addedPaths": [
+      "/dapp/tree-swap-receipt.js"
+    ],
+    "protectedConfigurationPreserved": true,
+    "backendRebuilt": false,
+    "canonicalDeliveredHashesPassed": true
+  },
+  "attribution": [
+    "This independent audit compares the published ready/locked deployment, all complete function records, schedules and ten deployment configuration fields against the captured baseline.",
+    "Complete static inventory, canonical delivered-file hashes and protected site/environment settings were checked by the authenticated publication workflow, whose successful artifact is linked separately. Environment fingerprints cover the same returned protected metadata; this audit does not claim to have read plaintext secret values."
+  ],
+  "success": true,
+  "agentSigned": false,
+  "agentSubmitted": false
+}

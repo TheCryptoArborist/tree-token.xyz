@@ -41,7 +41,9 @@ This verification comes from the actual transaction row links. The existence of 
 
 ## UI status and limits
 
-The current receipt UI explicitly verifies and labels **Cetus activity**. The all-four verification in this report was performed separately against the finalized transaction. The UI's text **DEX Screener indexing has not been verified** accurately describes what the application itself checks; the external verification recorded here does not automatically change that UI.
+At the time of this execution audit, the receipt UI explicitly verified and labeled **Cetus activity**. The all-four verification in this report was performed separately against the finalized transaction. The UI's text **DEX Screener indexing has not been verified** accurately described what the application itself checked; the external verification recorded here did not automatically change that UI.
+
+**Subsequent receipt update:** at 4:28 p.m. America/Chicago on December 6, the [four-pool receipt release](tree-four-pool-receipts.md) added per-pool on-chain verification and a read-only refresh for the existing confirmed receipt. It used this same finalized buy; no additional purchase or developer sell was required. Automatic DEX Screener indexing verification remains outside the application.
 
 This result establishes one actual 1 SUI buy and visibility on the two requested indexed pools. It does not establish SuiDEX indexing, a live four-pool sell, execution at arbitrary trade sizes, or future availability/indexing. Existing live limits remain exactly 1 SUI buys and 10,000 TREE sells with separate user approval. No code, deployment or limit was changed by this audit. The user signed and submitted; the verifying agents did neither.
 

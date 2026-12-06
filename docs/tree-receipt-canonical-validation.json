@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "classification": "actual canonical page observation in cloud browser after publication",
+  "recordedAt": "2026-12-06T22:33:00.154Z",
+  "publishedAt": "2026-12-06T22:28:01.982Z",
+  "publishedDeployId": "6b15ddf1045b2d564d256393",
+  "sourceCommit": "059f0f06a16d2010179d661cb9c8569de7433e20",
+  "exactPostNavigationUrl": "https://tree-token.xyz/dapp/swap-preview/?test=buy-1-sui",
+  "title": "Swap TREE · Routing Preview",
+  "browser": {
+    "name": "Chrome",
+    "surface": "cloud browser",
+    "viewportWidth": 1363,
+    "documentScrollWidth": 1348,
+    "horizontalOverflow": false
+  },
+  "observations": {
+    "buySelected": true,
+    "inputSui": "1",
+    "scopeBadge": "Limited live test",
+    "primaryAction": "Connect wallet to review",
+    "walletConnected": false,
+    "testReviewVisible": false,
+    "approvalButtonVisible": false,
+    "approvalButtonDisabled": true,
+    "approvalButtonOwnHiddenAttribute": false,
+    "approvalVisibilityReason": "The approval button is within the hidden testReview ancestor.",
+    "savedAttemptPanelVisible": false,
+    "checkPoolActivityButtonVisible": false,
+    "savedReceiptObserved": false,
+    "canonicalPageContainsReceiptIndexingNotice": true,
+    "canonicalPageContainsCetusAndTurbosPairLinks": true
+  },
+  "quoteBeforeWalletSpecificGasComparison": {
+    "amountInSui": "1",
+    "amountOutTree": "37225.82788",
+    "minimumOutTree": "36853.569603",
+    "slippagePercent": 1,
+    "selectedRoutes": 5,
+    "poolsChecked": 8,
+    "allocations": [
+      {
+        "label": "SuiDex V2 + Aftermath via SHOCK",
+        "sharePercent": 5,
+        "amountInSui": "0.05",
+        "amountOutTree": "1866.539832"
+      },
+      {
+        "label": "Cetus",
+        "sharePercent": 5,
+        "amountInSui": "0.05",
+        "amountOutTree": "1854.076813"
+      },
+      {
+        "label": "SuiDex V2",
+        "sharePercent": 15,
+        "amountInSui": "0.15",
+        "amountOutTree": "5590.673942"
+      },
+      {
+        "label": "SuiDex V3",
+        "sharePercent": 70,
+        "amountInSui": "0.7",
+        "amountOutTree": "26085.989204"
+      },
+      {
+        "label": "Turbos",
+        "sharePercent": 5,
+        "amountInSui": "0.05",
+        "amountOutTree": "1828.548089"
+      }
+    ],
+    "requiredDirectVenuesPresent": [
+      "cetus",
+      "suidex",
+      "v3",
+      "turbos"
+    ],
+    "allSixFamiliesAvailable": true
+  },
+  "pairLinks": {
+    "cetus": "https://dexscreener.com/sui/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+    "turbos": "https://dexscreener.com/sui/0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+  },
+  "separateEvidence": {
+    "receiptLayouts": "tree-receipt-layout-validation-20261206.json",
+    "receiptBehaviorAndMainnetReconciliation": "tree-receipt-preview-validation-20261206.json",
+    "candidateReview": "tree-receipt-preview-browser-review.json",
+    "backendAudit": "tree-receipt-canonical-backend-audit.json"
+  },
+  "limitations": [
+    "No user wallet was connected and no real saved user receipt was present in this browser. Receipt rendering was verified separately with exact-source static fixtures; legacy receipt reconciliation was tested using a reconstructed cache fixture and the existing finalized transaction.",
+    "Displayed quotes are observations before owner-specific gas comparison, not executed amounts or guarantees of subsequent availability.",
+    "No wallet action, buy, sell, signature or submission was performed in this browser check.",
+    "The application does not automatically verify DEX Screener indexing."
+  ],
+  "success": true,
+  "agentSigned": false,
+  "agentSubmitted": false
+}
