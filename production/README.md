@@ -1,3 +1,37 @@
+# Mandatory four-pool TREE routing — published December 6, 2026
+
+The [canonical TREE preview](https://tree-token.xyz/dapp/swap-preview/) now requires a positive allocation through the direct TREE/SUI pools on **Cetus, Turbos, SuiDEX V2 and SuiDEX V3 for both buys and sells**. **Aftermath via BOOM and via SHOCK remain available but optional.** Routing is automatic; customers have no participation-percentage selector. This supersedes the prior two-route buy and one-route sell policies.
+
+Ready, locked deployment: `6b15932dee36dc26623c60ed`. Published `2026-12-06T17:01:43.879Z` (**11:01 a.m. America/Chicago**). Prepared source: `2e806e8a45b144c9a1f76f6ce1c3aa369fa686a8`. Publication control: `e58a90816eb6e09d8a4cc008eb1182e94fb5fa12`. Read-only audit control: `35903b6d613a36b8e4e7e11936f3786d0c36f4e5`.
+
+The fixed policy is `tree-four-pool-visible-5-v1`. Each required pool must match its exact direct pool ID, token pair, venue and execution adapter; intermediate pools on an Aftermath path cannot substitute. Enforcement occurs before gross selection, in the gas shortlist and measured comparison, in the UI, and in transaction construction and bounded review. Eligible plans use four through six disjoint route families. Optional Aftermath can add a fifth or sixth route, and gas comparison may omit those optional paths while retaining all four required pools. No qualifying four-pool allocation produces an unavailable quote rather than a reduced-pool fallback.
+
+The existing 5% allocation grid, 0.5% gross output-loss ceiling against the full sampled aggregate baseline, combined direct-visible thresholds, impact checks and slippage protections are preserved. Gross output protection excludes gas; no new gas-spend cap, per-pool absolute minimum or continuous-optimum claim is introduced. The exact 10,000 TREE sell is still the only live test, with 1% slippage and separate wallet approval. It now also requires all four pools. Buys and other sizes remain simulation-only. Historical pending receipts remain recoverable without authorizing a new legacy-policy transaction.
+
+All **215 focused implementation and release/package/control tests** passed, along with the 387-file preview build and archived backend-source parity. Local validation passed **20 checked unsigned mainnet simulations**, and [preparation run 47675669718](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47675669718) independently repeated those 20 checks. Each 1 SUI buy, 10 SUI buy and 10,000 TREE sell measured four eligible candidates, including optional Aftermath compositions, then checked the winning bytes. Separate bounded sell preparation preserved the same winning bytes through its one-use handoff and final controller simulation. No wallet connection, signature, swap submission or broadcast lock was used.
+
+The actual canonical browser review observed:
+
+| Input | Selected allocation before owner-specific gas comparison | Quoted output |
+| --- | --- | --- |
+| 1 SUI | Aftermath/SHOCK 5%, Cetus 5%, V2 80%, V3 5%, Turbos 5% | 37,253.629035 TREE |
+| 10 SUI | Cetus 5%, V2 10%, V3 80%, Turbos 5% | 372,230.025915 TREE |
+| 10,000 TREE | Cetus 85%, V2 5%, V3 5%, Turbos 5% | 0.268139177 SUI |
+
+The 100,000 TREE browser quote also retained all four pools and remained simulation-only. Approval was hidden and disabled before review; expired quotes cleared their output and route selection. Both Aftermath paths appeared available. In separate checked fixture simulations, measured gas favored the core four for all three acceptance sizes. The 10 SUI fixture's net gas was 0.004388906 SUI; the 10,000 TREE sell's was 0.006755638 SUI. These are timestamped fixture results, not future wallet-cost guarantees.
+
+Release availability was intermittent. [Run 47676122060](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47676122060) stopped before publication on an unavailable automatic quote. Fresh exact diagnostic quotes recovered. [Run 47676364288](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47676364288) then passed the prepublication gates and published/locked the candidate, but its canonical automatic-quote check received another unavailable response. The unchanged candidate subsequently passed the complete [read-only audit 47676691500](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47676691500), including canonical assets, both automatic quotes and the bounded wallet-test quote, followed by actual canonical browser review. The precise cause of the intermittent unavailable responses was not established. No release gate or routing constraint was weakened, and no second publication operation was used after the candidate became live.
+
+Only four existing static files (`/dapp/swap-preview/app.js`, `/dapp/tree-gas-routing.js`, `/dapp/tree-split-transaction.js`, `/dapp/tree-swap-test.js`) and the existing GET-only `tree-swap-plan` function changed. **850 unrelated static paths, 62 complete unrelated backend records, all five schedules and protected configuration are preserved.** Totals remain **854 static paths and 63 functions**. The exact prepared and published function ZIP SHA-256 is `2e858474f7329027c4cd360793d677d7a0780d086d9e8a83c5f7c2426c2e0109` (2,084,008 bytes). The independent API audit checked complete backend records and deployment configuration; static inventory and full protected site settings are separately attributed to the successful authenticated preservation workflow. Shared wallet integration, preview HTML/CSS, provider sources and dependency locks are preserved.
+
+No real swap or transaction-level DEX Screener visibility was verified. The existing explicit receipt event check validates Cetus; this release does not add individual event parsers for the other three pools. User-wallet execution, receipts and external indexing remain separate observed-evidence steps.
+
+Evidence: [complete release record](tree-four-pool-preview-release-20261206.json), [implementation and current Mysten guidance](../docs/tree-four-pool-preview.md), [mainnet simulations](../docs/tree-four-pool-validation-20261206.json), [bounded preparation](../docs/tree-four-pool-sell-regression-20261206.json), [candidate browser review](../docs/tree-four-pool-preview-validation.json), [canonical browser review](../docs/tree-four-pool-canonical-validation.json), and [independent backend audit](../docs/tree-four-pool-canonical-backend-audit.json).
+
+Before the next release, capture the complete current live inventory and preserve every unrelated path, complete backend record, schedule and protected setting. Do not deploy the historical root snapshot. Keep user-facing preview links on `tree-token.xyz`.
+
+---
+
 # Automatic TREE buy splits — published December 5, 2026
 
 The [canonical TREE preview](https://tree-token.xyz/dapp/swap-preview/) now requires **two through six qualifying route families for buys**, including after measured gas comparison. Sells retain their existing one-through-six-route policy. This corrects the prior policy, which allowed a single visible route to replace buy-side aggregation.

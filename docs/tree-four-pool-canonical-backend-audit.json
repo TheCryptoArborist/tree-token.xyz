@@ -1,0 +1,96 @@
+{
+  "checkedAt": "2026-12-06 17:02:44 UTC",
+  "method": "Independent authenticated Netlify current-site and deploy API responses; complete records compared field-for-field with fresh baseline response and captured preparation state.",
+  "siteId": "aa62f324-b880-47d6-85b8-4ba0700ff5bf",
+  "baselineId": "6b144071fcd6331ceb63091f",
+  "publishedId": "6b15932dee36dc26623c60ed",
+  "state": "ready",
+  "locked": true,
+  "publishedAt": "2026-12-06T17:01:43.879Z",
+  "totalFunctions": 63,
+  "functionNameInventoryUnchanged": true,
+  "completeUnrelatedFunctionRecordsPreserved": 62,
+  "capturedBaselineCompleteFunctionRecordsMatched": true,
+  "preparedFunctionRecordMatched": true,
+  "newFunctionPackageSHA256": "2e858474f7329027c4cd360793d677d7a0780d086d9e8a83c5f7c2426c2e0109",
+  "newFunctionPackageBytes": 2084008,
+  "changedFunctions": [
+    {
+      "name": "tree-swap-plan",
+      "fields": [
+        "a",
+        "c",
+        "d",
+        "id",
+        "oid",
+        "s"
+      ]
+    }
+  ],
+  "completeScheduleRecordsPreserved": 5,
+  "deploymentConfigurationFieldsPreserved": [
+    "branch",
+    "context",
+    "functions_region",
+    "functions_region_overrides",
+    "database_branch_id",
+    "blobs_region",
+    "framework",
+    "edge_functions_present",
+    "server",
+    "database_migrations"
+  ],
+  "staticInventoryAndSiteSettings": {
+    "independentlyEnumeratedAfterPublication": false,
+    "source": "Authenticated Netlify comparisons in the successful read-only preservation audit workflow and its downloaded report; not inferred from this independent connector's deploy response.",
+    "publicationRunId": 47676364288,
+    "publicationRunUrl": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47676364288",
+    "publicationWorkflowConclusion": "Failed after successful publication and locking. Postpublication complete static inventory, complete backend and protected configuration comparisons had passed before canonical automatic quote validation returned unavailable at 2026-12-06T17:01:49Z. No further publication attempt was made.",
+    "publicationFailureEvidence": {
+      "jobId": 146167139787,
+      "failureStage": "Canonical verifyDelivery automatic quote validation at release-tree-four-pool-preview.mjs:757; preserveCandidate completed at line 756.",
+      "jobLogIndependentlyRead": true
+    },
+    "readOnlyAuditRunId": 47676691500,
+    "readOnlyAuditRunUrl": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47676691500",
+    "readOnlyAuditJobId": 146168096105,
+    "readOnlyAuditArtifactId": 15999306525,
+    "readOnlyAuditArtifactSHA256": "b3624a4f838e9fd9d02a20d67ee99cec28f14df7b28842842302c06eab77dea8",
+    "readOnlyAuditReportSHA256": "ca59de62317aaf5f71b90ac00776bebd0168ee31be0f4ab3c1b87b15dfd3bb89",
+    "reportMode": "audit",
+    "reportResult": "passed",
+    "reportCheckedAt": "2026-12-06T17:03:28.384Z",
+    "publishedCandidateVerified": true,
+    "completeStaticInventoryMatched": true,
+    "staticPaths": 854,
+    "unchangedStaticPaths": 850,
+    "changedExistingPaths": [
+      "/dapp/swap-preview/app.js",
+      "/dapp/tree-gas-routing.js",
+      "/dapp/tree-split-transaction.js",
+      "/dapp/tree-swap-test.js"
+    ],
+    "addedPaths": [],
+    "deletedPaths": [],
+    "protectedConfigurationPreserved": true,
+    "previewFunctionRuntimeConfigurationPreserved": true,
+    "canonicalDelivery": {
+      "checkedAt": "2026-12-06T17:03:26.407Z",
+      "origin": "https://tree-token.xyz",
+      "assetsMatched": true,
+      "invalidQuoteRejected": true,
+      "legacyComparisonPreserved": true,
+      "methodsUsed": ["GET"],
+      "walletConnected": false,
+      "signatureRequested": false,
+      "swapSubmitted": false
+    },
+    "limitations": [
+      "Full static inventory and protected site/environment settings are attributed to the successful authenticated CI audit, rather than independently enumerated through this connector.",
+      "Environment comparisons cover API-visible records and value IDs; masked secret bytes are not readable."
+    ]
+  },
+  "readOnly": true,
+  "remoteMutations": false,
+  "independentBackendAuditPassed": true
+}

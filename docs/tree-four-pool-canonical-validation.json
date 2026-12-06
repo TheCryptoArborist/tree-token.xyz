@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "origin": "https://tree-token.xyz",
+  "url": "https://tree-token.xyz/dapp/swap-preview/",
+  "candidateId": "6b15932dee36dc26623c60ed",
+  "sourceCommit": "2e806e8a45b144c9a1f76f6ce1c3aa369fa686a8",
+  "checkedAt": "2026-12-06T17:07:51Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "fourRequiredPoolsBuy": true,
+    "fourRequiredPoolsSell": true,
+    "aftermathOptional": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "gasDisclosure": true,
+    "buySimulationOnly": true,
+    "largerSellSimulationOnly": true,
+    "exactSellReviewAvailable": true,
+    "approvalHiddenBeforeReview": true,
+    "quoteChangeClearsOldSelection": true,
+    "expiredQuoteCleared": true,
+    "noSwapSubmission": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "pageTitle": "Swap TREE · Routing Preview",
+    "buys": [
+      {
+        "amountIn": "10 SUI",
+        "estimatedOutput": "372,230.025915 TREE",
+        "minimumReceived": "368,507.725658 TREE",
+        "selectedRoutes": 4,
+        "allocation": [
+          {
+            "route": "Cetus",
+            "percent": 5,
+            "input": "0.5 SUI",
+            "output": "18,540.330912 TREE",
+            "directTreeSui": true
+          },
+          {
+            "route": "SuiDex V2",
+            "percent": 10,
+            "input": "1 SUI",
+            "output": "37,295.63048 TREE"
+          },
+          {
+            "route": "SuiDex V3",
+            "percent": 80,
+            "input": "8 SUI",
+            "output": "298,110.440977 TREE"
+          },
+          {
+            "route": "Turbos",
+            "percent": 5,
+            "input": "0.5 SUI",
+            "output": "18,283.623546 TREE",
+            "directTreeSui": true
+          }
+        ]
+      },
+      {
+        "amountIn": "1 SUI",
+        "estimatedOutput": "37,253.629035 TREE",
+        "minimumReceived": "36,881.092746 TREE",
+        "selectedRoutes": 5,
+        "allocation": [
+          {
+            "route": "SuiDex V2 + Aftermath via SHOCK",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,866.539832 TREE",
+            "path": "SUI → SHOCK → TREE"
+          },
+          {
+            "route": "Cetus",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,854.089305 TREE",
+            "directTreeSui": true
+          },
+          {
+            "route": "SuiDex V2",
+            "percent": 80,
+            "input": "0.8 SUI",
+            "output": "29,841.103927 TREE"
+          },
+          {
+            "route": "SuiDex V3",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,863.294806 TREE"
+          },
+          {
+            "route": "Turbos",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,828.601165 TREE",
+            "directTreeSui": true
+          }
+        ]
+      }
+    ],
+    "sell": {
+      "amountIn": "10,000 TREE",
+      "estimatedOutput": "0.268139177 SUI",
+      "minimumReceived": "0.265457788 SUI",
+      "selectedRoutes": 4,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 85,
+          "input": "8,500 TREE",
+          "output": "0.228074082 SUI",
+          "directTreeSui": true
+        },
+        {
+          "route": "SuiDex V2",
+          "percent": 5,
+          "input": "500 TREE",
+          "output": "0.013315671 SUI"
+        },
+        {
+          "route": "SuiDex V3",
+          "percent": 5,
+          "input": "500 TREE",
+          "output": "0.013350085 SUI"
+        },
+        {
+          "route": "Turbos",
+          "percent": 5,
+          "input": "500 TREE",
+          "output": "0.013399339 SUI",
+          "directTreeSui": true
+        }
+      ]
+    },
+    "largerSell": {
+      "amountIn": "100,000 TREE",
+      "estimatedOutput": "2.681058408 SUI",
+      "minimumReceived": "2.654247826 SUI",
+      "selectedRoutes": 4,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 85,
+          "input": "85,000 TREE",
+          "output": "2.280424638 SUI"
+        },
+        {
+          "route": "SuiDex V2",
+          "percent": 5,
+          "input": "5,000 TREE",
+          "output": "0.133144369 SUI"
+        },
+        {
+          "route": "SuiDex V3",
+          "percent": 5,
+          "input": "5,000 TREE",
+          "output": "0.133500742 SUI"
+        },
+        {
+          "route": "Turbos",
+          "percent": 5,
+          "input": "5,000 TREE",
+          "output": "0.133988659 SUI"
+        }
+      ]
+    },
+    "coverage": {
+      "poolCount": 8,
+      "availableFamilies": [
+        "SuiDEX V2",
+        "SuiDEX V3",
+        "Turbos",
+        "Cetus TREE/SUI",
+        "Aftermath via BOOM",
+        "Aftermath via SHOCK"
+      ]
+    },
+    "policyDisclosure": "Every swap includes the direct TREE/SUI pools on Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Both Aftermath paths are considered and may receive an additional allocation.",
+    "networkCostBeforeConnection": "Compare after wallet connection",
+    "canonicalNavigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "exact10000TreeAction": "Connect wallet to review",
+    "exact10000TreeScope": "Live test: sell 10,000 TREE across Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Review and simulation come before a separate wallet approval.",
+    "buyAndLargerSellAction": "Connect wallet to simulate",
+    "approvalButton": {
+      "enabled": false,
+      "visible": false
+    },
+    "routeChoiceControls": 0,
+    "quoteExpiry": "The expired 1 SUI quote cleared its estimated output and route selection, displaying Quote expired and Refresh quote.",
+    "consoleApplicationErrors": 0,
+    "unrelatedConsoleMessages": [
+      "Browser extension metadata-delivery errors originated from chrome-extension://kcdongibgcplmaagnmgpjhpjgmmaaaaa/content-script.bundle.js."
+    ],
+    "reviewActions": [
+      "Reloaded the actual canonical preview after publication.",
+      "Observed the 10,000 TREE sell's four-route quote and Connect wallet to review action.",
+      "Expanded the selected route panel and inspected positive allocations to Cetus, Turbos, SuiDEX V2 and SuiDEX V3.",
+      "Selected 100,000 TREE and verified its four-pool quote remained simulation-only.",
+      "Selected Buy TREE, inspected the 10 SUI four-pool allocation, then selected the 1 SUI five-route quote including optional Aftermath via SHOCK.",
+      "Checked disabled and hidden approval controls, canonical navigation, absence of route selectors and browser console messages.",
+      "Observed expiry clear the quoted result, then marked the canonical page as the user-facing deliverable."
+    ]
+  },
+  "limitations": [
+    "Browser quotes precede owner-specific measured gas comparison; the separate local and CI evidence performed checked simulations with a public owner fixture.",
+    "No wallet connection, signature, submission, real receipt or external chart/indexing confirmation was performed.",
+    "Intermittent unavailable automatic responses occurred during release verification; later unchanged-code diagnostic checks, the read-only audit and this browser review succeeded. Their precise upstream cause remains unverified.",
+    "All prices and route allocations are timestamped; the four required pools stay mandatory when a qualifying quote is available."
+  ]
+}
