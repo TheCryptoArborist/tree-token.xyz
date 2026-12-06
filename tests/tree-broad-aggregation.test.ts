@@ -166,13 +166,18 @@ test('a missing grid amount is reported and never replaced with an interpolated 
   assert(result.selectedPlan!.legs.every(r => r.amountIn !== '1500000000'));
 });
 
-test('the same six-route automatic winner is eligible for the bounded existing 10,000 TREE test', async () => {
-  const provider = curvedProvider(BigInt(sell.amountIn));
-  const automatic = await quoteAutomaticTreePlan(sell, provider, now);
-  const wallet = await quoteTreeWalletTestPlan(sell, provider, now);
-  assert.equal(wallet.status, 'ok'); assert.deepEqual(wallet.selectedPlan, automatic.selectedPlan);
-  assert.equal(wallet.selectedPlan?.legs.length, 6); assert.equal(wallet.search.maxParallelLegs, 6);
-  assert.equal(wallet.execution.amountIn, '10000000000'); assert.equal(wallet.execution.requiredPool, CETUS_TREE_POOL);
+test('both bounded wallet trades can retain both optional Aftermath paths alongside all four direct pools', async () => {
+  for (const request of [sell, { ...buy, amountIn: '1000000000' }]) {
+    const provider = curvedProvider(BigInt(request.amountIn));
+    const automatic = await quoteAutomaticTreePlan(request, provider, now);
+    const wallet = await quoteTreeWalletTestPlan(request, provider, now);
+    assert.equal(wallet.status, 'ok'); assert.deepEqual(wallet.selectedPlan, automatic.selectedPlan);
+    assert.equal(wallet.selectedPlan?.legs.length, 6); assert.equal(wallet.search.maxParallelLegs, 6);
+    assert(hasRequiredDirectTreePools(wallet.selectedPlan!.legs));
+    assert.deepEqual(new Set(wallet.selectedPlan!.legs.filter(leg => leg.venue === 'aftermath').map(leg => leg.id)),
+      new Set(['aftermath-boom', 'aftermath-shock']));
+    assert.equal(wallet.execution.amountIn, request.amountIn); assert.equal(wallet.execution.requiredPool, CETUS_TREE_POOL);
+  }
 });
 
 test('provider order does not change the selected quote and more than six families fail closed', async () => {

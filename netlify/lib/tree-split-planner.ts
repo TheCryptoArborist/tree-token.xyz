@@ -35,6 +35,10 @@ export const TREE_WALLET_TEST_EXECUTION: TreeWalletTestExecution = Object.freeze
   id: 'tree-sell-10000-v1', chain: 'sui:mainnet', amountIn: '10000000000',
   requiredPool: CETUS_TREE_POOL, requiresWalletApproval: true,
 });
+export const TREE_WALLET_TEST_BUY_EXECUTION: TreeWalletTestExecution = Object.freeze({
+  id: 'tree-buy-1-sui-v1', chain: 'sui:mainnet', amountIn: '1000000000',
+  requiredPool: CETUS_TREE_POOL, requiresWalletApproval: true,
+});
 const MAX_ROUTE_IMPACT = 5;
 const U64_MAX = (1n << 64n) - 1n;
 const VALID_UNITS = /^\d+$/;
@@ -406,16 +410,31 @@ export async function quoteAutomaticTreePlan(input: AutomaticTreeQuoteRequest, p
   };
 }
 
-/** The first real-test proposal is one small sell; this GET service never signs or submits. */
+/** Only the two explicitly bounded trades can reach wallet review; this GET service never signs or submits. */
 export function validateTreeWalletTestRequest(input: AutomaticTreeQuoteRequest): AutomaticTreeQuoteRequest {
   const allowed = new Set(['tokenIn', 'tokenOut', 'amountIn', 'slippageBps']);
   if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(key => !allowed.has(key)))
     throw new Error('The wallet test accepts only its fixed trade request; overrides are not supported.');
   const request = validateSplitQuoteRequest(input);
-  if (request.tokenIn !== TREE_TYPE || request.tokenOut !== SUI_TYPE
-    || request.amountIn !== TREE_WALLET_TEST_EXECUTION.amountIn || request.slippageBps !== 100)
-    throw new Error('The first wallet test is exactly 10,000 TREE to SUI with 1% slippage. Other trades remain available for quote and simulation.');
+  const fixedSell = request.tokenIn === TREE_TYPE && request.tokenOut === SUI_TYPE
+    && request.amountIn === TREE_WALLET_TEST_EXECUTION.amountIn;
+  const fixedBuy = request.tokenIn === SUI_TYPE && request.tokenOut === TREE_TYPE
+    && request.amountIn === TREE_WALLET_TEST_BUY_EXECUTION.amountIn;
+  if ((!fixedSell && !fixedBuy) || request.slippageBps !== 100)
+    throw new Error('Wallet tests are exactly 1 SUI to TREE or 10,000 TREE to SUI with 1% slippage. Other trades remain available for quote and simulation.');
   return request;
+}
+
+function qualifiesWalletTestPlan(plan: SplitPlan, request: AutomaticTreeQuoteRequest): boolean {
+  const cetusLegs = plan.legs.filter(leg => leg.type === 'direct'
+    && leg.venue === 'cetus' && leg.pairId === CETUS_TREE_POOL);
+  const cetusInput = sum(cetusLegs, 'amountIn');
+  // The absolute minimum is denominated in SUI: input for buys, output for sells.
+  const cetusSui = request.tokenIn === SUI_TYPE ? cetusInput : sum(cetusLegs, 'amountOut');
+  return plan.legs.length >= AUTOMATIC_TREE_POLICY.minParallelLegs && plan.legs.length <= TREE_SPLIT_MAX_ROUTES
+    && plan.type === 'split' && hasRequiredDirectTreePools(plan.legs)
+    && cetusInput * 10_000n >= BigInt(request.amountIn) * 500n
+    && cetusSui >= BigInt(AUTOMATIC_TREE_POLICY.minVisibleSui);
 }
 
 export async function quoteTreeWalletTestPlan(input: AutomaticTreeQuoteRequest, provider: QuoteProvider,
@@ -425,21 +444,19 @@ export async function quoteTreeWalletTestPlan(input: AutomaticTreeQuoteRequest, 
   let selectedPlan = quote.selectedPlan;
   let reason = quote.reason;
   if (selectedPlan) {
-    const cetusLegs = selectedPlan.legs.filter(leg => leg.type === 'direct'
-      && leg.venue === 'cetus' && leg.pairId === CETUS_TREE_POOL);
-    const cetusInput = sum(cetusLegs, 'amountIn');
-    if (selectedPlan.legs.length < 1 || selectedPlan.legs.length > TREE_SPLIT_MAX_ROUTES
-      || selectedPlan.type !== (selectedPlan.legs.length === 1 ? 'direct' : 'split')
-      || cetusInput * 10_000n < BigInt(request.amountIn) * 500n
-      || sum(cetusLegs, 'amountOut') < BigInt(AUTOMATIC_TREE_POLICY.minVisibleSui)) {
+    if (!qualifiesWalletTestPlan(selectedPlan, request)) {
       selectedPlan = null;
-      reason = 'The automatic selection does not provide one to six routes with at least 5% input and 0.01 SUI output through direct Cetus TREE/SUI required for this test. Refresh for a new quote.';
+      reason = `The automatic selection does not provide four to six routes including all four required pools with at least 5% input and 0.01 SUI ${request.tokenIn === SUI_TYPE ? 'input' : 'output'} through direct Cetus TREE/SUI required for this test. Refresh for a new quote.`;
     } else if (Date.parse(quote.expiresAt) <= now()) {
       selectedPlan = null;
       reason = 'The wallet-test quote expired. Refresh before preparing the transaction.';
     }
   }
+  // A gas comparison must not select a candidate that bypasses the same bounded
+  // trade requirements, and an unavailable proposal exposes no usable candidates.
+  const gasCandidates = selectedPlan ? quote.gasCandidates.filter(plan => qualifiesWalletTestPlan(plan, request)) : [];
   return { ...quote, schemaVersion: 3, mode: 'wallet-test', status: selectedPlan ? 'ok' : 'unavailable', selectedPlan,
+    gasCandidates, gasSearch: { ...quote.gasSearch, candidateCount: gasCandidates.length },
     ...(reason ? { reason } : {}), policy: { ...quote.policy, previewOnly: false },
-    execution: { ...TREE_WALLET_TEST_EXECUTION } };
+    execution: { ...(request.tokenIn === SUI_TYPE ? TREE_WALLET_TEST_BUY_EXECUTION : TREE_WALLET_TEST_EXECUTION) } };
 }

@@ -163,13 +163,39 @@ test('expired or unavailable automatic quotes expose no simulation candidates', 
   assert.deepEqual(noQuotes.gasCandidates, []); assert.equal(noQuotes.gasSearch.candidateCount, 0);
 });
 
-test('the bounded wallet-test response preserves a four-pool automatic winner and gas candidates', async () => {
+test('both bounded wallet-test directions preserve a four-pool automatic winner and gas candidates', async () => {
   const source: QuoteProvider = async q => ({ routes: specs.slice(0, 4).map((_, index) =>
     route(q, index, BigInt(q.amountIn) * (index === 0 ? 1000n : 999n))), coverage: [] });
+  for (const request of [sell, { ...buy, amountIn: '1000000000' }]) {
+    const automatic = await quoteAutomaticTreePlan(request, source, now);
+    const wallet = await quoteTreeWalletTestPlan(request, source, now);
+    assert.equal(automatic.selectedPlan?.legs.length, 4);
+    assert.equal(wallet.status, 'ok'); assert.deepEqual(wallet.selectedPlan, automatic.selectedPlan);
+    assert.deepEqual(wallet.gasCandidates, automatic.gasCandidates); assert.deepEqual(wallet.gasSearch, automatic.gasSearch);
+    assert(wallet.gasCandidates.every((plan: SplitPlan) => hasRequiredDirectTreePools(plan.legs)));
+  }
+});
+
+test('wallet-test gas candidates cannot bypass its direct Cetus SUI minimum', async () => {
+  // The automatic winner includes optional Aftermath and 0.018 SUI at Cetus.
+  // A slightly lower-output four-pool alternative has only 0.009 SUI at Cetus:
+  // it satisfies combined visibility, but must not survive wallet-test filtering.
+  const table: Record<string, Record<number, bigint>> = {
+    '500000000': { 0: 9_000_000n, 1: 9_000_000n, 2: 100_000_000n, 4: 10_000_000n },
+    '1000000000': { 0: 18_000_000n },
+    '7500000000': { 3: 368_000_000n },
+    '8500000000': { 3: 385_000_000n },
+  };
+  const source: QuoteProvider = async q => ({
+    routes: Object.entries(table[q.amountIn] ?? {}).map(([index, output]) => route(q, Number(index), output)), coverage: [],
+  });
   const automatic = await quoteAutomaticTreePlan(sell, source, now);
   const wallet = await quoteTreeWalletTestPlan(sell, source, now);
-  assert.equal(automatic.selectedPlan?.legs.length, 4);
+  assert.equal(automatic.status, 'ok'); assert.equal(automatic.selectedPlan?.legs.length, 5);
   assert.equal(wallet.status, 'ok'); assert.deepEqual(wallet.selectedPlan, automatic.selectedPlan);
-  assert.deepEqual(wallet.gasCandidates, automatic.gasCandidates); assert.deepEqual(wallet.gasSearch, automatic.gasSearch);
-  assert(wallet.gasCandidates.every((plan: SplitPlan) => hasRequiredDirectTreePools(plan.legs)));
+  assert.equal(automatic.gasCandidates.length, 2); assert.equal(wallet.gasCandidates.length, 1);
+  assert.deepEqual(wallet.gasCandidates[0], wallet.selectedPlan);
+  assert.equal(wallet.gasSearch.candidateCount, 1);
+  assert(wallet.gasCandidates.every(plan => hasRequiredDirectTreePools(plan.legs)));
+  assert(automatic.gasCandidates.some(plan => BigInt(plan.legs.find(leg => leg.venue === 'cetus')!.amountOut) < 10_000_000n));
 });

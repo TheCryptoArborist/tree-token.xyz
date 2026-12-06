@@ -129,12 +129,13 @@ export type AutomaticTreeQuote = {
 };
 
 export type TreeWalletTestExecution = Readonly<{
-  id: 'tree-sell-10000-v1';
   chain: 'sui:mainnet';
-  amountIn: '10000000000';
   requiredPool: string;
   requiresWalletApproval: true;
-}>;
+} & (
+  { id: 'tree-sell-10000-v1'; amountIn: '10000000000' }
+  | { id: 'tree-buy-1-sui-v1'; amountIn: '1000000000' }
+)>;
 
 export type TreeWalletTestQuote = Omit<AutomaticTreeQuote, 'schemaVersion' | 'mode' | 'policy'> & {
   schemaVersion: 3;

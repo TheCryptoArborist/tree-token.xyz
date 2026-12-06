@@ -51,6 +51,14 @@ on:
       - 'docs/tree-four-pool-preview.md'
       - 'production/tree-four-pool-*.json'
       - '.github/workflows/tree-four-pool-preview.yml'
+      - 'scripts/*tree-bounded-buy*.mjs'
+      - 'scripts/validate-tree-buy-wallet-test.mjs'
+      - 'tests/tree-bounded-buy-preview-*.test.mjs'
+      - 'docs/tree-bounded-buy-*.json'
+      - 'docs/tree-buy-wallet-test-validation-*.json'
+      - 'docs/tree-bounded-buy-preview.md'
+      - 'production/tree-bounded-buy-*.json'
+      - '.github/workflows/tree-bounded-buy-preview.yml'
       - '.github/workflows/verify-tree-swap-preview.yml'
   workflow_dispatch:
 
@@ -71,6 +79,14 @@ jobs:
         run: node --test tests/tree-gas-candidates.test.ts tests/tree-gas-routing.test.mjs tests/tree-broad-aggregation.test.ts tests/tree-automatic-routing.test.ts tests/tree-wallet-test-routing.test.ts tests/tree-split-planner.test.ts tests/tree-split-quote-provider.test.ts tests/tree-external-swap-quotes.test.ts tests/tree-split-transaction.test.mjs tests/tree-swap-test.test.mjs tests/tree-swap-preview-ui.test.mjs
       - name: Check broad validation script syntax
         run: node --check scripts/validate-tree-broad-swap.mjs
+      - name: Validate exact bounded buy release controls
+        run: |
+          node --test tests/tree-bounded-buy-preview-release.test.mjs tests/tree-bounded-buy-preview-control.test.mjs tests/tree-bounded-buy-preview-package.test.mjs
+          node --check scripts/release-tree-bounded-buy-preview.mjs
+          node --check scripts/package-tree-bounded-buy-preview.mjs
+          node --check scripts/tree-bounded-buy-preview-control.mjs
+          node --check scripts/tree-bounded-buy-preview-evidence.mjs
+          node --check scripts/validate-tree-buy-wallet-test.mjs
       - name: Check gas validation script syntax
         run: node --check scripts/validate-tree-gas-swap.mjs
       - name: Validate directional buy split release controls

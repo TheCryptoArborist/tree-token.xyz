@@ -25,6 +25,8 @@ export const TREE_WALLET_TEST_POLICY = Object.freeze({ ...LEGACY_WALLET_TEST_POL
   id: 'tree-four-pool-visible-5-v1', minParallelLegs: 4, requiredPoolIds: TREE_REQUIRED_POOL_IDS });
 export const TREE_WALLET_TEST_EXECUTION = Object.freeze({ id: 'tree-sell-10000-v1', chain: 'sui:mainnet',
   amountIn: '10000000000', requiredPool: TREE_SPLIT_POOLS.cetus, requiresWalletApproval: true });
+export const TREE_WALLET_TEST_BUY_EXECUTION = Object.freeze({ id: 'tree-buy-1-sui-v1', chain: 'sui:mainnet',
+  amountIn: '1000000000', requiredPool: TREE_SPLIT_POOLS.cetus, requiresWalletApproval: true });
 
 function fail(message) { throw new Error(message); }
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -77,25 +79,28 @@ function signedGas(core) {
 
 /** Legacy policy is accepted only when recovering a persisted submission. */
 function validateWalletTestQuoteScope(quote, { owner, now = Date.now() } = {}, recoverLegacy = false) {
+  const buy = quote?.tokenIn === SUI_TYPE && quote?.tokenOut === TREE_TYPE
+    && quote?.amountIn === TREE_WALLET_TEST_BUY_EXECUTION.amountIn;
+  const sell = quote?.tokenIn === TREE_TYPE && quote?.tokenOut === SUI_TYPE
+    && quote?.amountIn === TREE_WALLET_TEST_EXECUTION.amountIn;
   if (!quote || quote.schemaVersion !== 3 || quote.mode !== 'wallet-test' || quote.status !== 'ok'
-    || quote.tokenIn !== TREE_TYPE || quote.tokenOut !== SUI_TYPE
-    || quote.amountIn !== TREE_WALLET_TEST_EXECUTION.amountIn
-    || quote.decimalsIn !== 6 || quote.decimalsOut !== 9 || quote.slippageBps !== 100) {
-    fail('This test requires a fresh quote for exactly 10,000 TREE to SUI with 1% slippage.');
+    || (!buy && !sell) || quote.decimalsIn !== (buy ? 9 : 6)
+    || quote.decimalsOut !== (buy ? 6 : 9) || quote.slippageBps !== 100) {
+    fail('This test requires a fresh quote for exactly 1 SUI to TREE or 10,000 TREE to SUI with 1% slippage.');
   }
-  const legacy = recoverLegacy && quote.policy?.id === LEGACY_WALLET_TEST_POLICY.id;
+  const legacy = recoverLegacy && sell && quote.policy?.id === LEGACY_WALLET_TEST_POLICY.id;
   exactObject(quote.policy, legacy ? LEGACY_WALLET_TEST_POLICY : TREE_WALLET_TEST_POLICY, 'wallet-test policy');
-  exactObject(quote.execution, TREE_WALLET_TEST_EXECUTION, 'wallet-test execution scope');
+  exactObject(quote.execution, buy ? TREE_WALLET_TEST_BUY_EXECUTION : TREE_WALLET_TEST_EXECUTION, 'wallet-test execution scope');
   const plan = validateSplitPlan(quote.selectedPlan, { owner, now, requireAllTreePools: !legacy });
   if (plan.legs.length < 1 || plan.legs.length > TREE_SPLIT_MAX_ROUTES
     || plan.type !== (plan.legs.length === 1 ? 'direct' : 'split')
     || plan.minVisibleBps !== 500 || plan.slippageBps !== 100
-    || plan.tokenIn !== TREE_TYPE || plan.tokenOut !== SUI_TYPE || plan.amountIn !== quote.amountIn
+    || plan.tokenIn !== quote.tokenIn || plan.tokenOut !== quote.tokenOut || plan.amountIn !== quote.amountIn
     || plan.generatedAt !== quote.generatedAt || plan.expiresAt !== quote.expiresAt) fail('The reviewed route plan does not match its quote.');
   const cetus = plan.legs.filter(leg => leg.type === 'direct' && leg.venue === 'cetus'
-    && leg.pairId === TREE_SPLIT_POOLS.cetus && leg.tokenIn === TREE_TYPE && leg.tokenOut === SUI_TYPE);
+    && leg.pairId === TREE_SPLIT_POOLS.cetus && leg.tokenIn === quote.tokenIn && leg.tokenOut === quote.tokenOut);
   if (cetus.length !== 1 || units(cetus[0].amountIn) * 10000n < units(plan.amountIn) * 500n
-    || units(cetus[0].amountOut) < 10000000n) fail('The test requires at least 5% through the direct Cetus TREE/SUI pool and at least 0.01 SUI from that route.');
+    || units(buy ? cetus[0].amountIn : cetus[0].amountOut) < 10000000n) fail('The test requires at least 5% through the direct Cetus TREE/SUI pool and at least 0.01 SUI on that route.');
   const baseline = units(quote.baselineAmountOut, 'baseline output');
   if (units(plan.amountOut) * 10000n < baseline * 9950n) fail('The plan exceeds the 0.5% output-loss limit.');
   if (quote.search?.maxParallelLegs !== TREE_SPLIT_MAX_ROUTES || quote.search?.globalOptimumClaimed !== false
@@ -151,8 +156,9 @@ export function walletTestEligibility(context) {
 }
 
 function pendingQuote(record) {
-  return { schemaVersion: 3, mode: 'wallet-test', status: 'ok', tokenIn: TREE_TYPE, tokenOut: SUI_TYPE,
-    amountIn: TREE_WALLET_TEST_EXECUTION.amountIn, decimalsIn: 6, decimalsOut: 9, slippageBps: 100,
+  const buy = record.plan?.tokenIn === SUI_TYPE;
+  return { schemaVersion: 3, mode: 'wallet-test', status: 'ok', tokenIn: record.plan?.tokenIn, tokenOut: record.plan?.tokenOut,
+    amountIn: record.plan?.amountIn, decimalsIn: buy ? 9 : 6, decimalsOut: buy ? 6 : 9, slippageBps: 100,
     generatedAt: record.plan?.generatedAt, expiresAt: record.plan?.expiresAt, selectedPlan: record.plan,
     baselineAmountOut: record.baselineAmountOut, policy: record.policy, execution: record.execution,
     search: { maxParallelLegs: TREE_SPLIT_MAX_ROUTES, globalOptimumClaimed: false } };
@@ -162,7 +168,8 @@ function validateRecord(record) {
     'baselineAmountOut', 'policy', 'execution', 'createdAt', 'submittedAt', 'status', 'receipt'];
   if (!record || typeof record !== 'object' || Array.isArray(record)
     || Object.keys(record).some(key => !keys.includes(key)) || record.schemaVersion !== 1
-    || record.kind !== TREE_WALLET_TEST_EXECUTION.id || record.origin !== ORIGIN || record.chain !== 'sui:mainnet'
+    || ![TREE_WALLET_TEST_EXECUTION.id, TREE_WALLET_TEST_BUY_EXECUTION.id].includes(record.kind)
+    || record.execution?.id !== record.kind || record.origin !== ORIGIN || record.chain !== 'sui:mainnet'
     || !['pending', 'confirmed', 'failed'].includes(record.status)
     || typeof record.bytesSHA256 !== 'string' || !/^[a-f0-9]{64}$/.test(record.bytesSHA256)
     || !Number.isFinite(Date.parse(record.createdAt)) || !Number.isFinite(Date.parse(record.submittedAt))) {
@@ -207,7 +214,7 @@ function cetusEvent(core, owner, plan) {
   const leg = plan.legs.find(route => route.type === 'direct' && route.pairId === TREE_SPLIT_POOLS.cetus);
   if (events.length !== 1 || !leg) fail('The transaction must include exactly one direct Cetus TREE/SUI swap event.');
   const event = events[0], data = event.json;
-  if (address(event.sender) !== address(owner) || data.atob !== true || data.amount_in !== leg.amountIn
+  if (address(event.sender) !== address(owner) || data.atob !== (plan.tokenIn === TREE_TYPE) || data.amount_in !== leg.amountIn
     || units(data.amount_out, 'Cetus output') < units(leg.minAmountOut)) fail('The direct Cetus swap event does not match the reviewed owner, direction, or amounts.');
   return { poolId: TREE_SPLIT_POOLS.cetus, eventCount: 1, amountIn: data.amount_in, amountOut: data.amount_out };
 }
@@ -420,7 +427,7 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
         validateWalletTestQuote(attempt.quote, { owner: attempt.snapshot.owner, now: now() });
         if (prepared !== attempt) fail('The reviewed test was invalidated before submission.');
         const timestamp = new Date(now()).toISOString();
-        const record = { schemaVersion: 1, kind: TREE_WALLET_TEST_EXECUTION.id, origin: ORIGIN, chain: 'sui:mainnet',
+        const record = { schemaVersion: 1, kind: review.execution.id, origin: ORIGIN, chain: 'sui:mainnet',
           owner: attempt.snapshot.owner, digest: review.digest, bytesSHA256: attempt.bytesSHA256,
           plan: clone(review.plan), baselineAmountOut: attempt.quote.baselineAmountOut,
           policy: clone(review.policy), execution: clone(review.execution), createdAt: timestamp, submittedAt: timestamp, status: 'pending' };

@@ -71,7 +71,7 @@ function fixture(raw = '10000000000', sell = false, now = NOW) {
 
 const response = body => ({ ok: true, status: 200, json: async () => body });
 const flush = () => new Promise(resolve => setImmediate(resolve));
-function boot(fetcher, { origin = 'https://candidate--tree-token.netlify.app', runtime = null, storage = new Map() } = {}) {
+function boot(fetcher, { origin = 'https://candidate--tree-token.netlify.app', search = '', runtime = null, storage = new Map() } = {}) {
   let now = NOW, timerId = 0;
   const timers = new Map(), listeners = {}, requests = [];
   const nodes = Object.fromEntries([...html.matchAll(/<(\w+)([^<>]*\bid="([^"]+)"[^<>]*)>/g)].map(m => {
@@ -80,7 +80,7 @@ function boot(fetcher, { origin = 'https://candidate--tree-token.netlify.app', r
   }));
   class ClockDate extends Date { constructor(...args) { super(...(args.length ? args : [now])); } static now() { return now; } }
   const window = {
-    location: { origin }, navigator: { clipboard: { async writeText(value) { window.copiedDigest = value; } } },
+    location: { origin, search }, navigator: { clipboard: { async writeText(value) { window.copiedDigest = value; } } },
     localStorage: { getItem: key => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, String(value)), removeItem: key => storage.delete(key) },
     setTimeout(fn, delay) { const id = ++timerId; timers.set(id, { at: now + delay, fn }); return id; },
     clearTimeout(id) { timers.delete(id); }, setInterval() {},
@@ -194,7 +194,7 @@ function testRuntime({ prepareWait, prepareError, reviewOutput, approveWait, app
       assert.equal(review, state.review); calls.approve.push(review); state.phase = 'signing'; emit();
       if (approveWait) await approveWait;
       if (approvalError) { state.error = approvalError; state.phase = 'idle'; state.review = null; emit(); throw new Error(approvalError); }
-      state.pending = { schemaVersion: 1, kind: 'tree-sell-10000-v1', origin: CANONICAL, chain: 'sui:mainnet', owner: review.owner,
+      state.pending = { schemaVersion: 1, kind: review.execution.id, origin: CANONICAL, chain: 'sui:mainnet', owner: review.owner,
         digest: review.digest, bytesSHA256: 'a'.repeat(64), plan: review.plan, policy: review.policy, execution: review.execution,
         createdAt: new Date(NOW).toISOString(), submittedAt: new Date(NOW).toISOString(), status: 'pending' };
       state.review = null; state.phase = 'pending'; persist(); emit();
@@ -743,14 +743,90 @@ test('live review wraps the fresh automatic winner in schema3 and requires a sep
   await app.read('copyTestDigest()'); assert.equal(app.window.copiedDigest, '3'.repeat(44));
 });
 
-test('other canonical amounts and buys retain unsigned simulation', async () => {
+test('other canonical amounts including 10 SUI buys retain unsigned simulation', async () => {
   const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime }); await flush(); connectLive(app);
   const simulation = installSimulation(app);
   app.nodes.amountInput.value = '20000'; await app.read('requestQuote()'); await app.read('primaryAction()');
   assert.equal(simulation.simulate.length, 1); assert.equal(runtime.calls.prepare.length, 0);
-  assert.match(app.nodes.simulationHint.textContent, /Live test uses 10,000 TREE/);
+  assert.match(app.nodes.simulationHint.textContent, /1 SUI buy or a 10,000 TREE sell/);
   app.nodes.buyDirection.dispatch('click'); await flush(); await app.read('primaryAction()');
   assert.equal(simulation.simulate.length, 2); assert.equal(runtime.calls.approve.length, 0);
+});
+
+test('the canonical buy link selects exactly 1 SUI and requires separate connection, review and approval', async () => {
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, search: '?test=buy-1-sui', runtime });
+  await flush();
+  assert.equal(app.nodes.amountInput.value, '1'); assert.equal(app.read('state.direction'), 'buy');
+  assert.equal(app.nodes.simulateButton.textContent, 'Connect wallet to review');
+  assert.equal(runtime.calls.prepare.length, 0); assert.equal(runtime.calls.approve.length, 0);
+  app.window.openWalletManager = async () => connectLive(app);
+  await app.read('primaryAction()');
+  assert.equal(app.nodes.simulateButton.textContent, 'Review test swap');
+  assert.equal(runtime.calls.prepare.length, 0); assert.equal(runtime.calls.approve.length, 0);
+  await app.read('primaryAction()');
+  const reviewed = runtime.calls.prepare[0];
+  assert.equal(reviewed.execution.id, 'tree-buy-1-sui-v1');
+  assert.equal(reviewed.tokenIn, SUI); assert.equal(reviewed.tokenOut, TREE); assert.equal(reviewed.amountIn, '1000000000');
+  assert.equal(reviewed.selectedPlan.legs.length, 4); assert.equal(runtime.calls.approve.length, 0);
+  assert.match(app.nodes.testReviewDetails.textContent, /You pay1 SUIExpected output39,960 TREE/);
+  assert.match(app.nodes.realTransactionNote.textContent, /spend 1 SUI to buy TREE/);
+  assert.equal(app.nodes.approveSwapButton.disabled, false);
+  await app.read('approveTestSwap()');
+  assert.equal(runtime.calls.approve.length, 1); assert.equal(app.read('state.testPending.kind'), 'tree-buy-1-sui-v1');
+  assert.match(app.nodes.receiptDetails.textContent, /Spent1 SUIReceived39,960 TREE/);
+  assert.doesNotMatch(app.nodes.receiptDetails.textContent, /Sold|10,000 TREE/);
+});
+
+test('buy-test eligibility rejects other amounts, swapped execution IDs and noncanonical origins', async () => {
+  for (const value of ['0.999999999', '1.000000001', '2', '10', '100']) {
+    const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, search: '?test=buy-1-sui', runtime });
+    await flush(); connectLive(app); app.nodes.amountInput.value = value;
+    await app.read('requestQuote()'); await app.read('primaryAction()');
+    assert.equal(runtime.calls.prepare.length, 0, value); assert.equal(runtime.calls.approve.length, 0, value);
+    assert.equal(app.nodes.simulationResult.hidden, false, value); assert.equal(app.nodes.approveSwapButton.disabled, true, value);
+  }
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, search: '?test=buy-1-sui', runtime });
+  await flush();
+  assert.throws(() => app.read(`validateQuote({ ...state.quote, schemaVersion: 3, mode: 'wallet-test',
+    policy: { ...state.quote.policy, previewOnly: false }, execution: TEST_EXECUTION }, currentRequest(), { walletTest: true })`), /exact 1 SUI buy or 10,000 TREE sell/);
+  for (const origin of ['https://candidate--tree-token.netlify.app', 'https://tree-token.xyz.evil.test']) {
+    const alternate = testRuntime(), other = boot(undefined, { origin, search: '?test=buy-1-sui', runtime: alternate });
+    await flush();
+    assert.equal(other.nodes.amountInput.value, '1'); assert.equal(other.read('state.direction'), 'buy');
+    assert.equal(other.nodes.simulateButton.textContent, 'Connect wallet to simulate');
+    connectLive(other); await other.read('requestQuote()');
+    await other.read('primaryAction()'); await other.read('approveTestSwap()');
+    assert.equal(alternate.calls.prepare.length, 0); assert.equal(alternate.calls.approve.length, 0);
+  }
+});
+
+test('a prepared 1 SUI buy is invalidated by input, direction, expiry or wallet changes', async () => {
+  for (const change of ['input', 'direction', 'expiry', 'wallet']) {
+    const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, search: '?test=buy-1-sui', runtime });
+    await flush(); connectLive(app); await app.read('prepareTestSwap()');
+    assert.equal(app.nodes.testReview.hidden, false, change);
+    if (change === 'input') { app.nodes.amountInput.value = '10'; app.nodes.amountInput.dispatch('input'); }
+    if (change === 'direction') { app.nodes.sellDirection.dispatch('click'); await flush(); }
+    if (change === 'expiry') { await app.tick(30001); app.read('updateFreshness()'); }
+    if (change === 'wallet') connectLive(app, '0x' + '2'.repeat(64));
+    await app.read('approveTestSwap()');
+    assert.equal(runtime.calls.approve.length, 0, change); assert.equal(app.nodes.approveSwapButton.disabled, true, change);
+  }
+});
+
+test('a pending buy survives reload into the sell view and cannot produce a second approval', async () => {
+  const storage = new Map(), runtime = testRuntime({ unresolved: true });
+  const app = boot(undefined, { origin: CANONICAL, search: '?test=buy-1-sui', runtime, storage });
+  await flush(); connectLive(app); await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+  assert.equal(app.read('state.testPending.kind'), 'tree-buy-1-sui-v1');
+  app.nodes.sellDirection.dispatch('click'); await flush(); await app.read('prepareTestSwap()');
+  assert.equal(runtime.calls.prepare.length, 1); assert.equal(runtime.calls.approve.length, 1);
+  const recovered = testRuntime(), reloaded = boot(undefined, { origin: CANONICAL, runtime: recovered, storage });
+  await flush(); assert.equal(reloaded.read('state.direction'), 'sell');
+  assert.equal(reloaded.nodes.simulateButton.textContent, 'Check confirmation');
+  await reloaded.read('primaryAction()');
+  assert.equal(recovered.calls.reconcile, 1); assert.equal(recovered.calls.approve.length, 0);
+  assert.match(reloaded.nodes.receiptDetails.textContent, /Spent1 SUIReceived39,960 TREE/);
 });
 
 test('malformed or unavailable refreshed automatic responses never prepare or enable approval', async () => {
