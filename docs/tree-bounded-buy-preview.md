@@ -6,6 +6,10 @@ The exact buy link is live at **https://tree-token.xyz/dapp/swap-preview/?test=b
 
 The actual canonical browser confirmed Buy TREE, 1 SUI, all four required venues and **Connect wallet to review**. Separate approval remained hidden before review. The independent backend audit passed. Fresh CI evidence contains 25 unsigned checked simulations; all 24 paced endpoint sweeps across successful preparation and publication passed. The [complete release record](../production/tree-bounded-buy-preview-release-20261206.json), [canonical UI evidence](tree-bounded-buy-canonical-validation.json) and [independent backend comparison](tree-bounded-buy-canonical-backend-audit.json) record the observed result. The user performs the actual wallet-approved buy; no live trade or external indexing is claimed here.
 
+## Live buy follow-up
+
+The user completed the 1 SUI buy at **1:15 p.m. America/Chicago on December 6, 2026**. The finalized transaction used all four required pools (Cetus 5%, SuiDEX V2 85%, SuiDEX V3 5%, Turbos 5%), receiving **37,250.936303 TREE** and paying **0.005376807 SUI** net gas. Its exact transaction digest and owner were also observed in the Cetus and Turbos DEX Screener buy tables. See the [finalized execution and indexing report](tree-live-buy-verification-20261206.md) and linked raw evidence. This observational follow-up supersedes the prepublication limitations about an unobserved buy; live sell validation and future availability remain separate. No code, live limit or deployment changed.
+
 ## Purpose and scope
 
 The user successfully simulated a 10 SUI buy in their connected wallet and authorized a small live buy to verify actual purchase activity. This extension enables **exactly 1 SUI to TREE** in the existing preview, alongside the existing **exactly 10,000 TREE to SUI** test. Both require the direct TREE/SUI pools on Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Aftermath via BOOM and SHOCK remain optional.

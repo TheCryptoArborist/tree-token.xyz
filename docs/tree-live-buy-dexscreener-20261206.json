@@ -1,0 +1,62 @@
+{
+  "capturedAt": "2026-12-06T19:18:58Z",
+  "method": "Live browser DOM transaction tables, exact transaction href and sender href extracted from first buy row",
+  "transactionDigest": "MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+  "transactionUrl": "https://suiscan.xyz/mainnet/tx/MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+  "owner": "0x18d72fc2a3df6d92d0806da3b04d92be056e2d6d35882a56c16ddb25f48d35d6",
+  "verification": [
+    {
+      "venue": "Cetus",
+      "pairUrl": "https://dexscreener.com/sui/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+      "poolId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+      "tabId": "47",
+      "transactionDigestMatched": true,
+      "ownerMatched": true,
+      "direction": "Buy",
+      "displayedSui": "0.05000",
+      "displayedTree": "1,854.080",
+      "visibleTrader": "8d35d6",
+      "visibleAge": "3m ago",
+      "visibleRowText": "3m ago\nBuy\n0.02\n1,854.080\n0.05000\n$0.041584\n8d35d6",
+      "links": [
+        {
+          "text": "8d35d6",
+          "href": "https://suiscan.xyz/mainnet/account/0x18d72fc2a3df6d92d0806da3b04d92be056e2d6d35882a56c16ddb25f48d35d6"
+        },
+        {
+          "text": "",
+          "href": "https://suiscan.xyz/mainnet/tx/MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM"
+        }
+      ]
+    },
+    {
+      "venue": "Turbos",
+      "pairUrl": "https://dexscreener.com/sui/0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee",
+      "poolId": "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee",
+      "tabId": "48",
+      "transactionDigestMatched": true,
+      "ownerMatched": true,
+      "direction": "Buy",
+      "displayedSui": "0.05000",
+      "displayedTree": "1,828.60",
+      "visibleTrader": "8d35d6",
+      "visibleAge": "3m ago",
+      "visibleRowText": "3m ago\nBuy\n0.02\n1,828.60\n0.05000\n$0.041591\n8d35d6",
+      "links": [
+        {
+          "text": "8d35d6",
+          "href": "https://suiscan.xyz/mainnet/account/0x18d72fc2a3df6d92d0806da3b04d92be056e2d6d35882a56c16ddb25f48d35d6"
+        },
+        {
+          "text": "",
+          "href": "https://suiscan.xyz/mainnet/tx/MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "DEX Screener display amounts are formatted/rounded and do not establish exact atomic amounts; use official on-chain events for exact amounts.",
+    "Public pair API confirms pair-level recent buy counts but has no transaction digest; transaction-specific verification comes from live table row hrefs.",
+    "Evidence establishes this exact finalized transaction was present on both requested DEX Screener pair pages at observation time, not any future indexing guarantee."
+  ]
+}
