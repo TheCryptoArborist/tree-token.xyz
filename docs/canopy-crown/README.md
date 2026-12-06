@@ -726,3 +726,18 @@ pause scenario, not full-game/device parity or authoritative replay acceptance.
 `TIMING-MODEL.md` records the proposed shared scheduler, input/pause boundaries,
 server limits and acceptance gates. Next work is the isolated scheduler prototype.
 The approved review payload and production remain unchanged.
+
+### December 6 — shared fixed scheduler prototype
+
+Added `fixed-scheduler.mjs` with tick-derived clocks shared by rendering and replay
+hosts. Integer microsecond accumulation preserves partial ticks; host pause freezes
+simulation and avoids wall-time catch-up. Bounded stalls retain all steps, while
+excessive backlog, resource limits or callback failure stop execution.
+
+Five new tests compare complete diagnostic held-fire losses at simulated
+30/60/120/144 Hz and replay, including a five-second host pause, plus clock,
+budget and error handling. All 138 Canopy Crown tests pass. These are synthetic
+render schedules in Node, not browser/device acceptance. Next is isolated
+real-browser integration, including input/pause UI boundaries and ensuring only
+the shared scheduler advances gameplay. See `TIMING-MODEL.md` for prototype
+limits and remaining gates. Approved preview and production payloads are unchanged.

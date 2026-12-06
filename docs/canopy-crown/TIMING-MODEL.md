@@ -53,3 +53,34 @@ versioned tournament build or a server-paced session design before accepting any
 paid score. Merely bounding three independently supplied client clocks is not a
 substitute for this decision. Registration/payment opening remains gated on the
 chosen model and its completed verification.
+
+## Prototype implemented December 6
+
+`treeforce89/frontend/tournament/fixed-scheduler.mjs` now defines version
+`canopy-fixed60-prototype-1`. Both rendering-host and replay entry points invoke
+the same callback with tick-derived scene, delta and integer tween clocks. The
+rendering host accumulates integer microseconds at 60 ticks per second; fractional
+credit survives frames and pauses. Replay accepts bounded tick counts, never
+render timestamps. The two modes cannot mix on one scheduler instance.
+
+Prototype limits are a 250 ms active rendering gap, 600 ticks per replay batch,
+and 216,000 total ticks (one hour). Excessive backlog or callback failure stops
+execution; no elapsed active time is silently discarded. These are experimental
+engineering bounds, not approved tournament duration or background-device policy.
+Pause resets the rendering timestamp baseline while retaining fractional credit.
+The host must explicitly freeze/resume scheduling; a resumed first frame establishes
+its new baseline. No simulation steps occur during this host pause.
+
+Five regression tests cover identical full diagnostic game-over attempts at
+simulated 30/60/120/144 Hz versus replay, a five-second host pause, fractional
+credit, bounded stalls, callback failure, reentrancy, invalid/mixed clocks and
+budget exhaustion. The integrated fixture uses recovered combat/physics/tweens
+with inert presentation. These are Node tests with synthetic rendering timestamps,
+not real-browser scheduler integration or a new comparison against native r25.
+
+Next: bind the scheduler to an isolated real-browser candidate and verify that
+Phaser does not independently advance gameplay. Route input and pause UI through
+explicit tick boundaries, record applied transitions, and compare browser states
+to replay. The current fixture passes frames through the diagnostic driver; the
+production replay interface still needs a dedicated versioned binding. No hosted
+payload, input protocol, ticket acceptance or paid scoring was changed.
