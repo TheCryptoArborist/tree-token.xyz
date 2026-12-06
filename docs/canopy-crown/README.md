@@ -624,3 +624,48 @@ ordering. Browser-to-simulation time mapping, pause deadlines and first-terminal
 suspension must be proven rather than inferred from these probes. Full scene
 presentation services and authoritative replay remain unfinished. S1/S2 stay open.
 The private preview and production are unchanged, and paid scoring stays disabled.
+
+
+## Independent browser comparison — December 6, 2026
+
+Added `capture-browser-probe.mjs` and `compare-browser-probe.mjs`. Capture verifies
+all local playable payload hashes against playable-candidate.json, serves only
+that payload plus a diagnostic page at `/crown/game.html` on an ephemeral loopback
+port, and launches installed headless Chromium. It blocks nonlocal requests and
+records native poststep scene state, Phaser delta, tween wall clocks and the existing
+input journal. It does not rewrite the game engine or publish a preview. Comparison
+uses the source-backed simulation and nearest-60Hz timestamp matching; held-fire
+onset is provisionally mapped from the journal's previous-scene-clock observation.
+
+The checked evidence is [browser-parity-20261206.json](browser-parity-20261206.json).
+Both captures used Chromium 156.0.8078.79, WebGL, a 480×720 viewport and seed 123,
+with zero page errors and missing assets. Results:
+
+- Idle: result fields match (score zero), but browser ending is 25,472ms versus
+  simulation 25,450ms. Matched enemy positions differ by up to 26.86 pixels under
+  nearest-tick alignment. An earlier exploratory idle capture also diverged, with
+  a different native frame schedule; only the reproducible-script capture is in
+  the checked evidence.
+- Held Z: browser score 700 / four kills / 37 shots / five hits versus simulation
+  score 400 / two kills / 38 shots / three hits. Ending is 26,254.1ms versus 25,400ms.
+  These results invalidate the current provisional mapping as a score verifier.
+
+Native frames have variable deltas, scene time starts above zero after browser
+startup, and tweens use a separate wall clock. These observed differences are
+plausible contributors, not a proven complete root cause. Held-fire mapping itself
+also has subframe uncertainty. The evidence must not be described as exact-input
+replay parity, nor as proof that only one clock fix is needed. Next isolate scene,
+delta and tween time using the recorded frame schedule and establish input ordering
+before changing browser or simulation behavior. Keep S1, S2 and S4 open.
+
+Reproduce after `node scripts/canopy-crown/prepare-playable.mjs`: run
+`node scripts/canopy-crown/capture-browser-probe.mjs idle` (or `fire`), then
+`node scripts/canopy-crown/compare-browser-probe.mjs idle` (or `fire`). Set
+`PLAYWRIGHT_MODULE` to an installed Playwright module if it is not locally resolvable,
+and optionally `CHROMIUM_PATH`; this environment used its existing cached Playwright
+and `/usr/bin/chromium`, without changing project dependencies. Raw traces stay in
+ignored `release/canopy-browser-probe/`; checked evidence includes their hashes.
+
+Both scripted browser scenarios completed. All 127 existing Canopy Crown tests
+still pass; those passes do not override the independent browser mismatch. No
+production or approved-preview changes occurred. Paid scoring remains disabled.

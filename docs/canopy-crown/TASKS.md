@@ -17,8 +17,10 @@ object queue. Source-backed texture metadata, hero layouts and player/group setu
 now run together. Seeded spawn/entry/projectile integration now passes for all ten isolated waves.
 Formation combat, firing and collision scoring now pass integrated seeded checks.
 Real pickups, shields, capture/rescue and bonus transitions are now integrated.
-Diagnostic terminal results and complete game-over attempts now pass. Original input/pause methods now pass diagnostic device-event tests. Full scene
-services, browser device timing and complete browser/run comparison remain unfinished.
+Diagnostic terminal results and complete game-over attempts now pass. Original input/pause methods pass diagnostic device-event tests. Independent browser
+comparison now exposes a blocker: native-frame held fire produced 700 points while
+provisional fixed-step alignment produced 400. Browser timing/parity remains open;
+see [browser-parity-20261206.json](browser-parity-20261206.json).
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
@@ -111,7 +113,12 @@ Owner: Codex. Required before official scoring can open.
 - [ ] **S3 — Implement the isolated server replay executor.** Recompute the first
   legitimate terminal state and score from the server-bound seed, pinned game
   package and inputs. Enforce CPU/memory limits and prevent network access.
-- [ ] **S4 — Prove gameplay/replay parity.** Match real runs across all five stages,
+- [ ] **S4 — Prove gameplay/replay parity.** Browser comparison is currently failing.
+  Two independent Chromium/WebGL captures load with no page/asset errors. Idle
+  final results match but movement/death timing differ; held-fire scores differ
+  (700 browser / 400 simulation). Next measure native scene/delta/tween clocks and
+  input timing with recorded-frame alignment. Current nearest-tick mapping is not
+  an acceptable verifier. Match real runs across all five stages,
   bonus modes, pickups, capture/rescue, shields, deaths and campaign completion;
   cover varying frame rates, desktop/mobile and WebGL/Canvas.
 - [ ] **S5 — Finish adversarial and resource testing.** Reject altered scores,
