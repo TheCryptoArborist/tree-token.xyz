@@ -99,3 +99,19 @@ Current capture injects a fixed Z keydown at tick three. Other real input callba
 remain unbound to the scheduler, so the probe must not be promoted as a playable
 or trusted tournament build. Do not infer native-r25 behavior preservation from
 browser-versus-replay equality under the new schedule.
+
+### Live keyboard and pause experiment
+
+The isolated keyboard mode now records actual applied key transitions and pause
+state changes. Gameplay keys apply before a simulation tick; pause state changes
+use the previous completed tick boundary, with resume at that same boundary.
+Replay applies those pause transitions before the next gameplay tick. The browser
+comparison records no client-derived clocks as replay scheduling authority.
+
+The existing pause UI requires input-plugin preUpdate to register its newly added
+interactive buttons even while the gameplay scene is frozen. This narrow input
+registration step is now exercised by an actual Resume button click. The saved
+keyboard capture passes state/terminal comparison. This prototype journal is not
+a validated public input schema: simultaneous inputs, focus-loss releases, gamepad
+polling, touch/mouse gameplay, guide transitions and adversarial journal cases
+still need implementation and verification before any promotion.

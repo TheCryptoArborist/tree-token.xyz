@@ -765,3 +765,26 @@ this does not establish live input, browser pause UI, mobile/controller, full-wa
 or victory parity. Fixed-clock behavior also still needs approval against native
 r25 gameplay. Next is input/pause integration in this isolated candidate.
 Approved preview, production and paid score acceptance remain unchanged.
+
+### December 6 — live keyboard and original pause UI
+
+Added an isolated keyboard bridge that intercepts recognized DOM keys before
+Phaser, suppresses repeats, queues gameplay transitions and records their actual
+simulation tick when applied. Escape and the original pause handler freeze/resume
+the scheduler and record transitions at the next tick boundary. Shutdown restores
+listeners and the pause handler; a queue overflow fails before applying a batch.
+
+The first actual Resume click exposed an integration defect: pause controls remained
+in Phaser's pending interactive-object queue while gameplay PRE_UPDATE was frozen.
+The bridge now calls the input plugin's preUpdate after constructing pause UI,
+without stepping physics, timers or tweens. A subsequent native Chromium test
+pressed Z, paused using Escape, asserted no tick advancement during 1.2 seconds,
+released Z, clicked the original Resume button and pressed Z again. No page or
+asset errors occurred. Replay from the applied input records matched all 1,442
+checked preterminal ticks and the tick-1,443 terminal result (900 points).
+
+The immutable capture and hashes are in `keyboard-browser-analysis-20261206.json`
+and `fixed-keyboard.json.gz`. All 144 tests pass. This verifies one desktop input
+sequence, not all keyboard combinations, focus recovery, pointer gameplay, mobile,
+controller or full campaign behavior. Those cases and an accepted replay protocol
+remain open. The approved preview and production remain unchanged.
