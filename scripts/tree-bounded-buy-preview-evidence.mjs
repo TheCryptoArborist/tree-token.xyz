@@ -80,19 +80,56 @@ export function validateWalletTestResponse(quote, request, now = Date.now()) {
   return { ...validateUnavailableAutomaticResponse(automatic, request, now, true), executionId: quote.execution.id, quoteOnly: true };
 }
 
+export const QUOTE_SWEEP_PACING = Object.freeze({ minimumStartIntervalMs: 20000, unavailableRetryDelayMs: 30000, maxAttempts: 3 });
+const defaultSleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+async function waitUntil(deadline, now, sleep) {
+  let remaining;
+  while ((remaining = deadline - now()) > 0) await sleep(Math.min(remaining, 30000));
+}
+
+// Release diagnostics only. The next batch is seeded from its persisted last
+// start, including separate verify/publish calls and candidate/canonical checks.
+export function createQuoteSweepPacer({ now = Date.now, sleep = defaultSleep, previousStartedAt = null, onTiming } = {}) {
+  let lastStart = previousStartedAt === null ? null : Date.parse(previousStartedAt), inFlight = false;
+  assert(lastStart === null || Number.isFinite(lastStart), 'Invalid preceding quote-sweep time.');
+  return async function pacedRead(details, read) {
+    assert(!inFlight, 'Release quote sweeps must remain sequential.'); inFlight = true;
+    try {
+      const queuedAt = now();
+      if (lastStart !== null) await waitUntil(lastStart + QUOTE_SWEEP_PACING.minimumStartIntervalMs, now, sleep);
+      const startedAt = now();
+      assert(Number.isFinite(queuedAt) && Number.isFinite(startedAt) && startedAt >= queuedAt);
+      assert(lastStart === null || startedAt - lastStart >= QUOTE_SWEEP_PACING.minimumStartIntervalMs);
+      const timing = { ...details, queuedAt: new Date(queuedAt).toISOString(), startedAt: new Date(startedAt).toISOString(),
+        previousStartedAt: lastStart === null ? null : new Date(lastStart).toISOString(),
+        startIntervalMs: lastStart === null ? null : startedAt - lastStart,
+        spacingWaitMs: startedAt - queuedAt, minimumStartIntervalMs: QUOTE_SWEEP_PACING.minimumStartIntervalMs,
+        readSucceeded: false };
+      lastStart = startedAt;
+      try { const value = await read(); timing.readSucceeded = true; return value; }
+      finally { timing.completedAt = new Date(now()).toISOString(); if (onTiming) await onTiming(timing); }
+    } finally { inFlight = false; }
+  };
+}
+
 // A failed availability response never becomes an accepted sample. Only a fresh
 // fully validated response can pass. Do not use this helper for wallet actions.
-export async function collectAvailableQuote({ read, validate, onAttempt, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
+export async function collectAvailableQuote({ read, validate, onAttempt, now = Date.now, sleep = defaultSleep }) {
   let last;
-  for (let attempt = 1; attempt <= 3; attempt++) {
-    const quote = await read();
+  for (let attempt = 1; attempt <= QUOTE_SWEEP_PACING.maxAttempts; attempt++) {
+    const quote = await read({ attempt });
     const checked = validate(quote);
     assert(['ok', 'unavailable'].includes(checked.status));
-    const observation = { attempt, checkedAt: new Date().toISOString(), ...checked };
+    const checkedAt = now(), retry = checked.status === 'unavailable' && attempt < QUOTE_SWEEP_PACING.maxAttempts;
+    const retryNotBefore = retry ? checkedAt + QUOTE_SWEEP_PACING.unavailableRetryDelayMs : null;
+    const observation = { attempt, checkedAt: new Date(checkedAt).toISOString(), ...checked,
+      retryDelayMs: retry ? QUOTE_SWEEP_PACING.unavailableRetryDelayMs : 0,
+      retryNotBefore: retry ? new Date(retryNotBefore).toISOString() : null };
     if (onAttempt) await onAttempt(observation);
     if (checked.status === 'ok') return checked;
     last = checked;
-    if (attempt < 3) await sleep(1000);
+    if (retry) await waitUntil(retryNotBefore, now, sleep);
   }
   throw new Error('Required exact quote remained unavailable after 3 validated GET attempts: ' + last.reason);
 }

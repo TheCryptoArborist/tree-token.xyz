@@ -33,6 +33,21 @@ The release uses newly captured current production inventory, preserves every un
 
 The prepare stage uploads a new immutable candidate and retains the exact quote-function ZIP and full inventory binding. Publication requires successful preparation, actual candidate browser review, the same source and bytes, and terminal Git builds before the lock switch. Canonical verification follows publication. Failed publication acknowledgements must be reconciled by exact-candidate read-only audit rather than blindly republishing.
 
+## Release verification pacing
+
+Two prepare runs stopped safely before publication, with unchanged application source between them:
+
+| Prepare run | Source | Candidate | Failed check |
+| --- | --- | --- | --- |
+| `47685338707` | `5d63655214e55a22b97107ca445d460034ffdef8` | `6b15a96d28372c7023537ea3` | Final 10,000 TREE wallet-test sell; SuiDEX V2/V3 unavailable on all three GET attempts |
+| `47685904094` | `cfc90a2a824ca84de757914b499c44885618369d` | `6b15aabbaa67a821a49c934b` | The same final sell check, after the preceding buy/sell checks passed |
+
+Both runs passed the fresh 15 directional, five bounded-sell and five bounded-buy checked simulations. After the first failure, sequential read-only candidate and canonical checks recovered without code or configuration changes: the 1 SUI automatic buy and the exact wallet-test sell succeeded with all four required pools, and the direct legacy sell returned SuiDEX V2, SuiDEX V3 and Turbos without warnings. Neither failed run is valid publication provenance.
+
+The repeated position in the request sequence suggests sensitivity to request bursts; an HTTP 429 or a specific upstream quota was not observed. Each tested full-grid quote starts twenty legacy venue requests. Five successive successful quote sweeps therefore produce about one hundred upstream SuiDEX requests before the final sell sweep. The protected legacy handler does not cache these requests, and preserves independent Turbos results when SuiDEX quotation fails.
+
+Only the release verifier is paced: full quote sweeps start at least twenty seconds apart, including automatic quotes, the legacy comparison, wallet-test quotes and retries. A fully validated unavailable response waits thirty seconds before the next attempt; the existing maximum of three attempts remains. Invalid or malformed responses fail immediately. Each pause is at most thirty seconds. Persisted start times carry the spacing across verification/publication calls and candidate/canonical checks, and the artifact records every sweep's timing and every validated attempt. All quote inputs, freshness checks, required-pool policy, successful-quote gates, deployment guards and user-facing behavior are unchanged. The production handlers and provider code are not modified by this pacing change.
+
 ## Current guidance
 
 The current [MystenLabs skills README](https://github.com/MystenLabs/skills) was fetched live for this request. Applicable current files read by implementation/review agents include `ptbs/SKILL.md`, `ptbs/building.md`, `ptbs/commands.md`, `ptbs/fundamentals.md`, `frontend-apps/SKILL.md` and `frontend-apps/transactions.md`. The Netlify deployment skill and the repository's current `AGENTS.md` and newest `production/README.md` section informed the release workflow. Guidance was applied against the existing browser SDK 2.23.1 pin; no dependency migration or new wallet integration was introduced.

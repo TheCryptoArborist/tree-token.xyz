@@ -19,14 +19,15 @@ import { FOUR_POOL_POLICY, BUY_POLICY, SELL_POLICY, REQUIRED_POOL_SPECS, WALLET_
   WALLET_TEST_BUY_EXECUTION, BUY_TEST_REQUEST, SELL_TEST_REQUEST, validateAutomaticQuote, validateAutomaticResponse,
   validateGasCandidates, validateFourPoolAllocation, validateWalletTestResponse, validateWalletTestBuyQuote,
   validateAcceptanceEvidence, validateFreshAcceptanceEvidence, validateSellRegressionEvidence, validateFreshSellRegressionEvidence,
-  validateBuyPreparationEvidence, validateFreshBuyPreparationEvidence, collectAvailableQuote } from './tree-bounded-buy-preview-evidence.mjs';
+  validateBuyPreparationEvidence, validateFreshBuyPreparationEvidence, collectAvailableQuote,
+  QUOTE_SWEEP_PACING, createQuoteSweepPacer } from './tree-bounded-buy-preview-evidence.mjs';
 
 export { SITE_ID, ACCOUNT_ID, WALLET_TEST_EXECUTION, WALLET_TEST_BUY_EXECUTION,
   FOUR_POOL_POLICY, BUY_POLICY, SELL_POLICY, REQUIRED_POOL_SPECS, BUY_TEST_REQUEST, SELL_TEST_REQUEST,
   validateAutomaticQuote, validateAutomaticResponse, validateGasCandidates, validateFourPoolAllocation,
   validateWalletTestResponse, validateWalletTestBuyQuote, validateAcceptanceEvidence, validateFreshAcceptanceEvidence,
   validateSellRegressionEvidence, validateFreshSellRegressionEvidence, validateBuyPreparationEvidence,
-  validateFreshBuyPreparationEvidence, collectAvailableQuote };
+  validateFreshBuyPreparationEvidence, collectAvailableQuote, QUOTE_SWEEP_PACING, createQuoteSweepPacer };
 export const REVIEWED_BASELINE = '6b15932dee36dc26623c60ed';
 export const FUNCTION_NAME = 'tree-swap-plan';
 export const CURRENT_QUOTE_DIGEST = '2e858474f7329027c4cd360793d677d7a0780d086d9e8a83c5f7c2426c2e0109';
@@ -315,6 +316,13 @@ export async function main(mode = process.argv[2]) {
     return requestBytes(new URL(pathname, origin), { method: 'GET', timeoutMs: 30000, headers: { 'Cache-Control': 'no-cache' } });
   }
   async function verifyDelivery(origin) {
+    const firstSweepIndex = (state.quoteSweepTimings || []).length;
+    const pacedSweep = createQuoteSweepPacer({ previousStartedAt: state.quoteSweepTimings?.at(-1)?.startedAt ?? null,
+      onTiming: async timing => {
+        state.quoteSweepTimings ||= [];
+        state.quoteSweepTimings.push({ phase: mode, origin, ...timing });
+        await writeRecord('state', state);
+      } });
     for (const [p, digest] of Object.entries(overlays)) {
       const pathname = p === HTML_PATH ? PUBLIC_PATH : p;
       const response = await getPublic(origin, pathname);
@@ -339,10 +347,12 @@ export async function main(mode = process.argv[2]) {
     assert.equal(invalid.status, 400, 'Invalid quote requests must fail closed.');
     const invalidBody = JSON.parse(invalid.bytes.toString('utf8')); assert.equal(invalidBody.status, 'error');
     async function exactQuote(mode, request) {
+      let sweepTiming;
       return collectAvailableQuote({
-        read: async () => {
+        read: async ({ attempt }) => {
           const params = new URLSearchParams({ mode, ...request, slippageBps: '100' });
-          const response = await getPublic(origin, API_PATH + '?' + params);
+          const response = await pacedSweep({ mode, ...request, attempt }, () => getPublic(origin, API_PATH + '?' + params));
+          sweepTiming = state.quoteSweepTimings.at(-1);
           assert.equal(response.status, 200, 'A read-only exact quote request failed.');
           assert(/application\/json/i.test(response.headers.get('content-type') || ''), 'Quote route did not return JSON.');
           return JSON.parse(response.bytes.toString('utf8'));
@@ -350,7 +360,8 @@ export async function main(mode = process.argv[2]) {
         validate: quote => mode === 'automatic' ? validateAutomaticResponse(quote, request) : validateWalletTestResponse(quote, request),
         onAttempt: async observation => {
           state.quoteAvailabilityAttempts ||= [];
-          state.quoteAvailabilityAttempts.push({ origin, mode, ...request, ...observation });
+          state.quoteAvailabilityAttempts.push({ origin, mode, ...request, ...observation,
+            sweepStartedAt: sweepTiming.startedAt, sweepCompletedAt: sweepTiming.completedAt });
           // Persist unsuccessful availability observations too. A failed gate
           // leaves reviewable evidence without signing or changing production.
           await writeRecord('state', state);
@@ -361,7 +372,8 @@ export async function main(mode = process.argv[2]) {
     for (const request of [BUY_TEST_REQUEST, { tokenIn: SUI, tokenOut: TREE, amountIn: '10000000000' }, SELL_TEST_REQUEST])
       samples.push(await exactQuote('automatic', request));
     const comparisonQuery = new URLSearchParams({ tokenIn: SUI, tokenOut: TREE, amountIn: '10000000000', slippageBps: '100' });
-    const comparison = await getPublic(origin, API_PATH + '?' + comparisonQuery);
+    const comparison = await pacedSweep({ mode: 'comparison', tokenIn: SUI, tokenOut: TREE, amountIn: '10000000000', attempt: 1 },
+      () => getPublic(origin, API_PATH + '?' + comparisonQuery));
     assert.equal(comparison.status, 200, 'Legacy comparison route failed.');
     const comparisonQuote = JSON.parse(comparison.bytes.toString('utf8'));
     assert.equal(comparisonQuote.schemaVersion, 1);
@@ -375,6 +387,7 @@ export async function main(mode = process.argv[2]) {
     assert.equal(rejected.status, 400, 'An unapproved buy amount must fail closed.');
     assert.equal(JSON.parse(rejected.bytes.toString('utf8')).status, 'error');
     return { checkedAt: new Date().toISOString(), origin, assetsMatched: true, buyEntryPath: PUBLIC_BUY_PATH,
+      quotePacingPolicy: QUOTE_SWEEP_PACING, quoteSweepTimings: state.quoteSweepTimings.slice(firstSweepIndex),
       invalidQuoteRejected: true, unapprovedBuyRejected: true, samples,
       walletBuyQuote, walletSellQuote, legacyComparisonPreserved: true, methodsUsed: ['GET'], walletConnected: false,
       signatureRequested: false, swapSubmitted: false };
@@ -414,7 +427,7 @@ export async function main(mode = process.argv[2]) {
       prepareSellRegressionEvidenceSHA256: fingerprint(prepareSellRegressionEvidence), prepareSellRegressionValidation,
       buyPreparationEvidenceSHA256, buyPreparationValidation, prepareBuyPreparationEvidence,
       prepareBuyPreparationEvidenceSHA256: fingerprint(prepareBuyPreparationEvidence), prepareBuyPreparationValidation,
-      overlays, files, referenceFunction, newFunctionRecord: null,
+      overlays, files, referenceFunction, newFunctionRecord: null, quotePacingPolicy: { ...QUOTE_SWEEP_PACING }, quoteSweepTimings: [],
       preparedPackage: prepared.manifest, preparedPackageSHA256: fingerprint(prepared.manifest),
       baseline: { deploy: snapshotDeploy(baseline), files: originalFiles, environment: await protectedEnvironment(site) } };
     await assertBaseline();
@@ -437,6 +450,7 @@ export async function main(mode = process.argv[2]) {
   } else state = await readRecord('state');
 
   assert.equal(state.schemaVersion, 1); assert.equal(state.sourceCommit, sourceCommit); assert.equal(state.sourceSHA256, sourceSHA256, 'Release source bytes changed.');
+  same(state.quotePacingPolicy, QUOTE_SWEEP_PACING, 'Release-only quote pacing policy');
   assert.equal(state.acceptanceEvidenceSHA256, acceptanceEvidenceSHA256, 'Checked acceptance evidence changed.');
   same(state.acceptanceValidation, acceptanceValidation, 'Checked acceptance summary');
   assert.equal(state.prepareAcceptanceEvidenceSHA256, fingerprint(state.prepareAcceptanceEvidence), 'Fresh prepare acceptance evidence changed.');
@@ -519,6 +533,7 @@ export async function main(mode = process.argv[2]) {
     sourceFiles: DELIVERY_SOURCES, files: state.files, technicalVerifiedAt: state.technicalVerifiedAt || null,
     technicalReview: state.technicalReview || null, canonicalReview: state.canonicalReview || null,
     quoteAvailabilityAttempts: state.quoteAvailabilityAttempts || [],
+    quotePacingPolicy: state.quotePacingPolicy, quoteSweepTimings: state.quoteSweepTimings,
     browserReviewSHA256: state.browserReviewSHA256 || null, productionChanged: mode === 'publish',
     publishedCandidateVerified: mode === 'publish' || mode === 'audit', walletConnected: false, signatureRequested: false, swapSubmitted: false,
     limitations: ['Environment comparisons cover API-visible records and value IDs; masked secret bytes are not readable.',

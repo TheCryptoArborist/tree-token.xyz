@@ -6,6 +6,7 @@ import {
   DELIVERY_SOURCES, REPLACED_PATHS, PROTECTED_STATIC_PATHS, SOURCE_PATHS, WALLET_TEST_EXECUTION, WALLET_TEST_BUY_EXECUTION,
   PUBLIC_BUY_PATH, BUY_TEST_REQUEST, validateAutomaticResponse, validateWalletTestBuyQuote,
   validateBuyPreparationEvidence, validateFreshBuyPreparationEvidence, collectAvailableQuote,
+  QUOTE_SWEEP_PACING, createQuoteSweepPacer,
   assembleFiles, validateSourceScope, existingQuoteFunction, comparePreservedBackend,
   validateCandidateIdentity, validateBrowserReview, validateAutomaticQuote, validateGasCandidates, BUY_POLICY, SELL_POLICY, FOUR_POOL_POLICY, REQUIRED_POOL_SPECS, validateFourPoolAllocation, validateWalletTestResponse,
   validateAcceptanceEvidence, validateFreshAcceptanceEvidence, validateSellRegressionEvidence, validateFreshSellRegressionEvidence,
@@ -450,25 +451,116 @@ test('GET availability retries record every valid attempt and stop after a succe
   const now = Date.now(), success = quote(now, 'buy', 4, BUY_TEST_REQUEST.amountIn);
   const unavailable = structuredClone(success); unavailable.status = 'unavailable'; unavailable.reason = 'Turbos temporarily unavailable';
   unavailable.selectedPlan = null; unavailable.gasCandidates = []; unavailable.gasSearch.candidateCount = unavailable.gasSearch.eligibleSubsets = 0;
-  const responses = [unavailable, success], attempts = []; let calls = 0, waits = 0;
+  const responses = [unavailable, success], attempts = []; let calls = 0, waits = 0, clock = now;
   const result = await collectAvailableQuote({ read: async () => { calls++; return responses.shift(); },
     validate: q => validateAutomaticResponse(q, BUY_TEST_REQUEST, now), onAttempt: attempt => { attempts.push(attempt); },
-    sleep: async () => { waits++; } });
+    now: () => clock, sleep: async ms => { waits++; clock += ms; } });
   assert.equal(result.status, 'ok'); assert.equal(calls, 2); assert.equal(waits, 1);
   assert.deepEqual(attempts.map(a => [a.attempt, a.status]), [[1, 'unavailable'], [2, 'ok']]);
+  assert.equal(attempts[0].retryDelayMs, 30000); assert.equal(attempts[1].retryDelayMs, 0);
 });
 
 test('GET availability retries fail closed at three attempts and never retry malformed policy or request data', async () => {
   const now = Date.now(), unavailable = quote(now, 'buy', 4, BUY_TEST_REQUEST.amountIn);
   unavailable.status = 'unavailable'; unavailable.reason = 'A required pool cannot quote'; unavailable.selectedPlan = null;
   unavailable.gasCandidates = []; unavailable.gasSearch.candidateCount = unavailable.gasSearch.eligibleSubsets = 0;
-  let calls = 0; const attempts = [];
+  let calls = 0, clock = now; const attempts = [];
   await assert.rejects(collectAvailableQuote({ read: async () => { calls++; return unavailable; },
-    validate: q => validateAutomaticResponse(q, BUY_TEST_REQUEST, now), onAttempt: a => { attempts.push(a); }, sleep: async () => {} }),
+    validate: q => validateAutomaticResponse(q, BUY_TEST_REQUEST, now), onAttempt: a => { attempts.push(a); },
+    now: () => clock, sleep: async ms => { clock += ms; } }),
   /after 3 validated GET attempts/);
   assert.equal(calls, 3); assert.equal(attempts.length, 3);
   calls = 0; unavailable.policy.requiredPoolIds.pop();
   await assert.rejects(collectAvailableQuote({ read: async () => { calls++; return unavailable; },
     validate: q => validateAutomaticResponse(q, BUY_TEST_REQUEST, now), sleep: async () => {} }), /four-pool policy/);
   assert.equal(calls, 1);
+});
+
+function injectedClock() {
+  let time = Date.parse('2026-12-06T20:00:00Z'); const sleeps = [];
+  return { now: () => time, advance: ms => { time += ms; }, sleeps,
+    sleep: async ms => { assert(ms > 0 && ms <= 30000); sleeps.push(ms); time += ms; } };
+}
+
+test('full quote sweeps space automatic, legacy comparison and wallet starts without delaying already-slow reads', async () => {
+  const clock = injectedClock(), timings = [], start = clock.now();
+  const pace = createQuoteSweepPacer({ ...clock, onTiming: timing => { timings.push(timing); } });
+  for (const [mode, duration] of [['automatic', 2000], ['comparison', 2500], ['wallet-test', 25000], ['automatic', 1000]])
+    await pace({ mode }, async () => { clock.advance(duration); return mode; });
+  assert.deepEqual(timings.map(t => Date.parse(t.startedAt) - start), [0, 20000, 40000, 65000]);
+  assert.deepEqual(clock.sleeps, [18000, 17500]);
+  assert.deepEqual(timings.map(t => t.startIntervalMs), [null, 20000, 20000, 25000]);
+  assert(timings.every(t => t.readSucceeded && t.minimumStartIntervalMs === 20000));
+  // Bind the tested common pacer to both production sweep call sites: exact
+  // automatic/wallet requests and the separately validated legacy comparison.
+  const release = readFileSync(new URL('../scripts/release-tree-bounded-buy-preview.mjs', import.meta.url), 'utf8');
+  assert.match(release, /const response = await pacedSweep\(\{ mode, \.\.\.request, attempt \}/);
+  assert.match(release, /const comparison = await pacedSweep\(\{ mode: 'comparison'/);
+});
+
+test('persisted sweep starts enforce the same interval across verify, publish and canonical batches', async () => {
+  const clock = injectedClock(), timings = [], start = clock.now();
+  for (const phase of ['verify-candidate', 'publish-candidate', 'publish-canonical']) {
+    const pace = createQuoteSweepPacer({ ...clock, previousStartedAt: timings.at(-1)?.startedAt ?? null,
+      onTiming: timing => { timings.push(timing); } });
+    await pace({ phase }, async () => { clock.advance(1000); });
+  }
+  assert.deepEqual(timings.map(t => Date.parse(t.startedAt) - start), [0, 20000, 40000]);
+  assert.deepEqual(clock.sleeps, [19000, 19000]);
+});
+
+test('paced retry waits thirty seconds after each validated unavailable response and obtains fresh quotes', async () => {
+  const clock = injectedClock(), timings = [], attempts = [], start = clock.now(); let calls = 0;
+  const pace = createQuoteSweepPacer({ ...clock, onTiming: t => { timings.push(t); } });
+  const result = await collectAvailableQuote({ ...clock,
+    read: ({ attempt }) => pace({ mode: 'wallet-test', attempt }, async () => {
+      calls++; clock.advance(1000); const q = buyWalletQuote(clock.now());
+      if (calls < 3) {
+        q.status = 'unavailable'; q.reason = 'Temporary required-pool unavailability'; q.selectedPlan = null;
+        q.gasCandidates = []; q.gasSearch.candidateCount = q.gasSearch.eligibleSubsets = 0;
+      }
+      return q;
+    }),
+    validate: q => validateWalletTestResponse(q, BUY_TEST_REQUEST, clock.now()), onAttempt: a => { attempts.push(a); } });
+  assert.equal(result.status, 'ok'); assert.equal(calls, 3);
+  assert.deepEqual(clock.sleeps, [30000, 30000]);
+  assert.deepEqual(timings.map(t => Date.parse(t.startedAt) - start), [0, 31000, 62000]);
+  assert.deepEqual(attempts.map(a => a.retryDelayMs), [30000, 30000, 0]);
+  for (let i = 0; i < 2; i++) {
+    assert.equal(Date.parse(attempts[i].retryNotBefore) - Date.parse(attempts[i].checkedAt), 30000);
+    assert(Date.parse(timings[i + 1].startedAt) >= Date.parse(attempts[i].retryNotBefore));
+  }
+});
+
+test('paced unavailable requests stop after three and malformed responses fail immediately without backoff', async () => {
+  const clock = injectedClock(), timings = []; let calls = 0;
+  const pace = createQuoteSweepPacer({ ...clock, onTiming: t => { timings.push(t); } });
+  await assert.rejects(collectAvailableQuote({ ...clock,
+    read: ({ attempt }) => pace({ mode: 'automatic', attempt }, async () => {
+      calls++; const q = quote(clock.now(), 'buy', 4, BUY_TEST_REQUEST.amountIn);
+      q.status = 'unavailable'; q.reason = 'Required pool unavailable'; q.selectedPlan = null;
+      q.gasCandidates = []; q.gasSearch.candidateCount = q.gasSearch.eligibleSubsets = 0; return q;
+    }), validate: q => validateAutomaticResponse(q, BUY_TEST_REQUEST, clock.now()) }), /after 3 validated GET attempts/);
+  assert.equal(calls, 3); assert.equal(timings.length, 3); assert.deepEqual(clock.sleeps, [30000, 30000]);
+  const badClock = injectedClock(), badTimings = []; let badCalls = 0;
+  const badPace = createQuoteSweepPacer({ ...badClock, onTiming: t => { badTimings.push(t); } });
+  await assert.rejects(collectAvailableQuote({ ...badClock,
+    read: () => badPace({ mode: 'automatic' }, async () => { badCalls++; const q = quote(badClock.now()); q.policy.requiredPoolIds.pop(); return q; }),
+    validate: q => validateAutomaticResponse(q, { ...BUY_TEST_REQUEST, amountIn: '10000000000' }, badClock.now()) }), /four-pool automatic policy/);
+  assert.equal(badCalls, 1); assert.equal(badTimings.length, 1); assert.deepEqual(badClock.sleeps, []);
+});
+
+test('pacer records failed reads, rejects overlapping sweeps, and tolerates an early timer without shortening the interval', async () => {
+  const clock = injectedClock(), timings = []; let early = true;
+  const pace = createQuoteSweepPacer({ now: clock.now, sleep: async ms => {
+    assert(ms <= 30000); clock.sleeps.push(ms); clock.advance(early ? ms - 1 : ms); early = false;
+  }, onTiming: t => { timings.push(t); } });
+  await assert.rejects(pace({ mode: 'automatic' }, async () => { throw Error('HTTP failure'); }), /HTTP failure/);
+  await pace({ mode: 'comparison' }, async () => 'ok');
+  assert.equal(timings[0].readSucceeded, false); assert.equal(timings[1].startIntervalMs, 20000);
+  assert.deepEqual(clock.sleeps, [20000, 1]);
+  let release; const pending = pace({ mode: 'wallet-test' }, () => new Promise(resolve => { release = resolve; }));
+  await assert.rejects(pace({ mode: 'automatic' }, async () => 'wrong'), /remain sequential/);
+  while (!release) await Promise.resolve(); release('ok'); await pending;
+  assert.deepEqual(QUOTE_SWEEP_PACING, { minimumStartIntervalMs: 20000, unavailableRetryDelayMs: 30000, maxAttempts: 3 });
 });
