@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CETUS_TREE_POOL, quoteAutomaticTreePlan, quoteTreeSplitPlans, quoteTreeWalletTestPlan } from '../netlify/lib/tree-split-planner.ts';
+import { CETUS_TREE_POOL, hasRequiredDirectTreePools, quoteAutomaticTreePlan, quoteTreeSplitPlans, quoteTreeWalletTestPlan } from '../netlify/lib/tree-split-planner.ts';
 import { SUI_TYPE, TREE_TYPE, SUIDEX_V2_TREE_POOL, SUIDEX_V3_TREE_POOL, TURBOS_SUI_TREE_POOL } from '../netlify/lib/tree-swap-route.ts';
 import type { AutomaticTreeQuoteRequest, PreviewRoute, QuoteProvider } from '../netlify/lib/tree-split-types.ts';
 
@@ -24,7 +24,7 @@ const specs = [
 function route(q: AutomaticTreeQuoteRequest, index: number, output: bigint): PreviewRoute {
   const s = specs[index];
   return { ...s, type: s.venue === 'aftermath' ? 'multi-hop' : 'direct', venueLabel: s.id,
-    poolIds: [...s.poolIds], executionKind: s.venue === 'aftermath' ? 'tree-multi-hop' : s.id + '-direct',
+    poolIds: [...s.poolIds], executionKind: s.venue === 'aftermath' ? 'tree-multi-hop' : s.venue === 'cetus' ? 'cetus-direct' : s.id + '-direct',
     tokenIn: q.tokenIn, tokenOut: q.tokenOut, amountIn: q.amountIn, amountOut: output.toString(),
     minAmountOut: (output - output / 100n).toString(), priceImpactPercent: 0.1, feePercent: 0.01,
     gasEstimate: null, coinAType: TREE_TYPE, coinBType: SUI_TYPE };
@@ -63,11 +63,12 @@ test('all six route families can jointly win in either direction and the selecte
   }
 });
 
-test('three better routes receive the order while inferior available routes receive no forced allocation', async () => {
+test('the four mandatory pools remain while only the useful optional Aftermath path is added', async () => {
   const preferred = [0, 3, 5];
   const quote = await quoteAutomaticTreePlan(buy, curvedProvider(BigInt(buy.amountIn), preferred), now);
-  assert.equal(quote.selectedPlan?.legs.length, 3);
-  assert.deepEqual(new Set(quote.selectedPlan!.legs.map(r => r.id)), new Set(preferred.map(i => specs[i].id)));
+  assert.equal(quote.selectedPlan?.legs.length, 5);
+  assert(hasRequiredDirectTreePools(quote.selectedPlan!.legs));
+  assert.deepEqual(new Set(quote.selectedPlan!.legs.map(r => r.id)), new Set([0, 1, 2, 3, 5].map(i => specs[i].id)));
   assert.equal(quote.coverage.filter(c => c.status === 'available').length, 6);
 });
 
@@ -106,20 +107,21 @@ test('quote collection has bounded concurrency across every sampled amount', asy
 test('sell search retains the combination needed to meet the absolute visible-output floor', async () => {
   const q = { ...sell, amountIn: '20000000000' };
   const table: Record<string, Record<number, bigint>> = {
-    '20000000000': { 3: 110_100_000n },
-    '19000000000': { 3: 104_500_000n },
-    '18000000000': { 3: 100_000_000n },
+    '20000000000': { 3: 1_110_100_000n },
+    '19000000000': { 3: 1_104_500_000n },
+    '18000000000': { 3: 1_100_000_000n },
+    '17000000000': { 3: 1_099_000_000n },
     '2000000000': { 0: 9_000_000n, 1: 9_500_000n },
-    '1000000000': { 0: 4_000_000n, 1: 6_000_000n },
+    '1000000000': { 0: 4_000_000n, 1: 6_000_000n, 2: 1_000_000n },
   };
   const quote = await quoteAutomaticTreePlan(q, async partial => ({
     routes: Object.entries(table[partial.amountIn] ?? {}).map(([i, output]) => route(partial, Number(i), output)), coverage: [],
   }), now);
-  assert.equal(quote.status, 'ok'); assert.equal(quote.selectedPlan?.legs.length, 3);
-  assert.equal(quote.selectedPlan?.amountOut, '110000000');
+  assert.equal(quote.status, 'ok'); assert.equal(quote.selectedPlan?.legs.length, 4);
+  assert.equal(quote.selectedPlan?.amountOut, '1110000000');
   const visible = quote.selectedPlan!.legs.filter(r => r.venue === 'cetus' || r.venue === 'turbos');
   assert.equal(visible.reduce((n, r) => n + BigInt(r.amountOut), 0n), 10_000_000n);
-  assert.equal(quote.baselineAmountOut, '110500000');
+  assert.equal(quote.baselineAmountOut, '1114000000');
 });
 
 test('the visibility cost ceiling is applied against the strongest aggregate rather than a weaker single pool', async () => {
@@ -128,7 +130,7 @@ test('the visibility cost ceiling is applied against the strongest aggregate rat
     const x = BigInt(q.amountIn);
     // Two complementary non-visible capacity-limited pools dominate the single
     // quote. Adding visible activity costs >0.5% of that aggregate reference.
-    const routes = [route(q, 0, x * 90n), route(q, 3, x * 100n)];
+    const routes = [route(q, 0, x * 90n), route(q, 1, x * 90n), route(q, 3, x * 100n)];
     if (x <= total / 2n) routes.push(route(q, 2, x * 120n), route(q, 5, x * 120n));
     return { routes, coverage: [] };
   }, now);
@@ -144,8 +146,8 @@ test('overlap in a third leg is excluded and quote identities cannot change betw
     set.routes.find(r => r.id === 'suidex-v2')!.poolIds.push(SUIDEX_V3_TREE_POOL);
     return set;
   }, now);
-  const ids = result.selectedPlan!.legs.map(r => r.id);
-  assert(!(ids.includes('suidex-v2') && ids.includes('suidex-v3')));
+  assert.equal(result.status, 'unavailable'); assert.equal(result.selectedPlan, null);
+  assert.deepEqual(result.gasCandidates, []);
   await assert.rejects(() => quoteAutomaticTreePlan(buy, async q => {
     const set = await source(q);
     if (q.amountIn !== buy.amountIn) set.routes[0].poolIds.push(BOOM_BRIDGE);
@@ -219,7 +221,7 @@ test('the collection deadline aborts late rows without starting more work or fal
   assert(pending.every(row => row.signal.aborted));
   assert.equal(result.selectedPlan, null); assert.deepEqual(result.gasCandidates, []);
   assert.equal(result.baselineAmountOut, (BigInt(buy.amountIn) * 2n).toString());
-  assert.match(result.reason!, /buy split.*at least two/);
+  assert.match(result.reason!, /Required direct TREE\/SUI/);
   const returned = JSON.stringify(result);
   for (const row of pending) row.finish();
   for (let turn = 0; turn < 10; turn++) await Promise.resolve();

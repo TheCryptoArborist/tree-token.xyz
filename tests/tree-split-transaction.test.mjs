@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Transaction } from '@mysten/sui/transactions';
-import { buildSplitTransaction, inspectSplitSimulation, validateSplitPlan, SUI_TYPE, TREE_TYPE, TREE_SPLIT_POOLS as P, TREE_SPLIT_MAX_ROUTES } from '../dapp/tree-split-transaction.js';
+import { buildSplitTransaction, inspectSplitSimulation, validateSplitPlan, validateTreePoolParticipation,
+  TREE_REQUIRED_POOL_IDS, SUI_TYPE, TREE_TYPE, TREE_SPLIT_POOLS as P, TREE_SPLIT_MAX_ROUTES } from '../dapp/tree-split-transaction.js';
 
 const OWNER = `0x${'123'.padStart(64, '0')}`;
 const SHOCK = '0x2fbed1da424da88f0bd56fab2d1a29a67c06bc1dc72c86428b40a1e5ce312941::shock::SHOCK';
@@ -83,6 +84,34 @@ test('exact, fresh 90/10 plan validates; type identifiers retain case', () => {
   const p = plan(); assert.equal(validateSplitPlan(p, { owner: OWNER }), p);
   const bad = structuredClone(p); bad.legs[0].coinAType = '0x2::sui::sui';
   assert.throws(() => validateSplitPlan(bad), /coin order/);
+});
+
+test('required participation checks each direct TREE/SUI pool in both directions before construction', async () => {
+  assert.deepEqual(TREE_REQUIRED_POOL_IDS, [P.v2, P.v3, P.cetus, P.turbos]);
+  for (const sell of [false, true]) {
+    const legs = ['suidex-v2', 'suidex-v3', 'cetus', 'turbos']
+      .map(id => route(id, '1000000000', sell ? '26000000' : '35000000000', sell));
+    const p = plan(legs, 500);
+    assert.equal(validateTreePoolParticipation(p), p);
+    assert.equal(validateSplitPlan(p, { owner: OWNER, requireAllTreePools: true }), p);
+    await buildSplitTransaction({ Transaction, owner: OWNER, plan: p, coinProvider: trustedFixtureCoin, requireAllTreePools: true });
+    for (let index = 0; index < legs.length; index++) {
+      const missing = plan(legs.filter((_, i) => i !== index), 500);
+      assert.throws(() => validateTreePoolParticipation(missing), /Every TREE swap requires/);
+      let fundingRead = false;
+      await assert.rejects(() => buildSplitTransaction({ Transaction, owner: OWNER, plan: missing,
+        requireAllTreePools: true, coinProvider: async () => { fundingRead = true; } }), /Every TREE swap requires/);
+      assert.equal(fundingRead, false);
+    }
+    const zero = structuredClone(p); zero.legs[3].amountIn = '0';
+    assert.throws(() => validateTreePoolParticipation(zero), /range/);
+    const forged = structuredClone(p); forged.legs[3].venue = 'cetus';
+    assert.throws(() => validateTreePoolParticipation(forged), /Unrecognized/);
+    const bridge = plan([...legs.slice(1), aftermathRoute('shock', '1000000000', sell ? '26000000' : '35000000000', sell)], 500);
+    assert.equal(validateSplitPlan(bridge), bridge);
+    assert.throws(() => validateTreePoolParticipation(bridge), /Every TREE swap requires/);
+  }
+  assert.equal(validateSplitPlan(plan()).legs.length, 2, 'Legacy generic construction stays available outside the required-pool context.');
 });
 
 test('reject mismatched totals, fractional units, broad slippage, expired quote and unrecognized target pool', () => {

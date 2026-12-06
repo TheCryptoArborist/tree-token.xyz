@@ -8,7 +8,7 @@
  * changes gas or any other byte requires a fresh preparation, not a fallback.
  */
 import { buildSplitTransaction, inspectSplitSimulation, validateSplitPlan,
-  TREE_TYPE, SUI_TYPE, TREE_SPLIT_POOLS, TREE_SPLIT_MAX_ROUTES } from './tree-split-transaction.js';
+  TREE_TYPE, SUI_TYPE, TREE_SPLIT_POOLS, TREE_SPLIT_MAX_ROUTES, TREE_REQUIRED_POOL_IDS } from './tree-split-transaction.js';
 import { consumeTreeGasPreparation } from './tree-gas-routing.js';
 
 const ORIGIN = 'https://tree-token.xyz';
@@ -19,8 +19,10 @@ const LOCK_NAME = 'tree-wallet-test-broadcast-v1';
 const U64_MAX = (1n << 64n) - 1n;
 
 export const TREE_SWAP_TEST_STORAGE_KEY = 'tree.wallet-test.attempt.v1';
-export const TREE_WALLET_TEST_POLICY = Object.freeze({ id: 'tree-visible-5-v1', minVisibleBps: 500,
+const LEGACY_WALLET_TEST_POLICY = Object.freeze({ id: 'tree-visible-5-v1', minVisibleBps: 500,
   minVisibleSui: '10000000', maxOutputLossBps: 50, gasIncludedInRanking: false, previewOnly: false });
+export const TREE_WALLET_TEST_POLICY = Object.freeze({ ...LEGACY_WALLET_TEST_POLICY,
+  id: 'tree-four-pool-visible-5-v1', minParallelLegs: 4, requiredPoolIds: TREE_REQUIRED_POOL_IDS });
 export const TREE_WALLET_TEST_EXECUTION = Object.freeze({ id: 'tree-sell-10000-v1', chain: 'sui:mainnet',
   amountIn: '10000000000', requiredPool: TREE_SPLIT_POOLS.cetus, requiresWalletApproval: true });
 
@@ -51,7 +53,9 @@ function signedUnits(value, label) {
 function exactObject(actual, expected, label) {
   if (!actual || typeof actual !== 'object' || Array.isArray(actual)
     || Object.keys(actual).length !== Object.keys(expected).length
-    || Object.entries(expected).some(([key, value]) => actual[key] !== value)) fail(`Unexpected ${label}.`);
+    || Object.entries(expected).some(([key, value]) => Array.isArray(value)
+      ? !Array.isArray(actual[key]) || actual[key].length !== value.length || value.some((item, index) => actual[key][index] !== item)
+      : actual[key] !== value)) fail(`Unexpected ${label}.`);
 }
 function validDigest(value) {
   if (typeof value !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)) fail('Invalid transaction digest.');
@@ -71,17 +75,18 @@ function signedGas(core) {
     - signedUnits(core?.effects?.gasUsed?.storageRebate, 'gas storage rebate');
 }
 
-/** Strict scope shared by preparation and persisted-receipt recovery. */
-export function validateWalletTestQuote(quote, { owner, now = Date.now() } = {}) {
+/** Legacy policy is accepted only when recovering a persisted submission. */
+function validateWalletTestQuoteScope(quote, { owner, now = Date.now() } = {}, recoverLegacy = false) {
   if (!quote || quote.schemaVersion !== 3 || quote.mode !== 'wallet-test' || quote.status !== 'ok'
     || quote.tokenIn !== TREE_TYPE || quote.tokenOut !== SUI_TYPE
     || quote.amountIn !== TREE_WALLET_TEST_EXECUTION.amountIn
     || quote.decimalsIn !== 6 || quote.decimalsOut !== 9 || quote.slippageBps !== 100) {
     fail('This test requires a fresh quote for exactly 10,000 TREE to SUI with 1% slippage.');
   }
-  exactObject(quote.policy, TREE_WALLET_TEST_POLICY, 'wallet-test policy');
+  const legacy = recoverLegacy && quote.policy?.id === LEGACY_WALLET_TEST_POLICY.id;
+  exactObject(quote.policy, legacy ? LEGACY_WALLET_TEST_POLICY : TREE_WALLET_TEST_POLICY, 'wallet-test policy');
   exactObject(quote.execution, TREE_WALLET_TEST_EXECUTION, 'wallet-test execution scope');
-  const plan = validateSplitPlan(quote.selectedPlan, { owner, now });
+  const plan = validateSplitPlan(quote.selectedPlan, { owner, now, requireAllTreePools: !legacy });
   if (plan.legs.length < 1 || plan.legs.length > TREE_SPLIT_MAX_ROUTES
     || plan.type !== (plan.legs.length === 1 ? 'direct' : 'split')
     || plan.minVisibleBps !== 500 || plan.slippageBps !== 100
@@ -96,6 +101,11 @@ export function validateWalletTestQuote(quote, { owner, now = Date.now() } = {})
   if (quote.search?.maxParallelLegs !== TREE_SPLIT_MAX_ROUTES || quote.search?.globalOptimumClaimed !== false
     || quote.selectedPlan.gasEstimate != null) fail('Unexpected routing or gas-ranking metadata.');
   return quote;
+}
+
+/** New reviews always require the current four-pool policy. */
+export function validateWalletTestQuote(quote, options = {}) {
+  return validateWalletTestQuoteScope(quote, options);
 }
 
 function signFeature(wallet) {
@@ -159,7 +169,7 @@ function validateRecord(record) {
     fail('The saved test attempt is invalid. Keep its digest and resolve it before preparing another test.');
   }
   address(record.owner); validDigest(record.digest);
-  validateWalletTestQuote(pendingQuote(record), { owner: record.owner, now: Date.parse(record.plan?.generatedAt) });
+  validateWalletTestQuoteScope(pendingQuote(record), { owner: record.owner, now: Date.parse(record.plan?.generatedAt) }, true);
   if (record.status === 'pending' && record.receipt != null) fail('An unresolved attempt cannot contain a final receipt.');
   if (record.status !== 'pending') {
     const receipt = record.receipt;
@@ -290,7 +300,7 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
         // unknown handle must fail; rebuilding would change the gas comparison.
         built = consumeTreeGasPreparation(gasComparison, { quote: reviewedQuote, owner: snapshot.owner, now: now() });
       } else {
-        const tx = await buildSplitTransaction({ Transaction, client, owner: snapshot.owner, plan: reviewedQuote.selectedPlan });
+        const tx = await buildSplitTransaction({ Transaction, client, owner: snapshot.owner, plan: reviewedQuote.selectedPlan, requireAllTreePools: true });
         assertContext(snapshot, myEpoch); validateWalletTestQuote(reviewedQuote, { owner: snapshot.owner, now: now() });
         built = await tx.build({ client });
       }

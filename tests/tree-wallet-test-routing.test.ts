@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AUTOMATIC_TREE_POLICY, CETUS_TREE_POOL, TREE_WALLET_TEST_EXECUTION,
+import { AUTOMATIC_TREE_POLICY, CETUS_TREE_POOL, TREE_WALLET_TEST_EXECUTION, hasRequiredDirectTreePools,
   quoteAutomaticTreePlan, quoteTreeWalletTestPlan, validateTreeWalletTestRequest } from '../netlify/lib/tree-split-planner.ts';
 import { createTreeSwapPlanHandler } from '../netlify/preview-functions/tree-swap-plan.ts';
-import { SUI_TYPE, TREE_TYPE, SUIDEX_V3_TREE_POOL, TURBOS_SUI_TREE_POOL } from '../netlify/lib/tree-swap-route.ts';
+import { SUI_TYPE, TREE_TYPE, SUIDEX_V2_TREE_POOL, SUIDEX_V3_TREE_POOL, TURBOS_SUI_TREE_POOL } from '../netlify/lib/tree-swap-route.ts';
 import type { AutomaticTreeQuoteRequest, PreviewRoute, QuoteProvider } from '../netlify/lib/tree-split-types.ts';
 
 const NOW = 1_800_000_000_000;
@@ -12,18 +12,19 @@ const sell: AutomaticTreeQuoteRequest = { tokenIn: TREE_TYPE, tokenOut: SUI_TYPE
 const execution = { id: 'tree-sell-10000-v1', chain: 'sui:mainnet', amountIn: '10000000000',
   requiredPool: CETUS_TREE_POOL, requiresWalletApproval: true };
 
-function route(q: AutomaticTreeQuoteRequest, venue: 'v3' | 'cetus' | 'turbos', numerator: bigint): PreviewRoute {
+function route(q: AutomaticTreeQuoteRequest, venue: 'suidex' | 'v3' | 'cetus' | 'turbos', numerator: bigint): PreviewRoute {
   const output = BigInt(q.amountIn) * numerator / 10_000n;
-  const pool = venue === 'v3' ? SUIDEX_V3_TREE_POOL : venue === 'cetus' ? CETUS_TREE_POOL : TURBOS_SUI_TREE_POOL;
-  return { id: venue === 'v3' ? 'suidex-v3' : venue, type: 'direct', venue, venueLabel: venue,
-    executionKind: venue === 'v3' ? 'suidex-v3-direct' : `${venue}-direct`, pairId: pool, poolIds: [pool],
+  const pool = venue === 'suidex' ? SUIDEX_V2_TREE_POOL : venue === 'v3' ? SUIDEX_V3_TREE_POOL : venue === 'cetus' ? CETUS_TREE_POOL : TURBOS_SUI_TREE_POOL;
+  return { id: venue === 'suidex' ? 'suidex-v2' : venue === 'v3' ? 'suidex-v3' : venue, type: 'direct', venue, venueLabel: venue,
+    executionKind: venue === 'suidex' ? 'suidex-v2-direct' : venue === 'v3' ? 'suidex-v3-direct' : `${venue}-direct`, pairId: pool, poolIds: [pool],
     tokenIn: q.tokenIn, tokenOut: q.tokenOut, amountIn: q.amountIn, amountOut: output.toString(),
     minAmountOut: (output - output * BigInt(q.slippageBps) / 10_000n).toString(),
     priceImpactPercent: 0.1, gasEstimate: null, feePercent: 0.25, coinAType: TREE_TYPE, coinBType: SUI_TYPE };
 }
-const provider: QuoteProvider = async q => ({ routes: [route(q, 'v3', 270n), route(q, 'cetus', 260n)],
+const venues = ['suidex', 'v3', 'cetus', 'turbos'] as const;
+const provider: QuoteProvider = async q => ({ routes: [route(q, 'suidex', 270n), route(q, 'v3', 270n), route(q, 'turbos', 265n), route(q, 'cetus', 260n)],
   coverage: [{ id: 'cetus', venue: 'cetus', label: 'Cetus TREE/SUI', status: 'available', poolIds: [CETUS_TREE_POOL] }] });
-const directCetus: QuoteProvider = async q => ({ routes: [route(q, 'cetus', 280n), route(q, 'v3', 270n)], coverage: [] });
+const preferredCetus: QuoteProvider = async q => ({ routes: venues.map(venue => route(q, venue, venue === 'cetus' ? 280n : 275n)), coverage: [] });
 const url = (extra: Record<string, string> = {}) => 'https://tree-token.xyz/api/tree-swap-plan?' + new URLSearchParams({
   mode: 'wallet-test', tokenIn: sell.tokenIn, tokenOut: sell.tokenOut, amountIn: sell.amountIn, slippageBps: '100', ...extra });
 
@@ -32,9 +33,9 @@ test('wallet-test promotes the same automatic selection only for its exact small
   const quote = await quoteTreeWalletTestPlan(sell, provider, now);
   assert.equal(quote.schemaVersion, 3); assert.equal(quote.mode, 'wallet-test'); assert.equal(quote.status, 'ok');
   assert.deepEqual(quote.selectedPlan, automatic.selectedPlan);
-  assert.equal(quote.selectedPlan?.legs.length, 2);
+  assert.equal(quote.selectedPlan?.legs.length, 4); assert(hasRequiredDirectTreePools(quote.selectedPlan!.legs));
   assert.equal(quote.selectedPlan?.type, 'split');
-  assert.equal(quote.selectedPlan?.visibleAmountIn, '500000000');
+  assert.equal(quote.selectedPlan?.visibleAmountIn, '1000000000');
   assert.deepEqual(quote.policy, { ...AUTOMATIC_TREE_POLICY, previewOnly: false });
   assert.deepEqual(quote.execution, execution); assert.deepEqual(TREE_WALLET_TEST_EXECUTION, execution);
   assert.equal(quote.selectedPlan?.gasEstimate, null); assert.equal(quote.reason, undefined);
@@ -52,24 +53,14 @@ test('a buy, different amount or slippage, and caller overrides fail before a pr
   assert.throws(() => validateTreeWalletTestRequest(null as unknown as AutomaticTreeQuoteRequest), /fixed trade/);
 });
 
-test('a better two-route Turbos selection is not silently converted into the Cetus-specific test', async () => {
-  const alternatives: QuoteProvider = async q => ({ routes: [route(q, 'v3', 270n), route(q, 'turbos', 265n), route(q, 'cetus', 260n)], coverage: [] });
-  const automatic = await quoteAutomaticTreePlan(sell, alternatives, now);
-  assert.equal(automatic.selectedPlan?.legs.length, 2);
-  assert(automatic.selectedPlan?.legs.some(leg => leg.venue === 'turbos'));
-  const quote = await quoteTreeWalletTestPlan(sell, alternatives, now);
-  assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null);
-  assert.match(quote.reason!, /one to six routes.*Cetus/); assert(quote.baselineAmountOut);
-});
-
-test('a full-order direct Cetus winner is eligible without forcing a second route or changing the automatic quote', async () => {
-  const automatic = await quoteAutomaticTreePlan(sell, directCetus, now);
-  assert.equal(automatic.status, 'ok'); assert.equal(automatic.selectedPlan?.legs.length, 1);
-  const quote = await quoteTreeWalletTestPlan(sell, directCetus, now);
+test('a direct-Cetus-favored quote still includes all four pools for the bounded test', async () => {
+  const automatic = await quoteAutomaticTreePlan(sell, preferredCetus, now);
+  assert.equal(automatic.status, 'ok'); assert.equal(automatic.selectedPlan?.legs.length, 4);
+  const quote = await quoteTreeWalletTestPlan(sell, preferredCetus, now);
   assert.equal(quote.status, 'ok'); assert.equal(quote.reason, undefined);
-  assert.deepEqual(quote.selectedPlan, automatic.selectedPlan); assert.equal(quote.selectedPlan?.type, 'direct');
-  assert.equal(quote.selectedPlan?.visibleAmountIn, sell.amountIn);
-  assert.equal(quote.selectedPlan?.legs[0].pairId, CETUS_TREE_POOL);
+  assert.deepEqual(quote.selectedPlan, automatic.selectedPlan); assert.equal(quote.selectedPlan?.type, 'split');
+  assert(hasRequiredDirectTreePools(quote.selectedPlan!.legs));
+  assert.equal(quote.selectedPlan?.legs.find(leg => leg.venue === 'cetus')?.amountIn, '8500000000');
   assert.equal(quote.amountIn, sell.amountIn); assert.equal(quote.slippageBps, 100);
   assert.equal(quote.baselineAmountOut, automatic.baselineAmountOut);
   assert.equal(quote.generatedAt, automatic.generatedAt); assert.equal(quote.expiresAt, automatic.expiresAt);
@@ -78,15 +69,15 @@ test('a full-order direct Cetus winner is eligible without forcing a second rout
   assert.deepEqual(quote.execution, execution);
 });
 
-test('a single Turbos winner remains ineligible even when a direct Cetus alternative is available', async () => {
-  const turbos: QuoteProvider = async q => ({ routes: [route(q, 'turbos', 280n), route(q, 'cetus', 270n)], coverage: [] });
-  const automatic = await quoteAutomaticTreePlan(sell, turbos, now);
-  assert.equal(automatic.selectedPlan?.type, 'direct'); assert.equal(automatic.selectedPlan?.legs.length, 1);
-  assert.equal(automatic.selectedPlan?.legs[0].venue, 'turbos');
-  const quote = await quoteTreeWalletTestPlan(sell, turbos, now);
-  assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null);
-  assert.match(quote.reason!, /one to six routes.*direct Cetus/);
-  assert.deepEqual(quote.gasCandidates, automatic.gasCandidates);
+test('no missing core pool is bypassed in the bounded wallet-test quote', async () => {
+  for (const missing of venues) {
+    const source: QuoteProvider = async q => ({ routes: venues.filter(venue => venue !== missing).map(venue => route(q, venue, 270n)), coverage: [] });
+    const automatic = await quoteAutomaticTreePlan(sell, source, now);
+    const quote = await quoteTreeWalletTestPlan(sell, source, now);
+    assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null);
+    assert.equal(quote.reason, automatic.reason); assert.match(quote.reason!, /Required direct TREE\/SUI/);
+    assert.deepEqual(quote.gasCandidates, []);
+  }
 });
 
 test('single SuiDEX and Aftermath bridge routes cannot substitute for direct Cetus TREE/SUI activity', async () => {
@@ -103,29 +94,36 @@ test('single SuiDEX and Aftermath bridge routes cannot substitute for direct Cet
     assert.equal(automatic.baselineAmountOut, '280000000');
     const quote = await quoteTreeWalletTestPlan(sell, source, now);
     assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null);
-    assert.equal(quote.reason, automatic.reason); assert.match(quote.reason!, /visible-pool share/);
+    assert.equal(quote.reason, automatic.reason); assert.match(quote.reason!, /Required direct TREE\/SUI/);
     assert.deepEqual(quote.gasCandidates, []);
   }
 });
 
-test('a single direct Cetus quote still needs the full 0.01 SUI absolute output floor', async () => {
-  const below: QuoteProvider = async q => ({ routes: [route(q, 'cetus', 9n)], coverage: [] });
-  const exact: QuoteProvider = async q => ({ routes: [route(q, 'cetus', 10n)], coverage: [] });
-  const unavailable = await quoteTreeWalletTestPlan(sell, below, now);
-  assert.equal(unavailable.status, 'unavailable'); assert.equal(unavailable.selectedPlan, null);
-  const qualifying = await quoteTreeWalletTestPlan(sell, exact, now);
-  assert.equal(qualifying.status, 'ok'); assert.equal(qualifying.selectedPlan?.type, 'direct');
-  assert.equal(qualifying.selectedPlan?.amountOut, '10000000');
+test('the bounded test still requires at least 0.01 SUI from its direct Cetus leg', async () => {
+  function source(cetusRate: bigint): QuoteProvider {
+    return async q => ({ routes: [
+      ...(['suidex', 'v3', 'turbos'] as const).map(venue => route(q, venue, 201n)),
+      ...(q.amountIn === '500000000' ? [route(q, 'cetus', cetusRate)] : []),
+    ], coverage: [] });
+  }
+  const below = await quoteTreeWalletTestPlan(sell, source(199n), now);
+  assert.equal(below.status, 'unavailable'); assert.equal(below.selectedPlan, null);
+  assert.match(below.reason!, /0\.01 SUI output through direct Cetus/);
+  const exact = await quoteTreeWalletTestPlan(sell, source(200n), now);
+  assert.equal(exact.status, 'ok'); assert.equal(exact.selectedPlan?.legs.length, 4);
+  assert.equal(exact.selectedPlan!.legs.find(leg => leg.venue === 'cetus')?.amountOut, '10000000');
 });
 
 test('Turbos activity cannot satisfy the bounded test minimum for its direct Cetus leg', async () => {
-  const mixed: QuoteProvider = async q => ({ routes: [q.amountIn === '500000000'
-    ? route(q, 'cetus', 120n) : route(q, 'turbos', q.amountIn === '9500000000' ? 120n : 119n)], coverage: [] });
+  const mixed: QuoteProvider = async q => ({ routes: [
+    ...(['suidex', 'v3', 'turbos'] as const).map(venue => route(q, venue, 120n)),
+    ...(q.amountIn === '500000000' ? [route(q, 'cetus', 120n)] : []),
+  ], coverage: [] });
   const automatic = await quoteAutomaticTreePlan(sell, mixed, now);
-  assert.equal(automatic.status, 'ok'); assert.equal(automatic.selectedPlan?.legs.length, 2);
+  assert.equal(automatic.status, 'ok'); assert.equal(automatic.selectedPlan?.legs.length, 4);
   const cetus = automatic.selectedPlan?.legs.find(leg => leg.venue === 'cetus');
   assert.equal(cetus?.amountIn, '500000000'); assert.equal(cetus?.amountOut, '6000000');
-  assert.equal(automatic.selectedPlan?.visibleAmountIn, sell.amountIn);
+  assert(BigInt(automatic.selectedPlan!.visibleAmountIn) >= 1000000000n);
   const quote = await quoteTreeWalletTestPlan(sell, mixed, now);
   assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null);
   assert.match(quote.reason!, /0\.01 SUI output through direct Cetus/);
@@ -143,7 +141,7 @@ test('existing unavailable reasons and the absolute visibility/output protection
 });
 
 test('expiry is checked once more when the wallet-test proposal is returned', async () => {
-  for (const source of [provider, directCetus]) {
+  for (const source of [provider, preferredCetus]) {
     let calls = 0;
     const quote = await quoteTreeWalletTestPlan(sell, source, () => ++calls < 4 ? NOW : NOW + 30_000);
     assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null); assert.match(quote.reason!, /expired/);
@@ -172,9 +170,9 @@ test('GET wallet-test returns schema three and rejects duplicate or extra query 
 test('wallet-test requests never mutate or replace the existing automatic and comparison contracts', async () => {
   const handler = createTreeSwapPlanHandler(provider, now);
   const wallet = await (await handler(new Request(url()))).json();
-  wallet.execution.requiredPool = '0x1'; wallet.policy.minVisibleBps = 0;
+  wallet.execution.requiredPool = '0x1'; wallet.policy.minVisibleBps = 0; wallet.policy.requiredPoolIds.length = 0;
   const again = await (await handler(new Request(url()))).json();
-  assert.deepEqual(again.execution, execution); assert.equal(again.policy.minVisibleBps, 500);
+  assert.deepEqual(again.execution, execution); assert.deepEqual(again.policy, { ...AUTOMATIC_TREE_POLICY, previewOnly: false });
   const automatic = await (await handler(new Request(url({ mode: 'automatic' })))).json();
   assert.equal(automatic.schemaVersion, 2); assert.equal(automatic.policy.previewOnly, true);
   assert.equal('execution' in automatic, false);

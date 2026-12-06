@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CETUS_TREE_POOL, isVisibleTreeRoute, quoteAutomaticTreePlan, quoteTreeSplitPlans, quoteTreeWalletTestPlan } from '../netlify/lib/tree-split-planner.ts';
+import { CETUS_TREE_POOL, hasRequiredDirectTreePools, isVisibleTreeRoute, quoteAutomaticTreePlan, quoteTreeSplitPlans, quoteTreeWalletTestPlan } from '../netlify/lib/tree-split-planner.ts';
 import { SUI_TYPE, TREE_TYPE, SUIDEX_V2_TREE_POOL, SUIDEX_V3_TREE_POOL, TURBOS_SUI_TREE_POOL } from '../netlify/lib/tree-swap-route.ts';
 import type { AutomaticTreeQuote, AutomaticTreeQuoteRequest, PreviewRoute, QuoteProvider, SplitPlan } from '../netlify/lib/tree-split-types.ts';
 
@@ -22,7 +22,7 @@ const specs = [
 function route(q: AutomaticTreeQuoteRequest, index: number, output: bigint): PreviewRoute {
   const s = specs[index];
   return { ...s, type: s.venue === 'aftermath' ? 'multi-hop' : 'direct', venueLabel: s.id,
-    poolIds: [...s.poolIds], executionKind: s.venue === 'aftermath' ? 'tree-multi-hop' : s.id + '-direct',
+    poolIds: [...s.poolIds], executionKind: s.venue === 'aftermath' ? 'tree-multi-hop' : s.venue === 'cetus' ? 'cetus-direct' : s.id + '-direct',
     tokenIn: q.tokenIn, tokenOut: q.tokenOut, amountIn: q.amountIn, amountOut: output.toString(),
     minAmountOut: (output - output * BigInt(q.slippageBps) / 10_000n).toString(),
     priceImpactPercent: 0.1, feePercent: 0.01, gasEstimate: null, coinAType: TREE_TYPE, coinBType: SUI_TYPE };
@@ -43,7 +43,8 @@ function verifyCandidates(quote: AutomaticTreeQuote) {
   assert.equal(new Set(quote.gasCandidates.map(plan => plan.id)).size, quote.gasCandidates.length);
   assert.equal(new Set(quote.gasCandidates.map(plan => JSON.stringify(plan.legs.map(leg => leg.id).sort()))).size, quote.gasCandidates.length);
   for (const plan of quote.gasCandidates) {
-    assert(plan.legs.length >= (quote.tokenIn === SUI_TYPE ? 2 : 1) && plan.legs.length <= 6);
+    assert(plan.legs.length >= 4 && plan.legs.length <= 6);
+    assert(hasRequiredDirectTreePools(plan.legs));
     assert.equal(plan.type, plan.legs.length === 1 ? 'direct' : 'split');
     assert.equal(plan.amountIn, quote.amountIn); assert.equal(plan.generatedAt, quote.generatedAt); assert.equal(plan.expiresAt, quote.expiresAt);
     assert.equal(plan.slippageBps, quote.slippageBps); assert.equal(plan.minVisibleBps, 500); assert.equal(plan.gasEstimate, null);
@@ -59,7 +60,7 @@ function verifyCandidates(quote: AutomaticTreeQuote) {
   }
 }
 
-test('the shortlist preserves broad winners and each eligible route count, with visible singles only for sells', async () => {
+test('every gas candidate includes all four required pools while optional Aftermath subsets remain available', async () => {
   for (const request of [buy, sell]) {
     const seen = new Map<string, PreviewRoute>(), calls: string[] = [];
     const source = curvedProvider(BigInt(request.amountIn));
@@ -73,30 +74,26 @@ test('the shortlist preserves broad winners and each eligible route count, with 
     assert.equal(calls.length, 20); // Retaining candidates must not add provider work.
     assert.equal(quote.selectedPlan?.legs.length, 6);
     assert.deepEqual(quote.gasCandidates.find(plan => plan.id === quote.selectedPlan!.id), quote.selectedPlan);
-    const buying = request.tokenIn === SUI_TYPE;
-    const counts = buying ? [2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6];
-    assert.deepEqual(quote.gasCandidates.slice(0, counts.length).map(plan => plan.legs.length), counts);
-    assert.deepEqual(new Set(quote.gasCandidates.filter(plan => plan.legs.length === 1).map(plan => plan.legs[0].venue)),
-      new Set(buying ? [] : ['cetus', 'turbos']));
-    // All 63 nonempty sets minus 15 non-visible sets; buys also exclude two visible singletons.
-    assert.equal(quote.gasSearch.eligibleSubsets, buying ? 46 : 48);
-    assert.equal(quote.gasCandidates.length, 8);
+    assert.deepEqual(quote.gasCandidates.slice(0, 3).map(plan => plan.legs.length), [4, 5, 6]);
+    // Four mandatory pools, with two optional Aftermath paths, yield four subsets.
+    assert.equal(quote.gasSearch.eligibleSubsets, 4);
+    assert.equal(quote.gasCandidates.length, 4);
     for (const plan of quote.gasCandidates) for (const leg of plan.legs)
       assert.deepEqual(leg, seen.get(leg.id + ':' + leg.amountIn));
     assert.equal(quote.policy.gasIncludedInRanking, false);
   }
 });
 
-test('a lower-output two-route direct alternative survives alongside the two-route bridge winner', async () => {
+test('the direct four-pool alternative survives alongside better Aftermath-augmented routes', async () => {
   const quote = await quoteAutomaticTreePlan(buy, curvedProvider(BigInt(buy.amountIn), index => index >= 4 ? 1001n : 1000n), now);
   verifyCandidates(quote);
-  const two = quote.gasCandidates.filter(plan => plan.legs.length === 2);
-  const direct = two.find(plan => plan.legs.every(leg => leg.type === 'direct'));
-  const bridge = two.find(plan => plan.legs.some(leg => leg.type === 'multi-hop'));
-  assert(direct); assert(bridge);
+  const direct = quote.gasCandidates.find(plan => plan.legs.length === 4);
+  const bridge = quote.gasCandidates.find(plan => plan.legs.length === 5);
+  assert(direct); assert(bridge); assert(hasRequiredDirectTreePools(bridge.legs));
+  assert(direct.legs.every(leg => leg.type === 'direct'));
   assert(BigInt(direct.amountOut) < BigInt(bridge.amountOut));
-  assert.equal(direct.legs.flatMap(leg => leg.poolIds).length, 2);
-  assert(bridge.legs.flatMap(leg => leg.poolIds).length > 2);
+  assert.equal(direct.legs.flatMap(leg => leg.poolIds).length, 4);
+  assert.equal(bridge.legs.flatMap(leg => leg.poolIds).length, 6);
 });
 
 test('shortlist order and exact odd-unit allocations are deterministic across provider order', async () => {
@@ -114,32 +111,34 @@ test('shortlist order and exact odd-unit allocations are deterministic across pr
   assert(forward.gasCandidates.every(plan => plan.legs.every(leg => seen.includes(leg.amountIn))));
 });
 
-test('only pool-disjoint subsets that pass the aggregate gross-output floor reach the shortlist', async () => {
-  const source = curvedProvider(BigInt(buy.amountIn), index => index === 1 ? 800n : 1000n);
-  const quote = await quoteAutomaticTreePlan(buy, async q => {
+test('overlapping required pools or excessive participation loss leave no gas fallback', async () => {
+  const source = curvedProvider(BigInt(buy.amountIn));
+  const overlap = await quoteAutomaticTreePlan(buy, async q => {
     const set = await source(q);
     set.routes.find(leg => leg.id === 'suidex-v2')!.poolIds.push(SUIDEX_V3_TREE_POOL);
     return set;
   }, now);
-  verifyCandidates(quote);
-  assert.equal(quote.gasSearch.eligibleSubsets, 11); // Three choices of V2/V3, four of the bridges, minus singleton Cetus.
-  assert(quote.gasCandidates.every(plan => !plan.legs.some(leg => leg.id === 'turbos')));
-  assert(quote.gasCandidates.every(plan => !(plan.legs.some(leg => leg.id === 'suidex-v2') && plan.legs.some(leg => leg.id === 'suidex-v3'))));
+  const expensive = await quoteAutomaticTreePlan(buy, curvedProvider(BigInt(buy.amountIn), index => index === 1 ? 800n : 1000n), now);
+  for (const quote of [overlap, expensive]) {
+    assert.equal(quote.status, 'unavailable'); assert.equal(quote.selectedPlan, null);
+    assert.equal(quote.gasSearch.eligibleSubsets, 0); assert.deepEqual(quote.gasCandidates, []);
+  }
 });
 
-test('spare shortlist slots prefer fewer underlying pools before a higher gross output', async () => {
-  const source = curvedProvider(BigInt(buy.amountIn), index => index === 2 ? 999n : 1000n);
-  const quote = await quoteAutomaticTreePlan(buy, async q => {
-    const set = await source(q);
-    // One visible family and four total families leave spare shortlist slots.
-    set.routes = set.routes.filter(leg => ['cetus-tree', 'suidex-v2', 'suidex-v3', 'aftermath-boom'].includes(leg.id));
-    return set;
-  }, now);
-  verifyCandidates(quote);
-  assert.equal(quote.gasSearch.eligibleSubsets, 7); assert.equal(quote.gasCandidates.length, 7);
-  const extraDirect = quote.gasCandidates.findIndex(plan => plan.legs.length === 2 && plan.legs.some(leg => leg.id === 'suidex-v2'));
-  const larger = quote.gasCandidates.findIndex((plan, index) => index >= 3 && plan.legs.flatMap(leg => leg.poolIds).length > 2);
-  assert(extraDirect >= 3); assert(larger > extraDirect);
+test('Aftermath BOOM and SHOCK paths are independently optional for the gas shortlist', async () => {
+  const source = curvedProvider(BigInt(buy.amountIn));
+  for (const extra of [[], ['aftermath-boom'], ['aftermath-shock'], ['aftermath-boom', 'aftermath-shock']]) {
+    const quote = await quoteAutomaticTreePlan(buy, async q => {
+      const set = await source(q);
+      set.routes = set.routes.filter(leg => leg.type === 'direct' || extra.includes(leg.id));
+      return set;
+    }, now);
+    assert.equal(quote.status, 'ok'); verifyCandidates(quote);
+    assert.equal(quote.gasSearch.eligibleSubsets, 2 ** extra.length);
+    assert.equal(quote.gasCandidates.length, 2 ** extra.length);
+    assert(quote.gasCandidates.some(plan => plan.legs.length === 4));
+    assert(quote.gasCandidates.every(plan => plan.legs.filter(leg => leg.type === 'multi-hop').every(leg => extra.includes(leg.id))));
+  }
 });
 
 test('candidate guard stays at 0.5 percent even when a legacy comparison requests a looser limit', async () => {
@@ -164,12 +163,13 @@ test('expired or unavailable automatic quotes expose no simulation candidates', 
   assert.deepEqual(noQuotes.gasCandidates, []); assert.equal(noQuotes.gasSearch.candidateCount, 0);
 });
 
-test('the wallet-test response promotes a direct Cetus winner without changing its gas candidates', async () => {
-  const source: QuoteProvider = async q => ({ routes: [route(q, 0, BigInt(q.amountIn) * 1000n), route(q, 3, BigInt(q.amountIn) * 999n)], coverage: [] });
+test('the bounded wallet-test response preserves a four-pool automatic winner and gas candidates', async () => {
+  const source: QuoteProvider = async q => ({ routes: specs.slice(0, 4).map((_, index) =>
+    route(q, index, BigInt(q.amountIn) * (index === 0 ? 1000n : 999n))), coverage: [] });
   const automatic = await quoteAutomaticTreePlan(sell, source, now);
   const wallet = await quoteTreeWalletTestPlan(sell, source, now);
-  assert.equal(automatic.selectedPlan?.legs.length, 1);
+  assert.equal(automatic.selectedPlan?.legs.length, 4);
   assert.equal(wallet.status, 'ok'); assert.deepEqual(wallet.selectedPlan, automatic.selectedPlan);
   assert.deepEqual(wallet.gasCandidates, automatic.gasCandidates); assert.deepEqual(wallet.gasSearch, automatic.gasSearch);
-  assert(wallet.gasCandidates.some((plan: SplitPlan) => plan.legs.length === 2));
+  assert(wallet.gasCandidates.every((plan: SplitPlan) => hasRequiredDirectTreePools(plan.legs)));
 });

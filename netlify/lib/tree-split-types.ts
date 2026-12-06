@@ -71,7 +71,9 @@ export type QuoteProvider = (request: SwapQuoteRequest, context?: QuoteContext) 
 export type AutomaticTreeQuoteRequest = Pick<SwapQuoteRequest, 'tokenIn' | 'tokenOut' | 'amountIn' | 'slippageBps'>;
 
 export type AutomaticTreeSellPolicy = Readonly<{
-  id: 'tree-visible-5-v1';
+  id: 'tree-four-pool-visible-5-v1';
+  minParallelLegs: 4;
+  requiredPoolIds: readonly string[];
   minVisibleBps: 500;
   minVisibleSui: '10000000';
   maxOutputLossBps: 50;
@@ -79,10 +81,7 @@ export type AutomaticTreeSellPolicy = Readonly<{
   previewOnly: true;
 }>;
 
-export type AutomaticTreeBuyPolicy = Omit<AutomaticTreeSellPolicy, 'id'> & Readonly<{
-  id: 'tree-buy-split-visible-5-v1';
-  minParallelLegs: 2;
-}>;
+export type AutomaticTreeBuyPolicy = AutomaticTreeSellPolicy;
 
 export type AutomaticTreePolicy = AutomaticTreeSellPolicy | AutomaticTreeBuyPolicy;
 

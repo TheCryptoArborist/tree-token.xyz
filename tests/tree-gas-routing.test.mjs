@@ -20,28 +20,28 @@ function fixtures(buy = false) {
     const legs = names.map((name, index) => {
       const amount = index ? 500000000n : BigInt(amountIn) - 500000000n * BigInt(names.length - 1);
       const output = index ? amountOut / 20n : amountOut - amountOut / 20n * BigInt(names.length - 1);
-      const cetus = name === 'cetus', v2 = name === 'v2';
-      return { id: cetus ? 'cetus' : v2 ? 'suidex-v2' : 'suidex-v3', type: 'direct',
-        venue: cetus ? 'cetus' : v2 ? 'suidex' : 'v3', venueLabel: name,
-        executionKind: cetus ? 'cetus-direct' : v2 ? 'suidex-v2-direct' : 'suidex-v3-direct',
+      const cetus = name === 'cetus', v2 = name === 'v2', turbos = name === 'turbos';
+      return { id: cetus ? 'cetus' : v2 ? 'suidex-v2' : turbos ? 'turbos' : 'suidex-v3', type: 'direct',
+        venue: cetus ? 'cetus' : v2 ? 'suidex' : turbos ? 'turbos' : 'v3', venueLabel: name,
+        executionKind: cetus ? 'cetus-direct' : v2 ? 'suidex-v2-direct' : turbos ? 'turbos-direct' : 'suidex-v3-direct',
         pairId: P[name], poolIds: [P[name]], tokenIn, tokenOut, amountIn: String(amount),
         amountOut: String(output), minAmountOut: String(output - output / 100n),
-        coinAType: cetus ? TREE_TYPE : SUI_TYPE, coinBType: cetus ? SUI_TYPE : TREE_TYPE,
-        aToB: cetus ? !buy : buy, priceImpactPercent: 0.1, feePercent: 0.25, gasEstimate: null };
+        coinAType: cetus || turbos ? TREE_TYPE : SUI_TYPE, coinBType: cetus || turbos ? SUI_TYPE : TREE_TYPE,
+        aToB: cetus || turbos ? !buy : buy, ...(turbos ? { feeType: '0x91bfbc386a41afcfd9b2533058d7e915a1d3829089cc268ff4333d54d6339ca1::fee10000bps::FEE10000BPS' } : {}), priceImpactPercent: 0.1, feePercent: 0.25, gasEstimate: null };
     });
     const sum = key => String(legs.reduce((n, leg) => n + BigInt(leg[key]), 0n));
     return { id: legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+'), type: legs.length === 1 ? 'direct' : 'split',
       tokenIn, tokenOut, amountIn, amountOut: sum('amountOut'), minAmountOut: sum('minAmountOut'), legs,
-      visibleAmountIn: legs.find(leg => leg.venue === 'cetus').amountIn, minVisibleBps: 500,
+      visibleAmountIn: String(legs.filter(leg => ['cetus', 'turbos'].includes(leg.venue)).reduce((n, leg) => n + BigInt(leg.amountIn), 0n)), minVisibleBps: 500,
       slippageBps: 100, outputLossBps: 0, gasEstimate: null, generatedAt, expiresAt };
   }
-  const candidates = [plan(['v3', 'cetus', 'v2'], gross), plan(['v3', 'cetus'], gross - gross / 4000n),
-    plan(buy ? ['v2', 'cetus'] : ['cetus'], gross - gross / 2000n)];
+  const candidates = [plan(['v3', 'cetus', 'v2', 'turbos'], gross), plan(['v2', 'cetus', 'v3', 'turbos'], gross - gross / 4000n),
+    plan(['cetus', 'v2', 'v3', 'turbos'], gross - gross / 2000n)];
   return { schemaVersion: 2, mode: 'automatic', status: 'ok', tokenIn, tokenOut, amountIn,
     decimalsIn: buy ? 9 : 6, decimalsOut: buy ? 6 : 9, slippageBps: 100, generatedAt, expiresAt,
     baselineAmountOut: String(gross), baselineKind: 'sampled-aggregate', selectedPlan: candidates[0], gasCandidates: candidates,
-    policy: { id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000', maxOutputLossBps: 50,
-      gasIncludedInRanking: false, previewOnly: true, ...(buy ? { id: 'tree-buy-split-visible-5-v1', minParallelLegs: 2 } : {}) },
+    policy: { id: 'tree-four-pool-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000', maxOutputLossBps: 50,
+      gasIncludedInRanking: false, previewOnly: true, minParallelLegs: 4, requiredPoolIds: [P.v2, P.v3, P.cetus, P.turbos] },
     gasSearch: { method: 'quoted-subset-shortlist', maxCandidates: 8, eligibleSubsets: 3, candidateCount: 3, requiresWallet: true, globalOptimumClaimed: false },
     search: { maxParallelLegs: 6, globalOptimumClaimed: false, complete: true }, coverage: [], warnings: [] };
 }
@@ -85,7 +85,7 @@ function harness({ buy = false, gas = [3000000n, 1000000n, 2000000n], output, be
       assert(options.signal instanceof AbortSignal); calls.simulate++; calls.active++;
       calls.maxActive = Math.max(calls.maxActive, calls.active);
       const bytes = options.transaction, data = decode(bytes), poolIds = new Set(data.objects.filter(id => Object.values(P).includes(id)));
-      const index = quote.gasCandidates.findIndex(plan => plan.legs.length === poolIds.size && plan.legs.every(leg => poolIds.has(leg.pairId)));
+      const index = quote.gasCandidates.findIndex(plan => plan.legs[0].pairId === [...poolIds][0] && plan.legs.length === poolIds.size && plan.legs.every(leg => poolIds.has(leg.pairId)));
       assert(index >= 0); const plan = quote.gasCandidates[index];
       calls.bytes.push(new Uint8Array(bytes)); calls.funding.push(copy(data.gasData));
       try {
@@ -129,8 +129,8 @@ test('buy ranks TREE per total SUI with exact rational arithmetic, retaining sig
   const rebate = harness({ buy: true, gas: [1000000n, -5000000n, 1000000n] }), rebated = await rebate.run();
   assert.equal(rebated.plan.id, rebate.quote.gasCandidates[1].id); assert.equal(rebated.summary.totalSuiCost, '9995000000');
   assert.equal(rebated.summary.gasCost, '-5000000');
-  assert(result.plan.legs.length >= 2); assert(rebated.plan.legs.length >= 2);
-  assert(h.quote.gasCandidates.every(plan => plan.type === 'split' && plan.legs.length >= 2));
+  assert(result.plan.legs.length >= 4); assert(rebated.plan.legs.length >= 4);
+  assert(h.quote.gasCandidates.every(plan => plan.type === 'split' && plan.legs.length >= 4));
 });
 
 test('single-route buy selections and injected single-route buy candidates fail before any build or RPC', async () => {
@@ -142,18 +142,18 @@ test('single-route buy selections and injected single-route buy candidates fail 
       visibleAmountIn: plan.amountIn, minAmountOut: leg.minAmountOut });
     if (target === 'selected') { h.quote.selectedPlan = plan; h.quote.gasCandidates[0] = plan; }
     else h.quote.gasCandidates[1] = plan;
-    await assert.rejects(h.run(), /must split across at least two routes/);
+    await assert.rejects(h.run(), /required|four|Cetus.*Turbos/i);
     assert.equal(h.calls.network, 0); assert.equal(h.calls.build, 0); assert.equal(h.calls.simulate, 0);
   }
 });
 
-test('direction-specific policies reject missing, downgraded and cross-direction buy rules before RPC', async () => {
+test('four-pool policy rejects missing and downgraded requirements in both directions before RPC', async () => {
   for (const [buy, mutate] of [
     [true, q => { q.policy.id = 'tree-visible-5-v1'; delete q.policy.minParallelLegs; }],
     [true, q => { delete q.policy.minParallelLegs; }],
     [true, q => { q.policy.minParallelLegs = 1; }],
     [true, q => { q.policy.minParallelLegs = 3; }],
-    [false, q => { q.policy = fixtures(true).policy; }],
+    [false, q => { q.policy.requiredPoolIds = [P.v2, P.v3, P.cetus]; }],
     [false, q => { q.policy.minParallelLegs = 2; }],
   ]) {
     const h = harness({ buy }); mutate(h.quote);
@@ -166,19 +166,20 @@ test('a failed split buy alternative cannot collapse the winner to one route', a
   const h = harness({ buy: true, beforeSimulation(index) { if (index === 1) throw new Error('Pool changed.'); } });
   const result = await h.run();
   assert.equal(result.summary.failedCount, 1); assert.equal(result.summary.complete, false);
-  assert.equal(result.plan.type, 'split'); assert(result.plan.legs.length >= 2);
+  assert.equal(result.plan.type, 'split'); assert(result.plan.legs.length >= 4);
   assert.equal(h.calls.execute, 0);
 });
 
-test('single Cetus remains eligible for gas-aware sell selection with the unchanged sell policy', async () => {
+test('sell gas winner retains all four direct pools even when another allocation has cheaper gas', async () => {
   const h = harness({ gas: [3000000n, 2000000n, 0n] }), result = await h.run();
-  assert.equal(result.plan.legs.length, 1); assert.equal(result.plan.legs[0].venue, 'cetus');
-  assert.equal(h.quote.policy.id, 'tree-visible-5-v1'); assert.equal(Object.hasOwn(h.quote.policy, 'minParallelLegs'), false);
+  assert.equal(result.plan.legs.length, 4);
+  assert.deepEqual(new Set(result.plan.legs.map(leg => leg.pairId)), new Set([P.v2, P.v3, P.cetus, P.turbos]));
+  assert.equal(h.quote.policy.id, 'tree-four-pool-visible-5-v1');
 });
 
-test('broader three-pool route remains selected when its extra output pays for gas', async () => {
+test('four-pool gross winner remains selected when its extra output pays for gas', async () => {
   const h = harness({ gas: [1000000n, 1000000n, 1000000n] }), result = await h.run();
-  assert.equal(result.plan.legs.length, 3); assert.equal(result.plan.id, h.quote.selectedPlan.id);
+  assert.equal(result.plan.legs.length, 4); assert.equal(result.plan.id, h.quote.selectedPlan.id);
   assert.equal(result.summary.changed, false); assert.equal(result.quoteId, h.quote.selectedPlan.id);
 });
 

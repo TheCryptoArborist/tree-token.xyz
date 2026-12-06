@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createTreeSwapTestController, readPending, validateWalletTestQuote, walletTestEligibility,
   TREE_SWAP_TEST_STORAGE_KEY, TREE_WALLET_TEST_POLICY, TREE_WALLET_TEST_EXECUTION } from '../dapp/tree-swap-test.js';
 import { TREE_TYPE, SUI_TYPE, TREE_SPLIT_POOLS as POOLS } from '../dapp/tree-split-transaction.js';
@@ -21,11 +22,16 @@ function quote(now = Date.now()) {
     amountIn: input, amountOut: output, minAmountOut: (BigInt(output) - BigInt(output) / 100n).toString(),
     coinAType: cetus ? TREE_TYPE : SUI_TYPE, coinBType: cetus ? SUI_TYPE : TREE_TYPE,
     aToB: cetus, priceImpactPercent: 0.1, feePercent: 0.25, gasEstimate: null });
-  const legs = [leg(false, '9500000000', '247000000'), leg(true, '500000000', '13000000')];
+  const legs = [leg(false, '8000000000', '208000000'), leg(true, '500000000', '13000000'),
+    { ...leg(false, '1000000000', '26000000'), id: 'suidex-v2', venue: 'suidex', venueLabel: 'SuiDEX V2',
+      executionKind: 'suidex-v2-direct', pairId: POOLS.v2, poolIds: [POOLS.v2] },
+    { ...leg(true, '500000000', '13000000'), id: 'turbos', venue: 'turbos', venueLabel: 'Turbos',
+      executionKind: 'turbos-direct', pairId: POOLS.turbos, poolIds: [POOLS.turbos],
+      feeType: '0x91bfbc386a41afcfd9b2533058d7e915a1d3829089cc268ff4333d54d6339ca1::fee10000bps::FEE10000BPS' }];
   const generatedAt = new Date(now).toISOString(), expiresAt = new Date(now + 30000).toISOString();
   const selectedPlan = { id: legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+'), type: 'split',
     tokenIn: TREE_TYPE, tokenOut: SUI_TYPE, amountIn: '10000000000', amountOut: '260000000',
-    minAmountOut: '257400000', visibleAmountIn: '500000000', minVisibleBps: 500, slippageBps: 100,
+    minAmountOut: '257400000', visibleAmountIn: '1000000000', minVisibleBps: 500, slippageBps: 100,
     gasEstimate: null, generatedAt, expiresAt, legs };
   return { schemaVersion: 3, mode: 'wallet-test', status: 'ok', tokenIn: TREE_TYPE, tokenOut: SUI_TYPE,
     amountIn: '10000000000', decimalsIn: 6, decimalsOut: 9, slippageBps: 100, generatedAt, expiresAt,
@@ -268,37 +274,35 @@ test('gas comparison hands its exact winning bytes to a fresh owner-checked revi
   assert.equal(h.calls.simulate, 2, 'consumed comparisons cannot silently rebuild');
 });
 
-test('a single direct Cetus winner prepares exact bytes and reconciles its one approved test after reload', async () => {
-  for (const useGasComparison of [false, true]) {
-    const h = harness({ quoteValue: singleQuote(), execute: () => { throw new Error('Response unavailable after submission.'); } });
-    let reviewedQuote = h.q, preparationOptions, winningBytes;
-    if (useGasComparison) {
-      const automatic = automaticGasQuote(h.q);
-      const comparison = await compareTreeGasPlans({ Transaction: RecordingTransaction, client: h.client, owner: OWNER, quote: automatic });
-      winningBytes = new Uint8Array(h.bytes()); reviewedQuote = gasWalletQuote(automatic, comparison);
-      preparationOptions = { gasComparison: comparison };
-    }
-    const review = await h.controller.prepare(reviewedQuote, preparationOptions);
-    assert.equal(review.plan.type, 'direct'); assert.equal(review.plan.legs.length, 1);
-    assert.equal(review.amountIn, '10000000000'); assert.equal(review.plan.legs[0].pairId, POOLS.cetus);
-    assert.equal(review.execution.id, 'tree-sell-10000-v1'); assert.equal(review.minAmountOut, '257400000');
-    if (winningBytes) assert.deepEqual(h.bytes(), winningBytes, 'the single-route gas winner must not be rebuilt');
-    assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
-    const pending = await h.controller.approve(review);
-    assert.equal(pending.phase, 'pending'); assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1);
-    assert.equal(readPending(h.storage).plan.legs.length, 1);
-    assert.equal(TREE_SWAP_TEST_STORAGE_KEY, 'tree.wallet-test.attempt.v1');
-    const recovered = createTreeSwapTestController({ ...h.options, getContext: () => ({ origin: 'https://tree-token.xyz' }) });
-    const state = await recovered.reconcile();
-    assert.equal(state.phase, 'confirmed'); assert.equal(state.receipt.digest, review.digest);
-    assert.equal(state.receipt.amountOut, '260000000'); assert.equal(state.receipt.cetus.amountIn, '10000000000');
-    assert.equal(state.receipt.cetus.amountOut, '260000000'); assert.equal(state.receipt.cetus.eventCount, 1);
-    assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1, 'receipt recovery must not submit again');
-  }
+test('historical single-Cetus attempts still reconcile, but legacy quotes cannot prepare new transactions', async () => {
+  const legacy = singleQuote();
+  legacy.policy = { id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000',
+    maxOutputLossBps: 50, gasIncludedInRanking: false, previewOnly: false };
+  const tx = new RecordingTransaction(); tx.setSender(OWNER);
+  const bytes = await tx.build(), digest = await tx.getDigest();
+  const timestamp = legacy.generatedAt;
+  const record = { schemaVersion: 1, kind: 'tree-sell-10000-v1', origin: 'https://tree-token.xyz', chain: 'sui:mainnet',
+    owner: OWNER, digest, bytesSHA256: createHash('sha256').update(bytes).digest('hex'),
+    plan: copy(legacy.selectedPlan), baselineAmountOut: legacy.baselineAmountOut, policy: copy(legacy.policy),
+    execution: { ...TREE_WALLET_TEST_EXECUTION }, createdAt: timestamp, submittedAt: timestamp, status: 'pending' };
+  const saved = storage(); saved.setItem(TREE_SWAP_TEST_STORAGE_KEY, JSON.stringify(record));
+  assert.equal(readPending(saved).plan.legs.length, 1);
+  assert.equal(TREE_SWAP_TEST_STORAGE_KEY, 'tree.wallet-test.attempt.v1');
+  const h = harness({ sharedStorage: saved, wait: () => successReceipt(legacy.selectedPlan, bytes, digest) });
+  h.context.connected = false; h.context.wallet = null; h.context.account = null; h.context.owner = null;
+  const result = await h.controller.reconcile();
+  assert.equal(result.phase, 'confirmed'); assert.equal(result.receipt.digest, digest);
+  assert.equal(result.receipt.cetus.amountIn, '10000000000');
+  assert.equal(readPending(saved).status, 'confirmed');
+  assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
+  assert.throws(() => validateWalletTestQuote(legacy), /policy/);
+  const fresh = harness({ quoteValue: legacy });
+  await assert.rejects(() => fresh.controller.prepare(legacy), /policy/);
+  assert.equal(fresh.calls.simulate, 0); assert.equal(fresh.calls.sign, 0); assert.equal(fresh.calls.execute, 0);
 });
 
-test('single Turbos, SuiDEX and bridge routes cannot substitute for direct Cetus in the real test', async () => {
-  for (const venue of ['turbos', 'v2', 'v3', 'bridge']) {
+test('single Cetus, Turbos, SuiDEX and bridge routes cannot replace four-pool participation', async () => {
+  for (const venue of ['cetus', 'turbos', 'v2', 'v3', 'bridge']) {
     const h = harness({ quoteValue: singleQuote(venue) });
     await assert.rejects(() => h.controller.prepare(h.q), /Cetus|visibility|visible/i, venue);
     assert.equal(h.calls.simulate, 0, venue); assert.equal(h.calls.sign, 0, venue); assert.equal(h.calls.execute, 0, venue);
@@ -308,6 +312,32 @@ test('single Turbos, SuiDEX and bridge routes cannot substitute for direct Cetus
     const h = harness({ quoteValue: q });
     await assert.rejects(() => h.controller.prepare(h.q), /type|shape|route|plan/i);
     assert.equal(h.calls.simulate, 0); assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
+  }
+});
+
+test('no required direct pool can be omitted even when other valid routes preserve all monetary totals', async () => {
+  for (const poolId of [POOLS.v2, POOLS.v3, POOLS.cetus, POOLS.turbos]) {
+    const q = broadQuote(6), plan = q.selectedPlan;
+    const removed = plan.legs.find(leg => leg.pairId === poolId);
+    plan.legs = plan.legs.filter(leg => leg.pairId !== poolId);
+    const recipient = plan.legs.find(leg => leg.venue === 'suidex' || leg.venue === 'v3');
+    for (const field of ['amountIn', 'amountOut', 'minAmountOut'])
+      recipient[field] = (BigInt(recipient[field]) + BigInt(removed[field])).toString();
+    plan.id = plan.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+');
+    plan.visibleAmountIn = plan.legs.filter(leg => leg.type === 'direct' && ['cetus', 'turbos'].includes(leg.venue))
+      .reduce((total, leg) => total + BigInt(leg.amountIn), 0n).toString();
+    const h = harness({ quoteValue: q });
+    await assert.rejects(() => h.controller.prepare(q), /Every TREE swap requires/);
+    assert.equal(h.calls.simulate, 0); assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
+  }
+  for (const mutate of [
+    q => q.policy.requiredPoolIds.pop(),
+    q => q.policy.requiredPoolIds.reverse(),
+    q => q.policy.requiredPoolIds[0] = POOLS.v2Shock,
+    q => q.policy.minParallelLegs = 2,
+  ]) {
+    const q = copy(quote()); mutate(q);
+    assert.throws(() => validateWalletTestQuote(q), /wallet-test policy/);
   }
 });
 
@@ -325,16 +355,16 @@ test('unknown, copied, stale and mismatched gas preparations fail before another
   }
 });
 
-test('three- and six-route automatic allocations prepare the exact bounded test, including both complete Aftermath paths', async () => {
-  for (const count of [3, 6]) {
-    const h = harness({ quoteValue: broadQuote(count) });
+test('four- and six-route allocations prepare the exact bounded test, including optional Aftermath paths', async () => {
+  for (const count of [4, 6]) {
+    const h = harness({ quoteValue: count === 4 ? quote() : broadQuote(count) });
     assert.equal(walletTestEligibility(h.context).eligible, true);
     const reviewed = await h.controller.prepare(h.q);
     assert.equal(reviewed.plan.legs.length, count); assert.equal(reviewed.amountIn, '10000000000');
     assert.equal(reviewed.expectedAmountOut, '260000000'); assert.equal(reviewed.minAmountOut, '257400000');
     assert.equal(reviewed.plan.legs.reduce((total, leg) => total + BigInt(leg.amountIn), 0n), 10000000000n);
     assert.equal(reviewed.plan.legs.filter(leg => leg.type === 'multi-hop').length, count === 6 ? 2 : 0);
-    assert.equal(reviewed.plan.visibleAmountIn, count === 6 ? '1500000000' : '500000000');
+    assert.equal(reviewed.plan.visibleAmountIn, count === 6 ? '1500000000' : '1000000000');
     assert.equal(h.calls.simulate, 1); assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
   }
 });

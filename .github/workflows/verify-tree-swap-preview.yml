@@ -45,6 +45,12 @@ on:
       - 'docs/tree-buy-split-preview.md'
       - 'production/tree-buy-split-*.json'
       - '.github/workflows/tree-buy-split-preview.yml'
+      - 'scripts/*tree-four-pool*.mjs'
+      - 'tests/tree-four-pool-preview-*.test.mjs'
+      - 'docs/tree-four-pool-*.json'
+      - 'docs/tree-four-pool-preview.md'
+      - 'production/tree-four-pool-*.json'
+      - '.github/workflows/tree-four-pool-preview.yml'
       - '.github/workflows/verify-tree-swap-preview.yml'
   workflow_dispatch:
 
@@ -81,5 +87,13 @@ jobs:
           node --check scripts/package-tree-wallet-eligibility-preview.mjs
           node --check scripts/tree-wallet-eligibility-preview-control.mjs
           node --check scripts/validate-tree-wallet-test.mjs
+      - name: Validate mandatory four-pool release controls
+        run: |
+          node --test tests/tree-four-pool-preview-release.test.mjs tests/tree-four-pool-preview-control.test.mjs tests/tree-four-pool-preview-package.test.mjs
+          node --check scripts/validate-tree-four-pool.mjs
+          node --check scripts/validate-tree-four-pool-wallet-test.mjs
+          node --check scripts/release-tree-four-pool-preview.mjs
+          node --check scripts/package-tree-four-pool-preview.mjs
+          node --check scripts/tree-four-pool-preview-control.mjs
       - run: npm run build:preview
       - run: git diff --check

@@ -2,6 +2,11 @@ const SUI = '0x2::sui::SUI';
 const TREE = '0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE';
 const CETUS_POOL = '0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355';
 const TURBOS_POOL = '0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee';
+const V2_POOL = '0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc';
+const V3_POOL = '0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf';
+const REQUIRED_POOLS = Object.freeze([V2_POOL, V3_POOL, CETUS_POOL, TURBOS_POOL]);
+const REQUIRED_VENUES = Object.freeze(['suidex', 'v3', 'cetus', 'turbos']);
+const REQUIRED_KINDS = Object.freeze(['suidex-v2-direct', 'suidex-v3-direct', 'cetus-direct', 'turbos-direct']);
 const SLIPPAGE_BPS = 100;
 const MAX_U64 = (1n << 64n) - 1n;
 const API_URL = '/api/tree-swap-plan';
@@ -10,9 +15,8 @@ const TEST_AMOUNT = '10000000000';
 const MAX_ROUTES = 6;
 const TEST_EXECUTION = Object.freeze({ id: 'tree-sell-10000-v1', chain: 'sui:mainnet', amountIn: TEST_AMOUNT,
   requiredPool: CETUS_POOL, requiresWalletApproval: true });
-const POLICY = Object.freeze({ id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000',
-  maxOutputLossBps: 50, gasIncludedInRanking: false, previewOnly: true });
-const BUY_POLICY = Object.freeze({ ...POLICY, id: 'tree-buy-split-visible-5-v1', minParallelLegs: 2 });
+const POLICY = Object.freeze({ id: 'tree-four-pool-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000',
+  maxOutputLossBps: 50, gasIncludedInRanking: false, previewOnly: true, minParallelLegs: 4, requiredPoolIds: REQUIRED_POOLS });
 const state = { direction: 'buy', quote: null, requestId: 0, requestController: null, quoteTimer: null,
   loading: false, simulating: false, connecting: false, measurement: null, simulationOwner: null,
   gasComparison: null, gasComparisonContext: null, gasRequestController: null, testQuote: null,
@@ -116,7 +120,9 @@ function isBuyQuote(quote) {
 function matchesPolicy(policy, expected) {
   return policy && typeof policy === 'object' && !Array.isArray(policy)
     && Object.keys(policy).length === Object.keys(expected).length
-    && Object.entries(expected).every(([key, value]) => policy[key] === value);
+    && Object.entries(expected).every(([key, value]) => Array.isArray(value)
+      ? Array.isArray(policy[key]) && policy[key].length === value.length && value.every((item, index) => policy[key][index] === item)
+      : policy[key] === value);
 }
 function currentGasComparison() {
   const comparison = state.gasComparison, context = state.gasComparisonContext;
@@ -127,7 +133,7 @@ function currentGasComparison() {
     && context.origin === window.location?.origin && context.fingerprint === walletContextFingerprint()
     && Date.now() < Date.parse(comparison.summary?.expiresAt))) return null;
   try {
-    if (!matchesPolicy(state.quote.policy, isBuyQuote(state.quote) ? BUY_POLICY : POLICY)) return null;
+    if (!matchesPolicy(state.quote.policy, POLICY)) return null;
     validatePlan(comparison.plan, state.quote, state.quote);
     return comparison;
   } catch { return null; }
@@ -143,8 +149,9 @@ function isTestAmount() {
 function isTestPlanEligible() {
   if (!isTestAmount() || !quoteIsFresh()) return false;
   const plan = selectedPlan();
-  if (!plan || plan.legs.length < 1 || plan.legs.length > MAX_ROUTES
+  if (!plan || plan.legs.length < POLICY.minParallelLegs || plan.legs.length > MAX_ROUTES
     || plan.type !== (plan.legs.length === 1 ? 'direct' : 'split')) return false;
+  if (!hasRequiredPools(plan)) return false;
   const cetus = plan.legs.find(leg => leg.type === 'direct' && leg.venue === 'cetus' && leg.pairId === CETUS_POOL);
   try { return Boolean(cetus && integer(cetus.amountIn) * 10_000n >= integer(plan.amountIn) * 500n
     && integer(cetus.amountOut) >= BigInt(POLICY.minVisibleSui)); } catch { return false; }
@@ -187,12 +194,21 @@ function isVisibleLeg(leg) {
     || (leg.venue === 'turbos' && leg.pairId === TURBOS_POOL));
 }
 
+function hasRequiredPools(plan) {
+  return Array.isArray(plan?.legs) && REQUIRED_POOLS.every((pool, index) => plan.legs.some(leg =>
+    leg.type === 'direct' && leg.pairId === pool && leg.venue === REQUIRED_VENUES[index]
+    && leg.executionKind === REQUIRED_KINDS[index] && leg.hops == null
+    && normalizeType(leg.tokenIn) === normalizeType(plan.tokenIn) && normalizeType(leg.tokenOut) === normalizeType(plan.tokenOut)
+    && Array.isArray(leg.poolIds) && leg.poolIds.length === 1 && leg.poolIds[0] === pool
+    && typeof leg.amountIn === 'string' && /^\d+$/.test(leg.amountIn) && BigInt(leg.amountIn) > 0n));
+}
+
 function validatePlan(plan, quote, request) {
   if (!plan || !['direct', 'split'].includes(plan.type) || !Array.isArray(plan.legs)
     || !plan.legs.length || plan.legs.length > MAX_ROUTES || (plan.type === 'direct') !== (plan.legs.length === 1))
     throw new Error('The quote has no complete automatic route.');
-  if (isBuyQuote(request) && plan.legs.length < BUY_POLICY.minParallelLegs)
-    throw new Error('TREE buys must split across at least two routes. Refresh the quote.');
+  if (plan.legs.length < POLICY.minParallelLegs || !hasRequiredPools(plan))
+    throw new Error('Every TREE swap must include Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Refresh the quote.');
   if (normalizeType(plan.tokenIn) !== normalizeType(request.tokenIn) || normalizeType(plan.tokenOut) !== normalizeType(request.tokenOut)
     || integer(plan.amountIn) !== integer(request.amountIn)) throw new Error('The route does not match the requested trade.');
   if (plan.slippageBps !== request.slippageBps) throw new Error('The route changed the requested slippage tolerance.');
@@ -235,7 +251,7 @@ function validateQuote(quote, request, { walletTest = false } = {}) {
   if (normalizeType(quote.tokenIn) !== normalizeType(request.tokenIn) || normalizeType(quote.tokenOut) !== normalizeType(request.tokenOut)
     || quote.amountIn !== request.amountIn || quote.decimalsIn !== request.decimalsIn || quote.decimalsOut !== request.decimalsOut
     || quote.slippageBps !== request.slippageBps) throw new Error('The returned quote does not match your input and slippage. Please refresh.');
-  const expectedPolicy = walletTest ? { ...POLICY, previewOnly: false } : isBuyQuote(request) ? BUY_POLICY : POLICY;
+  const expectedPolicy = walletTest ? { ...POLICY, previewOnly: false } : POLICY;
   if (!matchesPolicy(quote.policy, expectedPolicy))
     throw new Error('The quote changed the automatic routing policy.');
   if (walletTest && (!quote.execution || Object.entries(TEST_EXECUTION).some(([key, value]) => quote.execution[key] !== value)
@@ -258,18 +274,18 @@ function validateQuote(quote, request, { walletTest = false } = {}) {
     throw new Error('The quote contains unsupported routing search information.');
   if (quote.status === 'ok') {
     validatePlan(quote.selectedPlan, quote, request);
-    if (isBuyQuote(request)) {
+    if (!walletTest) {
       if (!Array.isArray(quote.gasCandidates) || !quote.gasCandidates.length || quote.gasCandidates.length > 8)
-        throw new Error('The buy quote is missing its split-route candidates. Refresh the quote.');
+        throw new Error('The quote is missing its four-pool candidates. Refresh the quote.');
       for (const plan of quote.gasCandidates) validatePlan(plan, quote, request);
     }
     if (walletTest) {
       const plan = quote.selectedPlan;
       const cetus = plan.legs.find(leg => leg.type === 'direct' && leg.venue === 'cetus' && leg.pairId === CETUS_POOL);
-      if (plan.legs.length < 1 || plan.legs.length > MAX_ROUTES
+      if (plan.legs.length < POLICY.minParallelLegs || plan.legs.length > MAX_ROUTES
         || plan.type !== (plan.legs.length === 1 ? 'direct' : 'split') || !cetus
         || integer(cetus.amountIn) * 10_000n < integer(plan.amountIn) * 500n || integer(cetus.amountOut) < BigInt(POLICY.minVisibleSui))
-        throw new Error('The live test needs one to six routes with meaningful direct Cetus TREE/SUI participation.');
+        throw new Error('The live test needs all four required pools with meaningful direct Cetus TREE/SUI participation.');
     }
   }
   else if (quote.selectedPlan !== null || typeof quote.reason !== 'string' || !quote.reason.trim())
@@ -350,7 +366,7 @@ function renderQuote() {
   elements.routeDetails.hidden = !quoteIsFresh();
   elements.routeExplanation.hidden = !plan;
   elements.routeSummary.textContent = plan ? `${plan.legs.length} selected · ${new Set((state.quote.coverage || []).flatMap(item => item.poolIds).filter(id => /^0x[0-9a-f]{64}$/i.test(id))).size} pools checked` : 'Availability';
-  if (plan) elements.routeExplanation.textContent = `${isBuyQuote(state.quote) ? 'Buy swaps automatically split across at least two routes. ' : ''}The selected ${plan.legs.length === 1 ? 'route includes' : 'routes include'} direct TREE/SUI activity on Cetus or Turbos. Only ${plan.legs.length === 1 ? 'this selected route receives' : 'these selected routes receive'} an allocation. Quotes compare allocations in 5% steps; a better allocation between those steps may exist. Pool fees are included.${comparison ? ' Network cost is included in this wallet’s candidate comparison.' : ' Candidate network costs are compared after you connect a wallet and request simulation or review.'}${state.quote.search.complete === false ? ' Some quote checks did not finish; the allocation search is incomplete.' : ''}`;
+  if (plan) elements.routeExplanation.textContent = `Every swap includes the direct TREE/SUI pools on Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Both Aftermath paths are considered and may receive an additional allocation. Only these selected routes receive an allocation. Pool fees are included.${comparison ? ' Network cost is included in this wallet’s candidate comparison.' : ' Connect a wallet and simulate to compare network costs.'}${state.quote.search.complete === false ? ' Some quote checks did not finish; the allocation search is incomplete.' : ''}`;
   elements.gasComparisonSummary.hidden = !comparison;
   elements.gasComparisonSummary.textContent = comparison ? gasComparisonText(comparison) : '';
   renderAllocation(); renderCoverage();
@@ -397,8 +413,8 @@ function updateControls() {
       : !available ? 'Route unavailable' : liveEligible ? wallet.connected ? 'Review test swap' : 'Connect wallet to review'
         : wallet.connected ? 'Simulate swap' : 'Connect wallet to simulate';
   elements.simulationHint.textContent = pending ? 'A submitted swap is still being checked. Do not submit it again.'
-    : liveEligible ? `Live test: sell 10,000 TREE ${selectedPlan().legs.length === 1 ? 'through the direct Cetus TREE/SUI pool' : 'across the selected routes, including direct Cetus TREE/SUI'}. Review and simulation come before a separate wallet approval.`
-    : isCanonicalOrigin() && isTestAmount() && available ? 'This selected route is available for simulation. Live approval requires meaningful direct Cetus TREE/SUI participation.'
+    : liveEligible ? 'Live test: sell 10,000 TREE across Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Review and simulation come before a separate wallet approval.'
+    : isCanonicalOrigin() && isTestAmount() && available ? 'This quote supports simulation. Live approval requires all four pools and meaningful direct Cetus TREE/SUI participation.'
     : isCanonicalOrigin() ? 'Live test uses 10,000 TREE. Other amounts and buys support unsigned simulation.'
     : wallet.connected
     ? `Simulation uses ${shortAddress(wallet.address)} and needs enough balance for the swap and gas. No signature is requested.`

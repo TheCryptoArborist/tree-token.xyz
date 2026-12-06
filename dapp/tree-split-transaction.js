@@ -61,6 +61,7 @@ export const TREE_SPLIT_POOLS = Object.freeze({
   aftermathShock: '0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53',
 });
 const P = TREE_SPLIT_POOLS;
+export const TREE_REQUIRED_POOL_IDS = Object.freeze([P.v2, P.v3, P.cetus, P.turbos]);
 const SPECS = new Map([
   [P.v2, { ids: ['suidex-v2'], venue: 'suidex', kind: 'suidex-v2-direct', a: SUI_TYPE, b: TREE_TYPE }],
   [P.v3, { ids: ['suidex-v3'], venue: 'v3', kind: 'suidex-v3-direct', a: SUI_TYPE, b: TREE_TYPE }],
@@ -147,8 +148,25 @@ function validateLeg(leg, slippageBps) {
   return { visible: false };
 }
 
+/** Require the four direct TREE/SUI pools, not venue labels or bridge hops. */
+export function validateTreePoolParticipation(plan) {
+  if (!plan || !Array.isArray(plan.legs) || !paired(plan.tokenIn, plan.tokenOut, SUI_TYPE, TREE_TYPE))
+    fail('Every TREE swap requires direct Cetus, Turbos, SuiDEX V2 and SuiDEX V3 pool allocations.');
+  for (const poolId of TREE_REQUIRED_POOL_IDS) {
+    const matches = plan.legs.filter(leg => leg?.type === 'direct' && leg.pairId === poolId);
+    if (matches.length !== 1)
+      fail('Every TREE swap requires direct Cetus, Turbos, SuiDEX V2 and SuiDEX V3 pool allocations.');
+    const leg = matches[0];
+    directSpec(leg, plan.slippageBps);
+    if (!sameType(leg.tokenIn, plan.tokenIn) || !sameType(leg.tokenOut, plan.tokenOut))
+      fail('Required pool assets do not match the TREE swap.');
+    units(leg.amountIn, 'required pool input');
+  }
+  return plan;
+}
+
 /** Throws before building if the quote is stale, inconsistent, or unrecognized. */
-export function validateSplitPlan(plan, { owner, now = Date.now() } = {}) {
+export function validateSplitPlan(plan, { owner, now = Date.now(), requireAllTreePools = false } = {}) {
   if (!plan || typeof plan !== 'object') fail('Missing split plan.');
   if (owner != null && address(owner) === address('0x0')) fail('A nonzero wallet owner is required.');
   if (!paired(plan.tokenIn, plan.tokenOut, SUI_TYPE, TREE_TYPE)) fail('Only SUI/TREE plans are supported.');
@@ -176,6 +194,7 @@ export function validateSplitPlan(plan, { owner, now = Date.now() } = {}) {
   if (units(plan.visibleAmountIn, 'visible amount', true) !== visible) fail('Visible input must count only direct TREE/SUI Cetus or Turbos legs.');
   if (visible * 10_000n < input * BigInt(plan.minVisibleBps)
     || (plan.minVisibleBps > 0 && visibleSui < MIN_VISIBLE_SUI)) fail('The plan does not meet its visible-pool share and 0.01 SUI minimum.');
+  if (requireAllTreePools) validateTreePoolParticipation(plan);
   return plan;
 }
 
@@ -280,9 +299,9 @@ function appendDirect(tx, route, coin, minimum, owner, deadline) {
 }
 
 /** coinProvider is a trusted integration dependency, never read from a quote. */
-export async function buildSplitTransaction({ Transaction, client, owner, plan, coinProvider = ownedInput }) {
+export async function buildSplitTransaction({ Transaction, client, owner, plan, coinProvider = ownedInput, requireAllTreePools = false }) {
   owner = address(owner);
-  validateSplitPlan(plan, { owner });
+  validateSplitPlan(plan, { owner, requireAllTreePools });
   if (typeof Transaction !== 'function' || typeof coinProvider !== 'function') fail('Missing transaction dependencies.');
   // Snapshot before the first await. A UI edit cannot alter the reviewed plan.
   const snapshot = JSON.parse(JSON.stringify(plan));
@@ -308,7 +327,7 @@ export async function buildSplitTransaction({ Transaction, client, owner, plan, 
     if (outputs.length > 1) tx.mergeCoins(outputs[0], outputs.slice(1));
     tx.transferObjects([outputs[0]], owner);
   }
-  validateSplitPlan(snapshot, { owner });
+  validateSplitPlan(snapshot, { owner, requireAllTreePools });
   return tx;
 }
 
