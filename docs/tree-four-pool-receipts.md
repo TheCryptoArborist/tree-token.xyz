@@ -10,6 +10,8 @@ The [isolated receipt layout run](https://github.com/TheCryptoArborist/tree-toke
 
 Release evidence: [complete release record](../production/tree-receipt-preview-release-20261206.json), [source-bound mainnet acceptance](tree-receipt-preview-validation-20261206.json), [receipt layout checks](tree-receipt-layout-validation-20261206.json), [candidate review](tree-receipt-preview-browser-review.json), [canonical browser observations](tree-receipt-canonical-validation.json) and [independent backend audit](tree-receipt-canonical-backend-audit.json).
 
+**Follow-up phone confirmation:** the user's subsequent 1 SUI buy at 5:08 p.m. America/Chicago displayed all four verified pool rows in the updated receipt. Independent mainnet reads matched its 37,222.563127 TREE output, 0.006364708 SUI net gas and 5% Cetus / 15% V2 / 75% V3 / 5% Turbos allocations. The [follow-up audit](tree-live-buy-followup-verification-20261206.md) closes the phone receipt check. It is a different transaction from the earlier buy; it does not assert that the older saved-receipt refresh was exercised or that the new transaction was observed on DEX Screener. No further buy or developer sell is required for this check.
+
 ## Purpose
 
 The completed 1 SUI buy already used Cetus, SuiDEX V2, SuiDEX V3 and Turbos, but the preview confirmation panel recorded only its Cetus-specific proof. This update verifies and displays the actual execution of each required direct TREE/SUI pool. The user does not need to sell TREE or repeat the purchase to validate this change.
