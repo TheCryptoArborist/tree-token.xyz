@@ -1,5 +1,6 @@
 /** Current-mainnet validation of mandatory four-pool TREE routing. No signing or submission. */
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -17,6 +18,9 @@ function option(name, fallback) {
   if (!args[index + 1] || args[index + 1].startsWith('--')) throw new Error(`Missing ${name}.`);
   return args[index + 1];
 }
+const buySui = option('--buy-sui', '1,10').split(',');
+assert(buySui.every(amount => ['1', '10', '100'].includes(amount)), '--buy-sui accepts comma-separated 1,10,100 scenarios.');
+assert.equal(new Set(buySui).size, buySui.length, '--buy-sui scenarios must be unique.');
 const sdkRoot = resolve(option('--sdk-root', 'node_modules/@mysten/sui'));
 const sdkPackage = JSON.parse(await readFile(resolve(sdkRoot, 'package.json'), 'utf8'));
 assert.equal(sdkPackage.version, '2.23.1', 'Use an isolated SDK matching the unchanged browser pin.');
@@ -36,6 +40,8 @@ const forbidden = () => { forbiddenCalls.execute++; throw new Error('Submission 
 client.core.executeTransaction = forbidden; client.executeTransaction = forbidden;
 const report = {
   schemaVersion: 1, classification: 'READ_ONLY_FOUR_POOL_VALIDATION', collectedAt: new Date().toISOString(),
+  sourceCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: new URL('..', import.meta.url), encoding: 'utf8' }).trim(),
+  validatorSHA256: createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),
   sdkVersion: sdkPackage.version, network: 'mainnet', owner,
   ownerSource: 'Already-public project treasury fixture; no user wallet is connected.',
   signed: false, submitted: false, walletConnected: false, checksEnabled: true,
@@ -54,20 +60,27 @@ async function automatic(request) {
   const response = await fetch(`${endpoint}?${new URLSearchParams({ mode: 'automatic', ...request,
     slippageBps: String(request.slippageBps) })}`, { redirect: 'error', headers: { Accept: 'application/json' },
     signal: AbortSignal.timeout(35_000) });
-  assert.equal(response.status, 200); return response.json();
+  const payload = await response.json();
+  if (response.status !== 200) {
+    const error = new Error(`Quote endpoint returned HTTP ${response.status}.`);
+    error.httpStatus = response.status; error.quote = payload; throw error;
+  }
+  return payload;
 }
 const scenarios = [
-  { name: 'automatic-buy-1-sui', direction: 'buy', amountIn: '1000000000' },
-  { name: 'automatic-buy-10-sui', direction: 'buy', amountIn: '10000000000' },
+  ...buySui.map(amount => ({ name: `automatic-buy-${amount}-sui`, direction: 'buy', amountIn: (BigInt(amount) * 1_000_000_000n).toString() })),
   { name: 'automatic-sell-10000-tree', direction: 'sell', amountIn: '10000000000' },
 ];
 for (const scenario of scenarios) {
   const started = Date.now();
+  let stage = 'quote-request', quote, comparison;
   try {
     const buy = scenario.direction === 'buy', requiredMinParallelLegs = 4;
     const request = { tokenIn: buy ? SUI_TYPE : TREE_TYPE, tokenOut: buy ? TREE_TYPE : SUI_TYPE,
       amountIn: scenario.amountIn, slippageBps: 100 };
-    const quote = await automatic(request), quoteMs = Date.now() - started;
+    quote = await automatic(request);
+    const quoteMs = Date.now() - started;
+    stage = 'quote-validation';
     assert.equal(quote.status, 'ok', quote.reason); assert.equal(quote.search.complete, true);
     for (const [key, value] of Object.entries(request)) assert.equal(quote[key], value, `Quote changed requested ${key}.`);
     assert.equal(quote.decimalsIn, buy ? 9 : 6); assert.equal(quote.decimalsOut, buy ? 6 : 9);
@@ -78,18 +91,21 @@ for (const scenario of scenarios) {
       assert.equal(new Set(plan.legs.map(leg => leg.id)).size, plan.legs.length);
       validateFourPoolAllocation(plan, request);
     }
-    const comparison = await compareTreeGasPlans({ Transaction, client, owner, quote });
+    stage = 'gas-comparison';
+    comparison = await compareTreeGasPlans({ Transaction, client, owner, quote });
     assert.equal(comparison.summary.complete, true, 'All shortlisted transactions must pass checked owner comparison.');
     assert.equal(comparison.summary.candidateCount, quote.gasCandidates.length);
     assert(comparison.plan.legs.length >= requiredMinParallelLegs && comparison.plan.legs.length <= 6);
     validateFourPoolAllocation(comparison.plan, request);
     assert(comparison.candidates.every(candidate => candidate.routeCount >= requiredMinParallelLegs && candidate.status === 'measured'));
     const comparisonMs = Date.now() - started - quoteMs;
+    stage = 'winning-bytes-validation';
     const winningQuote = { ...quote, selectedPlan: comparison.plan };
     const bytes = consumeTreeGasPreparation(comparison, { quote: winningQuote, owner });
     assert.throws(() => consumeTreeGasPreparation(comparison, { quote: winningQuote, owner }), /unknown or was already used/i);
     const transaction = Transaction.from(bytes), data = transaction.getData(), digest = await transaction.getDigest();
     assert.equal(data.sender, owner); assert.equal(data.gasData.owner, owner); assert(data.gasData.payment.length > 0);
+    stage = 'winning-bytes-resimulation';
     const fresh = await client.core.simulateTransaction({ transaction: bytes, checksEnabled: true, doGasSelection: false,
       include: { effects: true, balanceChanges: true, events: true, transaction: true, bcs: true }, signal: AbortSignal.timeout(15000) });
     const inspection = inspectSplitSimulation({ result: fresh, owner, plan: comparison.plan });
@@ -102,12 +118,14 @@ for (const scenario of scenarios) {
     const result = { ...scenario, success: true, request, quote, policy: quote.policy, requiredMinParallelLegs,
       quoteMs, comparisonMs, totalMs: Date.now() - started,
       quoteGeneratedAt: quote.generatedAt, quoteExpiresAt: quote.expiresAt, measuredAt: new Date().toISOString(),
+      remainingQuoteMs: Date.parse(quote.expiresAt) - Date.now(),
       sourceGrossPlan: { id: quote.selectedPlan.id, routeCount: quote.selectedPlan.legs.length, amountOut: quote.selectedPlan.amountOut },
       summary: comparison.summary, candidates: comparison.candidates, warnings: comparison.warnings,
       gasSearch: quote.gasSearch, search: quote.search, baselineAmountOut: quote.baselineAmountOut,
       routeCount: comparison.plan.legs.length, amountOut: inspection.amountOut, gasCost: inspection.gasCost,
       minAmountOut: comparison.plan.minAmountOut, inspection, transactionBytes: bytes.length, commandCount: data.commands.length,
       gasBudget: data.gasData.budget, gasPrice: data.gasData.price, gasCoinCount: data.gasData.payment.length,
+      requiredSuiFundingMist: (BigInt(buy ? scenario.amountIn : '0') + BigInt(data.gasData.budget)).toString(),
       exactWinningBytesResimulated: true, comparisonHandleConsumedOnce: true,
       transactionSHA256: createHash('sha256').update(bytes).digest('hex'), transactionDigest: digest,
       winnerSimulation: { success: true, checksEnabled: true, bytesMatch: true, digestMatch: true,
@@ -122,8 +140,10 @@ for (const scenario of scenarios) {
       quoteMs, comparisonMs, gasCost: result.gasCost, amountOut: result.amountOut }));
   } catch (error) {
     const failure = { ...scenario, success: false, error: String(error?.message ?? error), totalMs: Date.now() - started,
+      stage, httpStatus: error?.httpStatus ?? null, quote: quote ?? error?.quote ?? null,
+      comparison: comparison ? { summary: comparison.summary, candidates: comparison.candidates, warnings: comparison.warnings } : null,
       signed: false, submitted: false, checksEnabled: true };
-    report.results.push(failure); console.log(JSON.stringify(failure));
+    report.results.push(failure); console.log(JSON.stringify({ name: failure.name, success: false, error: failure.error, stage, totalMs: failure.totalMs }));
   }
   report.success = report.results.every(result => result.success) && forbiddenCalls.execute === 0 && forbiddenCalls.sign === 0;
   report.checkedSimulationCount = report.results.reduce((sum, result) => sum + (result.success ? result.summary.measuredCount + 1 : 0), 0);
