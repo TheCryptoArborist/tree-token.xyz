@@ -741,3 +741,27 @@ render schedules in Node, not browser/device acceptance. Next is isolated
 real-browser integration, including input/pause UI boundaries and ensuring only
 the shared scheduler advances gameplay. See `TIMING-MODEL.md` for prototype
 limits and remaining gates. Approved preview and production payloads are unchanged.
+
+### December 6 — isolated real-browser scheduler binding
+
+Added `browser-fixed-probe.mjs` and a separate capture builder under
+`release/canopy-crown-fixed-probe`. The builder verifies the approved review
+payload in the copied directory, then applies an asserted scene-init patch only to the
+isolated copy. Scene Systems.step is routed through the shared scheduler. Native
+tween objects retain their original update subscription and use the recovered
+getDelta implementation with a private tick clock. Shutdown restores both hooks.
+
+An initial Chromium startup stall exceeded the 250 ms prototype backlog limit
+before tick one. The probe now freezes gameplay for 30 rendering frames before
+starting its clock; active attempts retain the limit. After that change a native
+Chromium WebGL held-fire attempt completed without page/asset errors. Independently
+derived replay matched 1,442 preterminal ticks and the terminal result at tick
+1,443 (24,050 ms): score 900, five kills, 39 shots and six hits. Maximum position
+error was 1.73e-13 pixels. The capture, hashes and limitations are preserved in
+`fixed-browser-analysis-20261206.json` and a compressed regression fixture.
+
+All 140 tests pass. Input is prescribed at tick three, not recorded from a player;
+this does not establish live input, browser pause UI, mobile/controller, full-wave
+or victory parity. Fixed-clock behavior also still needs approval against native
+r25 gameplay. Next is input/pause integration in this isolated candidate.
+Approved preview, production and paid score acceptance remain unchanged.

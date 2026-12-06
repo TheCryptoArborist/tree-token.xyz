@@ -84,3 +84,18 @@ explicit tick boundaries, record applied transitions, and compare browser states
 to replay. The current fixture passes frames through the diagnostic driver; the
 production replay interface still needs a dedicated versioned binding. No hosted
 payload, input protocol, ticket acceptance or paid scoring was changed.
+
+### Browser binding experiment
+
+The first isolated real-browser binding now passes prescribed held-fire comparison
+against derived replay; see `fixed-browser-analysis-20261206.json`. It intercepts
+only the game scene's Systems.step and gives the original tween manager the exact
+recovered getDelta method with a private clock. Rendering continues independently.
+A 30-render-frame startup warm-up freezes gameplay before scheduling starts; this
+is an experimental startup policy, not a verified solution for all devices.
+
+The next gate is routing actual device events and pause UI to tick boundaries.
+Current capture injects a fixed Z keydown at tick three. Other real input callbacks
+remain unbound to the scheduler, so the probe must not be promoted as a playable
+or trusted tournament build. Do not infer native-r25 behavior preservation from
+browser-versus-replay equality under the new schedule.

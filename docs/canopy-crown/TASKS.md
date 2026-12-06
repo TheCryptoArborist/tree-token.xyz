@@ -26,13 +26,14 @@ A third native browser capture now reproduces held-fire pause/resume, including
 frozen tweens and the changing lag-smoothed origin; see
 [pause-clock-analysis-20261206.json](pause-clock-analysis-20261206.json).
 The shared scheduler prototype now passes synthetic 30/60/120/144 Hz, pause and
-replay comparisons through complete diagnostic losses. Real-browser binding is
-next, under the acceptance gates in
+replay comparisons through complete diagnostic losses. An isolated Chromium binding now matches 1,442 preterminal ticks and the terminal
+result for prescribed held fire; see [fixed-browser-analysis-20261206.json](fixed-browser-analysis-20261206.json).
+Live input/pause UI integration is next, under the acceptance gates in
 [TIMING-MODEL.md](TIMING-MODEL.md). These diagnostic captures do not validate scores.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-138 automated tests pass. Trusted score replay, real-wallet staging,
+140 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority

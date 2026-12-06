@@ -1,0 +1,30 @@
+// Compare actual browser fixed-scheduler ticks to independently derived replay.
+import {gunzipSync} from 'node:zlib';import fs from 'node:fs';import assert from 'node:assert/strict';import crypto from 'node:crypto';
+import {fixture} from '../../tests/helpers/canopy-combat-fixture.mjs';
+import {createR25InputProbe} from '../../treeforce89/frontend/tournament/r25-input-probe.mjs';
+import {bindR25Terminal} from '../../treeforce89/frontend/tournament/r25-terminal.mjs';
+import {createFixedScheduler} from '../../treeforce89/frontend/tournament/fixed-scheduler.mjs';
+import {BASE_ENGINE} from './game-runtime.mjs';
+const mode=process.argv[2]||'fire';assert(['idle','fire'].includes(mode));
+const dir='release/canopy-fixed-probe/',raw=process.argv.includes('--fixture')?gunzipSync(fs.readFileSync('tests/fixtures/canopy-browser/fixed-'+mode+'.json.gz')):fs.readFileSync(dir+mode+'-browser.json'),capture=JSON.parse(raw);
+assert(capture.result);assert.deepEqual(capture.errors,[]);assert.deepEqual(capture.missing,[]);
+const f=fixture({inputHarness:createR25InputProbe()}),terminal=bindR25Terminal(f.p,{runId:'12345678-abcd-4abc-8abc-123456789abc',eventId:'canopy-crown-89-2026-12',build:BASE_ENGINE,seed:123});
+let maxError=0,checked=0;
+const scheduler=createFixedScheduler({step(frame){
+ f.p.stepRecordedFrame(frame,mode==='fire'&&frame.tick===3?[{type:'key',key:'Z',down:true}]:[]);
+ const row=capture.trace[frame.tick-1];assert(row,'Browser trace ended early');assert.equal(row.now,frame.now);
+ if(!f.p.halted){
+  assert.equal(f.s.run.score,row.score);assert.equal(f.s.lives,row.lives);assert.equal(f.s.waveSpawned,row.spawned);
+  assert.deepEqual([f.s.player.x,f.s.player.y],row.player);
+  const enemies=f.s.enemies.getChildren(),bullets=f.s.bullets.getChildren();assert.equal(enemies.length,row.enemies.length);assert.equal(bullets.length,row.bullets.length);
+  for(let i=0;i<enemies.length;i++){const e=enemies[i],r=row.enemies[i];assert.equal(e.formationIndex,r[0]);assert.deepEqual([e.hp,e.diving,e.returning],r.slice(3));maxError=Math.max(maxError,Math.hypot(e.x-r[1],e.y-r[2]));}
+  for(let i=0;i<bullets.length;i++)maxError=Math.max(maxError,Math.hypot(bullets[i].x-row.bullets[i][0],bullets[i].y-row.bullets[i][1]));checked++;
+ }
+ return !f.p.halted;
+}});
+try{
+ while(!scheduler.stopped&&scheduler.tick<capture.trace.length)scheduler.replay();
+ assert(scheduler.stopped);assert.equal(scheduler.tick,capture.trace.length);assert.deepEqual(terminal.report.result,capture.result);assert.equal(f.s.time.now,capture.terminalTime);assert(maxError<1e-9);
+ const report={mode,checkedPreterminalTicks:checked,terminalTick:scheduler.tick,maxPositionError:maxError,result:capture.result,terminalTime:capture.terminalTime,browser:capture.browser,schedulerVersion:capture.schedulerVersion,engineSha256:capture.engineSha256,traceSha256:crypto.createHash('sha256').update(raw).digest('hex'),verdict:'Browser scheduler experiment matches derived replay; prescribed input only, not official acceptance'};
+ if(!process.argv.includes('--fixture'))fs.writeFileSync(dir+mode+'-comparison.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));
+}finally{f.p.close();}
