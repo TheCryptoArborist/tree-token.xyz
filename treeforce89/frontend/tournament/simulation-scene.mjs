@@ -19,12 +19,19 @@ export function createSimulationScene({catalog,width=480,height=720,update=()=>{
  events.on(Events.UPDATE,now=>motion.advanceTo(Math.floor(now)));
  events.on(Events.UPDATE,physics.world.update,physics.world);
  events.on(Events.POST_UPDATE,physics.world.postUpdate,physics.world);
- let tick=0,closed=false,stepping=false,failed=false;
- scene.sys.isActive=()=>!closed&&!failed;
+ const haltSignal=Object.freeze({});
+ let tick=0,closed=false,stepping=false,failed=false,halted=false;
+ scene.sys.isActive=()=>!closed&&!failed&&!halted;
  return {scene,objects,Vector2:motion.Vector2,CubicBezier:motion.CubicBezier,clock:time.clock,motion:motion.manager,world:physics.world,
   get tick(){return tick;},
+  get halted(){return halted;},
+  halt(){
+   if(closed||failed)throw Error("Cannot halt closed or failed scene");
+   halted=true;
+   if(stepping)throw haltSignal;
+  },
   step(input){
-   if(closed||failed)throw Error('Simulation scene closed or failed');
+   if(closed||failed||halted)throw Error('Simulation scene closed, failed or halted');
    if(stepping)throw Error('Reentrant scene step');
    stepping=true;
    try{
@@ -32,7 +39,7 @@ export function createSimulationScene({catalog,width=480,height=720,update=()=>{
     applyInput.call(scene,input,tick+1);
     tick++;sceneStep.call(scene.sys,tick*1000/60,1000/60);
     return tick;
-   }catch(error){failed=true;throw error;}finally{stepping=false;}
+   }catch(error){if(error===haltSignal)return tick;failed=true;throw error;}finally{stepping=false;}
   },
   close(){
    if(stepping)throw Error('Cannot close during scene step');

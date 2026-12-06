@@ -553,3 +553,41 @@ an explicit fixture callback, and pause/device input, complete scene services an
 full browser/run comparisons remain incomplete. Next integrate terminal results
 and run complete deterministic attempts before claiming replay parity. S1 stays
 open. The private preview and production are unchanged; paid scoring is disabled.
+
+
+## S1 diagnostic terminal results and complete attempts — December 6, 2026
+
+`r25-terminal.mjs` binds a fresh matching review ticket to a newly attached combat
+probe and uses the existing `endTournamentRun` implementation from game-runtime.
+It retains the shared result schema (`trusted:false`, `reviewOnly:true`, three
+starting lives and zero continues). Binding rejects reused/nonfresh scenes,
+mismatched seeds/builds and resumed wave state. Ending checks game-over lives or
+completed final-wave state, and rejects nonfinite/invalid counters. This is ticket
+shape/state binding for diagnostics, not server authentication or authorization.
+
+The first report stores a frozen score/result snapshot and terminal tick. Scene
+transition calls now halt the driver using a private signal, unwinding the current
+step and refusing further steps; later timer/collision callbacks cannot alter that
+report. Cleanup remains explicit through close(). This immediate diagnostic halt
+is not yet proven equivalent to Phaser's queued browser scene switch at the frame
+boundary. Browser parity must establish the correct official transition semantics
+before a replay executor can trust results.
+
+Five new tests verify complete reproducible game-over attempts with no input and
+held fire, immutable first results and cancelled later callbacks, fresh ticket and
+counter/ending guards, final-life capture delay, and the ten-wave victory lifecycle.
+With seed 123 and the current inert presentation fixture, no input ends at tick
+1527 with score 0; held fire ends at tick 1443 with score 900, five kills, 39 shots
+and six hits. These attempts start from wave one and use actual combat/drop logic.
+There is no diagnostic input journal in these headless runs (`journal:null`).
+
+The victory test deliberately forces invulnerability, kills and pickup collection
+while advancing the actual wave/bonus timers and transitions. It covers all ten
+waves, both bonus modes and the final card, but it is not a valid player replay or
+proof of campaign gameplay parity. Terminal tests passed after the final counter
+guard adjustment; the full suite passed 120 tests with zero failures.
+
+Next: connect and verify browser-compatible input/pause and full scene services,
+then compare captured browser attempts against the simulation. S1 and authoritative
+replay remain incomplete. The approved review preview and production are unchanged;
+paid scoring remains disabled. Target launch dates are not readiness commitments.
