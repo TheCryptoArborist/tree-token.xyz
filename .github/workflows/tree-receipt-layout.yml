@@ -25,7 +25,6 @@ jobs:
     timeout-minutes: 15
     env:
       TREE_RECEIPT_LAYOUT_SOURCE: 059f0f06a16d2010179d661cb9c8569de7433e20
-      PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/tree-receipt-layout-browsers
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,11 +42,14 @@ jobs:
         run: |
           node --test tests/tree-swap-preview-ui.test.mjs tests/tree-swap-test.test.mjs tests/tree-swap-receipt.test.mjs
       - name: Install isolated pinned Playwright and Chromium
+        env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/tree-receipt-layout-browsers
         run: |
           npm install --prefix "$RUNNER_TEMP/tree-receipt-layout-tools" --no-package-lock --ignore-scripts --no-audit --no-fund 'playwright@1.65.2'
           node "$RUNNER_TEMP/tree-receipt-layout-tools/node_modules/playwright/cli.js" install --with-deps --only-shell chromium
       - name: Check receipt layouts over loopback HTTP without wallet or external requests
         env:
+          PLAYWRIGHT_BROWSERS_PATH: ${{ runner.temp }}/tree-receipt-layout-browsers
           TREE_RECEIPT_PLAYWRIGHT_MODULE: ${{ runner.temp }}/tree-receipt-layout-tools/node_modules/playwright/index.mjs
         run: |
           node scripts/verify-tree-receipt-layout.mjs --out "$RUNNER_TEMP/tree-receipt-layout"
