@@ -33,5 +33,6 @@
     "No browser pause UI or mobile/controller coverage",
     "Fixed scheduling changes native r25 timing; gameplay approval remains open"
   ],
-  "adapterSha256": "f2c247582ec843522b0184591f7b1d83e6d1813b28c442944fee721c4fac2134"
+  "adapterSha256": "b9a22262d500811c2212d97add69ac9312ac6a12ea9988046e175c3de01d6bdd",
+  "adapterHashNote": "Captured adapter bytes; tracked source subsequently adds an explanatory comment only."
 }
