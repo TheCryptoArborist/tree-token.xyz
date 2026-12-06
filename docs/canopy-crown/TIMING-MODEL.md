@@ -115,3 +115,17 @@ keyboard capture passes state/terminal comparison. This prototype journal is not
 a validated public input schema: simultaneous inputs, focus-loss releases, gamepad
 polling, touch/mouse gameplay, guide transitions and adversarial journal cases
 still need implementation and verification before any promotion.
+
+### Focus recovery policy in the prototype
+
+Window blur or document hiding pauses the scheduler without changing simulation
+time. Unapplied keyboard presses are discarded; previously applied held keys get
+release transitions on the next simulation tick. Explicit resume remains required.
+Repeated loss-of-focus notifications preserve this state rather than toggling it.
+The applied-input journal records the pause and actual key releases, allowing the
+replay to reproduce the resulting state without replaying wall-time absence.
+
+An injected-blur browser capture and unit tests cover this behavior; real tab
+hiding, OS focus changes and device lifecycle events still require verification.
+Pointer/touch/controller state must acquire equivalent cancellation semantics
+before this policy can be treated as complete.

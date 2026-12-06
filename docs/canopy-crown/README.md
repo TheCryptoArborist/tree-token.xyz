@@ -788,3 +788,25 @@ and `fixed-keyboard.json.gz`. All 144 tests pass. This verifies one desktop inpu
 sequence, not all keyboard combinations, focus recovery, pointer gameplay, mobile,
 controller or full campaign behavior. Those cases and an accepted replay protocol
 remain open. The approved preview and production remain unchanged.
+
+### December 6 — movement and focus-loss recovery
+
+The isolated keyboard bridge now pauses on window blur or hidden-document events,
+discards unapplied presses, and queues releases for keys already applied to
+gameplay. Becoming visible does not automatically resume. Repeat focus-loss events
+are idempotent, and shutdown removes the lifecycle listeners.
+
+A Chromium capture combines Z firing, left/right movement, a Space shield attempt,
+an injected window blur, a 1.2-second frozen-tick assertion and a clicked Resume.
+After resuming it asserts that fireHeld, Z and right are released before a fresh Z
+press. Replay matches all 1,442 checked preterminal ticks and the final result.
+Stage, shield charge and shield expiry are now compared alongside prior state.
+Capture evidence is in `focus-browser-analysis-20261206.json` and
+`fixed-focus.json.gz`; page/asset errors are empty.
+
+All 148 tests pass. The browser shield attempt is unavailable at seedling stage;
+a separate controlled fixture verifies charged shielding with movement and fire.
+Hidden-document behavior is unit-tested; the injected blur is not evidence for
+an OS focus change or real background-tab recovery. Actual background/device
+coverage, touch/controller integration and official replay acceptance remain open.
+The approved preview and production remain unchanged.

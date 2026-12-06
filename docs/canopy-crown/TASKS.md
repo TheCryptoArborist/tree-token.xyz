@@ -30,13 +30,16 @@ replay comparisons through complete diagnostic losses. An isolated Chromium bind
 result for prescribed held fire; see [fixed-browser-analysis-20261206.json](fixed-browser-analysis-20261206.json).
 Live keyboard firing, Escape pause and a clicked Resume button now match replay
 from applied input records; see [keyboard-browser-analysis-20261206.json](keyboard-browser-analysis-20261206.json).
-Movement/shield combinations, focus loss and pointer/controller integration are
-next, under the acceptance gates in
+Movement, unavailable-shield input and injected browser blur now match replay;
+charged-shield combinations and hidden-document behavior have fixture coverage.
+See [focus-browser-analysis-20261206.json](focus-browser-analysis-20261206.json).
+Actual tab/background recovery and pointer/controller integration remain next,
+under the acceptance gates in
 [TIMING-MODEL.md](TIMING-MODEL.md). These diagnostic captures do not validate scores.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-144 automated tests pass. Trusted score replay, real-wallet staging,
+148 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority

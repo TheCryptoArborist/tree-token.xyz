@@ -1,7 +1,7 @@
 // Experimental keyboard bridge. Pointer/controller gameplay is not covered.
-export function installBrowserKeyboardProbe(scene,scheduler,{target=window,onApplied=()=>{}}={}){
+export function installBrowserKeyboardProbe(scene,scheduler,{target=window,visibilityTarget=target.document,onApplied=()=>{}}={}){
  const map={ArrowLeft:'LEFT',ArrowRight:'RIGHT',KeyA:'A',KeyD:'D',KeyZ:'Z',KeyX:'X',Space:'SPACE',Escape:'ESC'};
- const queue=[],held=new Set(),originalPause=scene.togglePause;
+ const queue=[],held=new Set(),appliedHeld=new Set(),originalPause=scene.togglePause;
  let closed=false,failed=false;
  function record(event,tick=scheduler.tick+1){onApplied({tick,event});}
  scene.togglePause=function(...args){
@@ -20,12 +20,21 @@ export function installBrowserKeyboardProbe(scene,scheduler,{target=window,onApp
   if(queue.length>=64){failed=true;return;}
   queue.push({type:'key',key,down});
  }
+ function loseFocus(){
+  if(closed)return;
+  // Discard unapplied presses; release only keys that reached gameplay.
+  queue.length=0;held.clear();
+  for(const key of appliedHeld)queue.push({type:'key',key,down:false});
+  if(!scene.paused)scene.togglePause();
+ }
+ function visibility(){if(visibilityTarget.hidden)loseFocus();}
+ target.addEventListener('blur',loseFocus,true);visibilityTarget?.addEventListener('visibilitychange',visibility);
  target.addEventListener('keydown',receive,true);target.addEventListener('keyup',receive,true);
- function close(){if(closed)return;closed=true;target.removeEventListener('keydown',receive,true);target.removeEventListener('keyup',receive,true);scene.togglePause=originalPause;queue.length=0;}
+ function close(){if(closed)return;closed=true;target.removeEventListener('keydown',receive,true);target.removeEventListener('keyup',receive,true);target.removeEventListener('blur',loseFocus,true);visibilityTarget?.removeEventListener('visibilitychange',visibility);scene.togglePause=originalPause;queue.length=0;}
  scene.sys.events.once('shutdown',close);
  return {flush(tick){
   if(failed)throw Error('Keyboard queue limit exceeded');
   const batch=queue.splice(0);
-  for(const event of batch){const key=scene.input.keyboard.addKey(event.key);if(key.isDown!==event.down){key.isDown=event.down;key.emit(event.down?'down':'up');}record(event,tick);}
+  for(const event of batch){if(event.down)appliedHeld.add(event.key);else appliedHeld.delete(event.key);const key=scene.input.keyboard.addKey(event.key);if(key.isDown!==event.down){key.isDown=event.down;key.emit(event.down?'down':'up');}record(event,tick);}
  },close};
 }
