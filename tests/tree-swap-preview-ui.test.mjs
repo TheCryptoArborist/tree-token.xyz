@@ -166,16 +166,26 @@ function connectLive(app, owner = OWNER) {
 
 // This controller double tests the UI contract only. The strict byte, signature,
 // persistence and on-chain checks are covered by tree-swap-test.test.mjs.
-function testRuntime({ prepareWait, prepareError, reviewOutput, approveWait, approvalError, unresolved = false, terminalStatus = 'confirmed', loadError } = {}) {
-  const calls = { prepare: [], prepareOptions: [], approve: [], reconcile: 0, invalidate: 0, created: 0 };
+function testRuntime({ prepareWait, prepareError, reviewOutput, approveWait, approvalError, unresolved = false, terminalStatus = 'confirmed', loadError,
+  poolVerification = true, reconcileError, reconcileWait } = {}) {
+  const calls = { prepare: [], prepareOptions: [], approve: [], reconcile: 0, reconciledDigests: [], invalidate: 0, created: 0 };
   let state = { phase: 'idle', review: null, pending: null, receipt: null, error: '' }, options;
   const persist = () => options.storage.setItem('fixture:swap-attempt', JSON.stringify(state.pending));
   const emit = () => options.onChange(state);
-  const receipt = () => ({ status: terminalStatus, digest: state.pending.digest, owner: state.pending.owner,
-    amountIn: state.pending.plan.amountIn, amountOut: state.pending.plan.amountOut, minAmountOut: state.pending.plan.minAmountOut,
-    gasCost: '1000000', checkpoint: '1', timestamp: String(NOW), cetus: { poolId: CETUS, eventCount: 1,
-      amountIn: state.pending.plan.legs.find(leg => leg.venue === 'cetus').amountIn,
-      amountOut: state.pending.plan.legs.find(leg => leg.venue === 'cetus').amountOut } });
+  const receipt = () => {
+    const result = { status: terminalStatus, digest: state.pending.digest, owner: state.pending.owner,
+      amountIn: state.pending.plan.amountIn, amountOut: state.pending.plan.amountOut, minAmountOut: state.pending.plan.minAmountOut,
+      gasCost: '1000000', checkpoint: '1', timestamp: String(NOW), cetus: { poolId: CETUS, eventCount: 1,
+        amountIn: state.pending.plan.legs.find(leg => leg.venue === 'cetus').amountIn,
+        amountOut: state.pending.plan.legs.find(leg => leg.venue === 'cetus').amountOut } };
+    if (terminalStatus === 'confirmed' && poolVerification) result.poolVerification = {
+      schemaVersion: 1, complete: true, pools: ['cetus', 'suidex', 'v3', 'turbos'].map(venue => {
+        const leg = state.pending.plan.legs.find(leg => leg.venue === venue);
+        return { venue, poolId: leg.pairId, eventCount: 1, amountIn: leg.amountIn, amountOut: leg.amountOut };
+      }),
+    };
+    return result;
+  };
   const controller = {
     getState: () => state, getPending: () => state.pending,
     invalidate() { calls.invalidate++; state.review = null;
@@ -202,7 +212,10 @@ function testRuntime({ prepareWait, prepareError, reviewOutput, approveWait, app
         state.phase = terminalStatus; persist(); emit(); }
       return state;
     },
-    async reconcile() { calls.reconcile++; if (!state.pending) throw new Error('No pending transaction.');
+    async reconcile(digest) { calls.reconcile++; calls.reconciledDigests.push(digest); if (!state.pending) throw new Error('No pending transaction.');
+      if (reconcileWait) await reconcileWait;
+      if (reconcileError) { state.error = reconcileError; emit(); throw new Error(reconcileError); }
+      state.error = '';
       state.receipt = receipt(); state.pending.status = terminalStatus; state.pending.receipt = state.receipt;
       state.phase = terminalStatus; persist(); emit(); return state; },
   };
@@ -913,6 +926,122 @@ test('unknown submission persists across reload and reconciles without another a
   await reloaded.read('primaryAction()');
   assert.equal(recovered.calls.reconcile, 1); assert.equal(recovered.calls.approve.length, 0);
   assert.match(reloaded.nodes.receiptDetails.textContent, /Test swap confirmed/); assert.equal(reloaded.nodes.checkSwapButton.hidden, true);
+});
+
+function receiptPoolRows(app) {
+  const rows = [];
+  const visit = element => { if (element.className === 'receipt-pool') rows.push(element); element.children.forEach(visit); };
+  visit(app.nodes.receiptDetails); return rows;
+}
+
+test('confirmed buy and sell receipts show four exact verified pools with direction-correct actual amounts', async () => {
+  for (const buy of [true, false]) {
+    const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, search: buy ? '?test=buy-1-sui' : '', runtime });
+    await flush(); connectLive(app); await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+    const rows = receiptPoolRows(app);
+    assert.equal(rows.length, 4);
+    assert.deepEqual(rows.map(row => row.children[0].children[0].textContent), ['Cetus ↗', 'SuiDEX V2 ↗', 'SuiDEX V3 ↗', 'Turbos ↗']);
+    assert.deepEqual(rows.map(row => row.children[0].children[0].href),
+      [CETUS, V2, V3, TURBOS].map(id => `https://suiscan.xyz/mainnet/object/${id}`));
+    assert.ok(rows.every(row => row.children[0].children[1].textContent === 'Verified on-chain'));
+    assert.equal(rows[0].children[1].textContent, buy ? '0.05 SUI → 1,998 TREE' : '500 TREE → 0.0124875 SUI');
+    assert.equal(rows[2].children[1].textContent, buy ? '0.85 SUI → 33,966 TREE' : '8,500 TREE → 0.2122875 SUI');
+    assert.equal(rows[0].children[2].textContent, '5% of swap input');
+    assert.match(app.nodes.receiptDetails.textContent, /4 of 4 verified/);
+    assert.match(app.nodes.testStatus.textContent, /activity in all four required pools were verified/);
+    assert.equal(app.nodes.checkSwapButton.hidden, true);
+    app.nodes[buy ? 'sellDirection' : 'buyDirection'].dispatch('click'); await flush();
+    assert.equal(receiptPoolRows(app)[0].children[1].textContent, buy ? '0.05 SUI → 1,998 TREE' : '500 TREE → 0.0124875 SUI');
+  }
+  assert.match(html, /DEX Screener indexing is not checked automatically/);
+  assert.match(html, new RegExp(`id="cetusPairLink" href="https://dexscreener\\.com/sui/${CETUS}"`));
+  assert.match(html, new RegExp(`id="turbosPairLink" href="https://dexscreener\\.com/sui/${TURBOS}"`));
+});
+
+test('an older confirmed four-pool receipt can refresh its exact digest without wallet connection or another swap', async () => {
+  const storage = new Map(), original = testRuntime({ poolVerification: false });
+  const app = boot(undefined, { origin: CANONICAL, search: '?test=buy-1-sui', runtime: original, storage });
+  await flush(); connectLive(app); await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+  const digest = app.nodes.testDigest.textContent;
+  const refreshed = testRuntime(), reloaded = boot(undefined, { origin: CANONICAL, runtime: refreshed, storage }); await flush();
+  assert.equal(receiptPoolRows(reloaded).length, 0);
+  assert.match(reloaded.nodes.receiptDetails.textContent, /This saved receipt checked Cetus activity/);
+  assert.doesNotMatch(reloaded.nodes.testStatus.textContent, /all four required pools were verified/);
+  assert.equal(reloaded.nodes.checkSwapButton.hidden, false);
+  assert.equal(reloaded.nodes.checkSwapButton.textContent, 'Check all pool activity');
+  assert.equal(typeof reloaded.window.openWalletManager, 'undefined');
+  await reloaded.read('checkTestConfirmation()');
+  assert.deepEqual(refreshed.calls.reconciledDigests, [digest]);
+  assert.equal(refreshed.calls.prepare.length, 0); assert.equal(refreshed.calls.approve.length, 0);
+  assert.equal(reloaded.requests.length, 1, 'receipt refresh does not request another swap quote');
+  assert.equal(receiptPoolRows(reloaded).length, 4); assert.equal(reloaded.nodes.testDigest.textContent, digest);
+  assert.equal(reloaded.nodes.checkSwapButton.hidden, true);
+});
+
+test('a failed pool refresh preserves a confirmed older receipt and offers another read-only check', async () => {
+  const storage = new Map(), original = testRuntime({ poolVerification: false });
+  const app = boot(undefined, { origin: CANONICAL, search: '?test=buy-1-sui', runtime: original, storage });
+  await flush(); connectLive(app); await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+  const before = storage.get('fixture:swap-attempt');
+  const runtime = testRuntime({ reconcileError: 'Pool verification is temporarily unavailable.' });
+  const reloaded = boot(undefined, { origin: CANONICAL, runtime, storage }); await flush();
+  await reloaded.read('checkTestConfirmation()');
+  assert.match(reloaded.nodes.testStatus.textContent, /Pool verification is temporarily unavailable/);
+  assert.match(reloaded.nodes.receiptDetails.textContent, /Test swap confirmed/);
+  assert.equal(receiptPoolRows(reloaded).length, 0); assert.equal(reloaded.nodes.checkSwapButton.hidden, false);
+  assert.equal(reloaded.nodes.checkSwapButton.textContent, 'Check all pool activity');
+  assert.equal(reloaded.read('state.testPending.status'), 'confirmed');
+  assert.equal(storage.get('fixture:swap-attempt'), before);
+  assert.equal(runtime.calls.prepare.length, 0); assert.equal(runtime.calls.approve.length, 0);
+});
+
+test('pool refresh is serialized and cannot prepare or approve another swap while it is in progress', async () => {
+  const storage = new Map(), original = testRuntime({ poolVerification: false });
+  const app = boot(undefined, { origin: CANONICAL, runtime: original, storage });
+  await flush(); connectLive(app); await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+  let finish; const wait = new Promise(resolve => { finish = resolve; });
+  const runtime = testRuntime({ reconcileWait: wait }), reloaded = boot(undefined, { origin: CANONICAL, runtime, storage });
+  await flush(); const checking = reloaded.read('checkTestConfirmation()'); await flush();
+  assert.equal(reloaded.nodes.checkSwapButton.disabled, true);
+  assert.equal(reloaded.nodes.checkSwapButton.textContent, 'Checking pool activity…');
+  assert.equal(reloaded.nodes.simulateButton.disabled, true);
+  await reloaded.read('checkTestConfirmation()'); await reloaded.read('prepareTestSwap()'); await reloaded.read('approveTestSwap()');
+  assert.equal(runtime.calls.reconcile, 1); assert.equal(runtime.calls.prepare.length, 0); assert.equal(runtime.calls.approve.length, 0);
+  finish(); await checking;
+  assert.equal(receiptPoolRows(reloaded).length, 4);
+});
+
+test('partial, duplicate or mismatched proof never renders a complete four-pool verification', async () => {
+  const mutations = [
+    proof => { proof.complete = false; }, proof => { proof.schemaVersion = 2; },
+    proof => { proof.pools.pop(); }, proof => { proof.pools[3] = { ...proof.pools[0] }; },
+    proof => { proof.pools[3].poolId = CETUS; }, proof => { proof.pools[2].amountIn = '1'; },
+    proof => { proof.pools[1].amountOut = '0'; }, proof => { proof.pools[0].eventCount = 2; },
+  ];
+  for (const mutate of mutations) {
+    const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime });
+    await flush(); connectLive(app); await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+    mutate(runtime.controller.getState().receipt.poolVerification); app.read('renderTestState()');
+    assert.equal(receiptPoolRows(app).length, 0);
+    assert.doesNotMatch(app.nodes.receiptDetails.textContent, /4 of 4 verified/);
+    assert.doesNotMatch(app.nodes.testStatus.textContent, /all four required pools were verified/);
+  }
+});
+
+test('legacy policy receipts remain Cetus-only and optional Aftermath is not labeled verified', async () => {
+  const legacyRuntime = testRuntime({ poolVerification: false }), old = boot(undefined, { origin: CANONICAL, runtime: legacyRuntime });
+  await flush(); connectLive(old); await old.read('prepareTestSwap()'); await old.read('approveTestSwap()');
+  legacyRuntime.controller.getState().pending.policy.id = 'tree-visible-5-v1'; old.read('renderTestState()');
+  assert.equal(old.nodes.checkSwapButton.hidden, true);
+  assert.match(old.nodes.receiptDetails.textContent, /earlier receipt verified Cetus activity/);
+  assert.equal(receiptPoolRows(old).length, 0);
+  const runtime = testRuntime(), app = boot(async () => response(broadFixture(6, false, '1000000000')),
+    { origin: CANONICAL, search: '?test=buy-1-sui', runtime });
+  await flush(); connectLive(app); await app.read('prepareTestSwap()'); await app.read('approveTestSwap()');
+  assert.equal(receiptPoolRows(app).length, 4);
+  assert.ok(receiptPoolRows(app).every(row => !row.textContent.includes('Aftermath')));
+  assert.match(app.nodes.receiptDetails.textContent, /also used an optional Aftermath route/);
+  assert.match(app.nodes.receiptDetails.textContent, /checks above cover the four required direct pools/);
 });
 
 test('on-chain failure never displays a successful swap or external indexing claim', async () => {

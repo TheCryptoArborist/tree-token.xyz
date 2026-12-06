@@ -33,7 +33,7 @@ const elements = Object.fromEntries([
   'quoteWarnings', 'gasComparisonSummary', 'walletButton', 'simulateButton', 'simulationHint', 'simulationStatus', 'simulationResult',
   'modeBadge', 'previewNote', 'testReview', 'testReviewDetails', 'testReviewExpiry', 'realTransactionNote', 'approveSwapButton',
   'cancelReviewButton', 'testStatus', 'testAttempt', 'testDigest', 'checkSwapButton', 'copyDigestButton',
-  'transactionLink', 'cetusPairLink', 'receiptDetails', 'indexingNote',
+  'transactionLink', 'cetusPairLink', 'turbosPairLink', 'receiptDetails', 'indexingNote',
 ].map(id => [id, document.getElementById(id)]));
 
 function node(tag, className, text) {
@@ -657,6 +657,53 @@ function appendSummary(container, rows) {
   container.append(list);
 }
 
+// The controller verifies the actual events and pool writes. Render its complete
+// proof only when every row still matches the saved plan for this receipt.
+function verifiedReceiptPools(receipt, attempt) {
+  const verification = receipt?.poolVerification;
+  if (receipt?.status !== 'confirmed' || attempt?.policy?.id !== POLICY.id
+    || verification?.schemaVersion !== 1 || verification.complete !== true
+    || !Array.isArray(verification.pools) || verification.pools.length !== REQUIRED_POOLS.length) return null;
+  const descriptors = [['cetus', CETUS_POOL, 'Cetus'], ['suidex', V2_POOL, 'SuiDEX V2'],
+    ['v3', V3_POOL, 'SuiDEX V3'], ['turbos', TURBOS_POOL, 'Turbos']];
+  try {
+    return descriptors.map(([venue, poolId, label]) => {
+      const matches = verification.pools.filter(pool => pool?.venue === venue && pool.poolId === poolId);
+      const legs = attempt.plan?.legs?.filter(leg => leg.type === 'direct' && leg.venue === venue && leg.pairId === poolId);
+      if (matches.length !== 1 || legs?.length !== 1) throw new Error('Missing required pool proof.');
+      const pool = matches[0], leg = legs[0];
+      if (pool.eventCount !== 1 || pool.amountIn !== leg.amountIn
+        || integer(pool.amountIn) <= 0n || integer(pool.amountOut) < integer(leg.minAmountOut))
+        throw new Error('Pool proof does not match the saved allocation.');
+      return { ...pool, label };
+    });
+  } catch { return null; }
+}
+
+function renderReceiptPools(container, pools, attempt, buying) {
+  const section = node('section', 'receipt-pools');
+  section.setAttribute('aria-label', 'Verified pool activity');
+  const heading = node('div', 'receipt-pools-heading');
+  heading.append(node('h3', '', 'Pool activity'), node('span', '', '4 of 4 verified'));
+  const list = node('ul', 'receipt-pool-list');
+  for (const pool of pools) {
+    const item = node('li', 'receipt-pool'), topline = node('div', 'receipt-pool-heading');
+    const link = node('a', '', `${pool.label} ↗`);
+    link.href = `https://suiscan.xyz/mainnet/object/${pool.poolId}`;
+    link.target = '_blank'; link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', `View the ${pool.label} TREE/SUI pool`);
+    topline.append(link, node('span', 'receipt-pool-state', 'Verified on-chain'));
+    item.append(topline, node('span', 'receipt-pool-amount',
+      `${formatAmount(pool.amountIn, buying ? 9 : 6)} ${buying ? 'SUI' : 'TREE'} → ${formatAmount(pool.amountOut, buying ? 6 : 9)} ${buying ? 'TREE' : 'SUI'}`),
+    node('span', 'receipt-pool-share', `${sharePercent(pool.amountIn, attempt.plan.amountIn)}% of swap input`));
+    list.append(item);
+  }
+  section.append(heading, list);
+  if (attempt.plan.legs.some(leg => leg.type === 'multi-hop'))
+    section.append(node('p', 'receipt-pool-note', 'This swap also used an optional Aftermath route. The checks above cover the four required direct pools.'));
+  container.append(section);
+}
+
 function renderTestState() {
   const review = currentTestReview(), pending = unresolvedAttempt(), busy = testBusy();
   elements.testReview.hidden = !review;
@@ -684,9 +731,13 @@ function renderTestState() {
   // must never inherit the prior swap's success or indexing presentation.
   const receipt = attempt?.status !== 'pending' && state.testReceipt?.digest === attempt?.digest
     && state.testReceipt?.status === attempt?.status ? state.testReceipt : null;
+  const verifiedPools = verifiedReceiptPools(receipt, attempt);
+  const canRefreshPools = receipt?.status === 'confirmed' && attempt?.policy?.id === POLICY.id && !verifiedPools;
   elements.testAttempt.hidden = !attempt;
-  elements.checkSwapButton.hidden = !pending;
-  elements.checkSwapButton.disabled = busy;
+  elements.checkSwapButton.hidden = !pending && !canRefreshPools;
+  elements.checkSwapButton.disabled = busy || state.simulating || !isCanonicalOrigin();
+  elements.checkSwapButton.textContent = state.reconciling ? canRefreshPools ? 'Checking pool activity…' : 'Checking confirmation…'
+    : canRefreshPools ? 'Check all pool activity' : 'Check confirmation';
   elements.copyDigestButton.disabled = !attempt?.digest;
   elements.indexingNote.hidden = receipt?.status !== 'confirmed';
   if (attempt) {
@@ -700,8 +751,15 @@ function renderTestState() {
         [buying ? 'Spent' : 'Sold', `${formatAmount(receipt.amountIn, buying ? 9 : 6)} ${buying ? 'SUI' : 'TREE'}`],
         ['Received', `${formatAmount(receipt.amountOut, buying ? 6 : 9)} ${buying ? 'TREE' : 'SUI'}`],
         ['Net gas', receipt.gasCost == null ? 'Not available' : `${formatAmount(receipt.gasCost, 9)} SUI`],
-        ['Wallet', receipt.owner], ['Cetus activity', 'Verified on-chain'],
+        ['Wallet', receipt.owner],
       ]);
+      if (verifiedPools) renderReceiptPools(elements.receiptDetails, verifiedPools, attempt, buying);
+      else {
+        appendSummary(elements.receiptDetails, [['Cetus activity', 'Verified on-chain']]);
+        elements.receiptDetails.append(node('p', 'receipt-pool-note', canRefreshPools
+          ? 'This saved receipt checked Cetus activity. Check all pool activity to verify the four required pools. This only reads the existing transaction; no wallet approval or new swap is needed.'
+          : 'This earlier receipt verified Cetus activity. It does not include verification for all four pools.'));
+      }
     } else if (receipt?.status === 'failed') {
       elements.receiptDetails.append(node('h2', '', 'Transaction failed on-chain'), node('p', '', 'The swap did not complete. Network gas may have been charged.'));
     } else {
@@ -717,7 +775,9 @@ function renderTestState() {
     : 'Review the real swap in your wallet. Waiting for your decision; no automatic retry will occur.', 'pending');
   else if (pending) setStatus(elements.testStatus, 'Submission status is not yet confirmed. Use Check confirmation; do not approve the swap again.', 'pending');
   else if (state.testError) setStatus(elements.testStatus, state.testError, 'error');
-  else if (receipt?.status === 'confirmed') setStatus(elements.testStatus, 'The swap and direct Cetus activity were verified on Sui Mainnet.', 'success');
+  else if (receipt?.status === 'confirmed') setStatus(elements.testStatus, verifiedPools
+    ? 'The swap and activity in all four required pools were verified on Sui Mainnet.'
+    : 'The swap and direct Cetus activity were verified on Sui Mainnet. Additional pool checks are not recorded in this receipt.', 'success');
   else if (receipt?.status === 'failed') setStatus(elements.testStatus, 'The transaction failed on-chain. See the transaction record for details.', 'error');
   else if (review) setStatus(elements.testStatus, 'Simulation passed. Review the amounts, then approve the real swap in your wallet.', 'success');
   else setStatus(elements.testStatus, '');
@@ -780,10 +840,14 @@ async function approveTestSwap() {
 
 async function checkTestConfirmation() {
   if (!isCanonicalOrigin() || testBusy() || state.simulating) return;
+  const digest = state.testPending?.digest || state.testReceipt?.digest;
+  if (!digest) return;
   state.reconciling = true; state.testError = ''; updateControls();
-  try { const controller = await ensureTestController(); await controller.reconcile(); }
-  catch (error) { state.testError = error.message || 'Confirmation is still unavailable. Keep the saved digest.'; }
-  finally { state.reconciling = false; if (state.testController) applyTestControllerState(state.testController.getState()); updateControls(); }
+  let failure = '';
+  try { const controller = await ensureTestController(); await controller.reconcile(digest); }
+  catch (error) { failure = error.message || 'The transaction check is still unavailable. Keep the saved digest.'; }
+  finally { state.reconciling = false; if (state.testController) applyTestControllerState(state.testController.getState());
+    if (failure) state.testError = failure; updateControls(); }
 }
 
 async function copyTestDigest() {

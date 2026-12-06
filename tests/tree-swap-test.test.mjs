@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createTreeSwapTestController, readPending, validateWalletTestQuote, walletTestEligibility,
   TREE_SWAP_TEST_STORAGE_KEY, TREE_WALLET_TEST_POLICY, TREE_WALLET_TEST_EXECUTION,
   TREE_WALLET_TEST_BUY_EXECUTION } from '../dapp/tree-swap-test.js';
@@ -14,6 +15,7 @@ const EVENT = '0x1eabed72c53feb3805120a081dc15963c204dc8d091542592abaf7a35689b2f
 const toBase64 = bytes => Buffer.from(bytes).toString('base64');
 const fromBase64 = value => Uint8Array.from(Buffer.from(value, 'base64'));
 const copy = value => structuredClone(value);
+const LIVE_BUY_CORE = JSON.parse(readFileSync(new URL('../docs/tree-live-buy-mainnet-receipt-20261206.json', import.meta.url), 'utf8')).transaction.Transaction;
 
 function quote(now = Date.now()) {
   const leg = (cetus, input, output) => ({ id: cetus ? 'cetus' : 'suidex-v3', type: 'direct',
@@ -171,16 +173,34 @@ class RecordingTransaction {
 function successReceipt(plan, bytes, digest) {
   const gasCost = 1200000n;
   const buy = plan.tokenIn === SUI_TYPE;
-  const cetus = plan.legs.find(leg => leg.type === 'direct' && leg.pairId === POOLS.cetus);
+  // Preserve actual SDK shapes for transaction inputs, calls, writes and event
+  // origins. Values below are explicit controller test doubles, not live trades.
+  const proof = copy(LIVE_BUY_CORE), inputs = proof.transaction.inputs, commands = proof.transaction.commands;
+  commands[15].MoveCall.function = buy ? 'swap_exact_tokens0_for_tokens1_composable' : 'swap_exact_tokens1_for_tokens0_composable';
+  commands[29].MoveCall.function = buy ? 'swap_b_a_with_return_' : 'swap_a_b_with_return_';
+  const eventSpecs = [[0, POOLS.cetus], [2, POOLS.v2], [3, POOLS.v3], [5, POOLS.turbos]];
+  const events = eventSpecs.flatMap(([index, pool]) => {
+    const leg = plan.legs.find(leg => leg.type === 'direct' && leg.pairId === pool);
+    if (!leg) return [];
+    const event = proof.events[index], data = event.json; event.sender = OWNER;
+    if (pool === POOLS.cetus) Object.assign(data, { atob: !buy, amount_in: leg.amountIn, amount_out: leg.amountOut });
+    if (pool === POOLS.v2) Object.assign(data, { sender: OWNER,
+      amount0_in: buy ? leg.amountIn : '0', amount1_in: buy ? '0' : leg.amountIn,
+      amount0_out: buy ? '0' : leg.amountOut, amount1_out: buy ? leg.amountOut : '0' });
+    if (pool === POOLS.v3) Object.assign(data, { sender: OWNER, x_for_y: buy,
+      amount_x: buy ? leg.amountIn : leg.amountOut, amount_y: buy ? leg.amountOut : leg.amountIn });
+    if (pool === POOLS.turbos) Object.assign(data, { recipient: OWNER, a_to_b: !buy,
+      amount_a: buy ? leg.amountOut : leg.amountIn, amount_b: buy ? leg.amountIn : leg.amountOut });
+    return [event];
+  });
   return { $kind: 'Transaction', Transaction: { digest, bcs: new Uint8Array(bytes), status: { success: true },
-    transaction: { sender: OWNER, gasData: { owner: OWNER, budget: '5000000' } },
+    transaction: { sender: OWNER, gasData: { owner: OWNER, budget: '5000000' }, inputs, commands },
     effects: { transactionDigest: digest, status: { success: true },
       gasUsed: { computationCost: '1000000', storageCost: '300000', storageRebate: '100000' },
-      gasObject: { inputOwner: { $kind: 'AddressOwner', AddressOwner: OWNER } } },
+      gasObject: { inputOwner: { $kind: 'AddressOwner', AddressOwner: OWNER } }, changedObjects: proof.effects.changedObjects },
     balanceChanges: [{ address: OWNER, coinType: TREE_TYPE, amount: buy ? plan.amountOut : `-${plan.amountIn}` },
       { address: OWNER, coinType: SUI_TYPE, amount: (buy ? -BigInt(plan.amountIn) - gasCost : BigInt(plan.amountOut) - gasCost).toString() }],
-    events: [{ eventType: EVENT, sender: OWNER, json: { pool: POOLS.cetus, atob: !buy,
-      amount_in: cetus.amountIn, amount_out: cetus.amountOut, fee_amount: '1250000' } }] } };
+    events } };
 }
 function harness({ sharedStorage = storage(), sharedLocks = locks(), signer, execute, wait, ledger, simulation, quoteValue } = {}) {
   let clock = Date.now();
@@ -385,7 +405,12 @@ test('historical single-Cetus attempts still reconcile, but legacy quotes cannot
   const result = await h.controller.reconcile();
   assert.equal(result.phase, 'confirmed'); assert.equal(result.receipt.digest, digest);
   assert.equal(result.receipt.cetus.amountIn, '10000000000');
+  assert.equal(Object.hasOwn(result.receipt, 'poolVerification'), false);
   assert.equal(readPending(saved).status, 'confirmed');
+  const misrepresented = copy(readPending(saved)), corrupt = storage();
+  misrepresented.receipt.poolVerification = { schemaVersion: 1, complete: true, pools: [] };
+  corrupt.setItem(TREE_SWAP_TEST_STORAGE_KEY, JSON.stringify(misrepresented));
+  assert.throws(() => readPending(corrupt), /historical route/);
   assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
   assert.throws(() => validateWalletTestQuote(legacy), /policy/);
   const fresh = harness({ quoteValue: legacy });
@@ -496,7 +521,7 @@ test('broader allocations preserve count, exact sums, pool disjointness and dire
   }
 });
 
-test('a single explicit approval opens signer synchronously, persists first, and confirms final owner/Cetus receipt', async () => {
+test('a single explicit approval opens signer synchronously, persists first, and confirms all four required pools', async () => {
   const h = harness(), review = await h.controller.prepare(h.q);
   const completion = h.controller.approve(review); assert.equal(h.calls.sign, 1);
   await assert.rejects(() => h.controller.approve(review), /fresh test/);
@@ -505,6 +530,9 @@ test('a single explicit approval opens signer synchronously, persists first, and
   assert.equal(state.receipt.digest, review.digest); assert.equal(state.receipt.checkpoint, '12345');
   assert.equal(state.receipt.amountOut, '260000000'); assert.equal(state.receipt.cetus.amountIn, '500000000');
   assert.equal(state.receipt.cetus.poolId, POOLS.cetus); assert.equal(h.calls.ledger, 1);
+  assert.equal(state.receipt.poolVerification.complete, true);
+  assert.deepEqual(state.receipt.poolVerification.pools.map(pool => pool.venue), ['cetus', 'suidex', 'v3', 'turbos']);
+  assert.equal(state.receipt.poolVerification.pools.reduce((sum, pool) => sum + BigInt(pool.amountOut), 0n), 260000000n);
   const saved = JSON.stringify(readPending(h.storage)); assert.equal(saved.includes('signature'), false); assert.equal(saved.includes('AAECAw=='), false);
   await assert.rejects(() => h.controller.approve(review), /fresh test/);
   const next = await h.controller.prepare(quote(h.clock())); assert.notEqual(next, review); assert.equal(h.controller.getState().receipt.digest, review.digest);
@@ -520,10 +548,98 @@ test('a buy requires a separate one-use approval and confirms only the matching 
   assert.equal(saved.kind, 'tree-buy-1-sui-v1'); assert.equal(saved.execution.id, saved.kind);
   assert.equal(result.receipt.amountIn, '1000000000'); assert.equal(result.receipt.amountOut, '37000000000');
   assert.equal(result.receipt.cetus.amountIn, '50000000'); assert.equal(result.receipt.cetus.amountOut, '1850000000');
+  assert.deepEqual(result.receipt.poolVerification.pools.map(pool => pool.poolId), [POOLS.cetus, POOLS.v2, POOLS.v3, POOLS.turbos]);
+  assert.equal(result.receipt.poolVerification.pools.reduce((sum, pool) => sum + BigInt(pool.amountOut), 0n), 37000000000n);
   assert.equal(result.receipt.gasCost, '1200000'); assert.equal(saved.plan.tokenIn, SUI_TYPE);
   assert.equal(saved.plan.tokenOut, TREE_TYPE); assert.equal(JSON.stringify(saved).includes('signature'), false);
   await assert.rejects(() => h.controller.approve(review), /fresh test/);
   assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1);
+});
+
+test('a cached confirmed four-pool trade can gain complete evidence without a wallet, signing or submission', async () => {
+  for (const makeQuote of [quote, buyQuote]) {
+    const h = harness({ quoteValue: makeQuote() });
+    const confirmed = await h.controller.approve(await h.controller.prepare(h.q));
+    const old = copy(readPending(h.storage)); delete old.receipt.poolVerification;
+    h.storage.setItem(TREE_SWAP_TEST_STORAGE_KEY, JSON.stringify(old));
+    assert.equal(readPending(h.storage).status, 'confirmed');
+    h.context.connected = false; h.context.wallet = null; h.context.account = null; h.context.owner = null;
+    const controller = createTreeSwapTestController(h.options), before = copy(h.calls);
+    assert.equal(controller.getState().phase, 'confirmed');
+    assert.equal(Object.hasOwn(controller.getState().receipt, 'poolVerification'), false);
+    const refreshed = await controller.reconcile(confirmed.receipt.digest);
+    assert.equal(refreshed.phase, 'confirmed'); assert.equal(refreshed.receipt.digest, confirmed.receipt.digest);
+    assert.deepEqual(refreshed.receipt.poolVerification, confirmed.receipt.poolVerification);
+    assert.equal(readPending(h.storage).receipt.poolVerification.complete, true);
+    assert.equal(h.calls.sign, before.sign); assert.equal(h.calls.execute, before.execute);
+    assert.equal(h.calls.simulate, before.simulate); assert.equal(h.calls.wait, before.wait + 1);
+  }
+});
+
+test('failed read-only enrichment preserves a cached confirmed receipt and never requests another trade', async () => {
+  for (const alreadyVerified of [false, true]) {
+    const h = harness({ quoteValue: buyQuote() });
+    await h.controller.approve(await h.controller.prepare(h.q));
+    const saved = copy(readPending(h.storage));
+    if (!alreadyVerified) delete saved.receipt.poolVerification;
+    h.storage.setItem(TREE_SWAP_TEST_STORAGE_KEY, JSON.stringify(saved));
+    h.context.connected = false; h.context.wallet = null; h.context.account = null; h.context.owner = null;
+    h.client.core.waitForTransaction = async () => {
+      h.calls.wait++; const response = h.final(); response.Transaction.events.pop(); return response;
+    };
+    const controller = createTreeSwapTestController(h.options), before = copy(h.calls);
+    const result = await controller.reconcile(saved.digest);
+    assert.equal(result.phase, 'confirmed'); assert.deepEqual(result.receipt, saved.receipt);
+    assert.match(result.error, /confirmed receipt could not be refreshed/);
+    assert.deepEqual(readPending(h.storage), saved);
+    assert.equal(h.calls.sign, before.sign); assert.equal(h.calls.execute, before.execute);
+    assert.equal(h.calls.simulate, before.simulate);
+  }
+});
+
+test('cached complete pool proof must stay bound to the saved plan, Cetus proof and output', async () => {
+  const h = harness({ quoteValue: buyQuote() });
+  await h.controller.approve(await h.controller.prepare(h.q));
+  const saved = copy(readPending(h.storage));
+  for (const change of [
+    record => record.receipt.poolVerification = null,
+    record => record.receipt.poolVerification.complete = false,
+    record => record.receipt.poolVerification.pools.pop(),
+    record => record.receipt.poolVerification.pools[1] = copy(record.receipt.poolVerification.pools[0]),
+    record => record.receipt.poolVerification.pools.reverse(),
+    record => record.receipt.poolVerification.pools[1].amountIn = '1',
+    record => record.receipt.poolVerification.pools[2].amountOut = '1',
+    record => record.receipt.poolVerification.pools[3].poolId = POOLS.cetus,
+    record => record.receipt.poolVerification.pools[0].eventCount = 2,
+    record => record.receipt.poolVerification.pools[0].extra = true,
+    record => record.receipt.cetus.amountOut = (BigInt(record.receipt.cetus.amountOut) + 1n).toString(),
+    record => record.receipt.amountOut = (BigInt(record.receipt.amountOut) + 1n).toString(),
+  ]) {
+    const changed = copy(saved), target = storage(); change(changed);
+    target.setItem(TREE_SWAP_TEST_STORAGE_KEY, JSON.stringify(changed));
+    assert.throws(() => readPending(target));
+  }
+  assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1);
+});
+
+test('missing non-Cetus evidence blocks preparation and leaves submitted receipts unresolved without resubmission', async () => {
+  for (const index of [1, 2, 3]) for (const makeQuote of [quote, buyQuote]) {
+    const pre = harness({ quoteValue: makeQuote(), simulation: response => {
+      response.Transaction.events.splice(index, 1); return response;
+    } });
+    await assert.rejects(() => pre.controller.prepare(pre.q));
+    assert.equal(pre.calls.sign, 0); assert.equal(pre.calls.execute, 0);
+    assert.equal(pre.controller.getState().review, null);
+    const post = harness({ quoteValue: makeQuote(), wait: async (_options, response) => {
+      response.Transaction.events.splice(index, 1); return response;
+    } });
+    const result = await post.controller.approve(await post.controller.prepare(post.q));
+    assert.equal(result.phase, 'pending'); assert.equal(result.receipt, null);
+    await post.controller.reconcile();
+    assert.equal(post.calls.sign, 1); assert.equal(post.calls.execute, 1);
+    assert.equal(readPending(post.storage).status, 'pending');
+    await assert.rejects(() => post.controller.prepare(post.q), /unresolved/);
+  }
 });
 
 test('buy simulation rejects sell-direction Cetus events and incorrect input or output balance accounting', async () => {
@@ -661,6 +777,7 @@ test('a finalized failed transaction records gas without claiming output and per
   }, ledger: value => { value.response.transaction.effects.status.success = false; return value; } });
   const state = await h.controller.approve(await h.controller.prepare(h.q));
   assert.equal(state.phase, 'failed'); assert.equal(state.receipt.amountOut, null); assert.equal(state.receipt.cetus, null);
+  assert.equal(Object.hasOwn(state.receipt, 'poolVerification'), false);
   assert.equal(state.receipt.gasCost, '1200000'); assert.equal(h.calls.execute, 1);
   assert.equal((await h.controller.prepare(quote(h.clock()))).amountIn, '10000000000');
 });

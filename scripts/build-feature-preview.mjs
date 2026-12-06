@@ -5,7 +5,7 @@ import { ADDED_PATHS as groveChessOriginalPaths } from './grove-chess-release-pl
 import { ADDED_PATHS as groveChessFinishPaths } from './grove-chess-finishes-release-plan.mjs';
 import { ADDED_PATHS as groveChessPolishPaths } from './grove-chess-polish-release-plan.mjs';
 import { TREE_SWAP_PREVIEW_PATHS } from './tree-swap-preview-files.mjs';
-const treeSwapPreviewPaths = [...TREE_SWAP_PREVIEW_PATHS, 'dapp/tree-swap-test.js', 'dapp/tree-gas-routing.js'];
+const treeSwapPreviewPaths = [...TREE_SWAP_PREVIEW_PATHS, 'dapp/tree-swap-test.js', 'dapp/tree-swap-receipt.js', 'dapp/tree-gas-routing.js'];
 const groveChessPaths = [...groveChessOriginalPaths,...groveChessFinishPaths,...groveChessPolishPaths,'/play/grove-chess/online.js'];
 import { PREVIEW_PATHS as treeArmyPaths } from './tree-army-release-plan.mjs';
 import { createHash } from 'node:crypto';

@@ -10,6 +10,7 @@
 import { buildSplitTransaction, inspectSplitSimulation, validateSplitPlan,
   TREE_TYPE, SUI_TYPE, TREE_SPLIT_POOLS, TREE_SPLIT_MAX_ROUTES, TREE_REQUIRED_POOL_IDS } from './tree-split-transaction.js';
 import { consumeTreeGasPreparation } from './tree-gas-routing.js';
+import { verifyTreeSwapReceiptPools, validateTreeReceiptPoolVerification } from './tree-swap-receipt.js';
 
 const ORIGIN = 'https://tree-token.xyz';
 const MAINNET_GENESIS = '4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S';
@@ -190,7 +191,15 @@ function validateRecord(record) {
         || receipt.cetus?.eventCount !== 1) fail('The saved receipt lacks the required direct Cetus execution.');
       const cetus = record.plan.legs.find(leg => leg.pairId === TREE_SPLIT_POOLS.cetus);
       if (receipt.cetus.amountIn !== cetus.amountIn || units(receipt.cetus.amountOut) < units(cetus.minAmountOut)) fail('The saved Cetus receipt amounts do not match the reviewed route.');
-    } else if (receipt.amountOut !== null || receipt.cetus !== null) fail('A failed attempt cannot claim swap output.');
+      // Already-confirmed receipts from the earlier UI remain recoverable.
+      // Absence means unverified-by-this-version, never all-four success.
+      if (Object.hasOwn(receipt, 'poolVerification')) {
+        if (record.policy.id !== TREE_WALLET_TEST_POLICY.id) fail('A historical route cannot claim the current four-pool verification.');
+        validateTreeReceiptPoolVerification(receipt.poolVerification, { plan: record.plan, amountOut: receipt.amountOut });
+        const verifiedCetus = receipt.poolVerification.pools.find(pool => pool.poolId === TREE_SPLIT_POOLS.cetus);
+        if (verifiedCetus.amountIn !== receipt.cetus.amountIn || verifiedCetus.amountOut !== receipt.cetus.amountOut) fail('The saved Cetus and four-pool receipts disagree.');
+      }
+    } else if (receipt.amountOut !== null || receipt.cetus !== null || Object.hasOwn(receipt, 'poolVerification')) fail('A failed attempt cannot claim swap output.');
   }
   return record;
 }
@@ -324,7 +333,7 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
       if (core?.digest != null && core.digest !== digest) fail('Simulation returned a different transaction digest.');
       if (core?.bcs != null && !sameBytes(core.bcs, bytes)) fail('Simulation changed the prepared transaction bytes.');
       const inspection = inspectSplitSimulation({ result, owner: snapshot.owner, plan: reviewedQuote.selectedPlan });
-      cetusEvent(core, snapshot.owner, reviewedQuote.selectedPlan);
+      verifyTreeSwapReceiptPools({ core, owner: snapshot.owner, plan: reviewedQuote.selectedPlan });
       assertContext(snapshot, myEpoch); checkSaved(savedRevision);
       validateWalletTestQuote(reviewedQuote, { owner: snapshot.owner, now: now() });
       const review = freeze({ id: `${digest}:${myEpoch}`, owner: snapshot.owner, chain: 'sui:mainnet',
@@ -370,6 +379,9 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
         receipt = { status: 'confirmed', digest: record.digest, owner: record.owner, amountIn: record.plan.amountIn,
           amountOut: inspected.amountOut, minAmountOut: record.plan.minAmountOut, gasCost: inspected.gasCost,
           ...finality, cetus: cetusEvent(core, record.owner, record.plan) };
+        if (record.policy.id === TREE_WALLET_TEST_POLICY.id) {
+          receipt.poolVerification = verifyTreeSwapReceiptPools({ core, owner: record.owner, plan: record.plan });
+        }
       } else {
         const gasCost = signedGas(core);
         if (!Array.isArray(core.balanceChanges)) fail('The failed receipt did not include owner balances.');
@@ -393,7 +405,9 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
       // A missing/partial/mismatched receipt is uncertainty, never permission to
       // broadcast again. Do not expose arbitrary RPC payloads in UI or storage.
       update({ phase: record.status, review: null, pending: getPending(),
-        error: 'The saved digest is not yet fully verified. Check it again; no additional swap was submitted.' });
+        error: record.status === 'confirmed'
+          ? 'The confirmed receipt could not be refreshed. Its saved result is retained; check the pool activity again.'
+          : 'The saved digest is not yet fully verified. Check it again; no additional swap was submitted.' });
       return getState();
     } finally { reconciling = false; }
   }
