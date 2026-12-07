@@ -3,13 +3,18 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { storedPlayHTML } from './release-arcade-cutoff.mjs';
 
 const origin = 'https://tree-token.xyz';
 const out = path.resolve(process.env.TREE_DAPP_AUDIT_OUT || '.tree-dapp-audit');
 await fs.mkdir(out, { recursive: true });
 const expectedHTML = await fs.readFile('production/normal-swap-static/index.html');
-const deliveredHTML = Buffer.from(await (await fetch(origin + '/dapp/')).arrayBuffer());
-assert(deliveredHTML.equals(expectedHTML), 'The canonical main HTML differs from the audited source.');
+const htmlResponse = await fetch(origin + '/dapp/', { redirect:'error', signal:AbortSignal.timeout(30000) });
+assert.equal(htmlResponse.status,200);
+assert.match(htmlResponse.headers.get('content-type') || '', /text\/html/i);
+const deliveredHTML = Buffer.from(await htmlResponse.arrayBuffer());
+const storedHTML = storedPlayHTML(deliveredHTML, crypto.createHash('sha1').update(expectedHTML).digest('hex'));
+assert(storedHTML.equals(expectedHTML), 'The canonical main HTML differs beyond the exact existing delivery snippet.');
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browser = await chromium.launch({ headless: true });
 const report = {
@@ -17,6 +22,8 @@ const report = {
   applicationSource: '76e2bbc1879a71cb950092606c99f3d335b91394',
   expectedDeploy: '6b1631a2c93863bc27049226', origin,
   canonicalHTMLSHA256: crypto.createHash('sha256').update(deliveredHTML).digest('hex'),
+  sourceHTMLSHA256: crypto.createHash('sha256').update(storedHTML).digest('hex'),
+  deliveryNormalization: 'The same exact known path-guarded Netlify snippet removal used by the publication verifier; all remaining bytes must match source.',
   methodology: 'Cold-cache Chromium diagnostics, one desktop and one mobile context; no CPU or network throttling. Timing is a bounded synthetic observation, not field Core Web Vitals. Request interception disables browser cache. Tab navigation only; no wallet connection, input quotes, simulation, signing, or submission.',
   walletsConnected: false, signaturesRequested: false, transactionsSubmitted: false,
   contexts: [], errors: [],
@@ -35,7 +42,7 @@ async function inspect(page, label, rec) {
       width:innerWidth, documentWidth:document.documentElement.scrollWidth, outside,
       headings:Array.from(document.querySelectorAll('h1,h2,h3')).filter(visible).map(e=>e.textContent.trim()),
       visibleText:document.body.innerText.slice(0,24000),
-      images:Array.from(document.images).map(e=>({src:e.currentSrc||e.src,loading:e.loading,visible:visible(e),complete:e.complete,width:e.naturalWidth})),
+      images:Array.from(document.images).map(e=>{const src=e.currentSrc||e.src;return {src:src.startsWith('data:')?src.slice(0,src.indexOf(',')+1)+'[data omitted]':src,loading:e.loading,visible:visible(e),complete:e.complete,width:e.naturalWidth};}),
       navigation:performance.getEntriesByType('navigation').map(e=>({domContentLoaded:e.domContentLoadedEventEnd,load:e.loadEventEnd,transfer:e.transferSize,encoded:e.encodedBodySize,decoded:e.decodedBodySize})),
       paint:performance.getEntriesByType('paint').map(e=>({name:e.name,start:e.startTime})),
       observedVitals:window.__treeAuditVitals,
