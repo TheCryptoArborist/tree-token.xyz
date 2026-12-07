@@ -1,3 +1,17 @@
+# December grove trees planted in snow — published December 7, 2026
+
+The Christmas grove now places each tree within the curved snowbank beneath it. Soft blue contact shadows and a thin snow edge blend the roots into the ground. Positions stay stable as new check-ins add trees, and the larger foreground trees give a full grove depth.
+
+Locked ready deploy `6b16b424867d314cfc833072`, published `2026-12-07T13:33:26.415Z`. Reviewed source `be16e8f53384d8f41a994f74cf4a2300dd23c486`, merged main `fa47f94c7c1e7c5258c8bd640bafd0bfaa63f7cc`, implementation PR #362. [Publication run 47831499933](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47831499933) passed. Canonical Daily HTML and the new forest script were verified after publication.
+
+Exactly one existing presentation file changed: `/scripts/arcade-attendance-forest.js`. All **887 unrelated static paths**, including all 31 Christmas illustrations, all **63 complete backend/provider records**, all **five schedules**, and protected runtime/configuration were preserved. Total: **888 static paths**. The Advent calendar, attendance and wallet state logic, and other seasons are unchanged.
+
+Validation: **36 focused tests** and all **10 candidate browser scenarios at 390 and 1280px** passed. Root reviewed the actual seven-tree and 31-tree landscape screenshots at both widths, and the complete grove/calendar views received visual review. Every rendered root was checked against the actual SVG snow fill. Recovery and wallet isolation used synthetic wallets and locally fulfilled API responses; this visual correction did not require a real wallet signature or payment.
+
+Full release manifest: [arcade-grove-grounding-release-20261207.json](arcade-grove-grounding-release-20261207.json). Exact browser evidence: [arcade-grove-grounding-browser-review.json](arcade-grove-grounding-browser-review.json). Publication control: [arcade-grove-grounding-publish.json](arcade-grove-grounding-publish.json). The prior Christmas artwork release remains recorded below.
+
+---
+
 # Christmas grove and traditional Advent artwork — published December 6, 2026
 
 The Daily screen again shows the growing grove above the Advent calendar. Each saved December date adds its own illustrated tree. December 1–25 forms the Christmas countdown, with December 26–31 in a separate Winter Bonus section. All 31 dates have finished transparent artwork, readable captions and responsive Image CDN delivery. Phone calendars use three larger doors across.
