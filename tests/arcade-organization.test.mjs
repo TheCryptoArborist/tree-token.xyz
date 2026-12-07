@@ -96,6 +96,8 @@ test('moving controls preserves their identities, entered values and existing ha
     doc.getElementById('tree-answer-3').value = 'review';
     doc.getElementById('campaign-share-link').value = 'https://x.com/test/status/123456';
     doc.getElementById('monthly-digest').value = 'saved-payment-digest';
+    doc.getElementById('growth-passport').open = true;
+    doc.getElementById('growth-quest-details').open = true;
     saved = {
       nodes, anchors, vote, quiz,
       strip: doc.querySelector('.growth-strip'),
@@ -119,6 +121,14 @@ test('moving controls preserves their identities, entered values and existing ha
     assert.equal(saved.strip.nextElementSibling, doc.getElementById('growth-check-in-task'));
     assert.equal(doc.querySelector('.arcade-daily-work-grid > #growth-quest-details'), doc.getElementById('growth-quest-details'));
     assert.equal(doc.querySelector('.arcade-daily-work-grid > .guided-card #guided-share-score'), doc.getElementById('guided-share-score'));
+    const participation = doc.getElementById('arcade-daily-participation');
+    const forest = doc.getElementById('arcade-attendance-forest');
+    assert.equal(participation.nextElementSibling, forest, 'Participation is reached before the seasonal collection');
+    for (const selector of ['#growth-passport', '#growth-quest-details', '[data-arcade-next-unlock="daily"]', '.growth-section-title', '.arcade-daily-work-grid']) {
+      assert.ok(participation.querySelector(selector), `The participation area contains the existing ${selector}`);
+    }
+    assert.equal(doc.getElementById('growth-passport').open, true, 'Reordering retains the open Passport');
+    assert.equal(doc.getElementById('growth-quest-details').open, true, 'Reordering retains the open quest');
     assert.equal(doc.getElementById('growth-today-panel').lastElementChild, saved.community);
     assert.equal(doc.querySelector('.month-progress-summary'), saved.summary);
     assert.equal(doc.getElementById('cabinets').nextElementSibling, saved.featured);
@@ -466,7 +476,7 @@ test('Daily dashboard reuses check-in, game, share and wallet controls without r
   try {
     const p=current.doc.getElementById('growth-today-panel');
     const mast=p.querySelector(':scope > .arcade-daily-masthead');
-    const work=p.querySelector(':scope > .arcade-daily-work-grid');
+    const work=p.querySelector(':scope > .arcade-daily-participation > .arcade-daily-work-grid');
     assert.ok(mast&&work);
     assert.deepEqual([...mast.children].map(n=>n.id||n.className),['growth-strip','growth-check-in-task']);
     assert.deepEqual([...work.children].map(n=>n.id||n.className),['growth-quest-details','guided-card']);
@@ -483,3 +493,4 @@ test('Daily dashboard reuses check-in, game, share and wallet controls without r
     assert.equal(p.lastElementChild,current.doc.getElementById('arcade-community-home'));
   }finally{current.close();}
 });
+

@@ -266,6 +266,26 @@ export function mountArcadeOrganization(doc = document, view = window) {
   const countdown = mountSeasonCountdowns({ root: doc });
   const forest = mountAttendanceForest({ root });
   const nextMonth = mountNextMonthUnlocks({ root: doc });
+
+  // Put the actions that bring players back ahead of the seasonal collection.
+  // Move the original controls after the seasonal modules finish inserting their
+  // panels, preserving listeners, form values and each disclosure's open state.
+  const forestCard = byId('arcade-attendance-forest');
+  const passport = byId('growth-passport');
+  const upcoming = daily.querySelector('[data-arcade-next-unlock="daily"]');
+  const workGrid = daily.querySelector('.arcade-daily-work-grid');
+  const participation = element('section', 'arcade-daily-participation');
+  participation.id = 'arcade-daily-participation';
+  participation.setAttribute('aria-label', 'Daily participation');
+  const overview = element('div', 'arcade-daily-overview');
+  for (const panel of [upcoming, passport]) if (panel) overview.append(panel);
+  if (overview.children.length) participation.append(overview);
+  for (const node of [activityHeading, checkNote, workGrid]) if (node) participation.append(node);
+  if (participation.children.length) {
+    if (forestCard) forestCard.before(participation);
+    else if (status?.parentElement === daily) status.after(participation);
+    else daily.prepend(participation);
+  }
   const controller = { destroy() {
     forest?.destroy();
     nextMonth.destroy();
@@ -282,3 +302,4 @@ export function mountArcadeOrganization(doc = document, view = window) {
 }
 
 if (typeof document !== 'undefined') mountArcadeOrganization();
+

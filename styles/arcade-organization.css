@@ -404,7 +404,7 @@
 .arcade-organization-page #growth-today-panel[data-arcade-checkin-saved] .arcade-daily-masthead #growth-check-in-task .growth-task-benefit { display:none; }
 .arcade-organization-page #growth-today-panel.arcade-daily-dashboard > .growth-task-note { margin:0 0 7px; }
 .arcade-organization-page #growth-today-panel.arcade-daily-dashboard > .growth-section-title { margin:6px 0 10px; }
-.arcade-organization-page #growth-today-panel > .arcade-daily-work-grid {
+.arcade-organization-page #growth-today-panel .arcade-daily-work-grid {
   display:grid;
   grid-template-columns:minmax(255px,.82fr) minmax(0,1.38fr);
   gap:12px;
@@ -462,7 +462,7 @@
 .arcade-organization-page #growth-today-panel .arcade-daily-work-grid > .guided-card button { max-width:100%; }
 @media (max-width:900px) {
   .arcade-organization-page #growth-today-panel.arcade-daily-dashboard > .arcade-daily-masthead,
-  .arcade-organization-page #growth-today-panel > .arcade-daily-work-grid { grid-template-columns:minmax(0,1fr); }
+  .arcade-organization-page #growth-today-panel .arcade-daily-work-grid { grid-template-columns:minmax(0,1fr); }
   .arcade-organization-page #growth-today-panel .arcade-daily-masthead > .growth-strip {
     grid-template-columns:42px minmax(0,1fr);
     padding:10px 12px;
@@ -717,3 +717,99 @@
   .arcade-advent-grove [data-advent-bonus-calendar] .advent-tile { aspect-ratio: .95; }
 }
 @media (max-width: 360px) { .arcade-advent-grove .advent-calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+
+/* Participation panels precede the seasonal collection in DOM and visual order. */
+.arcade-organization-page #growth-today-panel > .arcade-daily-participation { min-width:0; margin:4px 0 18px; }
+.arcade-organization-page .arcade-daily-overview { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:12px; align-items:start; margin-bottom:14px; }
+.arcade-organization-page .arcade-daily-overview > * { min-width:0; margin:0; }
+.arcade-organization-page .arcade-daily-overview > .growth-passport { border:1px solid var(--arcade-panel-border); border-radius:14px; background:var(--arcade-panel); color:var(--arcade-panel-copy); }
+.arcade-organization-page .arcade-daily-overview .growth-passport > summary { min-height:104px; padding:16px; align-items:center; gap:10px; }
+.arcade-organization-page .arcade-daily-overview .growth-passport > summary > span { min-width:0; }
+.arcade-organization-page .arcade-daily-overview .growth-passport-progress { flex-shrink:0; }
+.arcade-organization-page .arcade-daily-overview .arcade-next-unlock { display:grid; grid-template-columns:minmax(0,1fr) minmax(150px,.85fr); gap:5px 14px; padding:13px 15px; }
+.arcade-organization-page .arcade-daily-overview .arcade-next-unlock__heading { margin:0; gap:4px 9px; align-content:center; }
+.arcade-organization-page .arcade-daily-overview .arcade-next-unlock__items { align-self:center; }
+.arcade-organization-page .arcade-daily-overview .arcade-next-unlock__items > div { padding:0; border:0; background:transparent; }
+.arcade-organization-page .arcade-daily-overview .arcade-next-unlock__items strong { font-size:17px; line-height:1.3; white-space:nowrap; }
+.arcade-organization-page .arcade-daily-overview .arcade-next-unlock > p { grid-column:1/-1; margin:2px 0 0; font-size:11px; line-height:1.4; }
+.arcade-organization-page .arcade-daily-overview .arcade-next-unlock [data-unlock-date] { color:#9fb9b1; font-size:10px; }
+.arcade-organization-page #growth-today-panel .arcade-daily-participation > .growth-section-title { margin:8px 0 10px; }
+.arcade-organization-page #growth-today-panel .arcade-daily-participation > .growth-task-note { margin:0 0 10px; }
+.arcade-organization-page #growth-today-panel .arcade-daily-participation > .arcade-daily-work-grid { margin:0; }
+@media(max-width:760px) {
+  .arcade-organization-page .arcade-daily-overview { grid-template-columns:minmax(0,1fr); gap:10px; }
+  .arcade-organization-page .arcade-daily-overview .growth-passport > summary { min-height:72px; padding:12px 14px; }
+}
+@media(max-width:480px) {
+  .arcade-organization-page .arcade-daily-overview .arcade-next-unlock { grid-template-columns:minmax(0,1fr); gap:7px; padding:12px; }
+  .arcade-organization-page .arcade-daily-overview .arcade-next-unlock__items > div { display:flex; flex-direction:row; flex-wrap:wrap; align-items:baseline; gap:3px 8px; }
+  .arcade-organization-page .arcade-daily-overview .arcade-next-unlock__items strong { margin:0; font-size:16px; }
+}
+
+
+/* BEGIN COMPACT ADVENT NAVIGATION — shared by Daily and the artwork preview. */
+.arcade-advent-grove [hidden] { display:none!important; }
+.arcade-advent-grove .advent-heading { padding-bottom:10px; }
+.arcade-advent-grove .advent-heading h4 { font-size:clamp(20px,2vw,25px); }
+.arcade-advent-grove .advent-freshness { margin:10px 0 12px; }
+.arcade-advent-grove .advent-periods { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; margin:12px 0; }
+.arcade-advent-grove .advent-periods > button { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:3px; min-width:0; min-height:70px; padding:10px 13px; border:1px solid #6d846a; border-radius:10px; background:#112b29; color:#c7d9c8; text-align:left; font:inherit; cursor:pointer; }
+.arcade-advent-grove .advent-periods > button[aria-selected="true"] { border-color:#edcf7b; background:linear-gradient(120deg,#35422e,#21352d); box-shadow:inset 0 0 0 1px #d7b86833; color:#ffecb3; }
+.arcade-advent-grove .advent-periods > button strong { color:inherit; font-size:13px; line-height:1.3; }
+.arcade-advent-grove .advent-periods > button :is(span,small) { font-size:11px; line-height:1.35; }
+.arcade-advent-grove .advent-periods :is([data-advent-saved-count],[data-advent-bonus-count]) { color:#afcfba; font-size:10px; font-variant-numeric:tabular-nums; }
+.arcade-advent-grove .advent-layout { grid-template-columns:minmax(280px,.9fr) minmax(0,1.4fr); gap:18px; }
+.arcade-advent-grove .advent-detail { display:grid; grid-template-columns:minmax(100px,.9fr) minmax(0,1.15fr); align-items:stretch; box-shadow:0 5px 16px #0002; }
+.arcade-advent-grove .advent-feature-topline { grid-column:1/-1; padding:9px 12px; font-size:11px; }
+.arcade-advent-grove .advent-feature-art { min-height:155px; height:auto; max-height:none; overflow:visible; }
+.arcade-advent-grove .advent-feature-art .advent-tree-illustrated { width:100%; height:auto; max-height:205px; padding:7px; }
+.arcade-advent-grove .advent-feature-copy { padding:12px 12px 14px; align-self:center; }
+.arcade-advent-grove .advent-feature-copy > span { font-size:9px; line-height:1.4; letter-spacing:.08em; }
+.arcade-advent-grove .advent-feature-copy h5 { margin:5px 0 7px; font-size:clamp(17px,1.7vw,22px); line-height:1.15; }
+.arcade-advent-grove .advent-feature-copy p { font-size:11px; line-height:1.45; }
+.arcade-advent-grove .advent-feature-copy .advent-feature-status { margin-top:9px; padding:4px 6px; font-size:10px; }
+.arcade-advent-grove .advent-overview { padding:13px; }
+.arcade-advent-grove .advent-calendar-heading { margin-bottom:10px; gap:8px; flex-wrap:wrap; align-items:center; }
+.arcade-advent-grove .advent-calendar { grid-template-columns:repeat(7,minmax(0,1fr)); gap:7px; }
+.arcade-advent-grove[data-advent-expanded="true"] [data-advent-calendar] { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.arcade-advent-grove .advent-tile { min-height:100px; aspect-ratio:.72; }
+.arcade-advent-grove .advent-tile-name { flex-basis:30px; font-size:10px; }
+.arcade-advent-grove [data-advent-bonus-calendar] { grid-template-columns:repeat(6,minmax(0,1fr)); }
+.arcade-advent-grove .advent-bonus { margin:0; padding:0; border:0; }
+.arcade-advent-grove .advent-week-controls { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:8px; margin:0 0 10px; }
+.arcade-advent-grove [data-advent-week-label] { text-align:center; color:#d1dfc7; font-size:12px; font-weight:700; }
+.arcade-advent-grove :is([data-advent-week-previous],[data-advent-week-next],[data-advent-show-all]) { min-height:40px; min-width:40px; padding:7px 10px; border:1px solid #76906f; border-radius:8px; background:#16352c; color:#f4e1a4; font:700 11px/1.35 system-ui,sans-serif; cursor:pointer; }
+.arcade-advent-grove :is([data-advent-week-previous],[data-advent-week-next]):disabled { opacity:.4; cursor:default; }
+.arcade-advent-grove [data-advent-show-all] { margin:0; width:auto; min-height:36px; flex-shrink:0; }
+.arcade-advent-grove :is([data-advent-period],[data-advent-week-previous],[data-advent-week-next],[data-advent-show-all]):focus-visible { outline:3px solid #d8c3ff; outline-offset:3px; }
+.arcade-advent-grove .advent-legend { margin-top:12px; gap:8px 12px; }
+.arcade-advent-grove .advent-detail > .advent-empty { grid-column:1/-1; min-height:170px; padding:20px 16px; }
+.arcade-advent-grove .advent-empty > span { font-size:30px; }
+.arcade-advent-grove .advent-empty h5 { margin:10px 0 8px; font-size:20px; }
+.arcade-advent-grove .advent-empty p { font-size:12px; }
+.arcade-advent-grove :is(.advent-period-description,.advent-bonus-description) { margin:0 0 12px; color:#bbd0c0; font-size:12px; line-height:1.5; }
+@media(max-width:900px) {
+  .arcade-advent-grove .advent-layout { grid-template-columns:minmax(0,1fr); gap:14px; }
+  .arcade-advent-grove .advent-detail { grid-template-columns:minmax(125px,.65fr) minmax(0,1.35fr); }
+  .arcade-advent-grove .advent-feature-art .advent-tree-illustrated { max-height:185px; }
+}
+@media(max-width:520px) {
+  .arcade-advent-grove .advent-periods { gap:7px; }
+  .arcade-advent-grove .advent-periods > button { min-height:82px; padding:10px; }
+  .arcade-advent-grove .advent-periods > button strong { font-size:12px; }
+  .arcade-advent-grove .advent-detail { grid-template-columns:minmax(100px,.85fr) minmax(0,1.15fr); }
+  .arcade-advent-grove .advent-feature-copy { padding:10px; }
+  .arcade-advent-grove .advent-feature-copy h5 { font-size:18px; }
+  .arcade-advent-grove .advent-overview { padding:10px; }
+  .arcade-advent-grove .advent-calendar,
+  .arcade-advent-grove[data-advent-expanded="true"] [data-advent-calendar],
+  .arcade-advent-grove [data-advent-bonus-calendar] { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .arcade-advent-grove .advent-tile,
+  .arcade-advent-grove [data-advent-bonus-calendar] .advent-tile { min-height:112px; aspect-ratio:.72; }
+  .arcade-advent-grove .advent-week-controls { gap:5px; }
+  .arcade-advent-grove [data-advent-week-label] { font-size:11px; }
+}
+/* END COMPACT ADVENT NAVIGATION */
+
+.arcade-organization-page [data-arcade-next-unlock][hidden] { display:none!important; }
