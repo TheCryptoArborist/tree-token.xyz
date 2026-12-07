@@ -1005,3 +1005,24 @@ in `transition-browser-analysis-20261206.json`.
 Next is consecutive play with earned clears and complete-run parity, plus the
 remaining device/protocol gates. Approved review, production and official scoring
 remain unchanged.
+
+### Earned consecutive browser run — December 6, 2026
+
+Added an `earned-run` capture from a fresh seed-123 three-life start. The test
+alternates movement every 90 ticks and releases/represses fire every 30 ticks
+through original keyboard callbacks. No gameplay state is prepared or overridden.
+The run earns two combat clears, completes the Challenge round, then loses in
+wave three at tick 5,043 (84.05 simulated seconds), scoring 11,945 with 36 kills.
+Browser and replay agree on all 5,042 preterminal state samples and the terminal
+report; maximum position difference is below 1e-9. Chromium Canvas reports no
+page errors or missing assets. The saved capture and regression test preserve
+both the input schedule and cross-wave evidence.
+
+Reproduce with `capture-fixed-browser-probe.mjs earned-run` (using the installed
+Playwright module), then `compare-fixed-browser-probe.mjs earned-run`; use
+`--fixture` for the committed capture. See
+[earned-browser-analysis-20261206.json](earned-browser-analysis-20261206.json).
+All 180 Canopy tests pass. Next: extend earned progression through later waves,
+Windfall and the boss, then complete campaign and gameplay acceptance. This is a
+prescribed diagnostic run, not official score verification. Approved preview,
+production and payment/scoring availability remain unchanged.

@@ -232,3 +232,18 @@ in the comparison. These scenarios prepare a cleared-wave state before tick one;
 they do not validate state carried through earning earlier clears. Consecutive
 combat, accumulated upgrades/RNG state, earned boss defeat and complete campaign
 acceptance remain required. See `transition-browser-analysis-20261206.json`.
+
+### Earned consecutive-play evidence
+
+The `earned-run` diagnostic starts from the fresh seed-123, three-life scene.
+It alternates Right/Left every 90 ticks and releases/represses Z every 30 ticks
+through original keyboard callbacks. No scene resets, forced hits, cleared-wave
+setup, invincibility or upgrades are applied. This is prescribed test input,
+not a human keyboard event or an official input protocol. Browser-applied edges
+are recorded and replayed independently with the original input probe.
+
+Two combat waves are cleared naturally, followed by the Challenge round and
+wave-three combat through loss. Per-tick phase, score, lives, upgrades, bonus
+state, positions and final report are compared. This covers carried state across
+those earned transitions; earned Windfall access, later waves, boss defeat and
+full campaign victory remain open. See `earned-browser-analysis-20261206.json`.
