@@ -52,16 +52,16 @@ test('diagnostic journal cannot pass as authoritative replay input',async()=>{
  const result=await createReplayValidator()({id:ticket.runId},journal,evidenceDigest(journal));
  assert.equal(result.valid,false);
 });
-test('game page offers a local journal download without sending the journal to the parent score channel',()=>{
+test('game page offers a local journal download without sending the journal to the parent score channel',async()=>{
  const source=fs.readFileSync('production/canopy-crown-preview/game-page.mjs','utf8');
  const start=source.indexOf('onTournamentEnd:')+'onTournamentEnd:'.length;
  const end=source.indexOf('\n   },',start)+5;
  const sent=[],blobs=[],download={hidden:true},notice={};
- const context={notice,journalDownload:download,packageIdentity:{packageSha256:'package'},journalUrl:null,
+ const context={requestId:'request',activeRequest:'request',game:{registry:{get:()=>undefined}},notice,journalDownload:download,packageIdentity:{packageSha256:'package'},journalUrl:null,
   Blob:class{constructor(parts){blobs.push(parts)}},URL:{createObjectURL:()=> 'blob:local-journal'},send:(...args)=>sent.push(args)};
  const callback=vm.runInNewContext('('+source.slice(start,end)+')',context);
  const result={runId:'run-1',score:123,trusted:false};const journal=createInputJournal(ticket).finish();
- callback(result,journal);
+ await callback(result,journal);
  assert.equal(download.hidden,false);assert.equal(download.href,'blob:local-journal');assert.equal(download.download,'canopy-input-run-1.json');
  assert.equal(JSON.parse(blobs[0][0]).packageIdentity.packageSha256,'package');
  assert.equal(sent.length,1);assert.equal(sent[0][0],'crown:result');assert.deepEqual(Object.keys(sent[0][1]),['result']);

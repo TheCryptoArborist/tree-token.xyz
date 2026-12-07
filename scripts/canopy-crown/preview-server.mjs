@@ -108,8 +108,9 @@ function fixtureTx({ digest: d, sender, recipient, amount, memo, at }) {
     },
   };
 }
+const recordedGame = process.env.CROWN_RECORDED_GAME === "1";
 let winnerVerifier = null;
-if (process.env.CROWN_WINNER_REVIEW === "1") {
+if (process.env.CROWN_WINNER_REVIEW === "1" || recordedGame) {
   const [{createWinnerVerifier},{replayWorkerProfile},{ENVELOPE_PROTOCOL},{seedWinnerReview}] = await Promise.all([
     import("./winner-verification.mjs"),import("./replay-worker-package.mjs"),import("./replay-envelope.mjs"),import("./seed-winner-review.mjs")]);
   const profile = {protocol:ENVELOPE_PROTOCOL,packageSha256:replayWorkerProfile().packageSha256,engineSha256:initialState().build.engine};
@@ -120,8 +121,9 @@ const service = createService({
   origins,
   clock: () => now,
   preview: true,
-  capabilities: { payments: !winnerVerifier, scoring: !winnerVerifier, awards: !winnerVerifier, winnerVerification: !!winnerVerifier },
+  capabilities: { payments: !winnerVerifier, scoring: recordedGame || !winnerVerifier, awards: !winnerVerifier, winnerVerification: !!winnerVerifier },
   winnerVerifier,
+  replayProfile: recordedGame ? winnerVerifier.profile : undefined,
   store,
   authenticate: async (req) => {
     const name = req.headers
@@ -225,7 +227,7 @@ http
       let bytes = Buffer.alloc(0);
       for await (const chunk of req) {
         bytes = Buffer.concat([bytes, chunk]);
-        if (bytes.length > 256000) throw new CrownError("too-large", 413);
+        if (bytes.length > (recordedGame ? 1500000 : 256000)) throw new CrownError("too-large", 413);
       }
       if (req.method === "POST" && !origins.includes(req.headers.origin))
         throw new CrownError("origin-not-allowed", 403);
@@ -277,7 +279,7 @@ http
         route.startsWith("/play/treeforce89/assets/") ||
         route.startsWith("/assets/arborwing-r23/") ||
         route === "/scripts/treeforce-season-r18.mjs"
-      ) file = path.join(root, "release/canopy-crown-playable", route);
+      ) file = path.join(root, recordedGame ? "release/canopy-crown-recorded" : "release/canopy-crown-playable", route);
       else if (
         route.startsWith("/scripts/canopy-crown/") ||
         route.startsWith("/scripts/arcade-events/") ||

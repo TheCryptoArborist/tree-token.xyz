@@ -1190,3 +1190,15 @@ server recomputation and remained pending approval. No browser/asset errors; all
 209 tournament tests pass. See [details and evidence](NETLIFY-WINNER-CHECK.md).
 This is an isolated candidate rehearsal; normal player UI, persistent Netlify
 integration and live enablement remain pending. No hosting or live-site changes.
+
+## December 7 — normal page and persistent recording flow
+
+The event Play button now supports server-ticketed recorded gameplay in a separate
+local candidate overlay. The parent submits compressed evidence, retains failed
+submissions for retry, and the organizer verifies the stored attempt. Persistent
+PGlite/Chromium rehearsal passed through game-over, forced save failure/retry,
+verification and reload, with approval disabled and no browser errors. The tested
+run scored zero; earned-score browser evidence is documented separately above.
+All 209 tests pass. See [browser report](recorded-game-browser-20261207.json).
+The hosted preview, Netlify adapter and live database remain unchanged; combined
+mobile/controller acceptance and unpublished Netlify integration remain next.

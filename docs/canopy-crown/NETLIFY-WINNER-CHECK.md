@@ -158,3 +158,38 @@ Results: [movement/fire](recording-rehearsal-earned-run-20261207.json) matched
 points at tick 1,516 (276 bytes). Both used newly issued random seeds, completed
 with no browser/asset errors, and left approval pending. These are fresh automated
 browser runs, not reused saved evidence or human-play acceptance.
+
+## Normal tournament interface integration — December 7
+
+The local recorded-game mode now uses the event page's existing Play button,
+same-origin embedded game, and organizer review panel. The game receives the
+server's random seed and package identity; it captures keyboard, canvas pointer,
+DOM touchbar and sampled controller events in the established flush order. The
+terminal callback compresses controls and the parent submits them with the private
+attempt capability. That capability is not passed to the game frame.
+
+A readiness handshake handles an iframe that finishes loading before the parent
+listener. Duplicate launch messages do not restart the same attempt. If saving
+fails, the page retains the evidence in memory and offers Retry saving attempt;
+it does not issue a new attempt. Reloading before a successful save still loses
+that unsaved record, so the error explicitly asks the player to keep the page open.
+
+Build with `node scripts/canopy-crown/prepare-recorded-game.mjs`, then start the
+local preview with `CROWN_RECORDED_GAME=1` and a fresh `CROWN_DATABASE` path. This
+uses a separate `release/canopy-crown-recorded` overlay and fixture identities with
+PGlite persistent storage. The approved playable payload is preserved. Payments
+and rewards are off, and computed results remain diagnostic pending approval.
+The production Netlify adapter and live schema are unchanged.
+
+Verification: [normal-interface browser report](recorded-game-browser-20261207.json).
+A fresh zero-point game-over completed through the normal page, a forced 503 save
+failure retried byte-equivalent submission fields, and the organizer recomputed
+and persisted the result across reload. Approval stayed disabled; browser errors
+were empty. This checks the terminal/storage/UI path; earlier fresh movement/fire
+rehearsals cover earned scores. All 209 tournament tests pass. The test caught and
+fixed a missed iframe-ready message and an obsolete pause listener after game-over;
+the candidate now invokes the scene's existing shutdown cleanup on Phaser shutdown.
+
+Next: qualify mobile/controller behavior in the combined interface and integrate
+this flow with the existing Netlify/database adapter on an unpublished deployment.
+No new hosting service, live migration, payment, payout or official score enablement.
