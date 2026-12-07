@@ -1,6 +1,6 @@
 # Canopy Crown ’89 — remaining task list
 
-Updated December 6, 2026 (Central Time). This is the working checklist; update
+Updated December 7, 2026 (Central Time). This is the working checklist; update
 statuses and attach verification evidence as tasks finish. An unchecked task is
 not complete even when supporting code or fixture tests exist.
 
@@ -66,8 +66,10 @@ Candidate sequence checks now preserve all ten saved input-bearing browser runs
 and reject duplicate presses, orphan pointer movement and invalid pause ordering.
 A separate restricted Node worker now derives loss/victory and enforces the
 first terminal tick. Full Linux sandbox setup is blocked by this host
-(`bwrap`: read-only UID-map setup). Next: immutable worker packaging and enforced
-OS network/CPU/total-memory isolation on a suitable staging host.
+(`bwrap`: read-only UID-map setup). Next: staging image pinning and enforced
+OS network/CPU/total-memory isolation on a suitable staging host. Verified private
+worker snapshots now replace mutable workspace reads; see
+[WORKER-STAGING.md](WORKER-STAGING.md) for remaining staging acceptance checks.
 Original-r25 feel acceptance, broader seeds/paths, physical controller validation,
 multi-touch, physical mobile suspension, prolonged backgrounding and WebGL context
 recovery remain open under the acceptance gates in
@@ -75,7 +77,7 @@ recovery remain open under the acceptance gates in
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-194 automated tests pass. Trusted score replay, real-wallet staging,
+196 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority

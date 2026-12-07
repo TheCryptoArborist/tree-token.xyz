@@ -1113,3 +1113,19 @@ CPU and total RSS isolation, immutable packages and queueing remain required bef
 production use; Node permissions and a heap cap do not provide those guarantees.
 See [REPLAY-RESOURCE-LIMITS.md](REPLAY-RESOURCE-LIMITS.md). Next is immutable worker
 packaging and a suitable staging sandbox. Preview and official scoring are unchanged.
+
+### Verified worker package snapshots — December 7, 2026
+
+Workers now execute from private copied packages rather than the editable source
+workspace. The builder hashes and copies the same in-memory file bytes, verifies
+the copied manifest, seals modes and rejects ticket mismatches. The child receives
+read access only to its snapshot; the parent removes it after the process closes.
+Loss, full campaign and cancellation regressions still pass. Two added tests verify
+copied hashes/modes/cleanup and actual denial of workspace reads, writes and child
+process creation. All 196 Canopy tests pass.
+
+Snapshots protect against ordinary workspace changes during launch, not hostile
+same-UID changes or missing OS isolation. [WORKER-STAGING.md](WORKER-STAGING.md)
+records the immutable image, network/resource sandbox and staging evidence still
+required. No staging service was deployed; approved preview, production and official
+score acceptance remain unchanged.

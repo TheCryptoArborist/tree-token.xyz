@@ -168,3 +168,24 @@ These are launch blockers, not reasons to enable a weaker production executor.
 The recovered runtime currently accepts the review event ID and v4 run-ID format.
 Generic envelope acceptance does not expand those runtime constraints; incompatible
 jobs fail closed as worker failures. Final ticket/runtime integration remains open.
+
+
+## Verified worker snapshots — December 7, 2026
+
+The mutable-workspace launch path above is superseded. The package builder reads
+each selected regular source file once (final-component symlinks are refused),
+hashes those bytes and copies the same bytes to a fresh private temporary root.
+It checks every copied digest, records the manifest, removes file write bits and
+seals directories. A mismatch fails before spawn. Node receives read permission
+only for that snapshot and launches with it as the working directory. No workspace
+read is granted to the child. The parent waits for process closure before removing
+the snapshot, including cancellation and timeout paths.
+
+Two added tests verify every digest, file modes, package mismatch rejection and
+cleanup, and run actual permission-denial probes for workspace reads, writes and
+child process creation. Existing worker tests still reproduce loss and full victory.
+This closes the normal source-edit-between-hash-and-execution gap. The private
+snapshot is not kernel-immutable: its owning parent/UID can change permissions or
+files. A hostile same-UID process, runtime/OS vulnerabilities and network/native
+resource access still require container/OS isolation. Do not equate chmod or Node
+permissions with that boundary. See WORKER-STAGING.md for the next acceptance gate.
