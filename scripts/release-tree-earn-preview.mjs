@@ -7,7 +7,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { canonical, fingerprint, environmentFor } from './release-preserved-production.mjs';
 import { SITE_ID, ACCOUNT_ID, validateBackend, compareBackend, functionsConfig,
-  waitForAllBuilds, activeDeploys, storedPlayHTML } from './release-arcade-cutoff.mjs';
+  activeDeploys, storedPlayHTML } from './release-arcade-cutoff.mjs';
 
 export const REVIEWED_BASELINE = '6b16ce9f44956f7af5898489';
 export const PROTECTED_SOURCE_COMMIT = '67b9cdee108719bc593bf42a0ae4c045bc67df1c';
@@ -149,7 +149,8 @@ export function validateCandidateIdentity(deploy, state, sourceCommit) {
 
 export async function assertPublicationReady(api, candidateId) {
   assert(safeId(candidateId) && candidateId !== REVIEWED_BASELINE);
-  assert.equal((await activeDeploys(api, candidateId)).length, 0, 'A newly queued build blocks publication.');
+  assert.equal((await activeBlockingDeploys(api, candidateId)).length, 0,
+    'A newly queued Git, production or unclassified deploy blocks publication.');
   // A completed manual publication is not an active build. Check the current
   // published identity again after the final deployment-history reads.
   const site = await api(`sites/${SITE_ID}`);
@@ -157,6 +158,56 @@ export async function assertPublicationReady(api, candidateId) {
   assert.equal(site.custom_domain, 'tree-token.xyz');
   assert.equal(site.published_deploy?.id, REVIEWED_BASELINE, 'Production changed immediately before publication.');
   assert.equal(site.published_deploy.locked, true, 'Production lock changed immediately before publication.');
+}
+
+export function isIsolatedManualPreview(deploy) {
+  // Netlify draft completion cannot change the currently published deploy:
+  // https://docs.netlify.com/api-and-cli-guides/api-guides/get-started-with-api/#draft-deploys
+  // The API identifies draft context as deploy-preview. Some records omit the
+  // draft property; an explicit contradictory or malformed value still blocks.
+  // This permits isolated work to continue; it does not classify it as abandoned.
+  const alias = deploy?.subdomain_alias;
+  return safeId(deploy?.id) && deploy.site_id === SITE_ID
+    && ['new', 'uploading', 'prepared'].includes(deploy.state)
+    && deploy.manual_deploy === true && deploy.deploy_source === 'api'
+    && deploy.context === 'deploy-preview' && deploy.build_id === null
+    && deploy.commit_ref === null && deploy.published_at === null
+    && (deploy.locked === false || deploy.locked === null)
+    && (!Object.hasOwn(deploy, 'draft') || deploy.draft === true)
+    && typeof alias === 'string' && /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(alias)
+    && !['main', 'master', 'production', 'prod', 'www', 'tree-token'].includes(alias);
+}
+
+async function activeBlockingDeploys(api, candidateId) {
+  const blockers = [];
+  for (const row of await activeDeploys(api, candidateId)) {
+    const deploy = await api(`deploys/${row.id}`);
+    assert.equal(deploy.id, row.id); assert.equal(deploy.site_id, SITE_ID);
+    if (['ready', 'error', 'rejected', 'canceled'].includes(deploy.state)) continue;
+    if (!isIsolatedManualPreview(deploy)) blockers.push({ id: deploy.id, state: deploy.state });
+  }
+  return blockers;
+}
+
+export async function waitForReleaseBuilds(api, candidateId,
+  { attempts = 91, pause: wait = pause, log = console.log } = {}) {
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    const blockers = await activeBlockingDeploys(api, candidateId);
+    if (!blockers.length) return;
+    assert(attempt + 1 < attempts, 'Git, production or unclassified nonterminal deploys still block release.');
+    log(`Waiting for ${blockers.length} nonterminal deployment(s) before release.`);
+    await wait(10000);
+  }
+}
+
+export async function assertPreparationReady(api, candidateId) {
+  assert.equal((await activeBlockingDeploys(api, candidateId)).length, 0,
+    'A newly queued Git, production or unclassified deploy blocks preparation.');
+  const site = await api(`sites/${SITE_ID}`);
+  assert.equal(site.id, SITE_ID); assert.equal(site.account_id, ACCOUNT_ID);
+  assert.equal(site.custom_domain, 'tree-token.xyz');
+  assert.equal(site.published_deploy?.id, REVIEWED_BASELINE, 'Production changed immediately before preparation.');
+  assert.equal(site.published_deploy.locked, true, 'Production lock changed immediately before preparation.');
 }
 
 export async function behaviorSourceBinding(root, sourceCommit) {
@@ -380,7 +431,7 @@ export async function main(mode = process.argv[2]) {
 
   if (mode === 'candidate') {
     assert(!await fs.stat(path.join(DIRECTORY, 'state.json')).catch(() => null), 'Candidate state exists; inspect/verify it instead of creating another.');
-    await waitForAllBuilds(api);
+    await waitForReleaseBuilds(api);
     const site = await api(`sites/${SITE_ID}`);
     assert.equal(site.published_deploy?.id, expected); assert.equal(site.published_deploy.locked, true);
     const baseline = await deploy(expected);
@@ -399,6 +450,7 @@ export async function main(mode = process.argv[2]) {
     state = { schemaVersion: 1, sourceCommit, sourceSHA256, overlays, files, behaviorSHA256: fingerprint(behavior),
       baseline: { deploy: snapshotDeploy(baseline), files: originalFiles, environment: await protectedEnvironment(site) } };
     await assertBaseline();
+    await assertPreparationReady(api);
     validateBehaviorEvidence(behavior, behaviorBinding, { fresh: true });
     const requestStartedAt = new Date().toISOString();
     const d = await api(`sites/${SITE_ID}/deploys?title=${encodeURIComponent(candidateTitle)}`, 'POST', {
@@ -436,9 +488,10 @@ export async function main(mode = process.argv[2]) {
   await preserveCandidate();
   if (mode === 'candidate') await assertBaseline();
   if (mode === 'verify') {
-    await waitForAllBuilds(api, state.id); await assertBaseline();
+    await waitForReleaseBuilds(api, state.id); await assertBaseline();
     assert(!d.published_at, 'Candidate is already published; use audit.');
     await verifyDelivery(originFor(state.id)); await preserveCandidate(); await assertBaseline();
+    await assertPreparationReady(api, state.id);
     state.technicalVerifiedAt = new Date().toISOString(); await writeRecord('state', state);
   }
   if (mode === 'publish' || mode === 'audit') {
@@ -447,7 +500,7 @@ export async function main(mode = process.argv[2]) {
     const review = JSON.parse(await fs.readFile(process.env.TREE_EARN_PREVIEW_REVIEW_FILE, 'utf8'));
     validateBrowserReview(review, state); state.browserReviewSHA256 = fingerprint(review);
     if (mode === 'publish') {
-      await waitForAllBuilds(api, state.id); await assertBaseline();
+      await waitForReleaseBuilds(api, state.id); await assertBaseline();
       d = await preserveCandidate(); assert(!d.published_at, 'Candidate already published; use read-only audit.');
       await verifyDelivery(originFor(state.id)); await assertBaseline();
       d = await preserveCandidate(); assert(!d.published_at, 'Candidate changed while checking delivery.');

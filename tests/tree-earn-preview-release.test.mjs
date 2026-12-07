@@ -5,12 +5,12 @@ import { readFileSync } from 'node:fs';
 import {
   assembleFiles, compareCompleteBackend, validateReleaseRequest, validateUploadRequirements,
   validateSourceScope, validateBrowserReview, validateCandidateIdentity, validateBehaviorEvidence,
-  assertPublicationReady,
+  assertPublicationReady, assertPreparationReady, waitForReleaseBuilds, isIsolatedManualPreview,
   DELIVERY_SOURCES, ADDED_PATHS, EXISTING_PATHS, ORIGINAL_MAIN_SHA1, REVIEWED_BASELINE,
   BASELINE_STATIC_COUNT, BASELINE_FUNCTION_COUNT, BASELINE_SCHEDULE_COUNT,
   BROWSER_CHECKS, BROWSER_WIDTHS, PREVIEW_PATH, BEHAVIOR_TEST_PATHS,
 } from '../scripts/release-tree-earn-preview.mjs';
-import { SITE_ID, ACCOUNT_ID, functionsConfig } from '../scripts/release-arcade-cutoff.mjs';
+import { SITE_ID, ACCOUNT_ID, functionsConfig, waitForAllBuilds } from '../scripts/release-arcade-cutoff.mjs';
 
 const hash = value => createHash('sha1').update(value).digest('hex');
 const overlays = Object.fromEntries(ADDED_PATHS.map(p => [p, hash('new:' + p)]));
@@ -182,10 +182,159 @@ test('the last publication gate rejects a completed competing publication or cha
     await assert.rejects(assertPublicationReady(apiFor({ ...site, ...patch }), candidateId));
 });
 
+const pendingPreview = () => ({ id: 'c'.repeat(24), site_id: SITE_ID, state: 'uploading',
+  manual_deploy: true, deploy_source: 'api', context: 'deploy-preview', build_id: null,
+  commit_ref: null, published_at: null, locked: null, subdomain_alias: 'canopy-score-feasibility' });
+const lockedSite = () => ({ id: SITE_ID, account_id: ACCOUNT_ID, custom_domain: 'tree-token.xyz',
+  published_deploy: { id: REVIEWED_BASELINE, locked: true } });
+const preparationAPI = (deploy = pendingPreview(), site = lockedSite(), calls = []) => async endpoint => {
+  calls.push(endpoint);
+  if (endpoint === `sites/${SITE_ID}/deploys?per_page=100&page=1`) return [{ id: deploy.id, state: deploy.state }];
+  if (endpoint === `deploys/${deploy.id}`) return structuredClone(deploy);
+  assert.equal(endpoint, `sites/${SITE_ID}`); return structuredClone(site);
+};
+
+test('release accepts only an isolated manual preview while Git, production and ambiguous work still block', async () => {
+  const api = preparationAPI();
+  assert.equal(isIsolatedManualPreview(pendingPreview()), true);
+  assert.equal(isIsolatedManualPreview({ ...pendingPreview(), draft: true, locked: false }), true);
+  await waitForReleaseBuilds(api, candidateId, { attempts: 1 });
+  await assertPreparationReady(api, candidateId);
+  await assertPublicationReady(api, candidateId);
+  for (const patch of [{ manual_deploy: false }, { manual_deploy: undefined }, { deploy_source: 'git' },
+    { deploy_source: undefined }, { context: 'production' }, { context: 'branch-deploy' },
+    { context: undefined }, { build_id: 'queued-git-build' }, { build_id: undefined },
+    { commit_ref: sourceCommit }, { commit_ref: undefined }, { published_at: new Date(now).toISOString() },
+    { published_at: undefined }, { locked: true }, { locked: undefined }, { state: 'unrecognized-pending-state' },
+    { draft: false }, { draft: null }, { draft: 'true' }, { subdomain_alias: undefined }, { subdomain_alias: null },
+    { subdomain_alias: '' }, { subdomain_alias: 'tree-token' }, { subdomain_alias: 'production' },
+    { subdomain_alias: 'prod' }, { subdomain_alias: 'main' }, { subdomain_alias: 'master' },
+    { subdomain_alias: 'www' }, { subdomain_alias: 'tree-token.xyz' }, { subdomain_alias: 'bad/alias' }]) {
+    const deploy = { ...pendingPreview(), ...patch };
+    assert.equal(isIsolatedManualPreview(deploy), false);
+    await assert.rejects(waitForReleaseBuilds(preparationAPI(deploy), candidateId, { attempts: 1 }), /block release/);
+    await assert.rejects(assertPreparationReady(preparationAPI(deploy), candidateId), /blocks preparation/);
+    await assert.rejects(assertPublicationReady(preparationAPI(deploy), candidateId), /blocks publication/);
+  }
+  for (const patch of [{ id: 'invalid' }, { site_id: 'another-site' }])
+    assert.equal(isIsolatedManualPreview({ ...pendingPreview(), ...patch }), false);
+  // Other release helpers retain their existing all-deploy gate unchanged.
+  await assert.rejects(waitForAllBuilds(api, candidateId, { attempts: 1 }), /publication refused/);
+});
+
+test('publication re-reads preview isolation after waiting instead of caching an earlier classification', async () => {
+  let current = pendingPreview();
+  const api = endpoint => preparationAPI(current)(endpoint);
+  for (const patch of [{ build_id: 'new-git-build' }, { commit_ref: sourceCommit }, { context: 'production' },
+    { draft: false }, { subdomain_alias: 'main' }, { subdomain_alias: undefined }, { manual_deploy: false },
+    { published_at: new Date(now).toISOString() }, { locked: true }]) {
+    current = pendingPreview();
+    await waitForReleaseBuilds(api, candidateId, { attempts: 1 });
+    current = { ...current, ...patch };
+    await assert.rejects(assertPublicationReady(api, candidateId), /blocks publication/);
+  }
+});
+
+test('an isolated preview never hides a later-page queued Git build and waiting rechecks both', async () => {
+  const preview = pendingPreview();
+  const git = { ...preview, id: 'd'.repeat(24), state: 'enqueued', manual_deploy: false,
+    deploy_source: 'git', context: 'production', build_id: 'queued-git-build', commit_ref: sourceCommit };
+  let gitReady = false, pauses = 0, pageTwoReads = 0, previewReads = 0;
+  const api = async (endpoint, method = 'GET') => {
+    assert.equal(method, 'GET');
+    if (endpoint === `sites/${SITE_ID}/deploys?per_page=100&page=1`)
+      return [preview, ...Array.from({ length: 99 }, (_, i) => ({ id: i.toString(16).padStart(24, '0'), state: 'ready' }))];
+    if (endpoint === `sites/${SITE_ID}/deploys?per_page=100&page=2`) {
+      pageTwoReads++; return [{ ...git, state: gitReady ? 'ready' : git.state }];
+    }
+    if (endpoint === `deploys/${preview.id}`) { previewReads++; return structuredClone(preview); }
+    if (endpoint === `deploys/${git.id}`) return { ...git, state: gitReady ? 'ready' : git.state };
+    assert.equal(endpoint, `sites/${SITE_ID}`); return lockedSite();
+  };
+  await assert.rejects(waitForReleaseBuilds(api, candidateId, { attempts: 1 }), /block release/);
+  await assert.rejects(assertPublicationReady(api, candidateId), /blocks publication/);
+  await waitForReleaseBuilds(api, candidateId, { attempts: 2, log: () => {}, pause: async () => {
+    pauses++; gitReady = true;
+  } });
+  await assertPublicationReady(api, candidateId);
+  assert.equal(pauses, 1); assert.equal(pageTwoReads, 5); assert.equal(previewReads, 10);
+});
+
+test('candidate and verify cannot lock or change an existing asset while another preview is active', async () => {
+  const baseline = backend(), files = assembleFiles(baselineFiles, overlays);
+  const creationEndpoint = `sites/${SITE_ID}/deploys?title=${encodeURIComponent(`TREE Earn preview source ${sourceCommit}`)}`;
+  const body = { files, functions: Object.fromEntries(baseline.available_functions.map(f => [f.n, f.d])),
+    functions_config: functionsConfig(baseline), function_schedules: baseline.function_schedules,
+    draft: false, async: false, branch: 'main', commit_ref: sourceCommit };
+  for (const mode of ['candidate', 'verify']) {
+    let stateId = mode === 'candidate' ? undefined : candidateId;
+    const calls = [], read = preparationAPI();
+    const api = async (endpoint, method = 'GET', body, binary = false) => {
+      validateReleaseRequest({ mode, endpoint, method, body, binary, stateId, overlays, baseline, files, sourceCommit });
+      calls.push({ endpoint, method });
+      if (method === 'GET') return read(endpoint);
+      if (endpoint === creationEndpoint) { stateId = candidateId; return { id: candidateId, published_at: null }; }
+      return {};
+    };
+    await waitForReleaseBuilds(api, stateId, { attempts: 1 });
+    await assertPreparationReady(api, stateId);
+    if (mode === 'candidate') {
+      const created = await api(creationEndpoint, 'POST', body);
+      assert.equal(created.published_at, null);
+      for (const p of ADDED_PATHS)
+        await api(`deploys/${candidateId}/files/${p.slice(1)}`, 'PUT', Buffer.from('new:' + p), true);
+    } else await assert.rejects(api(creationEndpoint, 'POST', body));
+    for (const id of [candidateId, REVIEWED_BASELINE, pendingPreview().id]) {
+      await assert.rejects(api(`deploys/${id}/lock`, 'POST'));
+      await assert.rejects(api(`deploys/${id}/unlock`, 'POST'));
+      await assert.rejects(api(`deploys/${id}`, 'DELETE'));
+    }
+    for (const p of Object.keys(baselineFiles))
+      await assert.rejects(api(`deploys/${candidateId}/files/${p.slice(1)}`, 'PUT', Buffer.from('replacement'), true));
+    for (const id of [REVIEWED_BASELINE, pendingPreview().id])
+      await assert.rejects(api(`deploys/${id}/files/${ADDED_PATHS[0].slice(1)}`, 'PUT', Buffer.from('new:' + ADDED_PATHS[0]), true));
+    if (mode === 'verify') for (const p of ADDED_PATHS)
+      await assert.rejects(api(`deploys/${candidateId}/files/${p.slice(1)}`, 'PUT', Buffer.from('new:' + p), true));
+    const writes = calls.filter(call => call.method !== 'GET');
+    assert.deepEqual(writes, mode === 'verify' ? [] : [
+      { endpoint: creationEndpoint, method: 'POST' },
+      ...ADDED_PATHS.map(p => ({ endpoint: `deploys/${candidateId}/files/${p.slice(1)}`, method: 'PUT' })),
+    ]);
+    for (const [p, digest] of Object.entries(baselineFiles)) assert.equal(body.files[p], digest);
+  }
+});
+
+test('preparation re-reads the production lock after inspecting concurrent deployments', async () => {
+  const calls = [];
+  await assertPreparationReady(preparationAPI(pendingPreview(), lockedSite(), calls), candidateId);
+  assert.equal(calls.at(-1), `sites/${SITE_ID}`);
+  for (const patch of [{ published_deploy: { id: 'd'.repeat(24), locked: true } },
+    { published_deploy: { id: REVIEWED_BASELINE, locked: false } }, { id: 'another-site' },
+    { account_id: 'another-account' }, { custom_domain: 'other.example' }])
+    await assert.rejects(assertPreparationReady(preparationAPI(pendingPreview(), { ...lockedSite(), ...patch }), candidateId));
+});
+
+test('candidate and GET-only verification retain repeated baseline checks and the scoped release gate', () => {
+  const source = readFileSync(new URL('../scripts/release-tree-earn-preview.mjs', import.meta.url), 'utf8');
+  assert.equal([...source.matchAll(/await waitForReleaseBuilds\(/g)].length, 3);
+  const candidate = source.slice(source.indexOf('    await waitForReleaseBuilds(api);'),
+    source.indexOf("  } else state = await readRecord('state');"));
+  assert(candidate.indexOf('await assertBaseline()') > candidate.indexOf('await inventory(expected)'));
+  assert(candidate.indexOf('await assertPreparationReady(api)') > candidate.indexOf('await assertBaseline()'));
+  assert(candidate.indexOf('await assertPreparationReady(api)') < candidate.indexOf('const d = await api('));
+  assert(candidate.includes('draft: false'));
+  assert(source.includes("if (mode === 'candidate') await assertBaseline();"));
+  const verify = source.slice(source.indexOf("  if (mode === 'verify') {"),
+    source.indexOf("  if (mode === 'publish' || mode === 'audit') {"));
+  assert(verify.includes('await waitForReleaseBuilds(api, state.id); await assertBaseline();'));
+  assert(verify.includes('await verifyDelivery(originFor(state.id)); await preserveCandidate(); await assertBaseline();'));
+  assert(verify.includes('await assertPreparationReady(api, state.id);'));
+});
+
 test('publication waits, checks queued builds immediately before locking and never rebuilds backends', () => {
   const source = readFileSync(new URL('../scripts/release-tree-earn-preview.mjs', import.meta.url), 'utf8');
   const publish = source.slice(source.indexOf("    if (mode === 'publish') {"));
-  assert(publish.indexOf('await waitForAllBuilds(api, state.id)') >= 0);
+  assert(publish.indexOf('await waitForReleaseBuilds(api, state.id)') >= 0);
   assert(publish.indexOf('await assertPublicationReady(api, state.id)') > publish.indexOf('await verifyDelivery(originFor(state.id))'));
   assert(publish.indexOf('await assertPublicationReady(api, state.id)') < publish.indexOf('await api(`deploys/${state.id}/lock`, \'POST\')'));
   assert(!/package-tree-|zip-it-and-ship-it|restoreSiteDeploy|publishDeploy/.test(source));
