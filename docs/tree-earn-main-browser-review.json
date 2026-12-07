@@ -1,0 +1,639 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "a5d5f7a462e472ad847f909ef803271043202c99",
+  "candidateId": "6b17354e07f1ec38e8c7e3cf",
+  "baseUrl": "https://6b17354e07f1ec38e8c7e3cf--tree-token.netlify.app",
+  "pagePath": "/dapp/#earn",
+  "checkedAt": "2026-12-07T22:39:27.340Z",
+  "ok": true,
+  "results": [
+    {
+      "width": 375,
+      "ok": true,
+      "checks": {
+        "fourTabs": true,
+        "positionsDefault": true,
+        "keyboard": true,
+        "filters": true,
+        "explore": true,
+        "backToPositions": true,
+        "victoryOverview": true,
+        "rewardShortcuts": true,
+        "v2Management": true,
+        "noOverflow": true,
+        "noTransactionRequests": true,
+        "mainNavigation": true,
+        "earnAliases": true,
+        "historyNavigation": true,
+        "preservedSwap": true,
+        "uniqueNativeNodes": true
+      },
+      "initialDom": {
+        "nativeClicks": 3,
+        "category": "all",
+        "view": "positions",
+        "unique": true,
+        "duplicateIds": [],
+        "inheritedSnippet": {
+          "id": "tree-arcade-arboretum-link",
+          "copies": 2,
+          "matchingCopies": 2,
+          "verified": true
+        }
+      },
+      "connectedLayoutExercised": false,
+      "navigation": [
+        {
+          "path": "/dapp/",
+          "active": "swap",
+          "visibleTopPanels": [
+            "swap"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 357
+        },
+        {
+          "path": "/dapp/",
+          "active": "limit",
+          "visibleTopPanels": [
+            "limit"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 357
+        },
+        {
+          "path": "/dapp/",
+          "active": "stats",
+          "visibleTopPanels": [
+            "stats"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 345
+        },
+        {
+          "path": "/dapp/",
+          "active": "removed",
+          "visibleTopPanels": [
+            "removed"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 357
+        },
+        {
+          "path": "/dapp/",
+          "active": "leaderboard",
+          "visibleTopPanels": [
+            "leaderboard"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 357
+        },
+        {
+          "path": "/dapp/",
+          "active": "documents",
+          "visibleTopPanels": [
+            "documents"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 357
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "swap",
+          "visibleTopPanels": [
+            "swap"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 357
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "swap",
+          "visibleTopPanels": [
+            "swap"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 357
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "swap",
+          "visibleTopPanels": [
+            "swap"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 357
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        },
+        {
+          "path": "/dapp/",
+          "active": "swap",
+          "visibleTopPanels": [
+            "swap"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 357
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 375,
+          "scrollWidth": 375,
+          "mainWidth": 351
+        }
+      ],
+      "profileStudio": {
+        "path": "/play/profile-studio/",
+        "status": 200
+      },
+      "startupAliases": [
+        {
+          "hash": "#earn-v3",
+          "category": "v3",
+          "ok": true,
+          "inheritedSnippet": {
+            "id": "tree-arcade-arboretum-link",
+            "copies": 2,
+            "matchingCopies": 2,
+            "verified": true
+          }
+        },
+        {
+          "hash": "#victory",
+          "category": "victory",
+          "ok": true,
+          "inheritedSnippet": {
+            "id": "tree-arcade-arboretum-link",
+            "copies": 2,
+            "matchingCopies": 2,
+            "verified": true
+          }
+        }
+      ],
+      "observations": {
+        "walletCalls": 0,
+        "signatureCalls": 0,
+        "positionViewClicks": 7,
+        "signedControlClicks": 0,
+        "connected": false,
+        "walletDialog": false,
+        "unique": true,
+        "duplicateIds": [],
+        "inheritedSnippet": {
+          "id": "tree-arcade-arboretum-link",
+          "copies": 2,
+          "matchingCopies": 2,
+          "verified": true
+        }
+      }
+    },
+    {
+      "width": 1280,
+      "ok": true,
+      "checks": {
+        "fourTabs": true,
+        "positionsDefault": true,
+        "keyboard": true,
+        "filters": true,
+        "explore": true,
+        "backToPositions": true,
+        "victoryOverview": true,
+        "rewardShortcuts": true,
+        "v2Management": true,
+        "noOverflow": true,
+        "noTransactionRequests": true,
+        "mainNavigation": true,
+        "earnAliases": true,
+        "historyNavigation": true,
+        "preservedSwap": true,
+        "uniqueNativeNodes": true
+      },
+      "initialDom": {
+        "nativeClicks": 3,
+        "category": "all",
+        "view": "positions",
+        "unique": true,
+        "duplicateIds": [],
+        "inheritedSnippet": {
+          "id": "tree-arcade-arboretum-link",
+          "copies": 2,
+          "matchingCopies": 2,
+          "verified": true
+        }
+      },
+      "connectedLayoutExercised": false,
+      "navigation": [
+        {
+          "path": "/dapp/",
+          "active": "swap",
+          "visibleTopPanels": [
+            "swap"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 472
+        },
+        {
+          "path": "/dapp/",
+          "active": "limit",
+          "visibleTopPanels": [
+            "limit"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 472
+        },
+        {
+          "path": "/dapp/",
+          "active": "stats",
+          "visibleTopPanels": [
+            "stats"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "removed",
+          "visibleTopPanels": [
+            "removed"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 472
+        },
+        {
+          "path": "/dapp/",
+          "active": "leaderboard",
+          "visibleTopPanels": [
+            "leaderboard"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 472
+        },
+        {
+          "path": "/dapp/",
+          "active": "documents",
+          "visibleTopPanels": [
+            "documents"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 472
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "swap",
+          "visibleTopPanels": [
+            "swap"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 472
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "swap",
+          "visibleTopPanels": [
+            "swap"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 472
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "swap",
+          "visibleTopPanels": [
+            "swap"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 472
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        },
+        {
+          "path": "/dapp/",
+          "active": "swap",
+          "visibleTopPanels": [
+            "swap"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 472
+        },
+        {
+          "path": "/dapp/",
+          "active": "earn",
+          "visibleTopPanels": [
+            "earnWorkspace"
+          ],
+          "viewport": 1280,
+          "scrollWidth": 1280,
+          "mainWidth": 1060
+        }
+      ],
+      "profileStudio": {
+        "path": "/play/profile-studio/",
+        "status": 200
+      },
+      "startupAliases": [
+        {
+          "hash": "#earn-v3",
+          "category": "v3",
+          "ok": true,
+          "inheritedSnippet": {
+            "id": "tree-arcade-arboretum-link",
+            "copies": 2,
+            "matchingCopies": 2,
+            "verified": true
+          }
+        },
+        {
+          "hash": "#victory",
+          "category": "victory",
+          "ok": true,
+          "inheritedSnippet": {
+            "id": "tree-arcade-arboretum-link",
+            "copies": 2,
+            "matchingCopies": 2,
+            "verified": true
+          }
+        }
+      ],
+      "observations": {
+        "walletCalls": 0,
+        "signatureCalls": 0,
+        "positionViewClicks": 7,
+        "signedControlClicks": 0,
+        "connected": false,
+        "walletDialog": false,
+        "unique": true,
+        "duplicateIds": [],
+        "inheritedSnippet": {
+          "id": "tree-arcade-arboretum-link",
+          "copies": 2,
+          "matchingCopies": 2,
+          "verified": true
+        }
+      }
+    }
+  ],
+  "walletConnected": false,
+  "signatureRequested": false,
+  "transactionSubmitted": false,
+  "errors": []
+}
