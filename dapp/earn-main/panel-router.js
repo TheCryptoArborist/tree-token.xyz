@@ -12,7 +12,7 @@ const panels = new Map(PANEL_IDS.filter(id => !['v3', 'victory'].includes(id))
 const nav = document.querySelector('.app-nav');
 // The preserved page shell contains the old shortcuts. Move order access into
 // Swap before binding navigation so the header's keyboard order matches its tabs.
-nav?.querySelector('a[href="#v3"]')?.remove();
+for (const link of nav?.querySelectorAll('a[href="#v3"], a[href="#victory"]') || []) link.remove();
 const limitShortcut = nav?.querySelector('a[href="#limit"]');
 const swapPanel = panels.get('swap');
 const limitPanel = panels.get('limit');
@@ -62,7 +62,6 @@ function resolvePanelId(hash = location.hash) {
 }
 function headerTab(panelId) {
   if (panelId === 'limit') return 'swap';
-  if (panelId === 'earn' && activeEarnCategory === 'victory') return 'victory';
   return panelId;
 }
 function updateNav(panelId) {

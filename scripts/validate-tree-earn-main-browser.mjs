@@ -240,7 +240,7 @@ try {
 
       // The main dApp must retain every original destination. The Earn family
       // shares one outer panel, while V3/VICTORY remain convenient top links.
-      const expectedNav = ['#swap', '#earn', '#victory', '#stats', '#removed', '#leaderboard', '#documents', '/play/profile-studio/'];
+      const expectedNav = ['#swap', '#earn', '#stats', '#removed', '#leaderboard', '#documents', '/play/profile-studio/'];
       const navHrefs = await page.locator('.app-nav > a').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
       assert.deepEqual(navHrefs, expectedNav, 'The existing full dApp navigation is preserved.');
       assert.equal(await page.locator('script[src*="/earn-main/panel-router.js"]').count(), 1);
@@ -289,15 +289,11 @@ try {
       row.profileStudio = { path: profileHref, status: profileResponse.status() };
       row.checks.mainNavigation = true;
 
-      // Use real anchor clicks for the top-level aliases. Separately exercise
-      // hash navigation without reloading the document, like a bookmarked hash.
-      for (const [href, category] of [['#earn', 'all'], ['#victory', 'victory']]) {
-        await page.locator(`.app-nav a[href="${href}"]`).click();
-        await recordPanel('earn', category);
-        await assertTopNav(page, href);
-        assert.deepEqual(await page.locator('.earn-category-group:visible').evaluateAll(nodes => nodes.map(node => node.dataset.earnCategory)),
-          category === 'all' ? ['v2', 'v3', 'victory'] : [category]);
-      }
+      await page.locator('.app-nav a[href="#earn"]').click();
+      await recordPanel('earn', 'all');
+      await assertTopNav(page, '#earn');
+      assert.deepEqual(await page.locator('.earn-category-group:visible').evaluateAll(nodes => nodes.map(node => node.dataset.earnCategory)),
+        ['v2', 'v3', 'victory']);
       for (const [hash, category] of [['#earn-v2', 'v2'], ['#earn-v3', 'v3'], ['#earn-victory', 'victory'], ['#v2', 'v2'], ['#earn-all', 'all']]) {
         await page.evaluate(hash => { location.hash = hash; }, hash);
         await recordPanel('earn', category);
@@ -315,7 +311,7 @@ try {
           await direct.locator('#earnWorkspace[data-native-ready="true"]').waitFor({ timeout: 45000 });
           await direct.waitForFunction(category => document.body.dataset.activePanel === 'earn' && document.body.dataset.earnCategory === category, category);
           assert.deepEqual(await direct.locator('.earn-category-group:visible').evaluateAll(nodes => nodes.map(node => node.dataset.earnCategory)), [category]);
-          await assertTopNav(direct, category === 'v3' ? '#earn' : '#victory');
+          await assertTopNav(direct, '#earn');
           assert.equal(new URL(direct.url()).pathname, '/dapp/');
           const identity = await inspectDOMIdentity(direct);
           assert.ok(identity.unique, `Direct-link IDs remain unique: ${JSON.stringify(identity.duplicateIds)}`);
@@ -336,7 +332,7 @@ try {
       await recordPanel('earn', 'v2');
       await page.locator('.app-nav a[href="#swap"]').click();
       await recordPanel('swap');
-      await page.locator('.app-nav a[href="#victory"]').click();
+      await page.evaluate(() => { location.hash = '#victory'; });
       await recordPanel('earn', 'victory');
       await page.goBack();
       await recordPanel('swap');

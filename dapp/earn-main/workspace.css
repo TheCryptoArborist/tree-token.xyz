@@ -1334,11 +1334,11 @@ body.earn-main[data-earn-view="manage"] #earnWorkspace :is(input, select) {
   }
 }
 
-/* The unified header has eight destinations, with limit orders under Swap. */
+/* The unified header has seven destinations, with limit orders under Swap. */
 html.app-tabbed body.earn-main .app-nav {
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
-body.earn-main .app-nav a:is([href="#v3"], [href="#limit"]) { display: none; }
+body.earn-main .app-nav a:is([href="#v3"], [href="#limit"], [href="#victory"]) { display: none; }
 body.earn-main .trade-view-link {
   display: inline-block;
   padding: .5rem 0;
@@ -1346,5 +1346,5 @@ body.earn-main .trade-view-link {
   font-weight: 600;
 }
 @media (max-width: 760px) {
-  html.app-tabbed body.earn-main .app-nav { grid-template-columns: repeat(8, minmax(70px, 1fr)); }
+  html.app-tabbed body.earn-main .app-nav { grid-template-columns: repeat(7, minmax(70px, 1fr)); }
 }
