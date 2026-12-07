@@ -18,6 +18,22 @@ modules and shared wallet integration remain unchanged.
 
 ## Position management batch
 
+**Published and verified on 2026-12-07.**
+[Open the Earn workspace](https://tree-token.xyz/dapp/earn-preview/#earn).
+
+The locked published deployment is `6b17112a4ac19ef3bcf39146`, with source
+`92fc152596d1624c653614b2e99c811db11495b0` and publication control
+`346051a0722ce0da5b03bfcf323fe5e6f2c0c713`.
+[Preparation](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47906596606)
+and [publication](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47907531240)
+both completed successfully. The release contains 897 static paths, including
+889 byte-identical existing paths; all 63 complete backend records and five
+schedules remain unchanged. All 82 focused behavior and release checks passed,
+as did fresh unsigned Mainnet exit checks and the actual candidate browser checks
+at 375px and 1280px. The connected 58-lock layout check used explicitly synthetic
+data. No wallet was connected and no transaction was signed or submitted by the
+agent. [Full release evidence](tree-earn-management-release-20261207.json).
+
 The user authorized one coordinated batch covering VICTORY summary, reward
 navigation, V2 exits and a simpler V3 removal flow. The review stays attached to
 `https://tree-token.xyz/dapp/earn-preview/#earn`.
@@ -87,7 +103,7 @@ actions. Contextual category help follows the selected tab and is hidden while
 exploring or managing a position. Native range status, reward tokens and exact
 unlock dates remain in their original position cards.
 
-## Current published V2 share labels
+## Earlier V2 share-label revision
 
 [Open the updated V2 view](https://tree-token.xyz/dapp/earn-preview/#earn-v2).
 
