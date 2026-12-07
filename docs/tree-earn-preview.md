@@ -13,6 +13,26 @@ no existing published path. The source derives the three native Earn sections fr
 `production/normal-swap-static/index.html`; the current publication retained that
 document and all 17 protected transaction/wallet modules unchanged.
 
+## Published review
+
+[Open the Earn workspace review](https://tree-token.xyz/dapp/earn-preview/#earn).
+
+Published on 2026-12-07 as locked deploy `6b16de93eab9426213f27e98`, from source
+`fed5d7bcd13b9a50083bd9ec182196ac964e9581`. The publication control is
+`5bd88650dd7689e14cd87d86e532bec6da3c7985`.
+
+The release contains 892 static paths: all 888 previous paths are unchanged and
+four review files were added. All 63 complete backend records, five schedules and
+protected configuration were preserved. The main dApp is still the default;
+this separate page is available for review.
+
+The actual candidate passed browser checks at 375px and 1280px. The canonical
+page was then opened and its All and V3 filters checked after publication. No
+wallet was connected and no transaction was signed or submitted during these
+checks. Full static hashes, safe backend/configuration fingerprints and immutable
+workflow/artifact references are recorded in
+[`tree-earn-preview-release-20261207.json`](tree-earn-preview-release-20261207.json).
+
 ## Behavior
 
 - All combines the three position groups. Category selection filters the same DOM
