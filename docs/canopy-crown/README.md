@@ -810,3 +810,27 @@ Hidden-document behavior is unit-tested; the injected blur is not evidence for
 an OS focus change or real background-tab recovery. Actual background/device
 coverage, touch/controller integration and official replay acceptance remain open.
 The approved preview and production remain unchanged.
+
+### December 6 — native desktop background recovery
+
+Added a headed Chromium background capture on an isolated Xorg/xfwm4 display.
+Playwright's own debugging session forced focus emulation and masked visibility
+changes; disabling it via another CDP session was insufficient. The dedicated
+runner now changes that single automation call in memory with an exact anchor
+check. Installed dependencies and the game implementation are unchanged.
+
+The completed capture observed trusted blur, hidden, visible and focus events
+across native window minimize/restore. Gameplay stayed at the same tick while
+hidden for 1.5 seconds and remained paused for 300 ms after returning. Clicking
+Resume released held firing/movement inputs. Derived replay matches 2,140 checked
+preterminal ticks and the terminal result at tick 2,141: 300 points, three kills,
+81 shots and four hits. Maximum position error is 1.73e-13 pixels; page/asset error
+lists are empty. This headed environment used Canvas (renderer 1), not WebGL.
+
+All 149 tests pass. The immutable trace and evidence are in
+`background-browser-analysis-20261206.json` and `fixed-background.json.gz`.
+`BROWSER-BACKGROUND-CHECK.md` documents the repeatable setup. This establishes
+short desktop background recovery, not mobile OS suspension, long-duration
+throttling, WebGL context restoration or full-game parity. Touch/controller
+integration remains next. Approved preview, production and score acceptance are
+unchanged.

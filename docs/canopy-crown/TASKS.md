@@ -33,13 +33,16 @@ from applied input records; see [keyboard-browser-analysis-20261206.json](keyboa
 Movement, unavailable-shield input and injected browser blur now match replay;
 charged-shield combinations and hidden-document behavior have fixture coverage.
 See [focus-browser-analysis-20261206.json](focus-browser-analysis-20261206.json).
-Actual tab/background recovery and pointer/controller integration remain next,
-under the acceptance gates in
+Native Chromium window minimize/restore now passes trusted visibility-event,
+frozen-tick and replay checks using Canvas; see
+[background-browser-analysis-20261206.json](background-browser-analysis-20261206.json).
+Touch/controller integration is next; mobile suspension, prolonged backgrounding
+and WebGL context recovery remain open under the acceptance gates in
 [TIMING-MODEL.md](TIMING-MODEL.md). These diagnostic captures do not validate scores.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-148 automated tests pass. Trusted score replay, real-wallet staging,
+149 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority

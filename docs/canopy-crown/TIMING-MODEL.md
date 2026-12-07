@@ -129,3 +129,13 @@ An injected-blur browser capture and unit tests cover this behavior; real tab
 hiding, OS focus changes and device lifecycle events still require verification.
 Pointer/touch/controller state must acquire equivalent cancellation semantics
 before this policy can be treated as complete.
+
+### Native desktop background evidence
+
+A headed Chromium Canvas capture now verifies real, trusted visibility events
+during native window minimize/restore, not injected DOM events. The scheduler
+remains frozen while hidden and after return until explicit resume. Applied
+releases and the resumed game match independently derived replay. See
+`background-browser-analysis-20261206.json` and `BROWSER-BACKGROUND-CHECK.md`.
+This short desktop check does not close mobile suspension, prolonged throttling,
+WebGL context recovery or pointer/controller cancellation gates.
