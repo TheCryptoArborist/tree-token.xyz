@@ -200,7 +200,142 @@ test('the Christmas countdown ends at25; winter bonus preserves26–31 attendanc
  const bonus=doc.querySelector('[data-advent-day="26"]');bonus.focus();bonus.click();
  assert.equal(doc.activeElement.dataset.adventDay,'26');
  assert.match(doc.querySelector('[data-advent-detail]').textContent,/WINTER BONUS/);
+ doc.querySelector('[data-advent-period="christmas"]').click();
  doc.querySelector('[data-advent-day="25"]').click();
  assert.match(doc.querySelector('[data-advent-detail]').textContent,/CHRISTMAS DAY/);
  widget.destroy();dom.window.close();
 });
+
+function compactFixture(p=snapshot()) {
+ const dom=new JSDOM('<section class="arcade-attendance-forest"><div class="forest-landscape"></div></section>',{pretendToBeVisual:true});
+ const doc=dom.window.document,widget=mountAdventGrove({card:doc.querySelector('section')});
+ widget.update(p,{wallet:p.wallet,fresh:true});
+ return {doc,widget,view:dom.window,
+  section:()=>doc.querySelector('#arcade-advent-grove'),
+  visibleDays:()=>[...doc.querySelectorAll('[data-advent-day]')].filter(tile=>!tile.closest('[hidden]')).map(tile=>Number(tile.dataset.adventDay)),
+  close(){widget.destroy();dom.window.close();}
+ };
+}
+
+test('compact Christmas starts with one week while all saved dates and the six-day Winter entry stay available',()=>{
+ const x=compactFixture();try {
+  assert.deepEqual(x.visibleDays(),[1,2,3,4,5,6,7]);
+  assert.equal(x.doc.querySelectorAll('[data-advent-day]').length,31);
+  assert.equal(x.doc.querySelectorAll('[role="tab"]').length,2);
+  const winter=x.doc.querySelector('[data-advent-period="winter"]');
+  assert.equal(winter.closest('[hidden]'),null);
+  assert.match(winter.textContent,/Winter Bonus.*December 26–31.*0 \/ 6 opened/);
+  assert.equal(x.doc.querySelector('[data-advent-week-label]').textContent,'December 1–7');
+  assert.equal(x.doc.querySelector('[data-advent-week-previous]').disabled,true);
+  assert.equal(x.doc.querySelector('[data-advent-show-all]').getAttribute('aria-expanded'),'false');
+  assert.equal(x.doc.querySelector('[data-advent-day="8"]').hidden,true);
+  assert.equal(x.doc.querySelector('[data-advent-day="8"]').disabled,true);
+ }finally{x.close();}
+});
+
+test('expanding, selecting a saved date and returning to one week preserves its art and keyboard focus',()=>{
+ const p={...snapshot(A,['2026-12-01','2026-12-15'],[]),dateKey:'2026-12-16'};
+ const x=compactFixture(p);try {
+  assert.deepEqual(x.visibleDays(),[15,16,17,18,19,20,21]);
+  const expand=x.doc.querySelector('[data-advent-show-all]');expand.focus();expand.click();
+  assert.equal(expand.getAttribute('aria-expanded'),'true');assert.equal(x.visibleDays().length,25);
+  const first=x.doc.querySelector('[data-advent-day="1"]');first.focus();first.click();
+  assert.equal(x.doc.activeElement.dataset.adventDay,'1');
+  assert.equal(x.doc.querySelector('[data-advent-detail] [data-advent-illustration]').dataset.adventIllustration,'1');
+  expand.focus();expand.click();
+  assert.equal(x.doc.activeElement,expand);
+  assert.equal(expand.getAttribute('aria-expanded'),'false');
+  assert.deepEqual(x.visibleDays(),[1,2,3,4,5,6,7]);
+  assert.equal(x.doc.querySelector('[data-advent-day="1"]').getAttribute('aria-pressed'),'true');
+  assert.equal(x.doc.querySelector('[data-advent-day="15"]').hidden,true);
+ }finally{x.close();}
+});
+
+test('week navigation stays within December 1–25 and cannot reveal unearned or hidden dates',()=>{
+ const x=compactFixture();try {
+  const next=x.doc.querySelector('[data-advent-week-next]');
+  next.click();assert.deepEqual(x.visibleDays(),[8,9,10,11,12,13,14]);
+  const before=x.doc.querySelector('[data-advent-detail]').textContent;
+  x.doc.querySelector('[data-advent-day="8"]').click();
+  x.doc.querySelector('[data-advent-day="1"]').click();
+  assert.equal(x.doc.querySelector('[data-advent-detail]').textContent,before);
+  next.click();next.click();assert.deepEqual(x.visibleDays(),[22,23,24,25]);
+  assert.equal(next.disabled,true);next.click();assert.deepEqual(x.visibleDays(),[22,23,24,25]);
+  x.doc.querySelector('[data-advent-week-previous]').click();
+  assert.deepEqual(x.visibleDays(),[15,16,17,18,19,20,21]);
+  assert.equal(x.doc.querySelectorAll('[data-advent-calendar] image').length,3,'Navigation never creates future art');
+ }finally{x.close();}
+});
+
+test('Winter is reachable immediately with keyboard tabs, honest empty copy and six locked future doors',()=>{
+ const x=compactFixture();try {
+  const christmas=x.doc.querySelector('[data-advent-period="christmas"]'),winter=x.doc.querySelector('[data-advent-period="winter"]');
+  christmas.focus();christmas.dispatchEvent(new x.view.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
+  assert.equal(x.doc.activeElement,winter);assert.equal(winter.tabIndex,0);assert.equal(christmas.tabIndex,-1);
+  assert.equal(winter.getAttribute('aria-selected'),'true');assert.equal(christmas.getAttribute('aria-selected'),'false');
+  assert.equal(x.doc.getElementById(winter.getAttribute('aria-controls')).hidden,false);
+  assert.equal(x.doc.getElementById(christmas.getAttribute('aria-controls')).hidden,true);
+  assert.deepEqual(x.visibleDays(),[26,27,28,29,30,31]);
+  assert.equal(x.doc.querySelectorAll('[data-advent-bonus-calendar] button:disabled').length,6);
+  assert.equal(x.doc.querySelector('[data-advent-detail] image'),null);
+  assert.match(x.doc.querySelector('[data-advent-detail]').textContent,/Winter Bonus begins December 26/);
+  assert.match(x.doc.querySelector('.advent-bonus-description').textContent,/Each date opens on its own/);
+  winter.dispatchEvent(new x.view.KeyboardEvent('keydown',{key:'Home',bubbles:true,cancelable:true}));
+  assert.equal(x.doc.activeElement,christmas);assert.equal(christmas.getAttribute('aria-selected'),'true');
+  assert.equal(x.doc.querySelector('[data-advent-detail] [data-advent-illustration]').dataset.adventIllustration,'5');
+  christmas.dispatchEvent(new x.view.KeyboardEvent('keydown',{key:'End',bubbles:true,cancelable:true}));
+  assert.equal(x.doc.activeElement,winter);
+ }finally{x.close();}
+});
+
+test('fresh Christmas Day rollover chooses Winter without showing old Christmas art or awarding a bonus',()=>{
+ const p={...snapshot(A,['2026-12-25'],[]),dateKey:'2026-12-25'};
+ const x=compactFixture(p);try {
+  assert.equal(x.section().dataset.adventActivePeriod,'christmas');
+  assert.equal(x.doc.querySelector('[data-advent-detail] [data-advent-illustration]').dataset.adventIllustration,'25');
+  x.widget.update({...p,dateKey:'2026-12-26'},{wallet:A,fresh:false});
+  assert.equal(x.section().dataset.adventActivePeriod,'christmas','A stale snapshot cannot consume the fresh rollover transition');
+  x.widget.update({...p,dateKey:'2026-12-26'},{wallet:A,fresh:true});
+  assert.equal(x.section().dataset.adventActivePeriod,'winter');
+  assert.deepEqual(x.visibleDays(),[26,27,28,29,30,31]);
+  assert.equal(x.doc.querySelector('[data-advent-detail] image'),null);
+  assert.equal(x.doc.querySelector('[data-advent-bonus-count]').textContent,'0 / 6 opened');
+  assert.equal(x.doc.querySelector('[data-advent-day="26"]').dataset.adventStatus,'today');
+  assert.equal(x.doc.querySelector('[data-advent-day="26"]').disabled,true);
+ }finally{x.close();}
+});
+
+test('one Winter check-in unlocks its own tree independently and a recovered Christmas date returns to its week',()=>{
+ const p={...snapshot(A,['2026-12-26'],[]),dateKey:'2026-12-27',missedDates:['2026-12-24']};
+ const x=compactFixture(p);try {
+  assert.equal(x.section().dataset.adventActivePeriod,'winter');
+  assert.equal(x.doc.querySelector('[data-advent-saved-count]').textContent,'0 / 25 opened');
+  assert.equal(x.doc.querySelector('[data-advent-bonus-count]').textContent,'1 / 6 opened');
+  assert.equal(x.doc.querySelector('[data-advent-detail] [data-advent-illustration]').dataset.adventIllustration,'26');
+  const recovered={...p,checkedDates:['2026-12-24','2026-12-26'],recoveredDates:['2026-12-24'],missedDates:[]};
+  x.widget.update(recovered,{wallet:A,fresh:true});
+  assert.equal(x.section().dataset.adventActivePeriod,'christmas');
+  assert.deepEqual(x.visibleDays(),[22,23,24,25]);
+  assert.match(x.doc.querySelector('[data-advent-detail]').textContent,/December 24 check-in restored/);
+  assert.equal(x.doc.querySelector('[data-advent-day="25"]').disabled,true);
+ }finally{x.close();}
+});
+
+test('calendar choices survive a stale refresh but clear with wallet changes and sign-out',()=>{
+ const p=snapshot();const x=compactFixture(p);try {
+  x.doc.querySelector('[data-advent-show-all]').click();
+  x.doc.querySelector('[data-advent-period="winter"]').click();
+  x.widget.update(p,{wallet:A,fresh:false});
+  assert.equal(x.section().dataset.adventActivePeriod,'winter');
+  assert.match(x.doc.querySelector('.advent-freshness').textContent,/last saved attendance/);
+  x.widget.update(snapshot(B,['2026-12-01'],[]),{wallet:B,fresh:true});
+  assert.equal(x.section().dataset.adventActivePeriod,'christmas');
+  assert.equal(x.doc.querySelector('[data-advent-show-all]').getAttribute('aria-expanded'),'false');
+  assert.deepEqual(x.visibleDays(),[1,2,3,4,5,6,7]);
+  assert.equal(x.doc.querySelector('[data-advent-day="5"]').disabled,true);
+  x.widget.update(null,{wallet:null,fresh:false});
+  assert.equal(x.section().hidden,true);assert.equal(x.doc.querySelectorAll('[data-advent-day]').length,0);
+  assert.equal(x.doc.querySelector('[data-advent-detail]').textContent,'');
+ }finally{x.close();}
+});
+
