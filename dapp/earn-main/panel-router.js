@@ -1,0 +1,219 @@
+// Canonical full-dApp router. Earn's native sections share one outer panel;
+// all other panels, shortcuts and ancillary view handlers are preserved.
+const PANEL_IDS = ['swap', 'limit', 'earn', 'v3', 'victory', 'stats', 'removed',
+  'canopy-draw', 'leaderboard', 'profile-studio', 'documents'];
+const PANEL_LABELS = { swap: 'Swap', limit: 'Limit', earn: 'Earn', v3: 'V3', victory: 'VICTORY',
+  stats: 'Stats', removed: 'Burn', 'canopy-draw': 'Challenge', leaderboard: 'Canopy',
+  'profile-studio': 'Profile Studio', documents: 'Documents' };
+const EARN_ROUTES = Object.freeze({ earn: 'all', 'earn-all': 'all', v2: 'v2', 'earn-v2': 'v2',
+  v3: 'v3', 'earn-v3': 'v3', victory: 'victory', 'earn-victory': 'victory' });
+const panels = new Map(PANEL_IDS.filter(id => !['v3', 'victory'].includes(id))
+  .map(id => [id, document.getElementById(id === 'earn' ? 'earnWorkspace' : id)]).filter(([, panel]) => panel));
+const nav = document.querySelector('.app-nav');
+const navLinks = [...(nav?.querySelectorAll('a[href^="#"]') || [])];
+let activePanelId = null;
+let activeEarnCategory = 'all';
+panels.forEach(panel => panel.classList.add('app-panel'));
+
+function decodedHash(hash = location.hash) {
+  try { return decodeURIComponent(String(hash || '').replace(/^#/, '')); }
+  catch { return ''; }
+}
+function earnCategoryForTarget(id) {
+  if (Object.hasOwn(EARN_ROUTES, id)) return EARN_ROUTES[id];
+  const target = id ? document.getElementById(id) : null;
+  if (!target?.closest('#earnWorkspace')) return null;
+  if (target.closest('#v3')) return 'v3';
+  if (target.closest('#victory')) return 'victory';
+  if (target.closest('#earn')) return 'v2';
+  return 'all';
+}
+function panelIdForTarget(target) {
+  let node = target instanceof Element ? target : null;
+  while (node) {
+    if (node.id === 'earnWorkspace') return 'earn';
+    if (node.id && panels.has(node.id)) return node.id;
+    node = node.parentElement;
+  }
+  return null;
+}
+function resolvePanelId(hash = location.hash) {
+  const id = decodedHash(hash);
+  if (earnCategoryForTarget(id) !== null) return 'earn';
+  if (panels.has(id)) return id;
+  return panelIdForTarget(id ? document.getElementById(id) : null) || 'swap';
+}
+function updateNav(panelId) {
+  const activeShortcut = panelId === 'earn' && ['v3', 'victory'].includes(activeEarnCategory)
+    ? activeEarnCategory : panelId;
+  navLinks.forEach((link, index) => {
+    const targetId = link.getAttribute('href')?.slice(1);
+    const selected = targetId === activeShortcut;
+    link.classList.toggle('active', selected);
+    link.setAttribute('aria-selected', String(selected));
+    link.setAttribute('tabindex', selected ? '0' : '-1');
+    link.setAttribute('role', 'tab');
+    if (!link.id) link.id = `tree-tab-${targetId || index}`;
+    if (targetId && earnCategoryForTarget(targetId) !== null) link.setAttribute('aria-controls', 'earnWorkspace');
+    else if (targetId && panels.has(targetId)) link.setAttribute('aria-controls', targetId);
+  });
+}
+function showPanel(panelId, options = {}) {
+  const category = options.earnCategory ?? earnCategoryForTarget(panelId);
+  const selectedId = category !== null ? 'earn' : panels.has(panelId) ? panelId : 'swap';
+  if (selectedId === 'earn') activeEarnCategory = category || 'all';
+  panels.forEach((panel, id) => {
+    const selected = id === selectedId;
+    panel.hidden = !selected;
+    panel.classList.toggle('active-panel', selected);
+    panel.setAttribute('aria-hidden', selected ? 'false' : 'true');
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('tabindex', '-1');
+    if (id === 'earn') panel.setAttribute('aria-labelledby', 'earnWorkspaceTitle');
+    else {
+      const controllingTab = navLinks.find(link => link.getAttribute('href') === `#${id}`);
+      if (controllingTab?.id) panel.setAttribute('aria-labelledby', controllingTab.id);
+    }
+  });
+  activePanelId = selectedId;
+  document.body.dataset.activePanel = selectedId;
+  if (selectedId === 'earn') {
+    document.body.dataset.earnCategory = activeEarnCategory;
+    for (const nativeId of ['earn', 'v3', 'victory']) {
+      const native = document.getElementById(nativeId);
+      if (native) { native.hidden = false; native.removeAttribute('aria-hidden'); }
+    }
+    window.dispatchEvent(new CustomEvent('tree:earn-category-request', { detail: { category: activeEarnCategory } }));
+  }
+  updateNav(selectedId);
+  document.title = `TREE Command Center | ${PANEL_LABELS[selectedId] || 'TREE'}`;
+  if (options.scrollTop !== false) {
+    const resetScroll = () => window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    resetScroll(); requestAnimationFrame(resetScroll);
+  }
+  const nativePanelId = selectedId === 'earn' && ['v3', 'victory'].includes(activeEarnCategory)
+    ? activeEarnCategory : selectedId;
+  window.dispatchEvent(new CustomEvent('tree:panel-shown', { detail: { panelId: nativePanelId, workspacePanelId: selectedId } }));
+  window.dispatchEvent(new Event('resize'));
+  return selectedId;
+}
+function activateFromLocation() {
+  const rawId = decodedHash();
+  const category = earnCategoryForTarget(rawId);
+  const panelId = showPanel(resolvePanelId(location.hash), {
+    earnCategory: category, scrollTop: PANEL_IDS.includes(rawId) || Object.hasOwn(EARN_ROUTES, rawId) || !rawId,
+  });
+  if (rawId && rawId !== panelId && !Object.hasOwn(EARN_ROUTES, rawId)) {
+    requestAnimationFrame(() => document.getElementById(rawId)?.scrollIntoView({ block: 'start' }));
+  }
+}
+nav?.setAttribute('role', 'tablist');
+nav?.setAttribute('aria-label', 'TREE utility navigation');
+navLinks.forEach((link, index) => {
+  link.addEventListener('click', event => {
+    const targetId = link.getAttribute('href')?.slice(1);
+    if (!targetId || (!panels.has(targetId) && earnCategoryForTarget(targetId) === null)) return;
+    event.preventDefault();
+    if (location.hash !== `#${targetId}`) history.pushState({ panelId: targetId }, '', `#${targetId}`);
+    showPanel(targetId);
+  });
+  link.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    let nextIndex = index;
+    if (event.key === 'ArrowRight') nextIndex = (index + 1) % navLinks.length;
+    if (event.key === 'ArrowLeft') nextIndex = (index - 1 + navLinks.length) % navLinks.length;
+    if (event.key === 'Home') nextIndex = 0;
+    if (event.key === 'End') nextIndex = navLinks.length - 1;
+    navLinks[nextIndex]?.focus(); navLinks[nextIndex]?.click();
+  });
+});
+document.addEventListener('click', event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || nav?.contains(link)) return;
+  const rawId = link.getAttribute('href')?.slice(1);
+  if (!rawId) return;
+  const target = document.getElementById(rawId);
+  const category = earnCategoryForTarget(rawId);
+  const targetPanel = category !== null ? 'earn' : panels.has(rawId) ? rawId : panelIdForTarget(target);
+  if (!targetPanel || !panels.has(targetPanel)) return;
+  if (targetPanel === activePanelId && (category === null || category === activeEarnCategory)) return;
+  event.preventDefault();
+  history.pushState({ panelId: targetPanel }, '', `#${rawId}`);
+  showPanel(targetPanel, { earnCategory: category });
+  if (!Object.hasOwn(EARN_ROUTES, rawId)) requestAnimationFrame(() => target?.scrollIntoView({ block: 'start' }));
+});
+window.addEventListener('tree:earn-category-selected', event => {
+  if (activePanelId !== 'earn' || !['all', 'v2', 'v3', 'victory'].includes(event.detail?.category)) return;
+  activeEarnCategory = event.detail.category;
+  updateNav('earn');
+});
+
+const documentGrid = document.querySelector('#documents .document-grid');
+if (documentGrid && !documentGrid.querySelector('[data-profile-studio-card]')) {
+  const article = document.createElement('article');
+  article.className = 'card document-tile';
+  article.dataset.profileStudioCard = 'true';
+  article.innerHTML = '<span class="card-icon">◎</span><h3>Profile Studio</h3><p>Create a TREE profile image locally in your browser.</p><a class="button secondary" href="#profile-studio">Open Profile Studio</a>';
+  documentGrid.append(article);
+}
+
+const earnViews = ['routes', 'positions'];
+const earnTabs = { routes: document.getElementById('earnRoutesTab'), positions: document.getElementById('earnPositionsTab') };
+const earnPanels = { routes: document.getElementById('earnRoutesPanel'), positions: document.getElementById('earnPositionsPanel') };
+function showEarnView(view) {
+  const selected = earnViews.includes(view) ? view : 'routes';
+  Object.entries(earnPanels).forEach(([name, panel]) => { if (panel) panel.hidden = name !== selected; });
+  Object.entries(earnTabs).forEach(([name, tab]) => {
+    if (!tab) return;
+    const active = name === selected;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+}
+earnTabs.routes?.addEventListener('click', () => showEarnView('routes'));
+earnTabs.positions?.addEventListener('click', () => showEarnView('positions'));
+
+const statsViews = ['market', 'supply', 'liquidity', 'nftree'];
+const statsTabs = Object.fromEntries(statsViews.map((view) => [view, document.getElementById(`stats${view[0].toUpperCase()}${view.slice(1)}Tab`)]));
+const statsPanels = Object.fromEntries(statsViews.map((view) => [view, document.getElementById(`stats${view[0].toUpperCase()}${view.slice(1)}Panel`)]));
+function showStatsView(view) {
+  const selected = statsViews.includes(view) ? view : 'market';
+  Object.entries(statsPanels).forEach(([name, panel]) => { if (panel) panel.hidden = name !== selected; });
+  Object.entries(statsTabs).forEach(([name, tab]) => {
+    if (!tab) return;
+    const active = name === selected;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+    tab.setAttribute('tabindex', active ? '0' : '-1');
+  });
+}
+Object.entries(statsTabs).forEach(([view, tab]) => tab?.addEventListener('click', () => showStatsView(view)));
+document.querySelectorAll('[data-open-tree-chart]').forEach((link) => link.addEventListener('click', () => showStatsView('market')));
+
+const raffleViews = ['daily', 'weekly', 'entries'];
+const raffleTabs = Object.fromEntries(raffleViews.map((view) => [view, document.getElementById(`raffle${view[0].toUpperCase()}${view.slice(1)}Tab`)]));
+const rafflePanels = Object.fromEntries(raffleViews.map((view) => [view, document.getElementById(`raffle${view[0].toUpperCase()}${view.slice(1)}Panel`)]));
+function showRaffleView(view) {
+  const selected = raffleViews.includes(view) ? view : 'daily';
+  Object.entries(rafflePanels).forEach(([name, panel]) => { if (panel) panel.hidden = name !== selected; });
+  Object.entries(raffleTabs).forEach(([name, tab]) => {
+    if (!tab) return;
+    const active = name === selected;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+    tab.setAttribute('tabindex', active ? '0' : '-1');
+  });
+}
+Object.entries(raffleTabs).forEach(([view, tab]) => tab?.addEventListener('click', () => showRaffleView(view)));
+
+
+window.addEventListener('hashchange', activateFromLocation);
+window.addEventListener('popstate', activateFromLocation);
+document.documentElement.classList.add('app-tabbed');
+activateFromLocation();
+window.TREE_PANEL_ROUTER = Object.freeze({
+  panels: [...new Set([...panels.keys(), ...Object.keys(EARN_ROUTES)])],
+  showPanel,
+  get activePanelId() { return activePanelId; },
+});
