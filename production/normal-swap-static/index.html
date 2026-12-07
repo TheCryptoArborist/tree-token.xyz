@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="sui-onboarding-guide.css">
   <link rel="stylesheet" href="panel-router.css?v=20260828-2">
-  <link rel="stylesheet" href="swap-main.css?v=20261207-normal1">
+  <link rel="stylesheet" href="swap-main.css?v=20261207-compact1">
   <link rel="stylesheet" href="limit-orders.css">
   <link rel="stylesheet" href="earn-transactions.css">
   <link rel="stylesheet" href="earn-v2-rewards.css">
@@ -59,99 +59,104 @@
       <div id="treeSwapPrimaryHost">
         <div class="swap-workspace" id="treeSwapWorkspace">
           <div id="treeNormalSwap" data-tree-swap-mode="live">
-            <div class="main-swap-intro"><h2 id="swap-title">Swap TREE.</h2><p>One quote across TREE liquidity. Routing is automatic.</p></div>
-            <div class="main-wallet-row"><button class="button button-quiet" id="walletButton" type="button">Connect wallet</button></div>
-<section class="swap-card" aria-label="Automatic TREE swap">
-      <div class="card-heading"><span class="network"><span aria-hidden="true"></span>Sui Mainnet</span><span id="modeBadge" class="preview-tag">Automatic routing</span></div>
-      <form id="quoteForm" novalidate>
-        <div class="direction-control" role="group" aria-label="Swap direction">
-          <button id="buyDirection" type="button" aria-pressed="true">Buy TREE</button>
-          <button id="sellDirection" type="button" aria-pressed="false">Sell TREE</button>
-        </div>
-
-        <div class="token-card pay-card">
-          <div class="main-balance-row"><label for="amountInput">You pay</label><span id="mainInputBalance">Balance —</span></div>
-          <div class="amount-entry">
-            <input id="amountInput" name="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="" placeholder="0.0" aria-label="Amount to pay" aria-describedby="inputAmountHint">
-            <span class="token-pill"><img id="inputIcon" src="/assets/sui-token.svg" width="26" height="26" alt=""><strong id="inputSymbol">SUI</strong></span>
-          </div>
-          <div class="main-amount-tools"><span id="mainInputUsd" class="main-usd-hint">—</span><button id="mainMax" type="button" class="main-max" disabled>MAX</button></div>
-          <div class="amount-presets" id="amountPresets" role="group" aria-label="Example trade sizes"></div>
-          <span id="inputAmountHint" class="sr-only">Enter a positive amount. The quote refreshes automatically after you finish typing.</span>
-        </div>
-
-        <div class="swap-arrow" aria-hidden="true">↓</div>
-
-        <div class="token-card receive-card">
-          <div class="main-balance-row"><span class="field-label" id="outputLabel">You receive · estimated</span><span id="mainOutputBalance">Balance —</span></div>
-          <div class="amount-entry output-entry">
-            <strong id="expectedOutput" class="output-value" aria-labelledby="outputLabel">—</strong>
-            <span class="token-pill"><img id="outputIcon" src="/assets/tree-token.png" width="26" height="26" alt=""><strong id="outputSymbol">TREE</strong></span>
-          </div>
-          <span id="mainOutputUsd" class="main-usd-hint">—</span>
-          <span class="route-caption" id="routeCaption">Enter an amount to get a quote</span>
-        </div>
-
-        <div class="quote-refresh"><span id="quoteFreshness" class="freshness">Awaiting quote</span><button id="quoteButton" class="text-button" type="submit">Refresh quote <span aria-hidden="true">↻</span></button></div>
-      </form>
-
-      <details class="main-balance-options">
-        <summary>Balance options</summary>
-        <p>MAX keeps 0.1 SUI available for network gas.</p>
-        <label id="mainReserveRow"><input id="mainReserveNftree" type="checkbox"><span>Keep 25 SUI plus gas available for one NFTree mint.</span></label>
-      </details>
-      <div id="mainBalanceNotice" class="status" role="status" aria-live="polite"></div>
-
-      <dl class="swap-facts">
-        <div><dt>Minimum received</dt><dd id="minimumReceived">—</dd></div>
-        <div><dt>Slippage tolerance</dt><dd>1%</dd></div>
-        <div><dt>Estimated network cost</dt><dd id="networkCost">Compare after wallet connection</dd></div>
-      </dl>
-
-      <div id="quoteStatus" class="status" role="status" aria-live="polite"></div>
-      <button id="simulateButton" class="button button-primary" type="button" disabled>Enter an amount</button>
-      <p id="simulationHint" class="action-note">Review the amounts and network cost before approving in your wallet.</p>
-      <div id="simulationStatus" class="status" role="status" aria-live="polite"></div>
-      <div id="simulationResult" hidden></div>
-
-      <section id="testReview" class="test-review" aria-labelledby="testReviewTitle" hidden>
-        <div class="review-heading"><h2 id="testReviewTitle">Review your swap</h2><span id="testReviewExpiry" class="freshness"></span></div>
-        <div id="testReviewDetails"></div>
-        <p id="realTransactionNote" class="real-transaction-note">This is a real transaction on Sui Mainnet. Review the input amount before approving. Network gas is paid in SUI.</p>
-        <button id="approveSwapButton" class="button button-primary" type="button" disabled>Approve swap in wallet</button>
-        <button id="cancelReviewButton" class="text-button cancel-review" type="button">Cancel review</button>
-      </section>
-      <div id="testStatus" class="status" role="status" aria-live="polite"></div>
-      <section id="testAttempt" class="test-attempt" aria-label="Swap transaction" hidden>
-        <div id="receiptDetails"></div>
-        <span class="digest-label">Transaction digest</span>
-        <code id="testDigest" class="transaction-digest"></code>
-        <div class="receipt-actions">
-          <button id="copyDigestButton" class="text-button" type="button">Copy digest</button>
-          <a id="transactionLink" target="_blank" rel="noopener noreferrer">View transaction ↗</a>
-        </div>
-        <button id="checkSwapButton" class="button button-quiet" type="button" hidden>Check confirmation</button>
-        <p id="indexingNote" class="indexing-note" hidden>DEX Screener indexing is not checked automatically. Look for this transaction on the pair pages:
-          <span class="indexing-links"><a id="cetusPairLink" href="https://dexscreener.com/sui/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355" target="_blank" rel="noopener noreferrer">Cetus TREE/SUI ↗</a><a id="turbosPairLink" href="https://dexscreener.com/sui/0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee" target="_blank" rel="noopener noreferrer">Turbos TREE/SUI ↗</a></span>
-        </p>
-      </section>
-
-      <details id="routeDetails" class="route-details" hidden>
-        <summary><span>View route</span><span id="routeSummary" class="route-summary"></span></summary>
-        <div class="route-content">
-          <p class="route-explanation" id="routeExplanation">Every swap includes direct TREE/SUI activity on Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Pool fees are included. Candidate network costs are compared for your connected wallet before simulation or review.</p>
-          <p class="route-explanation" id="gasComparisonSummary" hidden></p>
-          <div id="allocationDetails" class="allocation-details"></div>
-          <div id="quoteWarnings" class="warnings" hidden></div>
-          <section class="coverage-section" aria-labelledby="coverageTitle">
-            <h2 id="coverageTitle">Pools checked</h2>
-            <p class="section-note">Quotes check SuiDEX V2, SuiDEX V3, Cetus, Turbos and both supported Aftermath paths. Availability depends on the trade size. Only the selected routes above receive an allocation.</p>
-            <ul id="coverageList" class="coverage-list"></ul>
-          </section>
-        </div>
-      </details>
-    </section>
-            <p id="previewNote" class="preview-note">Every swap includes Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Aftermath routes are optional.</p>
+            <div class="main-swap-intro">
+              <div class="main-heading-line"><h2 id="swap-title">Swap TREE.</h2><button class="button button-quiet" id="walletButton" type="button">Connect wallet</button></div>
+              <p>One quote across TREE liquidity.</p>
+            </div>
+            <section class="swap-card" aria-label="Automatic TREE swap">
+              <div class="card-heading"><span class="network"><span aria-hidden="true"></span>Sui Mainnet</span><span id="modeBadge" class="preview-tag">Automatic routing</span></div>
+              <form id="quoteForm" novalidate>
+                <div class="direction-control" role="group" aria-label="Swap direction">
+                  <button id="buyDirection" type="button" aria-pressed="true">Buy TREE</button>
+                  <button id="sellDirection" type="button" aria-pressed="false">Sell TREE</button>
+                </div>
+                <div class="token-card pay-card">
+                  <div class="main-balance-row"><label for="amountInput">You pay</label><div class="main-balance-actions"><span id="mainInputBalance">Balance —</span><button id="mainMax" type="button" class="main-max" disabled>MAX</button></div></div>
+                  <div class="amount-entry">
+                    <input id="amountInput" name="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="" placeholder="0.0" aria-label="Amount to pay" aria-describedby="inputAmountHint">
+                    <span class="token-pill"><img id="inputIcon" src="/assets/sui-token.svg" width="26" height="26" alt=""><strong id="inputSymbol">SUI</strong></span>
+                  </div>
+                  <span id="mainInputUsd" class="main-usd-hint">—</span>
+                  <span id="inputAmountHint" class="sr-only">Enter a positive amount. The quote refreshes automatically after you finish typing.</span>
+                </div>
+                <div class="swap-arrow" aria-hidden="true">↓</div>
+                <div class="token-card receive-card">
+                  <div class="main-balance-row"><span class="field-label" id="outputLabel">You receive · estimated</span><span id="mainOutputBalance">Balance —</span></div>
+                  <div class="amount-entry output-entry">
+                    <strong id="expectedOutput" class="output-value" aria-labelledby="outputLabel">—</strong>
+                    <span class="token-pill"><img id="outputIcon" src="/assets/tree-token.png" width="26" height="26" alt=""><strong id="outputSymbol">TREE</strong></span>
+                  </div>
+                  <span id="mainOutputUsd" class="main-usd-hint">—</span>
+                  <span class="route-caption sr-only" id="routeCaption">Enter an amount to get a quote</span>
+                </div>
+                <div class="quote-refresh"><span id="quoteFreshness" class="freshness">Awaiting quote</span><button id="quoteButton" class="text-button" type="submit">Refresh quote <span aria-hidden="true">↻</span></button></div>
+              </form>
+              <div id="mainBalanceNotice" class="status" role="status" aria-live="polite"></div>
+              <div id="quoteStatus" class="status" role="status" aria-live="polite"></div>
+              <button id="simulateButton" class="button button-primary" type="button" disabled>Swap</button>
+              <button id="mainRouteButton" class="main-route-button" type="button" aria-haspopup="dialog" aria-controls="mainRouteDialog"><span class="route-button-label"><span class="route-indicator" aria-hidden="true"></span>Route</span><span id="routeSummary" class="route-summary">Awaiting quote</span><span class="route-button-chevron" aria-hidden="true">›</span></button>
+              <details id="tradeDetails" class="trade-details">
+                <summary><span>Swap details</span><span class="trade-details-meta">1% slippage</span></summary>
+                <dl class="swap-facts">
+                  <div><dt>Minimum received</dt><dd id="minimumReceived">—</dd></div>
+                  <div><dt>Slippage tolerance</dt><dd>1%</dd></div>
+                  <div><dt>Estimated network cost</dt><dd id="networkCost">Compare after wallet connection</dd></div>
+                </dl>
+                <div class="main-presets"><span>Quick amounts</span><div class="amount-presets" id="amountPresets" role="group" aria-label="Example trade sizes"></div></div>
+                <details class="main-balance-options">
+                  <summary>Balance options</summary>
+                  <p>MAX keeps 0.1 SUI available for network gas.</p>
+                  <label id="mainReserveRow"><input id="mainReserveNftree" type="checkbox"><span>Keep 25 SUI plus gas available for one NFTree mint.</span></label>
+                </details>
+              </details>
+              <p id="simulationHint" class="action-note">Your wallet asks for approval before any swap.</p>
+              <div id="simulationStatus" class="status" role="status" aria-live="polite"></div>
+              <div id="simulationResult" hidden></div>
+              <section id="testReview" class="test-review" aria-labelledby="testReviewTitle" hidden>
+                <div class="review-heading"><h2 id="testReviewTitle">Review your swap</h2><span id="testReviewExpiry" class="freshness"></span></div>
+                <div id="testReviewDetails"></div>
+                <p id="realTransactionNote" class="real-transaction-note">This is a real transaction on Sui Mainnet. Review the input amount before approving. Network gas is paid in SUI.</p>
+                <button id="approveSwapButton" class="button button-primary" type="button" disabled>Approve swap in wallet</button>
+                <button id="cancelReviewButton" class="text-button cancel-review" type="button">Cancel review</button>
+              </section>
+              <div id="testStatus" class="status" role="status" aria-live="polite"></div>
+              <section id="testAttempt" class="test-attempt" aria-label="Swap transaction" hidden>
+                <div id="mainReceiptSummary" class="main-receipt-summary"></div>
+                <details id="mainReceiptDetails" class="main-receipt-details">
+                  <summary>Transaction details</summary>
+                  <div id="receiptDetails"></div>
+                  <span class="digest-label">Transaction digest</span>
+                  <code id="testDigest" class="transaction-digest"></code>
+                  <div class="receipt-actions">
+                    <button id="copyDigestButton" class="text-button" type="button">Copy digest</button>
+                    <a id="transactionLink" target="_blank" rel="noopener noreferrer">View transaction ↗</a>
+                  </div>
+                  <button id="checkSwapButton" class="button button-quiet" type="button" hidden>Check confirmation</button>
+                  <p id="indexingNote" class="indexing-note" hidden>DEX Screener indexing is not checked automatically. Look for this transaction on the pair pages:
+                    <span class="indexing-links"><a id="cetusPairLink" href="https://dexscreener.com/sui/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355" target="_blank" rel="noopener noreferrer">Cetus TREE/SUI ↗</a><a id="turbosPairLink" href="https://dexscreener.com/sui/0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee" target="_blank" rel="noopener noreferrer">Turbos TREE/SUI ↗</a></span>
+                  </p>
+                </details>
+              </section>
+              <dialog id="mainRouteDialog" class="main-route-dialog" aria-labelledby="mainRouteTitle">
+                <div class="main-route-dialog-heading"><h2 id="mainRouteTitle">Route comparison</h2><button id="mainRouteClose" class="main-route-close" type="button" aria-label="Close route comparison" autofocus><span aria-hidden="true">×</span></button></div>
+                <div id="routeDetails" class="route-details">
+                  <div id="routeComparison" class="route-comparison" aria-label="Available route comparisons"></div>
+                  <details id="mainAllocationDetails" class="route-inspector">
+                    <summary>Selected allocation</summary>
+                    <p class="route-explanation" id="routeExplanation">Every swap includes Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Aftermath routes are optional.</p>
+                    <p class="route-explanation" id="gasComparisonSummary" hidden></p>
+                    <div id="allocationDetails" class="allocation-details"></div>
+                  </details>
+                  <div id="quoteWarnings" class="warnings" hidden></div>
+                  <details id="mainCoverageDetails" class="route-inspector coverage-section">
+                    <summary id="coverageTitle">Pools checked</summary>
+                    <p class="section-note">Quotes check SuiDEX V2, SuiDEX V3, Cetus, Turbos and both supported Aftermath paths. Availability depends on the trade size.</p>
+                    <ul id="coverageList" class="coverage-list"></ul>
+                  </details>
+                </div>
+              </dialog>
+            </section>
+            <p id="previewNote" class="preview-note">Four required pools. Aftermath routes are optional.</p>
           </div>
         </div>
       </div>
@@ -568,7 +573,7 @@
 
   </main>
   <footer>Official TREE coin type: <code>0x6c5a…4895cf::tree::TREE</code></footer>
-  <script type="module" src="swap-preview/app.js?v=20261207-normal1"></script>
+  <script type="module" src="swap-preview/app.js?v=20261207-compact1"></script>
   <script type="module" src="limit-orders.js"></script>
   <script type="module" src="earn-transactions.js"></script>
   <script type="module" src="victory-center.js?v=20260828-1"></script>

@@ -36,6 +36,9 @@ class Element {
   removeAttribute(k) { delete this.attributes[k]; }
   addEventListener(k, fn) { (this.listeners[k] ??= []).push(fn); }
   dispatch(k, target = this) { for (const fn of this.listeners[k] ?? []) fn({ target, preventDefault() {} }); }
+  focus() { this.focused = true; }
+  showModal() { this.open = true; }
+  close() { this.open = false; this.dispatch('close'); }
   querySelectorAll(selector) {
     const all = []; const visit = e => { for (const c of e.children) { if (selector === 'button' && c.tagName === 'button') all.push(c); visit(c); } };
     visit(this); return all;
@@ -181,7 +184,7 @@ function connectLive(app, owner = OWNER) {
 
 // This controller double tests the UI contract only. The strict byte, signature,
 // persistence and on-chain checks are covered by tree-swap-test.test.mjs.
-function testRuntime({ prepareWait, prepareError, reviewOutput, approveWait, approvalError, unresolved = false, terminalStatus = 'confirmed', loadError,
+function testRuntime({ prepareWait, prepareError, reviewOutput, approveWait, approvalError, approvalContextCheck = false, unresolved = false, terminalStatus = 'confirmed', loadError,
   poolVerification = true, reconcileError, reconcileWait } = {}) {
   const calls = { prepare: [], prepareOptions: [], approve: [], reconcile: 0, reconciledDigests: [], invalidate: 0, created: 0 };
   let state = { phase: 'idle', review: null, pending: null, receipt: null, error: '' }, options;
@@ -216,8 +219,13 @@ function testRuntime({ prepareWait, prepareError, reviewOutput, approveWait, app
       state.phase = 'prepared'; emit(); return state.review;
     },
     async approve(review) {
+      const approvalContext = options.getContext();
       assert.equal(review, state.review); calls.approve.push(review); state.phase = 'signing'; emit();
       if (approveWait) await approveWait;
+      if (approvalContextCheck && (approvalContext.version !== options.getContext().version
+        || approvalContext.wallet !== options.getContext().wallet || approvalContext.account !== options.getContext().account)) {
+        state.error = 'Wallet context changed.'; state.phase = 'idle'; state.review = null; emit(); throw new Error(state.error);
+      }
       if (approvalError) { state.error = approvalError; state.phase = 'idle'; state.review = null; emit(); throw new Error(approvalError); }
       state.pending = { schemaVersion: 1, kind: review.execution.id, origin: CANONICAL, chain: 'sui:mainnet', owner: review.owner,
         digest: review.digest, bytesSHA256: 'a'.repeat(64), plan: review.plan, policy: review.policy, execution: review.execution,
@@ -1198,7 +1206,7 @@ test('optional search metadata reports incomplete checks without changing the si
 async function enterMainAmount(app, amount) {
   app.nodes.amountInput.value = amount;
   app.nodes.amountInput.dispatch('input');
-  await app.tick(400);
+  await app.tick(600);
   await flush();
 }
 
@@ -1207,23 +1215,24 @@ test('main swap starts with a blank buy and requests the server wallet-swap enve
   await flush();
   assert.equal(app.read('NORMAL_SWAP'), true);
   assert.equal(app.read('state.direction'), 'buy'); assert.equal(app.nodes.amountInput.value, '');
-  assert.equal(app.nodes.simulateButton.textContent, 'Enter an amount');
+  assert.equal(app.nodes.simulateButton.textContent, 'Connect wallet');
   assert.equal(app.requests.filter(item => item.url.startsWith('/api/tree-swap-plan')).length, 0);
   assert.equal(app.nodes.modeBadge.textContent, 'Automatic routing');
   await enterMainAmount(app, '1.25');
   assert.equal(app.read('state.quote.schemaVersion'), 4); assert.equal(app.read('state.quote.mode'), 'wallet-swap');
   assert.match(app.requests.at(-1).url, /mode=wallet-swap/);
-  assert.equal(app.nodes.simulateButton.textContent, 'Connect wallet to review');
+  assert.equal(app.nodes.simulateButton.textContent, 'Connect wallet');
   connectLive(app); await flush();
-  await app.read('primaryAction()');
+  await app.tick(600);
   assert.equal(runtime.calls.prepare.length, 1, app.nodes.simulationStatus.textContent + app.nodes.quoteStatus.textContent + app.nodes.testStatus.textContent);
   const quote = runtime.calls.prepare[0];
   assert.equal(quote.schemaVersion, 4); assert.equal(quote.mode, 'wallet-swap');
   assert.equal(quote.amountIn, '1250000000'); assert.equal(quote.execution.id, 'tree-buy-sui-v1');
   assert.equal(quote.policy.previewOnly, false); assert.equal(quote.execution.amountIn, quote.amountIn);
   assert.equal(quote.selectedPlan.legs.length, 4);
-  assert.equal(app.nodes.testReview.hidden, false); assert.equal(app.nodes.approveSwapButton.disabled, false);
-  assert.match(app.nodes.realTransactionNote.textContent, /spend 1\.25 SUI/);
+  assert.equal(app.nodes.testReview.hidden, true); assert.equal(app.nodes.approveSwapButton.hidden, true);
+  assert.equal(app.nodes.simulateButton.textContent, 'Swap'); assert.equal(app.nodes.simulateButton.disabled, false);
+  assert.equal(app.read('currentTestReview().amountIn'), '1250000000');
   assert.doesNotMatch(app.nodes.simulationHint.textContent + app.nodes.previewNote.textContent, /live test|10,000 TREE sell|simulation-only/i);
   assert.equal(runtime.calls.approve.length, 0);
   const comparison = app.read('window.__simulationModules');
@@ -1241,14 +1250,13 @@ test('main ordinary sells use the four-pool controller and report the exact revi
   app.nodes.sellDirection.dispatch('click');
   assert.equal(app.nodes.amountInput.value, ''); assert.equal(app.nodes.mainReserveRow.hidden, true);
   await enterMainAmount(app, '12,500.123456');
-  assert.equal(app.nodes.simulateButton.textContent, 'Review swap');
-  await app.read('primaryAction()');
+  assert.equal(app.nodes.simulateButton.textContent, 'Swap');
   const quote = runtime.calls.prepare[0];
   assert.equal(quote.execution.id, 'tree-sell-tree-v1'); assert.equal(quote.execution.amountIn, '12500123456');
   assert.equal(quote.execution.tokenIn, TREE); assert.equal(quote.execution.tokenOut, SUI);
   assert.equal(quote.selectedPlan.legs.length, 4);
-  assert.match(app.nodes.realTransactionNote.textContent, /sell 12,500\.123456 TREE/);
-  await app.read('approveTestSwap()');
+  assert.equal(app.read('currentTestReview().amountIn'), '12500123456');
+  await app.read('primaryAction()');
   assert.match(app.nodes.receiptDetails.textContent, /Swap confirmedSold12,500\.123456 TREE/);
   assert.match(app.nodes.receiptDetails.textContent, /4 of 4 verified/);
   assert.equal(app.window.events.filter(event => event.type === 'tree:qualifying-purchase-submitted').length, 0);
@@ -1288,6 +1296,7 @@ test('main MAX preserves exact balances, gas and optional NFTree reserve in both
   assert.equal(app.nodes.simulateButton.disabled, true);
   assert.match(app.nodes.mainBalanceNotice.textContent, /Keep 25 SUI/);
   app.nodes.mainReserveNftree.checked = false; app.nodes.mainReserveNftree.dispatch('change');
+  await app.tick(600);
   assert.equal(app.nodes.simulateButton.disabled, false, app.nodes.mainBalanceNotice.textContent + app.nodes.quoteStatus.textContent + app.nodes.testStatus.textContent);
   app.nodes.sellDirection.dispatch('click'); await app.read('useMainMax()');
   assert.equal(app.nodes.amountInput.value, '1234.567891');
@@ -1297,26 +1306,27 @@ test('main MAX preserves exact balances, gas and optional NFTree reserve in both
   assert.equal(runtime.calls.approve.length, 0);
 });
 
-test('main fresh balance failure cannot prepare or approve and changing reserve invalidates the review', async () => {
+test('main automatic preparation stops on fresh balance failure and a reserve edit invalidates ready bytes', async () => {
   const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime, normal: true });
-  await flush(); connectLive(app); await enterMainAmount(app, '10');
+  await flush(); connectLive(app); await flush();
   const client = app.window.initSuiClient(), getBalance = client.core.getBalance;
   client.core.getBalance = async () => { throw new Error('Offline'); };
-  await app.read('primaryAction()');
+  await enterMainAmount(app, '10');
   assert.equal(runtime.calls.prepare.length, 0); assert.equal(runtime.calls.approve.length, 0);
-  assert.match(app.nodes.simulationStatus.textContent, /balances could not be checked/);
+  assert.match(app.nodes.quoteStatus.textContent, /balances could not be checked/);
   client.core.getBalance = getBalance;
-  await app.read('primaryAction()');
-  assert.equal(runtime.calls.prepare.length, 1); assert.equal(app.nodes.testReview.hidden, false);
+  await app.tick(5000);
+  assert.equal(runtime.calls.prepare.length, 1); assert.ok(app.read('currentTestReview()'));
+  assert.equal(app.nodes.testReview.hidden, true);
   app.nodes.mainReserveNftree.checked = true; app.nodes.mainReserveNftree.dispatch('change');
-  assert.equal(app.nodes.testReview.hidden, true); assert.equal(app.nodes.approveSwapButton.disabled, true);
+  assert.equal(app.read('currentTestReview()'), null); assert.equal(app.nodes.simulateButton.disabled, true);
   await app.read('approveTestSwap()'); assert.equal(runtime.calls.approve.length, 0);
 });
 
 test('only a newly confirmed main buy emits the existing Challenge event and cached receipts never replay it', async () => {
   const storage = new Map(), runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime, storage, normal: true });
   await flush(); connectLive(app); await enterMainAmount(app, '2');
-  await app.read('primaryAction()'); await app.read('approveTestSwap()');
+  await app.read('primaryAction()');
   const events = app.window.events.filter(event => event.type === 'tree:qualifying-purchase-submitted');
   assert.equal(events.length, 1); assert.equal(events[0].detail.wallet, OWNER);
   assert.equal(events[0].detail.digest, runtime.controller.getState().receipt.digest);
@@ -1353,7 +1363,7 @@ test('main exact quote bounds and noncanonical origin cannot expand wallet autho
   const otherRuntime = testRuntime(), other = boot(undefined, { runtime: otherRuntime, normal: true });
   await flush(); connectLive(other); await enterMainAmount(other, '2'); await other.read('primaryAction()');
   assert.equal(otherRuntime.calls.prepare.length, 0); assert.equal(otherRuntime.calls.approve.length, 0);
-  assert.equal(other.nodes.modeBadge.textContent, 'Simulation only'); assert.equal(other.nodes.approveSwapButton.hidden, true);
+  assert.equal(other.nodes.modeBadge.textContent, 'Preview'); assert.equal(other.nodes.approveSwapButton.hidden, true);
 });
 
 test('main wallet button waits for the existing bootstrap instead of importing another wallet module', async () => {
@@ -1402,19 +1412,253 @@ test('main Sell MAX and amount eligibility use coin-held TREE while disclosing a
   assert.equal(app.nodes.simulateButton.disabled, true);
   await app.read('primaryAction()');
   assert.equal(runtime.calls.prepare.length, 0); assert.equal(runtime.calls.approve.length, 0);
-  assert.match(app.nodes.simulationStatus.textContent, /Only 25,000 TREE is available/);
+  assert.match(app.nodes.mainBalanceNotice.textContent, /Only 25,000 TREE is available/);
 });
 
-test('fresh main balance review is single-flight before the quote and gas comparison begin', async () => {
+test('fresh main automatic balance check is single-flight before gas preparation', async () => {
   const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime, normal: true });
-  await flush(); connectLive(app); await enterMainAmount(app, '2');
+  await flush(); connectLive(app); await flush();
   let release; const held = new Promise(resolve => { release = resolve; });
   const client = app.window.initSuiClient(), getBalance = client.core.getBalance;
   client.core.getBalance = async args => { await held; return getBalance(args); };
-  const first = app.read('primaryAction()'); await flush();
-  assert.equal(app.nodes.simulateButton.textContent, 'Checking balances…');
+  await enterMainAmount(app, '2');
+  assert.equal(app.nodes.simulateButton.textContent, 'Preparing swap…');
   assert.equal(app.nodes.simulateButton.disabled, true);
-  await app.read('primaryAction()');
-  release(); await first;
+  assert.equal(app.nodes.amountInput.disabled, false);
+  await app.read('primaryAction()'); await app.read('primaryAction()');
+  release(); await flush(); await flush();
   assert.equal(runtime.calls.prepare.length, 1); assert.equal(runtime.calls.approve.length, 0);
+  assert.equal(app.nodes.simulateButton.textContent, 'Swap');
+});
+
+test('main settled input coalesces into one quote and one unsigned preparation before a single Swap click', async () => {
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime, normal: true });
+  await flush(); connectLive(app); await flush();
+  const simulations = installSimulation(app);
+  for (const amount of ['1', '2', '3']) {
+    app.nodes.amountInput.value = amount; app.nodes.amountInput.dispatch('input'); await app.tick(200);
+  }
+  assert.equal(runtime.calls.prepare.length, 0);
+  assert.equal(app.requests.filter(r => r.url.startsWith('/api/tree-swap-plan')).length, 0);
+  await app.tick(400); await flush();
+  assert.equal(app.requests.filter(r => r.url.startsWith('/api/tree-swap-plan')).length, 1);
+  assert.equal(simulations.compare.length, 1); assert.equal(runtime.calls.prepare.length, 1);
+  assert.equal(runtime.calls.prepare[0].amountIn, '3000000000');
+  assert.equal(runtime.calls.approve.length, 0);
+  assert.equal(app.nodes.testReview.hidden, true); assert.equal(app.nodes.approveSwapButton.hidden, true);
+  const review = app.read('currentTestReview()');
+  const action = app.read('primaryAction()');
+  assert.equal(runtime.calls.approve.length, 1, 'The existing controller is invoked before the click handler yields.');
+  assert.equal(runtime.calls.approve[0], review, 'The exact prepared review is passed directly.');
+  await action;
+  assert.equal(app.nodes.amountInput.value, '');
+  await app.tick(60000);
+  assert.equal(runtime.calls.approve.length, 1); assert.equal(runtime.calls.prepare.length, 1);
+  await enterMainAmount(app, '4');
+  assert.equal(runtime.calls.prepare.length, 2); assert.equal(app.nodes.simulateButton.textContent, 'Swap');
+  assert.equal(runtime.calls.approve.length, 1, 'New input rearms unsigned preparation without another purchase.');
+});
+
+test('main edits cancel an old unsigned comparison and only the latest amount is prepared', async () => {
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime, normal: true });
+  await flush(); connectLive(app); await flush();
+  let release; const hold = new Promise(resolve => { release = resolve; });
+  const simulations = installSimulation(app, { wait: hold });
+  await enterMainAmount(app, '1');
+  assert.equal(simulations.compare.length, 1); assert.equal(app.nodes.amountInput.disabled, false);
+  assert.equal(app.nodes.sellDirection.disabled, false);
+  app.nodes.amountInput.value = '2'; app.nodes.amountInput.dispatch('input');
+  assert.equal(simulations.compare[0].signal.aborted, true);
+  assert.equal(app.read('currentTestReview()'), null); assert.equal(app.nodes.expectedOutput.textContent, '—');
+  await app.tick(600);
+  assert.equal(simulations.compare.length, 1, 'The new generation waits for the old work to settle.');
+  release({ fixture: true }); await flush(); await flush(); await app.tick(0); await flush();
+  assert.equal(simulations.compare.length, 2); assert.equal(runtime.calls.prepare.length, 1);
+  assert.equal(runtime.calls.prepare[0].amountIn, '2000000000'); assert.equal(runtime.calls.approve.length, 0);
+  assert.equal(app.read('currentTestReview().amountIn'), '2000000000');
+});
+
+test('main direction and wallet changes cannot revive a cancelled preparation', async () => {
+  for (const change of ['direction', 'wallet-away-and-back', 'network']) {
+    const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime, normal: true });
+    await flush(); const wallet = connectLive(app); await flush();
+    let release; const hold = new Promise(resolve => { release = resolve; });
+    const simulations = installSimulation(app, { wait: hold });
+    await enterMainAmount(app, '1');
+    if (change === 'direction') app.nodes.sellDirection.dispatch('click');
+    else if (change === 'wallet-away-and-back') { connectLive(app, '0x' + '2'.repeat(64)); connectLive(app); }
+    else { wallet.wallet.chains = ['sui:testnet']; wallet.changed(); }
+    assert.equal(simulations.compare[0].signal.aborted, true, change);
+    release({ fixture: true }); await flush(); await flush();
+    assert.equal(app.read('currentTestReview()'), null, change);
+    assert.equal(runtime.calls.approve.length, 0, change);
+    if (change === 'direction') assert.equal(app.nodes.amountInput.value, '');
+    else if (change === 'network') { await app.tick(600); assert.equal(runtime.calls.prepare.length, 0); }
+  }
+});
+
+test('hidden main tab or panel cancels prepared bytes and performs no scheduled quote work until visible', async () => {
+  for (const hidden of ['document', 'panel']) {
+    const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime, normal: true });
+    await flush(); connectLive(app); await enterMainAmount(app, '2');
+    assert.ok(app.read('currentTestReview()'));
+    const before = app.requests.filter(r => r.url.startsWith('/api/tree-swap-plan')).length;
+    if (hidden === 'document') app.read('document.hidden = true'); else app.nodes.treeNormalSwap.hidden = true;
+    app.read('syncMainVisibility()');
+    assert.equal(app.read('currentTestReview()'), null);
+    await app.tick(90000); app.read('syncMainVisibility(); updateFreshness()');
+    assert.equal(app.requests.filter(r => r.url.startsWith('/api/tree-swap-plan')).length, before);
+    assert.equal(runtime.calls.approve.length, 0);
+    if (hidden === 'document') app.read('document.hidden = false'); else app.nodes.treeNormalSwap.hidden = false;
+    app.read('syncMainVisibility()'); await app.tick(0); await flush();
+    assert.equal(runtime.calls.prepare.length, 2); assert.equal(app.nodes.simulateButton.textContent, 'Swap');
+  }
+});
+
+test('main failures have two delayed retries then pause, while unattended success also stops', async () => {
+  const runtime = testRuntime(); let requests = 0;
+  const app = boot(async (_url, _options) => { requests++;
+    const quote = normalFixture('2000000000', false, NOW + (requests === 1 ? 600 : requests === 2 ? 5600 : 20600));
+    quote.status = 'unavailable'; quote.selectedPlan = null; quote.gasCandidates = []; quote.reason = 'A required pool is unavailable.';
+    return response(quote);
+  }, { origin: CANONICAL, runtime, normal: true });
+  await flush(); connectLive(app); await enterMainAmount(app, '2');
+  assert.equal(requests, 1); await app.tick(4999); assert.equal(requests, 1);
+  await app.tick(1); assert.equal(requests, 2); await app.tick(15000); assert.equal(requests, 3);
+  assert.equal(app.read('state.mainPaused'), true); assert.equal(app.nodes.simulateButton.textContent, 'Refresh quote');
+  await app.tick(60000); assert.equal(requests, 3); assert.equal(runtime.calls.approve.length, 0);
+  const active = boot(undefined, { origin: CANONICAL, runtime: testRuntime(), normal: true });
+  await flush(); connectLive(active); await enterMainAmount(active, '2');
+  const count = active.requests.filter(r => r.url.startsWith('/api/tree-swap-plan')).length;
+  await active.tick(121000); active.read('syncMainVisibility(); updateFreshness()');
+  await active.tick(60000);
+  assert.equal(active.requests.filter(r => r.url.startsWith('/api/tree-swap-plan')).length, count);
+  assert.equal(active.read('currentTestReview()'), null);
+  active.read('mainActivity()'); await active.tick(0); await flush();
+  assert.ok(active.read('currentTestReview()'));
+});
+
+test('main expiry refreshes checked bytes without signing and a stale click cannot use the old review', async () => {
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime, normal: true });
+  await flush(); connectLive(app); await enterMainAmount(app, '2');
+  const first = app.read('currentTestReview()');
+  await app.tick(25000); await flush();
+  const second = app.read('currentTestReview()');
+  assert.notEqual(second, first); assert.equal(runtime.calls.prepare.length, 2); assert.equal(runtime.calls.approve.length, 0);
+  app.setTime(Date.parse(second.expiresAt) + 1);
+  await app.read('primaryAction()'); assert.equal(runtime.calls.approve.length, 0);
+  await app.tick(0); await flush();
+  assert.ok(app.read('currentTestReview()')); assert.equal(runtime.calls.prepare.length, 3);
+  assert.equal(runtime.calls.approve.length, 0);
+});
+
+test('main signing freezes automatic refresh and ignores repeated action clicks without mutating its review', async () => {
+  let release; const held = new Promise(resolve => { release = resolve; });
+  const runtime = testRuntime({ approveWait: held }), app = boot(undefined, { origin: CANONICAL, runtime, normal: true });
+  await flush(); connectLive(app); await enterMainAmount(app, '2');
+  const review = app.read('currentTestReview()'), beforeRequests = app.requests.length;
+  const action = app.read('primaryAction()'); assert.equal(runtime.calls.approve.length, 1);
+  const invalidations = runtime.calls.invalidate;
+  assert.equal(app.nodes.amountInput.disabled, true); assert.equal(app.nodes.sellDirection.disabled, true);
+  await app.tick(60000); app.read('watchWalletContext(); syncMainVisibility(); updateFreshness(); renderQuote()');
+  await app.read('primaryAction()'); await app.read('requestQuote()');
+  app.nodes.sellDirection.dispatch('click'); app.nodes.mainReserveNftree.dispatch('change');
+  assert.equal(runtime.calls.approve.length, 1); assert.equal(runtime.calls.prepare.length, 1);
+  assert.equal(runtime.calls.invalidate, invalidations); assert.equal(app.requests.length, beforeRequests);
+  assert.equal(runtime.controller.getState().review, review); assert.equal(app.nodes.amountInput.value, '2');
+  release(); await action;
+  assert.equal(runtime.calls.approve.length, 1);
+});
+
+test('main Route dialog is read-only, returns focus and avoids rerendering unchanged comparison data', async () => {
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime, normal: true });
+  await flush(); connectLive(app); await enterMainAmount(app, '2');
+  app.read('window.renderCount = 0; mainComparisonSource = null; mainComparisonRenderer = () => { window.renderCount++; }; renderMainComparison()');
+  const count = app.window.renderCount;
+  app.nodes.mainRouteButton.dispatch('click');
+  assert.equal(app.nodes.mainRouteDialog.open, true); assert.equal(app.window.renderCount, count);
+  app.read('updateControls(); updateFreshness(); renderMainComparison()');
+  assert.equal(app.window.renderCount, count); assert.equal(runtime.calls.approve.length, 0);
+  app.nodes.mainRouteDialog.dispatch('cancel');
+  assert.equal(app.nodes.mainRouteDialog.open, false); assert.equal(app.nodes.mainRouteButton.focused, true);
+  app.nodes.mainRouteButton.dispatch('click'); app.nodes.mainRouteClose.dispatch('click');
+  assert.equal(app.nodes.mainRouteDialog.open, false); assert.equal(runtime.calls.approve.length, 0);
+});
+
+test('main confirmed receipt is compact by default and preserves opened proof content across timer renders', async () => {
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime, normal: true });
+  await flush(); connectLive(app); await enterMainAmount(app, '2'); await app.read('primaryAction()');
+  assert.equal(app.nodes.mainReceiptDetails.open, false);
+  assert.match(app.nodes.mainReceiptSummary.textContent, /Swap confirmed2 SUI/);
+  assert.match(app.nodes.receiptDetails.textContent, /4 of 4 verified/);
+  app.nodes.mainReceiptDetails.open = true;
+  const child = app.nodes.receiptDetails.children[0];
+  app.read('updateControls(); updateFreshness(); renderTestState()');
+  assert.equal(app.nodes.mainReceiptDetails.open, true); assert.equal(app.nodes.receiptDetails.children[0], child);
+  assert.equal(app.nodes.testStatus.textContent, '');
+});
+
+test('main genuine wallet changes during signing revoke the context revision without changing the in-flight review', async () => {
+  for (const change of ['network', 'account', 'wallet']) {
+    let release; const hold = new Promise(resolve => { release = resolve; });
+    const runtime = testRuntime({ approveWait: hold, approvalContextCheck: true });
+    const app = boot(undefined, { origin: CANONICAL, runtime, normal: true });
+    await flush(); const original = connectLive(app); await enterMainAmount(app, '2');
+    const review = app.read('currentTestReview()'), revision = app.read('getTestContext().version');
+    const action = app.read('primaryAction()'), invalidations = runtime.calls.invalidate;
+    original.changed(); app.window.dispatchEvent({ type: 'tree:wallet-changed' });
+    assert.equal(app.read('getTestContext().version'), revision, 'Duplicate same-context notifications do not revoke approval.');
+    if (change === 'network') {
+      original.account.chains = ['sui:testnet']; original.changed();
+      original.account.chains = ['sui:mainnet']; original.changed();
+    } else if (change === 'account') {
+      const replacement = { ...original.account };
+      app.window.currentAccount = replacement; original.wallet.accounts = [replacement]; original.changed();
+      app.window.currentAccount = original.account; original.wallet.accounts = [original.account]; original.changed();
+    } else {
+      connectLive(app, '0x' + '2'.repeat(64));
+      app.window.currentWallet = original.wallet; app.window.currentAccount = original.account; connect(app);
+    }
+    assert.ok(app.read('getTestContext().version') > revision, change);
+    assert.equal(runtime.calls.invalidate, invalidations, 'Only the session revision changes during signing.');
+    assert.equal(runtime.controller.getState().review, review);
+    assert.equal(runtime.calls.prepare.length, 1); assert.equal(runtime.calls.approve.length, 1);
+    release(); await action;
+    assert.equal(runtime.controller.getState().pending, null, 'The protected controller sees the changed revision before any submission.');
+    await app.tick(60000);
+    assert.equal(runtime.calls.prepare.length, 1); assert.equal(runtime.calls.approve.length, 1);
+  }
+});
+
+test('main disconnected Route opens the current quote without another request on canonical and candidate origins', async () => {
+  for (const origin of [CANONICAL, 'https://candidate--tree-token.netlify.app']) {
+    const runtime = testRuntime(), app = boot(undefined, { origin, runtime, normal: true });
+    await flush(); await enterMainAmount(app, '1.25');
+    const quote = app.read('state.quote'), output = app.nodes.expectedOutput.textContent;
+    const before = app.requests.filter(r => r.url.startsWith('/api/tree-swap-plan')).length;
+    assert.equal(before, 1);
+    app.nodes.mainRouteButton.dispatch('click'); await app.tick(0); await flush();
+    assert.equal(app.nodes.mainRouteDialog.open, true); assert.equal(app.read('state.quote'), quote);
+    assert.equal(app.nodes.expectedOutput.textContent, output);
+    assert.equal(app.requests.filter(r => r.url.startsWith('/api/tree-swap-plan')).length, before);
+    assert.equal(runtime.calls.prepare.length, 0); assert.equal(runtime.calls.approve.length, 0);
+  }
+});
+
+test('main early input resumes unsigned preparation after a boot-restored pending swap is reconciled', async () => {
+  const storage = new Map(), originalRuntime = testRuntime({ unresolved: true });
+  const original = boot(undefined, { origin: CANONICAL, search: '?test=buy-1-sui', runtime: originalRuntime, storage });
+  await flush(); connectLive(original); await original.read('primaryAction()'); await original.read('approveTestSwap()');
+  assert.equal(original.read('unresolvedAttempt()'), true);
+  const runtime = testRuntime(), app = boot(undefined, { origin: CANONICAL, runtime, storage, normal: true });
+  connectLive(app);
+  app.nodes.amountInput.value = '2'; app.nodes.amountInput.dispatch('input');
+  await flush(); await app.tick(600);
+  assert.equal(app.read('unresolvedAttempt()'), true); assert.equal(app.nodes.simulateButton.textContent, 'Check confirmation');
+  assert.equal(runtime.calls.prepare.length, 0);
+  await app.read('primaryAction()'); await app.tick(0); await flush();
+  assert.equal(runtime.calls.reconcile, 1); assert.equal(app.read('unresolvedAttempt()'), false);
+  assert.equal(runtime.calls.prepare.length, 1); assert.equal(runtime.calls.prepare[0].amountIn, '2000000000');
+  assert.equal(app.nodes.simulateButton.textContent, 'Swap'); assert.equal(app.nodes.simulateButton.disabled, false);
+  assert.equal(runtime.calls.approve.length, 0, 'Reconciliation never submits the new input.');
 });
