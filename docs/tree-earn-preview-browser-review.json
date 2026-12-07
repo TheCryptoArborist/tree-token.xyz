@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "sourceCommit": "4dd927b9a4604eea0c3fead0f33142195d2589ad",
-  "candidateId": "6b170447778654a411377079",
-  "baseUrl": "https://6b170447778654a411377079--tree-token.netlify.app",
+  "sourceCommit": "92fc152596d1624c653614b2e99c811db11495b0",
+  "candidateId": "6b17112a4ac19ef3bcf39146",
+  "baseUrl": "https://6b17112a4ac19ef3bcf39146--tree-token.netlify.app",
   "pagePath": "/dapp/earn-preview/#earn",
-  "checkedAt": "2026-12-07T19:10:21.542Z",
+  "checkedAt": "2026-12-07T20:05:12.692Z",
   "ok": true,
   "results": [
     {
@@ -17,9 +17,13 @@
         "filters": true,
         "explore": true,
         "backToPositions": true,
+        "victoryOverview": true,
+        "rewardShortcuts": true,
+        "v2Management": true,
         "noOverflow": true,
         "noTransactionRequests": true
       },
+      "connectedLayoutExercised": false,
       "observations": {
         "walletCalls": 0,
         "signatureCalls": 0,
@@ -40,9 +44,13 @@
         "filters": true,
         "explore": true,
         "backToPositions": true,
+        "victoryOverview": true,
+        "rewardShortcuts": true,
+        "v2Management": true,
         "noOverflow": true,
         "noTransactionRequests": true
       },
+      "connectedLayoutExercised": false,
       "observations": {
         "walletCalls": 0,
         "signatureCalls": 0,
