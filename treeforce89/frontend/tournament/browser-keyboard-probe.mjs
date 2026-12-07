@@ -20,8 +20,9 @@ export function installBrowserKeyboardProbe(scene,scheduler,{target=window,visib
   if(queue.length>=64){failed=true;return;}
   queue.push({type:'key',key,down});
  }
- function loseFocus(){
-  if(closed)return;
+ function loseFocus(event){
+  // Capture listeners also see descendant button blur; only window blur pauses.
+  if(closed||(event?.type==='blur'&&event.target!==target))return;
   // Discard unapplied presses; release only keys that reached gameplay.
   queue.length=0;held.clear();
   for(const key of appliedHeld)queue.push({type:'key',key,down:false});

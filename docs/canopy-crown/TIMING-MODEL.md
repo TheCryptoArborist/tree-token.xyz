@@ -154,3 +154,18 @@ state: any accepted tournament protocol must bind or independently derive the
 allowed initial control configuration. DOM touchbar actions, first-time guide,
 multi-touch and controller state still need the same scheduling/cancellation
 boundary and browser comparisons. See `touch-browser-analysis-20261206.json`.
+
+### Mobile action-button experiment
+
+The isolated DOM touchbar now uses explicit down/up/auto/shield actions applied at
+tick boundaries. Browser and replay invoke the same recovered gameplay methods.
+Touch cancellation, loss of pointer capture, blur and resize release paths enqueue
+release actions; pause cancels pending actions and releases firing. The recorded
+browser scenario verifies manual Fire cancellation, Auto Fire toggles and charged
+Shield activation with controlled stage/charge preconditions.
+
+Moving focus between in-page controls must not be confused with window focus loss.
+The capture-phase blur listener now filters by the event target; actual window
+blur and document hiding still pause. The new action vocabulary is diagnostic, not
+an accepted public score protocol. Cross-device event ordering and ticket-bound
+initial configuration remain acceptance requirements.

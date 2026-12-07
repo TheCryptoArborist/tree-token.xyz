@@ -4,18 +4,28 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';
 const root=path.resolve('release/canopy-crown-fixed-probe'),out=path.resolve('release/canopy-fixed-probe');
 fs.cpSync('release/canopy-crown-playable',root,{recursive:true});
-const mode=process.argv[2]||'idle';if(mode==='background'&&(process.env.CANOPY_HEADED!=='1'||process.env.CANOPY_NATIVE_FOCUS!=='1'))throw Error('Use capture-background-probe.mjs with an isolated X display for native focus');if(!['idle','fire','keyboard','focus','background','touch'].includes(mode))throw Error('Expected idle, fire, keyboard, focus, background or touch');
+const mode=process.argv[2]||'idle';if(mode==='background'&&(process.env.CANOPY_HEADED!=='1'||process.env.CANOPY_NATIVE_FOCUS!=='1'))throw Error('Use capture-background-probe.mjs with an isolated X display for native focus');if(!['idle','fire','keyboard','focus','background','touch','touchbar'].includes(mode))throw Error('Expected idle, fire, keyboard, focus, background or touch');
 fs.mkdirSync(out,{recursive:true});
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const manifest=JSON.parse(fs.readFileSync('docs/canopy-crown/playable-candidate.json'));
 for(const [file,record] of Object.entries(manifest.payload))if(sha(fs.readFileSync(root+file))!==record.sha256)throw Error('Review payload hash mismatch: '+file);
 const asset=root+'/play/treeforce89/assets/';
-for(const name of ['browser-pointer-probe.mjs','browser-keyboard-probe.mjs','browser-fixed-probe.mjs','fixed-scheduler.mjs','phaser-motion.mjs'])fs.copyFileSync('treeforce89/frontend/tournament/'+name,asset+name);
+for(const name of ['touchbar-action-probe.mjs','browser-pointer-probe.mjs','browser-keyboard-probe.mjs','browser-fixed-probe.mjs','fixed-scheduler.mjs','phaser-motion.mjs'])fs.copyFileSync('treeforce89/frontend/tournament/'+name,asset+name);
 const engineFile=asset+'arcade-review-r25.js';let engine=fs.readFileSync(engineFile,'utf8');
 const before='init(e){initTournamentScene(this,e)}';if(engine.split(before).length!==2)throw Error('Fixed probe patch anchor mismatch');
-engine='import {installBrowserPointerProbe} from "./browser-pointer-probe.mjs";\nimport {installBrowserKeyboardProbe} from "./browser-keyboard-probe.mjs";\nimport {installBrowserFixedProbe} from "./browser-fixed-probe.mjs";\n'+engine.replace(before,'init(e){initTournamentScene(this,e);this.sys.events.once("create",()=>{window.scheduler=installBrowserFixedProbe(this,{beforeTick:frame=>{window.keyboardBridge?.flush(frame.tick);window.pointerBridge?.flush(frame.tick);if(window.probeMode==="fire"&&frame.tick===3){this.input.keyboard.addKey("Z").isDown=true;this.input.keyboard.addKey("Z").emit("down");}},afterTick:frame=>window.captureTick(this,frame),isTerminal:()=>!!window.result});if(["keyboard","focus","background","touch"].includes(window.probeMode))window.keyboardBridge=installBrowserKeyboardProbe(this,window.scheduler,{onPause:()=>window.pointerBridge?.cancel(),onApplied:e=>window.appliedInputs.push(e)});if(window.probeMode==="touch")window.pointerBridge=installBrowserPointerProbe(this,window.scheduler,{onApplied:e=>window.appliedInputs.push(e)});})}');
+engine='import {createTouchbarActionProbe} from "./touchbar-action-probe.mjs";\nimport {installBrowserPointerProbe} from "./browser-pointer-probe.mjs";\nimport {installBrowserKeyboardProbe} from "./browser-keyboard-probe.mjs";\nimport {installBrowserFixedProbe} from "./browser-fixed-probe.mjs";\n'+engine.replace(before,'init(e){initTournamentScene(this,e);this.sys.events.once("create",()=>{window.scheduler=installBrowserFixedProbe(this,{beforeTick:frame=>{window.keyboardBridge?.flush(frame.tick);window.pointerBridge?.flush(frame.tick);this.mobileActionProbe?.flush(frame.tick);if(window.probeMode==="fire"&&frame.tick===3){this.input.keyboard.addKey("Z").isDown=true;this.input.keyboard.addKey("Z").emit("down");}},afterTick:frame=>window.captureTick(this,frame),isTerminal:()=>!!window.result});if(["keyboard","focus","background","touch","touchbar"].includes(window.probeMode))window.keyboardBridge=installBrowserKeyboardProbe(this,window.scheduler,{onPause:()=>{window.pointerBridge?.cancel();this.mobileActionProbe?.cancel();},onApplied:e=>window.appliedInputs.push(e)});if(window.probeMode==="touchbar"){this.stage=2;this.pruneCharge=100;this.applyStage(false);this.mobileActionProbe=createTouchbarActionProbe(this,{onApplied:e=>window.appliedInputs.push(e)});}if(window.probeMode==="touch")window.pointerBridge=installBrowserPointerProbe(this,window.scheduler,{onApplied:e=>window.appliedInputs.push(e)});})}');
+if(mode==='touchbar'){
+ const replacements=[
+  ['s.firePointerId=-2;s.fireHeld=true;s.fire(true)','s.mobileActionProbe?.enqueue("down")'],
+  ['const release=()=>{const s=scene();if(s){s.fireHeld=false;s.firePointerId=-1}pointer=null}', 'const release=()=>{scene()?.mobileActionProbe?.enqueue("up");pointer=null}'],
+  ['usable()?.toggleAutoFire()', 'usable()?.mobileActionProbe?.enqueue("auto")'],
+  ['usable()?.prune()', 'usable()?.mobileActionProbe?.enqueue("shield")'],
+  ['if(s?.firePointerId===0){s.fireHeld=false;s.firePointerId=-1}', 'if(s?.firePointerId===0){s.mobileActionProbe?.enqueue("up")}']
+ ];
+ for(const [before,after]of replacements){if(engine.split(before).length!==2)throw Error('Touchbar patch anchor mismatch: '+before);engine=engine.replace(before,after);}
+}
 fs.writeFileSync(engineFile,engine);
-const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}#game{width:480px;height:720px}</style></head><body><div id="game"></div><script type="module">
+const html=`<!doctype html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0}#game{width:480px;height:${mode==='touchbar'?640:720}px}.mobile-touchbar{display:flex;height:64px}.mobile-touchbar[hidden]{display:none}.mobile-action{flex:1}</style></head><body>${mode==='touchbar'?'<div class="game-frame"><div class="nftree-game-shell"><div class="game-viewport"><div id="game"></div></div></div></div>':'<div id="game"></div>'}<script type="module">
 import {createCanopyGame} from '/play/treeforce89/assets/arcade-review-r25.js';
 window.probeMode=${JSON.stringify(mode)};window.lifecycle=[];for(const type of ['blur','focus'])window.addEventListener(type,e=>lifecycle.push({type,trusted:e.isTrusted,hidden:document.hidden,tick:window.scheduler?.tick??0}));document.addEventListener('visibilitychange',e=>lifecycle.push({type:'visibilitychange',trusted:e.isTrusted,hidden:document.hidden,tick:window.scheduler?.tick??0}));window.appliedInputs=[];window.inputs=[];window.trace=[];window.result=null;window.journal=null;window.terminalTime=null;
 window.game=createCanopyGame(document.getElementById('game'),{initialScene:'game',tournamentTicket:{runId:'12345678-abcd-4abc-8abc-123456789abc',eventId:'canopy-crown-89-2026-12',build:'50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a',seed:123},requestNewRun(){},onTournamentEnd(r,j){window.result=r;window.journal=j;window.terminalTime=game.scene.getScene("game").time.now;}});
@@ -27,7 +37,21 @@ const server=http.createServer((req,res)=>{const url=new URL(req.url,'http://loc
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
 const launchOptions={executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:process.env.CANOPY_HEADED!=='1',env:{...process.env,DISPLAY:process.env.DISPLAY||':0'},ignoreDefaultArgs:mode==='background'?['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']:[],args:['--no-sandbox']};
 const browser=mode==='background'?await chromium.launchPersistentContext(fs.mkdtempSync('/tmp/canopy-background-'),{...launchOptions,viewport:{width:480,height:720}}):await chromium.launch(launchOptions);try{
-const context=mode==='background'?browser:await browser.newContext({viewport:{width:480,height:720},hasTouch:mode==='touch'});const page=mode==='background'?context.pages()[0]:await context.newPage();if(mode==='background'){const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setFocusEmulationEnabled',{enabled:false});}page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());if(mode==='touch')await page.addInitScript(()=>localStorage.setItem('treeforce89_mobile_visual_guide_v2','1'));await page.goto(origin+'/crown/game.html');
+const context=mode==='background'?browser:await browser.newContext({viewport:{width:480,height:720},hasTouch:['touch','touchbar'].includes(mode)});const page=mode==='background'?context.pages()[0]:await context.newPage();if(mode==='background'){const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setFocusEmulationEnabled',{enabled:false});}page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());if(['touch','touchbar'].includes(mode))await page.addInitScript(()=>localStorage.setItem('treeforce89_mobile_visual_guide_v2','1'));await page.goto(origin+'/crown/game.html');
+if(mode==='touchbar'){
+ await page.waitForFunction(()=>window.scheduler?.tick>=3);
+ await page.getByRole('button',{name:'Auto Fire',exact:true}).tap();
+ const fire=page.getByRole('button',{name:'Fire',exact:true}),bounds=await fire.boundingBox(),cdp=await context.newCDPSession(page);
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{id:1,x:bounds.x+bounds.width/2,y:bounds.y+bounds.height/2}]});
+ await page.waitForFunction(()=>scheduler.tick>=60);
+ await cdp.send('Input.dispatchTouchEvent',{type:'touchCancel',touchPoints:[]});
+ await page.waitForFunction(()=>scheduler.tick>=70);
+ if(await page.evaluate(()=>game.scene.getScene('game').fireHeld))throw Error('Touchbar fire stuck after cancel');
+ await page.waitForFunction(()=>{const s=game.scene.getScene('game');return s.time.now>=s.invulnUntil;});
+ await page.getByRole('button',{name:'Shield',exact:true}).tap();
+ await page.waitForFunction(()=>game.scene.getScene('game').stage===1,null,{timeout:5000}).catch(async e=>{console.error(JSON.stringify(await page.evaluate(()=>{const s=game.scene.getScene('game');return {stage:s.stage,charge:s.pruneCharge,invuln:s.invulnUntil,now:s.time.now,paused:s.paused,tick:scheduler.tick,stopped:scheduler.stopped,appliedInputs};})));throw e;});
+ await page.getByRole('button',{name:'Auto Fire',exact:true}).tap();
+}
 if(mode==='touch'){
  await page.waitForFunction(()=>window.scheduler?.tick>=3);
  const cdp=await context.newCDPSession(page),box=await page.locator('canvas').boundingBox();

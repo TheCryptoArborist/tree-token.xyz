@@ -857,3 +857,29 @@ This covers one emulated touch and automatic firing, not the DOM touchbar's Fire
 Shield or Auto Fire actions, first-time guide, multi-touch, physical mobile hardware
 or controller input. Those remain open, as do official replay configuration and
 score acceptance. Approved review and production payloads are unchanged.
+
+### December 6 — scheduled mobile action buttons
+
+Added a shared diagnostic action queue for DOM Fire press/release, Auto Fire toggle
+and Shield. Exact-anchor patches in the isolated browser copy route the original
+mobile touchbar handlers through that queue. The test mounts the existing touchbar
+inside its expected shell/viewport DOM. Pause cancels pending actions and releases
+firing; invalid/overflowing batches fail before executing partial actions.
+
+Actual touch taps exposed a focus bug in the keyboard bridge: its capture-phase
+window blur listener also saw a button losing focus to another button and paused
+the game. The handler now ignores descendant blur events, while true window blur
+and document hiding retain their pause behavior. Regression coverage includes both.
+
+The successful Chromium Canvas capture taps Auto Fire off, holds/cancels Fire,
+taps Shield, then turns Auto Fire on. Replay matches 1,534 preterminal ticks and
+the tick-1,535 result: 550 points, three kills, 37 shots and four hits. Stage, charge
+and shield expiry agree; no page/asset errors occurred. The shield test explicitly
+starts at stage 2 with charge 100, so this is not evidence of earning a charged
+shield in a complete run. The guide is marked previously seen.
+
+All 160 tests pass. Evidence and immutable capture are in
+`touchbar-browser-analysis-20261206.json` and `fixed-touchbar.json.gz`. Controller
+integration is next; physical-device testing, first-time guide, multi-touch and
+mixed input ordering remain open. Approved review, production and official score
+acceptance remain unchanged.

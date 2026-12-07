@@ -70,3 +70,8 @@ test('captured movement, shield attempt and injected focus loss match replay',as
  assert(evidence.playerXRange[0]<100);assert(evidence.appliedInputs.some(e=>e.event.key==='SPACE'&&e.event.down));
  const pauses=evidence.appliedInputs.filter(e=>e.event.type==='pause');assert.deepEqual(pauses.map(e=>e.event.paused),[true,false]);assert.equal(pauses[0].tick,pauses[1].tick);
 });
+test('moving focus between DOM controls does not count as window focus loss',()=>{
+ const f=setup();f.bridge.close();const listeners=new Map(),target={addEventListener:(type,fn)=>listeners.set(type,fn),removeEventListener:type=>listeners.delete(type)};
+ const bridge=installBrowserKeyboardProbe(f.scene,f.scheduler,{target});listeners.get('blur')({type:'blur',target:{}});assert.equal(f.scene.paused,false);
+ listeners.get('blur')({type:'blur',target});assert.equal(f.scene.paused,true);bridge.close();
+});
