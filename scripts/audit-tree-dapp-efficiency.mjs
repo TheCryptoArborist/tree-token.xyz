@@ -24,7 +24,7 @@ const report = {
   canonicalHTMLSHA256: crypto.createHash('sha256').update(deliveredHTML).digest('hex'),
   sourceHTMLSHA256: crypto.createHash('sha256').update(storedHTML).digest('hex'),
   deliveryNormalization: 'The same exact known path-guarded Netlify snippet removal used by the publication verifier; all remaining bytes must match source.',
-  methodology: 'Cold-cache Chromium diagnostics, one desktop and one mobile context; no CPU or network throttling. Timing is a bounded synthetic observation, not field Core Web Vitals. Request interception disables browser cache. Tab navigation only; no wallet connection, input quotes, simulation, signing, or submission.',
+  methodology: 'Cold-cache Chromium diagnostics, one desktop and one mobile context; no CPU or network throttling. Timing is a bounded synthetic observation, not field Core Web Vitals. Request interception disables browser cache. Tab navigation only; no wallet connection, input quotes, user-requested swap simulation, signing, or submission. Existing automatic public read-only simulations, such as the VICTORY APR preview, may run and are recorded.',
   walletsConnected: false, signaturesRequested: false, transactionsSubmitted: false,
   contexts: [], errors: [],
 };

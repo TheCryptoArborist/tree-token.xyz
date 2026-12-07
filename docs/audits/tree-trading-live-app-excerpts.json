@@ -1,0 +1,35 @@
+{
+  "kind": "canonical-public-source-excerpts",
+  "url": "https://tree-token.xyz/dapp/app.js",
+  "recordedAt": "2026-12-07T04:34:03.723568+00:00",
+  "deploymentId": "6b1631a2c93863bc27049226",
+  "applicationSource": "76e2bbc1879a71cb950092606c99f3d335b91394",
+  "sha1": "2cf96ab7c214482c9df068af6f6d962a37302865",
+  "sha256": "fa5f56b2894adb21b332bc1b3f3afe7ec03cc2a349ad3891935a3655524f809a",
+  "bytes": 86975,
+  "matchesPublishedInventory": true,
+  "historicalLocalSourceSha1": "177fed9f6ebb4aa7f52d9be71cfaa747070c376b",
+  "note": "Canonical public source was read once. No wallet or signed RPC was used. Exact full-source hash is verified against the current published inventory. Only requested loading-related source excerpts are retained here; the historical local dapp/app.js differs in holder data and chart-presence code.",
+  "excerpts": [
+    {
+      "startLine": 133,
+      "endLine": 145,
+      "text": "async function loadSuiHeaderPrice() {\n  const targets = document.querySelectorAll('[data-sui-price]');\n  if (!targets.length) return;\n  try {\n    const response = await fetch('/api/tree-v3-overview', { headers: { Accept: 'application/json' } });\n    if (!response.ok) throw new Error(`SUI price returned ${response.status}`);\n    const payload = await response.json();\n    const label = formatSuiPrice(payload?.market?.suiUsd);\n    targets.forEach((target) => { target.textContent = label; });\n  } catch {\n    targets.forEach((target) => { target.textContent = 'Not available'; });\n  }\n}"
+    },
+    {
+      "startLine": 243,
+      "endLine": 254,
+      "text": "async function loadLiquidity() {\n  setGroupState('liquidity', 'Loading', 'Sui Mainnet reserves', null);\n  try {\n    const response = await fetch(liquidityUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });\n    const payload = await response.json();\n    if (!response.ok || payload.status !== 'ok' || !payload.liquidity) throw new Error('Live liquidity unavailable.');\n    renderLiquidity(payload);\n  } catch {\n    document.querySelectorAll('[data-liquidity], [data-market=\"liquidity\"]').forEach((element) => { element.textContent = 'Not verified'; });\n    setGroupState('liquidity', 'Error', 'Sui Mainnet reserves', null);\n  }\n}"
+    },
+    {
+      "startLine": 302,
+      "endLine": 314,
+      "text": "async function loadVolume() {\n  try {\n    const response = await fetch(volumeUrl, { headers: { Accept: 'application/json' }, cache: 'no-store' });\n    const payload = await response.json();\n    if (!response.ok || payload.status !== 'ok') throw new Error('Verified 24-hour volume unavailable.');\n    renderVolume(payload);\n  } catch {\n    document.querySelectorAll('[data-market=\"volume24h\"]').forEach((element) => { element.textContent = 'Not verified'; });\n    const breakdown = document.getElementById('volumeBreakdown');\n    if (breakdown) breakdown.textContent = 'The complete recognized-pool scan could not be verified. Partial volume is not published.';\n    document.querySelectorAll('[data-chart-venue] strong, [data-venue-volume]').forEach((element) => { element.textContent = 'Not verified'; });\n  }\n}"
+    },
+    {
+      "startLine": 1483,
+      "endLine": 1508,
+      "text": "  window.addEventListener('load', async () => {\n    try { await window.initializeWallet?.(); } catch { /* Optional session restoration. */ }\n    syncWalletButtons();\n  });\n\n  loadDashboard().then(loadBurnOverview);\n  loadLiquidity();\n  loadVolume();\n  loadNftree();\n  loadSuiHeaderPrice();\n  loadChart();\n  loadLeaderboard();\n  window.setInterval(() => {\n    const stats = document.getElementById('stats');\n    const market = document.getElementById('statsMarketPanel');\n    if (document.visibilityState === 'visible' && stats && !stats.hidden && market && !market.hidden) loadChart(activeChartRange, activeChartPair, true);\n  }, 60_000);\n}\n\n\nfunction initCommandNavigation() {\n  const links = [...document.querySelectorAll('.app-nav a[href^=\"#\"]')];\n  const sections = links.map((link) => document.querySelector(link.getAttribute('href'))).filter(Boolean);\n  const activate = (id) => links.forEach((link) => link.classList.toggle('active', link.getAttribute('href') === `#${id}`));\n  links.forEach((link) => link.addEventListener('click', () => activate(link.getAttribute('href').slice(1))));\n  if ('IntersectionObserver' in window) {"
+    }
+  ]
+}

@@ -53,10 +53,35 @@ Preparation waits for every queued Git build to finish, captures the full curren
 
 Publication requires a successful preparation run for the exact source, an unexpired artifact with the exact GitHub ZIP digest and an actual review of that same candidate. The control commit may change only `docs/tree-compact-swap-browser-review.json`. Publication checks out the reviewed source, validates the artifacts and preserved inventory again, waits for all builds, and locks only the new reviewed candidate. It neither rebuilds nor uploads files during publication and never unlocks or restores a historical deploy. Canonical delivered assets and the published ID/lock are verified afterward. A candidate-bound read-only audit is available if an acknowledged publication needs later inspection.
 
-The preparation marker is `[prepare tree compact swap] [skip netlify]` with `Tree-Compact-Swap-Expected-Deploy: 6b1622de30b73fecc51ad747`. The separate publication control uses `[publish tree compact swap] [skip netlify]` and one `Tree-Compact-Swap-Release:` JSON line binding source commit, baseline, candidate ID, successful preparation run, artifact ID and artifact ZIP SHA-256. No candidate is considered published by this implementation document; the final release record and canonical audit supply that evidence.
+The preparation marker is `[prepare tree compact swap] [skip netlify]` with `Tree-Compact-Swap-Expected-Deploy: 6b1622de30b73fecc51ad747`. The separate publication control uses `[publish tree compact swap] [skip netlify]` and one `Tree-Compact-Swap-Release:` JSON line binding source commit, baseline, candidate ID, successful preparation run, artifact ID and artifact ZIP SHA-256. Publication status is established by the final release record and canonical audit linked below.
 
 ## Current guidance consulted
 
 The live [MystenLabs skills README](https://github.com/MystenLabs/skills/blob/main/README.md), [frontend-apps/SKILL.md](https://github.com/MystenLabs/skills/blob/main/frontend-apps/SKILL.md), [frontend-apps/transactions.md](https://github.com/MystenLabs/skills/blob/main/frontend-apps/transactions.md) and [frontend-apps/limitations.md](https://github.com/MystenLabs/skills/blob/main/frontend-apps/limitations.md) were checked for this change. Relevant guidance keeps wallet signing tied to a deliberate action, distinguishes successful finalized execution from a returned digest, and separates wallet-dependent work from disconnected state. The project's established pinned wallet/SDK integration and checked-byte handoff remain authoritative for this narrow UI change; generic examples do not authorize replacing them.
 
 The current Netlify deployment guidance was also read. This release retains the project's protected manual-preservation process, a locked production deployment, complete inventory checks and `[skip netlify]` controls.
+
+## Published release
+
+The exact reviewed candidate `6b1631a2c93863bc27049226` was published and locked at `2026-12-07T04:21:07.669Z` (10:21 p.m. America/Chicago, December 6, 2026). Application source is `76e2bbc1879a71cb950092606c99f3d335b91394`; the control-only browser review commit is `a46ac683b82829c6f3b978a966c76458a4518f1d`. [Preparation run 47747202684](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47747202684) and [publication run 47748509451](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47748509451) both completed successfully. The delivered entry remains <https://tree-token.xyz/dapp/#swap>.
+
+Publication retained 853 unrelated static paths and all 63 complete function records, five schedules and protected configuration, resulting in 857 total static paths. The three replaced assets and one new renderer are the exact scope listed above. The quote function and protected execution modules were neither rebuilt nor replaced. An independent authenticated comparison after publication again found every complete backend record, schedule and ten deployment runtime fields equal to the preparation baseline.
+
+### Recorded evidence
+
+| Evidence | Result and identity |
+|---|---|
+| Source binding | 37 paths; source fingerprint `80ed34e69b8c9b295480fe52641268c06b158188e2f32b371dfc4feec1d26008` |
+| Isolated behavior | 100/100 tests, no failures or skips, 22 bound files; JSON fingerprint `0bc7cfc701b9d889225046d251306b68e187578150d4d3d2e5148ff01789b71c` |
+| Release controls | 23/23 release, control and browser-quote helper tests |
+| Actual candidate browser | All 19 checks passed at 375px and 1280px; five fresh quote cases passed on their first attempts |
+| Candidate artifact | `16029050860`; ZIP SHA-256 `8cf4cd88be4b072edc7583426348f18b55a7c19fe64a36edcaeff70bde72cd5b` |
+| Behavior artifact | `16028750967`; ZIP SHA-256 `d2dd140ad2cc2b7c9f362cf1f175f60f8ba8de621919b6e288832875777284e7` |
+| Browser artifact | `16028358184`; ZIP SHA-256 `fd18c617a3cc257e9b9add5ac1d37e3f38d2526b7a2b55c929a812d41d3d480d` |
+| Final publication artifact | `16028683566`; ZIP SHA-256 `561809b4c6d0df0a7f1ea2a4908e6790f561dedeeb530c299b18f361864f2e83`, 102,125 bytes |
+
+The actual canonical desktop review at `2026-12-07T04:22:43.285Z` observed a 1.25 SUI buy quote for 46,330.100405 TREE. Its selected allocation used Aftermath via SHOCK 10%, Cetus 5%, SuiDEX V2 5%, SuiDEX V3 75% and Turbos 5%. Route opened a four-candidate comparison whose output rows matched the observed quote candidates. Network costs were explicitly unmeasured while disconnected. Trade, receipt, allocation and coverage details remained collapsed initially; closing the dialog returned focus to Route. The observed main surfaces used the shared navy/cyan palette and the Limit green-to-teal action gradient. These values describe that observation, not a future quote.
+
+No actual wallet was connected, signature requested or transaction submitted for this presentation release. Automatic unsigned preparation, race cancellation, signing-state pauses and the exact deliberate handoff were established by the separately labeled isolated tests. This release makes no new claim about Slush warnings, a real wallet-provider flow, a new live transaction or DEX Screener indexing. No additional buy or TREE sale was required.
+
+The [complete release record](../production/tree-compact-swap-release-20261206.json) retains the full delivered static inventory, exact artifact provenance, behavior totals and browser quote attempts. The [candidate review](tree-compact-swap-browser-review.json), [canonical browser review](tree-compact-swap-canonical-validation.json) and [independent backend audit](tree-compact-swap-canonical-backend-audit.json) record their separate evidence boundaries. Future releases must capture this new complete live baseline rather than using an older snapshot.

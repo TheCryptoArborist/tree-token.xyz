@@ -1,0 +1,397 @@
+{
+  "schemaVersion": 1,
+  "classification": "INDEPENDENT_READ_ONLY_CANONICAL_BACKEND_AUDIT",
+  "checkedAt": "2026-12-07T04:24:31.279Z",
+  "source": "Fresh authenticated Netlify get-deploy response compared with the source-bound preparation baseline; root independently read the current published deployment.",
+  "siteId": "aa62f324-b880-47d6-85b8-4ba0700ff5bf",
+  "baselineId": "6b1622de30b73fecc51ad747",
+  "deployId": "6b1631a2c93863bc27049226",
+  "sourceCommit": "76e2bbc1879a71cb950092606c99f3d335b91394",
+  "publishedAt": "2026-12-07T04:21:07.669Z",
+  "state": "ready",
+  "locked": true,
+  "currentPublishedDeployMatches": true,
+  "currentPublishedObservation": {
+    "checkedAt": "2026-12-07T04:21:56.420Z",
+    "source": "Root authenticated canonical site/deploy audit; independently consistent with the successful source-bound publication report"
+  },
+  "functionCount": 63,
+  "unchangedCompleteBackendRecords": 63,
+  "changedFunctions": [],
+  "completeBackendRecordsSHA256": "87dfae6451e4964ce00f4703e2b904f82c8c99c23254299e83cb40a21008fce6",
+  "functions": [
+    {
+      "name": "arcade-bnb-run-review",
+      "sha256": "fb9f5de69404133aeff2db288cc387d8ae37582bcbd077517d58ca6e42732661",
+      "completeRecordSHA256": "7335d35699b3ce042059536674bffbcb3d026f50b71d488a3dc531fdb98dc55a"
+    },
+    {
+      "name": "arcade-bnb-test",
+      "sha256": "47a003fa5e906c48adada91426c4b442a639202cc720e035bf077682216aa2be",
+      "completeRecordSHA256": "b193fcdc429e6f46be141fe0178c9f108de3cd99019127c84ffa13a264744cad"
+    },
+    {
+      "name": "arcade-campaign",
+      "sha256": "60c0c8039aaef863f5380b731176e13d4d93084dcd13da5b873c0b2b89dc5822",
+      "completeRecordSHA256": "8f8122b77bd83100154b095533dc4d1615c85c8b3fb7d428336f83a99a0ecfaa"
+    },
+    {
+      "name": "arcade-challenge-pilot",
+      "sha256": "4051add0bae6a9c5fcf8080eee11b4c564cd36d96f04d5cd1cbd1923f248f7a5",
+      "completeRecordSHA256": "13d41474328be7a376fb02d51e0817c8b31c8810e76981571b6bcf0b0eb06971"
+    },
+    {
+      "name": "arcade-completed-runs",
+      "sha256": "95d60aaacc0b7c9ec8ab09dc7cbe4afad92156e44ca261af1d72eb617b338f2e",
+      "completeRecordSHA256": "3e144bc60c6fe0b7b711c27ebf6d295bbd4a4bad1bb3244f64af492a2d6a7893"
+    },
+    {
+      "name": "arcade-events",
+      "sha256": "c0b93960cbfd4b6234ce8352b2dab617550494cc1ef008740f2217c6cdf20633",
+      "completeRecordSHA256": "4c09594b27c2ff47d35db9037e9177a51b11f2a147a54a7ab42661787ee965cd"
+    },
+    {
+      "name": "arcade-growth",
+      "sha256": "2bc510db550e019f388c8a7f5eb8cda7360205000eff6c73745d05c978b2573c",
+      "completeRecordSHA256": "22729b9662db3cad8245ec8e5da279f7eb3e263e2c1a7c62bff595c124264fad"
+    },
+    {
+      "name": "arcade-monthly",
+      "sha256": "1523ddea256d57be94a54e58c36ea6b9c99fe1be1114715098bc89d230a9160e",
+      "completeRecordSHA256": "f41e1f9a25e8c6aeb01cc365a0413ab405c0198938522b660aae4674e0c7e18c"
+    },
+    {
+      "name": "arcade-social",
+      "sha256": "f94a10175609fb4e6e54dd7ade78d94bece40edb90bc336fd0a6b6a4d6a0853e",
+      "completeRecordSHA256": "664b253d0d9801bd6e72a22c4eab59f3e8a1d66e3359ae3c1282b38aaf42c9e6"
+    },
+    {
+      "name": "arcade-streak-milestones",
+      "sha256": "33e865b72e811394969508a307bb3065d60a09e228e868ae13d5466cd569d18f",
+      "completeRecordSHA256": "38b265c39c1b8548cab2082dbb5884b6c49a466dbca329741671abb240949ef3"
+    },
+    {
+      "name": "arcade-wallet-link",
+      "sha256": "cf04ba346ffdb6b0f65e096016f7a12314a3822ab2ba4c3464a67111da85a8cf",
+      "completeRecordSHA256": "faff094912cc0ea408e321b7c6ff8d1f646cef78ff8927acfcf516a4cf21f50b"
+    },
+    {
+      "name": "canopy-access",
+      "sha256": "8bca11eb41ca6657102b82ff28ff927e5fc529687af4a6f002152ff3384b3e4a",
+      "completeRecordSHA256": "7df66f455f6686c8166728b3255234903f885bc752ce0cc305113eebf193e464"
+    },
+    {
+      "name": "generation-acknowledgement",
+      "sha256": "4575e849879516892458ed953953e88b3431ddde3dcb109518875ff34e14b8dc",
+      "completeRecordSHA256": "899ed662c43c238c8a2eed785a47bc8649bdc955b3de0590754b33929a691ae7"
+    },
+    {
+      "name": "generation-binding",
+      "sha256": "f8ec65526cc6ab08c25be818cf6c648023bcd2a7661ebfe409c082370e3d4815",
+      "completeRecordSHA256": "24f0953fb226989ab7f7331afa283474b110e3d5234b55666dbf42fb9d4077d4"
+    },
+    {
+      "name": "generation-configuration",
+      "sha256": "398e740c93eb38b06e1d54609b189ee469b7dcc7b88dcc4bf1565444104fd28b",
+      "completeRecordSHA256": "3325da7b79723be3e19181a48ea41d0a3589020478b33556865450babc370e19"
+    },
+    {
+      "name": "generation-publication",
+      "sha256": "a489a334e16b3e3df0efced6f6df37eb2e074cfe7467028048f297746e28f81d",
+      "completeRecordSHA256": "867c81c4e64bf6344db1e32e3d5444a00d48794a4b0ab8b6875bc9ba89760806"
+    },
+    {
+      "name": "generation-purchase-custody",
+      "sha256": "6267a4647b4fe45f1f729bfeac82f59fbb67b31d243ff1f2f5dfb496e5862407",
+      "completeRecordSHA256": "618f355983614a5bed8b7f587bb64904cd37a3366219686126c9d5024dfed789"
+    },
+    {
+      "name": "generation-registration",
+      "sha256": "44ea7d57057481c098a67ffb37ee99672b1a171b99c6e10f7a4682a44007e1ab",
+      "completeRecordSHA256": "dd56acd3e86622c1bf35ae89280e9f35919600187d945d9205719c5b6bed0425"
+    },
+    {
+      "name": "generation-reserve",
+      "sha256": "6e74481089c2fef5a8cf85242e9412068c49e312b1dfc23f4d85e3180021af53",
+      "completeRecordSHA256": "d3854ea51881843f12497409a7d6a13cb2d5e6fc2b0822b1abe49d598af30304"
+    },
+    {
+      "name": "generation-slot",
+      "sha256": "5d229cf9677158213eecb78834c32eab48b283bec4a457d4372d8c7125dedca8",
+      "completeRecordSHA256": "a91236595e94ba0608417aeb659c5682e046955f7b8784fa725685492f2e8da8"
+    },
+    {
+      "name": "grove-chess",
+      "sha256": "57de7e7aae737a5ecd5a013b39d7b2c9fbac7333f39ad748afc8161cb32a0c21",
+      "completeRecordSHA256": "e2f0c4a37b007aca4a534727fe6efd2d1e0e2f344477a1a7f9fd7716fb112ca9"
+    },
+    {
+      "name": "nftree-wallet",
+      "sha256": "7d833b105a7a23c1b19932030c3a5658a7b26a77fb62d188bceb003ed9808ca1",
+      "completeRecordSHA256": "cefe2d64e606d77d26cea4abe03f025ca90e72198ef6aaf79c884b6ee5cbc484"
+    },
+    {
+      "name": "root-rage-access",
+      "sha256": "42f0f9adbaae1ef2510a8f5a1fc2f8b021cb718a7d27510d0d6893e4801c68b0",
+      "completeRecordSHA256": "9c4894b5a4292e08adb1d48274ea903eb22bc12254096bcd8f45a94ed68e4fc2"
+    },
+    {
+      "name": "tree-badges",
+      "sha256": "23c2c5f14a44a4a7139c9f0de6e89baf2b94e9e5feb64e1bfebbfbcc286c025f",
+      "completeRecordSHA256": "cccc1d02c45f9cc23e00b165c1c10b00c374c9f302b4e5798dec0bbacdb474f9"
+    },
+    {
+      "name": "tree-badges-on-deploy",
+      "sha256": "bbe5138646aeb0158bffb1b0a4423b9635c1910423bdce2b6ce719e4cb8c995c",
+      "completeRecordSHA256": "08f4823fcd1c6c9e0f3006cc56dfd9afdeedaf1dd6f8d54188fb4d50314a7e36"
+    },
+    {
+      "name": "tree-badges-preview",
+      "sha256": "272a0e60ad6b64371f4aec9f172ea48522dfbf473981e9e8739d91a10342b016",
+      "completeRecordSHA256": "908f390d244696583b6ae9541a8b40b9f278ba7b6997f5af58e1b357f7237864"
+    },
+    {
+      "name": "tree-badges-refresh-background",
+      "sha256": "092dc834f95cd17244205828c581179e649c679bb263e5805e37c322e86e4469",
+      "completeRecordSHA256": "fa7e2757165bec11704baabdb1a7e5b99cfe07ce46c2890a3c66827f18271227"
+    },
+    {
+      "name": "tree-badges-refresh-scheduled",
+      "sha256": "8543b6349164e36c137e3f1cd1297b10a150004f0b6f556f2e5d6ec3fec9e459",
+      "completeRecordSHA256": "e0fee8e94edfbe658b58edc88aae9cb3597a79d9988809dac8dc267c643757c2"
+    },
+    {
+      "name": "tree-burn-overview",
+      "sha256": "48cabca12664dc178ce1f3f6e2681a216944168e61c5988ce8b6dede5723a681",
+      "completeRecordSHA256": "5a6d4298dc70acc57d8b65e64596d5abd5dff71fb1d510e29a6990660cac4dd0"
+    },
+    {
+      "name": "tree-chart",
+      "sha256": "65ad24a2df39e42edd8cd5225dbe125152c38ac6d1078969c8b9da4103b976f7",
+      "completeRecordSHA256": "961a2824421dcea45bf8129b1b95b0a5a19e3d3543f3df1d440adf81477ceef9"
+    },
+    {
+      "name": "tree-dashboard",
+      "sha256": "e1f8b352db9d6dfca8500b6c4475f05e31d58bdf90661f22151867399094f810",
+      "completeRecordSHA256": "277a263556b198efba4fa4289f4548d996b2fd361f59458d7e902c84bb7be104"
+    },
+    {
+      "name": "tree-exposure",
+      "sha256": "0ea62d8290ce1e922e5e87914f1d00f9777843b7a25c03e61625b2a9eca622bf",
+      "completeRecordSHA256": "6257cb02ff26d21af7cbc3fd5665e092fd7f103fab49b674db73855836362c77"
+    },
+    {
+      "name": "tree-exposure-on-deploy",
+      "sha256": "63edb9dd7d4ca1ff1e9d4ee680f898dd03284c747f2d262bd77cd4219d7d3ce7",
+      "completeRecordSHA256": "68e4878b99b24c59323acf66b5d4a60dbc0be3353a01598898aa5fd7b24ab38d"
+    },
+    {
+      "name": "tree-exposure-preview",
+      "sha256": "e0dfaaf32ada22bea619133f768a948e505803ea19d602ccb2b0316f346851a7",
+      "completeRecordSHA256": "06fd96e1013005bf65223f7fe8b974215c57cb21bc308c858226d69370e7cbd3"
+    },
+    {
+      "name": "tree-exposure-refresh-background",
+      "sha256": "08e309d96b93089f447e93ab33e7bb972c5a2972b3f64d09130bf0d04d9b726e",
+      "completeRecordSHA256": "569b365fac8b2b77b57e39aef711e12b68e5106d4c10089b436e45a5cba3b16e"
+    },
+    {
+      "name": "tree-exposure-refresh-scheduled",
+      "sha256": "be72ccf2d3bcb3a463a2c8aa09eefd0e12d3a1f9c47dde899ad54c1337066f92",
+      "completeRecordSHA256": "bc2a6c9342ba0443a2a3b740203e53bdcb5fd2f982e5520fcb37e1db072a135c"
+    },
+    {
+      "name": "tree-knowledge-trial",
+      "sha256": "ffc443359d3e2e4cdfc48e3fa1bb938910ac3a328270ffc5d5b25b3bf6434813",
+      "completeRecordSHA256": "2762642e64a74e40445b0df9594a3c9c1a3d7c41e5335a2a87b9f17b4c803f63"
+    },
+    {
+      "name": "tree-knowledge-trial-admin",
+      "sha256": "f100a9bbd2b42ce0dec661810d1cecf6d87f7d0a073fad65531c2e05742811f1",
+      "completeRecordSHA256": "a844ea7b3fd0784e0f438da5ff4f5f2875ebee9c29732f5d6ebb6b612f72a3a9"
+    },
+    {
+      "name": "tree-knowledge-trial-claim",
+      "sha256": "6fd0f4534b29efcd00f2aa0f633ae88a1bbd260649ca1ba8aa169f456350efb3",
+      "completeRecordSHA256": "df72cb9bf2a7b3413cedfc46cf76508a2f6affe01a5e0df8f1554d7490e7c2fe"
+    },
+    {
+      "name": "tree-knowledge-trial-claim-test",
+      "sha256": "00ecd5c0368615e267abcfe4b9cabc22fba7f457a3546a255169b612945329b2",
+      "completeRecordSHA256": "69603f866ef23c56811a687749ce6935bfb0fe6a1f0b5d295fd830e936ac8fa1"
+    },
+    {
+      "name": "tree-knowledge-trial-correction",
+      "sha256": "bb9f177839931c33a3da6012b66090ae74edd324ba3e1f3ced1d37947e7044c8",
+      "completeRecordSHA256": "81b8534f26e6caec0259f11051f12351f5550730880c81df312b0300c93f09d6"
+    },
+    {
+      "name": "tree-knowledge-trial-resolver",
+      "sha256": "cd754a9ff9e97f04d7fdc6f0030ada24a54f1aa5042a557c6976e1a9315735db",
+      "completeRecordSHA256": "1ea991bb02c1cf3617c55fa9c0b963f634026be67c2ccbfa9fa9b1685b25ff38"
+    },
+    {
+      "name": "tree-knowledge-trial-rotation-on-deploy",
+      "sha256": "d97fd3ed830eb5c8a2a0bdc06203486f7808a4932298e780eca81f4c14bf5b4b",
+      "completeRecordSHA256": "66050905fca59e888ee42c64d4e1c19f6da58f2c5ed11c4915ca1fcc7f6aeab1"
+    },
+    {
+      "name": "tree-knowledge-trial-rotation-scheduled",
+      "sha256": "242abd2bffd71a4553758656c5e1b7434e97f3e2c3a9a465490be161897a5605",
+      "completeRecordSHA256": "0e5e93685653f6e0e3a2d35fe46b32e6a50f4c89a98dfed638d47404281f79ad"
+    },
+    {
+      "name": "tree-knowledge-trial-test",
+      "sha256": "dac3d74ac9a156c2dd41db9132468080c8f5989eda4d67c40b9ae1464d87b799",
+      "completeRecordSHA256": "ac2e480f65ad0ba17bb746bcc3261a3b004abd7a277da58ab73af7e9347c6fdb"
+    },
+    {
+      "name": "tree-leaderboard",
+      "sha256": "6a96b47975107c1f94d221342397a4bc70cc7f2c78914d341db96355f51ee27f",
+      "completeRecordSHA256": "43f67f2f21f8ae6328098a1464f24c782e078e1d1da319896319bc710857f1cf"
+    },
+    {
+      "name": "tree-leaderboard-preview",
+      "sha256": "42e6d26997f1a2793b796c14fba92e3dc0951f086c2f617724ae8b800a2edbbc",
+      "completeRecordSHA256": "236c5b1f6dc7f8b9892434d6783d2f166b703ab5509667c8edafb2550d65f71e"
+    },
+    {
+      "name": "tree-leaderboard-refresh-background",
+      "sha256": "3a17e4af2f83cf71d6b9e23fcb64af62383483ae48992f25fe6d6b60861a4ac9",
+      "completeRecordSHA256": "735ec0564c6bb5f5359fe38f3131b1c97df53e9ebb211e6518885362a8c75240"
+    },
+    {
+      "name": "tree-leaderboard-refresh-scheduled",
+      "sha256": "49ee439cd6bd7d7899c6cc27081bdc7191d578b78a051f5ece03c73c0d14195f",
+      "completeRecordSHA256": "5de2e305336397e5e47834a48cf56b72a887286d6590130933fa6ce695a4b36d"
+    },
+    {
+      "name": "tree-limit-orders",
+      "sha256": "c137e6443ddabcf4020ead936c7e05fc88efca549e87e5ce97a16d758c941a5d",
+      "completeRecordSHA256": "0fcd5f7ebccc2a28b7ae46cb80a1b55280058909a8e64aabb5c45e0a97cee5d3"
+    },
+    {
+      "name": "tree-liquidity",
+      "sha256": "0d63883ef7d84e050d9477c51e06e57b7218997b7376e449fbbdde767f505c87",
+      "completeRecordSHA256": "f6ce8abf2d3f413c7505e51405df5717b31815ba3f75142740ce18bb45218c2e"
+    },
+    {
+      "name": "tree-market",
+      "sha256": "a0646406b77c2128eedeb5c8691759c3c68c2bf02ac62c0eaa68ea2f36e1cb44",
+      "completeRecordSHA256": "a8f656e747236399401d3e53ba760b7bf54be51b3ca5dd7cbfd4aed93fa233cd"
+    },
+    {
+      "name": "tree-nftree",
+      "sha256": "c7569656a25c94414e8a14971860030a30f8457c5746d0163a72e0e8f3c622d3",
+      "completeRecordSHA256": "1154fa8c1cc673ad0cf87040a09a62ff86aa9db29b7eb68afbd0768bcc03ec5a"
+    },
+    {
+      "name": "tree-raffle-claim",
+      "sha256": "515604875d1b1864ad669dcf2ff845ce1db78ab243caf5d318ee23e28b60da88",
+      "completeRecordSHA256": "4bb6aeaf5ab01e643f7f3e0b92727beef44c1631bc1d0aeb4f08a8a60e85c3d0"
+    },
+    {
+      "name": "tree-raffle-ingest-buy",
+      "sha256": "a6ecaaf9878391b72c82cd8938009e3f316bf40b66f74f937c367ca9b723bba9",
+      "completeRecordSHA256": "912a3bae8658416450eae668c9fcd4d18f70ec8c691e3440f141293c08b88fcd"
+    },
+    {
+      "name": "tree-raffle-status",
+      "sha256": "5e425ca24d184053a6efc3d63c577189cc619e0cc4368d7c3adac579bc40c168",
+      "completeRecordSHA256": "b88d5aca5cefbb6c06d044140af2720abff50f75535441d4a63b3448fca723b8"
+    },
+    {
+      "name": "tree-swap-plan",
+      "sha256": "1dc9aec656f34d777f8f53aa8e3a202b52cb9d92d052f053c6a63578e12cfc0f",
+      "completeRecordSHA256": "d0f846a95fd92b62001b94b372cf59b1e64b49004068ad2bdbc826dfcb727997"
+    },
+    {
+      "name": "tree-swap-quote",
+      "sha256": "23d98a34cf8248b06f069976d37d635a7b93217c660db35f24c4fbaba810ce30",
+      "completeRecordSHA256": "470761467b2669aa1cbe1c8f237cf3b7037eb25054feff6da183ab53d2c50735"
+    },
+    {
+      "name": "tree-v3-overview",
+      "sha256": "3223f1ca23947a9c1a86a4cd59d4a26fba36297d79fba21b94c7b84be6e8db3f",
+      "completeRecordSHA256": "56fb29203ebf0c8117b4ea0489946addeb7a86980d70bf0f635a5b71b15c1eb1"
+    },
+    {
+      "name": "tree-volume",
+      "sha256": "57f085fecd6597c85b00ffed5a00cfd3127561b4c6a65542cec110e97f4b2601",
+      "completeRecordSHA256": "0d8f4c43b4b7b88c72af309cf98e92225d46d90536e424624489e751a4cdcba4"
+    },
+    {
+      "name": "treeforce-session-refresh",
+      "sha256": "ec2d81f416e67a33e42ccd59203ae2b33c5f6490667c373ab5385cba6c5ae718",
+      "completeRecordSHA256": "5d53df42671ebc9599e34d91fb35eef3557ad7afb17cfc078c3d083b798e36d1"
+    },
+    {
+      "name": "treeforce89-dev",
+      "sha256": "af1bc6f03de12e0ee77b10cd118ab346e8f5fa3c9e92cb05ee8ed8a264532a63",
+      "completeRecordSHA256": "e6fb8ca80f8033e392586effdeccc859df797003bd2bee9f12493c61b47ce317"
+    },
+    {
+      "name": "treeforce89-scores",
+      "sha256": "8a1442286cc0d6c006dc99124fc14cb6e7b8a31241fa61a54c4bb331ff915dde",
+      "completeRecordSHA256": "cd2fbb2acbefebaff73a36bfad6edda7e20d0ee1e5724d2239ac5e7d47959b43"
+    }
+  ],
+  "quoteFunction": {
+    "name": "tree-swap-plan",
+    "sha256": "1dc9aec656f34d777f8f53aa8e3a202b52cb9d92d052f053c6a63578e12cfc0f",
+    "bytes": 2084675,
+    "runtime": "nodejs24.x",
+    "invocationMode": "stream",
+    "routes": [
+      {
+        "p": "/api/tree-swap-plan",
+        "l": "/api/tree-swap-plan",
+        "e": null,
+        "m": [],
+        "ps": false
+      }
+    ]
+  },
+  "schedulesPreserved": [
+    {
+      "name": "tree-badges-refresh-scheduled",
+      "cron": "47 */6 * * *"
+    },
+    {
+      "name": "tree-exposure-refresh-scheduled",
+      "cron": "27 */6 * * *"
+    },
+    {
+      "name": "tree-knowledge-trial-resolver",
+      "cron": "5 * * * *"
+    },
+    {
+      "name": "tree-knowledge-trial-rotation-scheduled",
+      "cron": "15 * * * *"
+    },
+    {
+      "name": "tree-leaderboard-refresh-scheduled",
+      "cron": "17 */6 * * *"
+    }
+  ],
+  "runtimeFieldsCompared": [
+    "functions_region",
+    "functions_region_overrides",
+    "branch",
+    "context",
+    "database_branch_id",
+    "blobs_region",
+    "framework",
+    "edge_functions_present",
+    "server",
+    "database_migrations"
+  ],
+  "runtimeMatches": true,
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "limitations": [
+    "This independent comparison covers complete API-visible function/provider records, schedules and deployment runtime. It cannot inspect masked environment secret bytes.",
+    "Static bytes, protected configuration, environment record identities and snippets were checked separately by the source-bound publication workflow."
+  ]
+}
