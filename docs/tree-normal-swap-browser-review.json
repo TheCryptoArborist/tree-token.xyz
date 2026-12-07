@@ -1,0 +1,131 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "candidateId": "6b1622de30b73fecc51ad747",
+  "sourceCommit": "8035d27fb847c3cbd521cb8a35769ac0aff9c348",
+  "origin": "https://6b1622de30b73fecc51ad747--tree-token.netlify.app",
+  "mainPath": "/dapp/#swap",
+  "checkedAt": "2026-12-07T03:13:50.290Z",
+  "viewportWidths": [
+    375,
+    1280
+  ],
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "normalBuyQuote": true,
+    "normalSellQuote": true,
+    "fourRequiredPools": true,
+    "aftermathOptional": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "gasDisclosure": true,
+    "separateWalletApproval": true,
+    "canonicalExecutionGate": true,
+    "previewScopeUnchanged": true,
+    "otherMainSectionsPreserved": true,
+    "mobileLayout": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "evidence": {
+    "environment": "actual-candidate-playwright-browser",
+    "runId": 47739766764,
+    "browserArtifactId": 16026146113,
+    "browserArtifactSHA256": "3d991b7e0ee9445e0a40626d4e31120c699f6fd0546e50b4f7f3eff0bebbc3b2",
+    "candidateArtifactId": 16025941551,
+    "candidateArtifactSHA256": "fde415e4cd2b32521ad64e15b9a6c12a8fec9f5fa5ed07ea8f257d08959895e9",
+    "successfulQuoteAttempts": 5,
+    "availabilityRefreshes": 0,
+    "quoteCases": [
+      {
+        "caseName": "main-buy-375",
+        "mode": "wallet-swap",
+        "amountIn": "1250000000",
+        "requestedAt": "2026-12-07T03:09:43.403Z",
+        "generatedAt": "2026-12-07T03:09:43.428Z",
+        "expiresAt": "2026-12-07T03:10:13.428Z",
+        "uiObservedAt": "2026-12-07T03:09:46.761Z",
+        "status": "ok"
+      },
+      {
+        "caseName": "main-sell-375",
+        "mode": "wallet-swap",
+        "amountIn": "12500000000",
+        "requestedAt": "2026-12-07T03:10:17.184Z",
+        "generatedAt": "2026-12-07T03:10:17.218Z",
+        "expiresAt": "2026-12-07T03:10:47.218Z",
+        "uiObservedAt": "2026-12-07T03:10:20.147Z",
+        "status": "ok"
+      },
+      {
+        "caseName": "main-buy-1280",
+        "mode": "wallet-swap",
+        "amountIn": "1250000000",
+        "requestedAt": "2026-12-07T03:10:50.558Z",
+        "generatedAt": "2026-12-07T03:10:50.589Z",
+        "expiresAt": "2026-12-07T03:11:20.589Z",
+        "uiObservedAt": "2026-12-07T03:10:53.801Z",
+        "status": "ok"
+      },
+      {
+        "caseName": "main-sell-1280",
+        "mode": "wallet-swap",
+        "amountIn": "12500000000",
+        "requestedAt": "2026-12-07T03:11:24.231Z",
+        "generatedAt": "2026-12-07T03:11:24.353Z",
+        "expiresAt": "2026-12-07T03:11:54.353Z",
+        "uiObservedAt": "2026-12-07T03:11:26.771Z",
+        "status": "ok"
+      },
+      {
+        "caseName": "bounded-preview-375",
+        "mode": "automatic",
+        "amountIn": "10000000000",
+        "requestedAt": "2026-12-07T03:11:57.175Z",
+        "generatedAt": "2026-12-07T03:11:57.234Z",
+        "expiresAt": "2026-12-07T03:12:27.234Z",
+        "uiObservedAt": "2026-12-07T03:11:59.763Z",
+        "status": "ok"
+      }
+    ],
+    "sharedWorkspaceMovedAndReturned": true,
+    "mainNumericOutputsSingleLine": true,
+    "previewOrdinaryBuySimulationOnly": true
+  },
+  "visualReview": {
+    "reviewer": "primary agent",
+    "method": "Independent inspection of actual candidate browser screenshots after verifying the artifact ZIP digest",
+    "inspected": [
+      {
+        "name": "main-buy-375.png",
+        "sha256": "5ce506e77f0ef9923f42c4123694f189d7e90c926e1fef8a7754950447d8ef6f"
+      },
+      {
+        "name": "main-sell-1280.png",
+        "sha256": "3dfc90ec5072ab87d871176a053dcb18b6c28b63ae514f5cc239aa39df36d042"
+      }
+    ],
+    "observations": [
+      "The full mobile buy output is readable on one line with the token chip below.",
+      "Coverage copy uses ordinary sentence styling with no inherited pill border.",
+      "Both views show positive allocations for Cetus, Turbos, SuiDEX V2 and SuiDEX V3.",
+      "The optional Aftermath route is present in the observed buy quote.",
+      "Review and wallet approval remain unavailable without wallet connection; candidate origin is simulation-only."
+    ]
+  },
+  "receiptRecovery": {
+    "testedOn": "source-bound-read-only-acceptance",
+    "sourceCommit": "8035d27fb847c3cbd521cb8a35769ac0aff9c348",
+    "digest": "MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+    "poolCount": 4
+  },
+  "limitations": [
+    "No wallet was connected, no signature was requested and no transaction was submitted by the browser check.",
+    "Historical receipt recovery was validated separately through the source-bound read-only acceptance, not through the user browser cache.",
+    "The new numeric layout requirement applies to the main swapper; the standalone preview stylesheet and its existing wrapping behavior remain preserved.",
+    "The browser helper validates fixed raw amounts divisible by 20. Fractional production amounts are covered separately by source-bound unsigned acceptance."
+  ]
+}
