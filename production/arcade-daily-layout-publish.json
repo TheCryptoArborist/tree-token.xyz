@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "action": "publish-arcade-daily-layout",
+  "sourceCommit": "a7bdb0aef1d5ee2b2320d9135f3b2951f9b4d460",
+  "sourceTree": "0d2ce77a5b3c0ce172903444d655009e35b65280",
+  "mainCommit": "276038c7532dcb474510cc74a3ee4fe2083a7160",
+  "expectedDeploy": "6b16b424867d314cfc833072",
+  "candidateId": "6b16ce9f44956f7af5898489",
+  "planSha256": "ecf10a1014e9607832e612880bbfb857f525b41cc8a256b69f90e779327eee56",
+  "candidateRunId": 47852442118,
+  "candidateArtifactId": 16074811530,
+  "candidateArtifactSHA256": "fd2c9a2283670e943d65b50dffccadf91d3dab0bd6d0b7965fc3a44ad50c7428",
+  "browserReview": "production/arcade-daily-layout-browser-review.json"
+}

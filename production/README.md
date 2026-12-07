@@ -1,3 +1,19 @@
+# Daily participation and compact Advent calendar — published December 7, 2026
+
+Daily now places **Up Next and Arcade Passport directly below check-in**, followed by **Today's tasks**, before the grove. The existing controls are moved with their original identities, entered values, listeners and disclosure state preserved. The overview shares a row on desktop and stacks on phones.
+
+The calendar has visible **Christmas Countdown (December 1–25)** and **Winter Bonus (December 26–31)** tabs with saved-day counts. Christmas starts with the current week, previous/next navigation and an explicit **Show all 25 days** option. The selected tree is presented compactly. Winter's six dates are directly reachable, future artwork stays locked, and the panel explains that each date opens through its normal saved check-in without requiring all 25 Christmas days. Winter Bonus has no separate token or NFT payout. The standalone artwork preview uses the same controls and hidden-panel styling.
+
+Locked ready deploy `6b16ce9f44956f7af5898489`, published `2026-12-07T15:26:08.723Z`. Reviewed source `a7bdb0aef1d5ee2b2320d9135f3b2951f9b4d460`, merged main `276038c7532dcb474510cc74a3ee4fe2083a7160`, [implementation PR #364](https://github.com/TheCryptoArborist/tree-token.xyz/pull/364). [Publication run 47853600979](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47853600979) passed. Canonical Daily delivery and all four replacement asset hashes were verified after publication; a fresh Netlify read confirmed the current ready, locked deployment.
+
+Exactly four existing presentation files changed: `/scripts/arcade-organization.js`, `/scripts/arcade-advent-grove.js`, `/styles/arcade-organization.css` and `/styles/arcade-advent-preview.css`. All **884 unrelated static paths**, including the grounded forest script and all 31 Christmas illustrations, all **63 complete backend/provider records**, all **five schedules**, and protected runtime/configuration were preserved. Total: **888 static paths**, with no additions. Wallet/session, payment and attendance rules were preserved.
+
+Validation: **62 focused tests**, **10 candidate browser scenarios**, and a separate **390px standalone preview check** passed. Browser coverage includes a narrow **320px** compact-layout case, **390/1280px** participation order, compact/expanded calendars, Winter access, saved selection, recovery and wallet isolation, plus fresh UTC December 25–26 rollover at 390px. Actual screenshots were reviewed after native image decoding at all three widths. Signed-in checks used synthetic wallets and locally fulfilled API responses; no real wallet signature, payment or physical-phone test was performed.
+
+Release manifest: [`arcade-daily-layout-release-20261207.json`](arcade-daily-layout-release-20261207.json). Exact candidate browser evidence: [`arcade-daily-layout-browser-review.json`](arcade-daily-layout-browser-review.json). Bound publication control: [`arcade-daily-layout-publish.json`](arcade-daily-layout-publish.json).
+
+---
+
 # December grove trees planted in snow — published December 7, 2026
 
 The Christmas grove now places each tree within the curved snowbank beneath it. Soft blue contact shadows and a thin snow edge blend the roots into the ground. Positions stay stable as new check-ins add trees, and the larger foreground trees give a full grove depth.
