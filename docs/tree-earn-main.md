@@ -63,6 +63,53 @@ wallet. This integration does not migrate SDKs or introduce a new wallet client.
 
 ## Publication evidence
 
-Publication status and the exact candidate, source, complete inventory, browser
-results, and preserved backend fingerprints are recorded after the release
-passes its source-bound publication checks.
+**Published and verified on December 7, 2026.**
+[Open the main Earn workspace](https://tree-token.xyz/dapp/#earn).
+
+The ready, locked deployment is `6b17354e07f1ec38e8c7e3cf`, published at
+`2026-12-07T22:43:59.609Z` (4:43 p.m. America/Chicago) and verified at
+`2026-12-07T22:44:06.239Z`. Exact source:
+`a5d5f7a462e472ad847f909ef803271043202c99`; publication control:
+`6da5d1f558cdf4557e4ab20cec2a17fa59e7a3fa`.
+[Preparation 47935869055](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47935869055)
+and [publication 47936757012](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47936757012)
+both completed successfully.
+
+The release contains **900 static paths**: one existing main HTML document
+changed, three canonical Earn assets were added, and **896 existing paths were
+preserved exactly**. All 63 complete backend records, five schedules, runtime
+configuration and protected setting fingerprints match the captured baseline.
+The main document SHA-1 is `e4755d6440a580e7a07bde7e059d17492e4f6589`.
+
+Validation passed **71 isolated behavior checks and 25 release/control checks**.
+The actual hosted candidate passed all **16 browser checks at both 375px and
+1280px**, including the full main navigation, direct Earn/V3/VICTORY links,
+back/forward history, the shared swap host and matching visual/accessibility
+navigation states. This browser review was disconnected; it did not exercise a
+connected wallet or submit funds.
+
+The previous **58 synthetic-lock** layout fixture remains historical preview
+layout evidence. The previous unsigned Mainnet exit proof also remains
+historical: the release verified that its native modules, cores and validation
+scripts were unchanged, and records `newMainnetSimulationPerformed: false`.
+No new wallet connection, signature, funded withdrawal or TREE sale was required.
+
+The application ID check narrowly verifies the two identical inherited Netlify
+snippet scripts before excluding their one known duplicate ID. Every other
+application ID remains checked. The canonical adapter also preserves its prior
+owner-change safeguard: switching accounts or disconnecting reloads the
+main document so stale V3 data cannot cross accounts; first connection does not.
+
+[Complete publication evidence](tree-earn-main-release-20261207.json) records all
+900 file hashes, individual backend fingerprints, configuration hashes, browser
+results and proof provenance. The final publication artifact is `16112322112`,
+107,827 bytes, ZIP SHA-256
+`c3bbaadd5b42e13d5376f0a35f8ffcd397f4b7655d5a82f5ffb1b1b243e9e8f5`.
+No raw environment settings or secret values are included.
+
+A separate [canonical-domain browser review](tree-earn-main-canonical-review.json)
+at `2026-12-07T22:46:17Z` confirmed the published workspace, V2 reward shortcut,
+legacy V3 shortcut, matching visual/accessibility navigation selection, and
+return to All positions at `tree-token.xyz`. The disconnected 1363px desktop
+review found no horizontal document overflow. Connected balances and funded
+withdrawals were not exercised.

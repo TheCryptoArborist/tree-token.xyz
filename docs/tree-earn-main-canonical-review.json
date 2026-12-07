@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "a5d5f7a462e472ad847f909ef803271043202c99",
+  "publishedDeployId": "6b17354e07f1ec38e8c7e3cf",
+  "canonicalUrl": "https://tree-token.xyz/dapp/#earn",
+  "checkedAt": "2026-12-07T22:46:17Z",
+  "method": "read-only cloud browser review after successful publication and canonical byte verification",
+  "walletConnected": false,
+  "signatureRequested": false,
+  "transactionSubmitted": false,
+  "connectedBalancesTested": false,
+  "fundedWithdrawalTested": false,
+  "viewportWidth": 1363,
+  "documentScrollWidth": 1348,
+  "checks": {
+    "canonicalEarnLoadsPublishedWorkspace": true,
+    "fourPositionFiltersVisible": true,
+    "allPositionsSelectedByDefault": true,
+    "v2RewardShortcutOpensClassicV2": true,
+    "legacyV3ShortcutOpensPriceRangeV3": true,
+    "visualAndAccessibleV3SelectionAgree": true,
+    "topEarnReturnsToAllPositions": true,
+    "canonicalStylesAndScriptsLoaded": true,
+    "noHorizontalDocumentOverflow": true,
+    "disconnectedLayoutVisuallyReviewed": true
+  },
+  "observedNavigation": [
+    {
+      "action": "Reload the existing main Earn tab after publication",
+      "url": "https://tree-token.xyz/dapp/#earn",
+      "activePanel": "earn",
+      "category": "all"
+    },
+    {
+      "action": "Click View farm rewards",
+      "url": "https://tree-token.xyz/dapp/#earn-v2",
+      "activePanel": "earn",
+      "category": "v2"
+    },
+    {
+      "action": "Click the existing top-level V3 shortcut",
+      "url": "https://tree-token.xyz/dapp/#v3",
+      "activePanel": "earn",
+      "category": "v3",
+      "highlightedTopNavigation": ["#v3"],
+      "accessibleTopNavigation": ["#v3"]
+    },
+    {
+      "action": "Click the top-level Earn tab",
+      "url": "https://tree-token.xyz/dapp/#earn",
+      "activePanel": "earn",
+      "category": "all",
+      "highlightedTopNavigation": ["#earn"]
+    }
+  ],
+  "canonicalScripts": [
+    "/dapp/earn-main/panel-router.js",
+    "/dapp/earn-main/workspace.js"
+  ],
+  "canonicalStyles": ["/dapp/earn-main/workspace.css"],
+  "walletButtonLabel": "Connect Wallet",
+  "limitations": [
+    "This review covers the disconnected interface and navigation. It does not establish connected balances or funded transaction behavior.",
+    "Phone and desktop candidate checks are recorded separately in tree-earn-main-browser-review.json.",
+    "The existing tab needed a normal reload to load the newly published document."
+  ]
+}

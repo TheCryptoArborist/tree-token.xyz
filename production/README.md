@@ -1,3 +1,19 @@
+# Unified Earn workspace — published December 7, 2026
+
+The [main TREE Earn workspace](https://tree-token.xyz/dapp/#earn) now groups **All positions**, **Classic liquidity · V2**, **Price-range liquidity · V3**, and **VICTORY locks**. Top-level V3 and VICTORY links open their corresponding Earn filters. VICTORY begins with an exact lock-count/principal overview, claim controls, and a collapsed individual-lock list. Native V2 management supports unstaking and withdrawing SUI + TREE; staked LP remains two wallet-approved transactions. V3 removal keeps inline amounts and minimums followed by its wallet request. The approved native transaction modules are reused unchanged.
+
+Ready, locked deployment: `6b17354e07f1ec38e8c7e3cf`. Published `2026-12-07T22:43:59.609Z` (**4:43 p.m. America/Chicago, December 7**), verified `2026-12-07T22:44:06.239Z`. Exact application source: `a5d5f7a462e472ad847f909ef803271043202c99`; publication control: `6da5d1f558cdf4557e4ab20cec2a17fa59e7a3fa`. [Preparation 47935869055](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47935869055) and [publication 47936757012](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47936757012) succeeded.
+
+**Current inventory: 900 static paths, 63 backend functions and five schedules.** Only `/dapp/index.html` changed; three assets were added under `/dapp/earn-main/`. **896 existing static paths, all complete backend records, schedules, runtime configuration and protected settings were preserved.** The approved Earn preview, shared wallet, transaction cores, compact swapper, SDK pin and unrelated main-panel content remain unchanged. The main HTML SHA-1 is `e4755d6440a580e7a07bde7e059d17492e4f6589`.
+
+Validation passed **71 behavior checks, 25 release/control checks, and all 16 actual candidate browser checks at both 375px and 1280px**. Browser checks covered main navigation, Earn aliases/history, shared swap restoration, native-node identity and layout without a connected wallet. The prior 58-lock layout fixture is explicitly synthetic historical preview evidence. Prior unsigned Mainnet proof was reused only after exact component-hash verification; no new simulation, signature, submitted transaction, funded withdrawal or TREE sale was performed for this promotion. The existing account-change safeguard refreshes the document on a switch/disconnect to keep prior-owner V3 data out of the new session.
+
+Evidence: [complete publication record](../docs/tree-earn-main-release-20261207.json), [implementation and publication details](../docs/tree-earn-main.md), [source-bound browser review](../docs/tree-earn-main-browser-review.json), and [canonical-domain browser review](../docs/tree-earn-main-canonical-review.json). The separate disconnected desktop review at `2026-12-07T22:46:17Z` confirmed the published navigation and no horizontal overflow. Final publication artifact `16112322112` is 107,827 bytes with ZIP SHA-256 `c3bbaadd5b42e13d5376f0a35f8ffcd397f4b7655d5a82f5ffb1b1b243e9e8f5`.
+
+Before a later release, capture the complete current live inventory and preserve every unrelated static path, complete backend record, schedule and protected setting. The historical root snapshot is not a production package. Keep wallet-facing links on `tree-token.xyz`.
+
+---
+
 # Compact TREE swaps and shared tab theme — published December 6, 2026
 
 The [main TREE swapper](https://tree-token.xyz/dapp/#swap) now has a compact swap card, automatic unsigned preparation for a connected wallet, and one **Swap** action that requests wallet approval for the current checked transaction. **Route** opens a comparison dialog with the selected allocation first and the other sampled allocations below it. Swap details, allocation internals, pool coverage and receipt details start collapsed. Main-swap surfaces and controls now use the Command Center's shared navy/black, cyan and white palette; the primary action matches Limit's green-to-teal gradient.
