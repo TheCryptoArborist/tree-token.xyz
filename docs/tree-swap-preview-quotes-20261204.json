@@ -1,0 +1,2272 @@
+{
+  "schemaVersion": 1,
+  "collectedAt": "2026-12-04T22:57:13.560Z",
+  "scope": "Live read-only quote snapshots; not signed or executed transactions.",
+  "priceComparison": "Output before gas versus the best single complete route in the quoted set. This is not a global optimum claim.",
+  "gasIncluded": false,
+  "cases": [
+    {
+      "label": "Buy with 1 SUI",
+      "collectionMs": 7450,
+      "result": {
+        "schemaVersion": 1,
+        "status": "ok",
+        "tokenIn": "0x2::sui::SUI",
+        "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+        "amountIn": "1000000000",
+        "decimalsIn": 9,
+        "decimalsOut": 6,
+        "slippageBps": 100,
+        "generatedAt": "2026-12-04T22:57:13.563Z",
+        "expiresAt": "2026-12-04T22:57:43.563Z",
+        "baseline": {
+          "id": "suidex-v3:1000000000",
+          "type": "direct",
+          "tokenIn": "0x2::sui::SUI",
+          "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "amountIn": "1000000000",
+          "amountOut": "37578430918",
+          "minAmountOut": "37202646609",
+          "legs": [
+            {
+              "type": "direct",
+              "venue": "v3",
+              "venueLabel": "SuiDex V3",
+              "executionKind": "suidex-v3-direct",
+              "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+              "tokenIn": "0x2::sui::SUI",
+              "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "amountIn": "1000000000",
+              "amountOut": "37578430918",
+              "minAmountOut": "37202646609",
+              "priceImpactPercent": 0.25,
+              "priceImpactTier": "low",
+              "gasEstimate": null,
+              "feePercent": 0.25,
+              "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+              "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "id": "suidex-v3",
+              "poolIds": [
+                "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+              ]
+            }
+          ],
+          "slippageBps": 100,
+          "minVisibleBps": 0,
+          "visibleAmountIn": "0",
+          "outputLossBps": 0,
+          "gasEstimate": null,
+          "generatedAt": "2026-12-04T22:57:13.563Z",
+          "expiresAt": "2026-12-04T22:57:43.563Z"
+        },
+        "policies": [
+          {
+            "minVisibleBps": 500,
+            "plan": {
+              "id": "suidex-v3:950000000+turbos:50000000",
+              "type": "split",
+              "tokenIn": "0x2::sui::SUI",
+              "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "amountIn": "1000000000",
+              "amountOut": "37577400376",
+              "minAmountOut": "37201626374",
+              "legs": [
+                {
+                  "type": "direct",
+                  "venue": "v3",
+                  "venueLabel": "SuiDex V3",
+                  "executionKind": "suidex-v3-direct",
+                  "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "950000000",
+                  "amountOut": "35699537589",
+                  "minAmountOut": "35342542214",
+                  "priceImpactPercent": 0.25,
+                  "priceImpactTier": "low",
+                  "gasEstimate": null,
+                  "feePercent": 0.25,
+                  "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                  "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "id": "suidex-v3",
+                  "poolIds": [
+                    "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+                  ]
+                },
+                {
+                  "type": "direct",
+                  "venue": "turbos",
+                  "venueLabel": "Turbos",
+                  "executionKind": "turbos-direct",
+                  "pairId": "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee",
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "50000000",
+                  "amountOut": "1877862787",
+                  "minAmountOut": "1859084160",
+                  "priceImpactPercent": 1.0014560348684864,
+                  "priceImpactTier": "medium",
+                  "gasEstimate": null,
+                  "feePercent": 1,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                  "feeType": "0x91bfbc386a41afcfd9b2533058d7e915a1d3829089cc268ff4333d54d6339ca1::fee10000bps::FEE10000BPS",
+                  "aToB": false,
+                  "nextTickIndex": -36361,
+                  "id": "turbos",
+                  "poolIds": [
+                    "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+                  ]
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 500,
+              "visibleAmountIn": "50000000",
+              "outputLossBps": 0.27,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:13.563Z",
+              "expiresAt": "2026-12-04T22:57:43.563Z"
+            }
+          },
+          {
+            "minVisibleBps": 1000,
+            "plan": {
+              "id": "suidex-v3:900000000+turbos:100000000",
+              "type": "split",
+              "tokenIn": "0x2::sui::SUI",
+              "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "amountIn": "1000000000",
+              "amountOut": "37576311631",
+              "minAmountOut": "37200548516",
+              "legs": [
+                {
+                  "type": "direct",
+                  "venue": "v3",
+                  "venueLabel": "SuiDex V3",
+                  "executionKind": "suidex-v3-direct",
+                  "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "900000000",
+                  "amountOut": "33820641290",
+                  "minAmountOut": "33482434878",
+                  "priceImpactPercent": 0.25,
+                  "priceImpactTier": "low",
+                  "gasEstimate": null,
+                  "feePercent": 0.25,
+                  "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                  "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "id": "suidex-v3",
+                  "poolIds": [
+                    "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+                  ]
+                },
+                {
+                  "type": "direct",
+                  "venue": "turbos",
+                  "venueLabel": "Turbos",
+                  "executionKind": "turbos-direct",
+                  "pairId": "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee",
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "100000000",
+                  "amountOut": "3755670341",
+                  "minAmountOut": "3718113638",
+                  "priceImpactPercent": 1.002911941715534,
+                  "priceImpactTier": "medium",
+                  "gasEstimate": null,
+                  "feePercent": 1,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                  "feeType": "0x91bfbc386a41afcfd9b2533058d7e915a1d3829089cc268ff4333d54d6339ca1::fee10000bps::FEE10000BPS",
+                  "aToB": false,
+                  "nextTickIndex": -36361,
+                  "id": "turbos",
+                  "poolIds": [
+                    "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+                  ]
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 1000,
+              "visibleAmountIn": "100000000",
+              "outputLossBps": 0.56,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:13.563Z",
+              "expiresAt": "2026-12-04T22:57:43.563Z"
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "id": "suidex-v2",
+            "venue": "suidex",
+            "label": "SuiDEX V2",
+            "status": "available",
+            "poolIds": [
+              "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+            ],
+            "availableForAmountIn": [
+              "1000000000",
+              "50000000",
+              "100000000",
+              "950000000",
+              "900000000"
+            ]
+          },
+          {
+            "id": "suidex-v3",
+            "venue": "v3",
+            "label": "SuiDEX V3",
+            "status": "available",
+            "poolIds": [
+              "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+            ],
+            "availableForAmountIn": [
+              "1000000000",
+              "50000000",
+              "100000000",
+              "950000000",
+              "900000000"
+            ]
+          },
+          {
+            "id": "turbos",
+            "venue": "turbos",
+            "label": "Turbos",
+            "status": "available",
+            "poolIds": [
+              "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+            ],
+            "availableForAmountIn": [
+              "1000000000",
+              "50000000",
+              "100000000",
+              "950000000",
+              "900000000"
+            ]
+          },
+          {
+            "id": "cetus-tree",
+            "venue": "cetus",
+            "label": "Cetus TREE/SUI",
+            "poolIds": [
+              "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "1000000000",
+              "50000000",
+              "100000000",
+              "950000000",
+              "900000000"
+            ]
+          },
+          {
+            "id": "aftermath-boom",
+            "venue": "aftermath",
+            "label": "Aftermath via BOOM",
+            "poolIds": [
+              "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+              "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "1000000000",
+              "50000000",
+              "100000000",
+              "950000000",
+              "900000000"
+            ]
+          },
+          {
+            "id": "aftermath-shock",
+            "venue": "aftermath",
+            "label": "Aftermath via SHOCK",
+            "poolIds": [
+              "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+              "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "1000000000",
+              "50000000",
+              "100000000",
+              "950000000",
+              "900000000"
+            ]
+          }
+        ],
+        "warnings": [],
+        "costPolicy": {
+          "previewOnly": true,
+          "productionDefaultsSelected": false,
+          "maxOutputLossBps": 50,
+          "minVisibleSui": "10000000",
+          "gasIncludedInRanking": false
+        },
+        "search": {
+          "method": "quoted portions",
+          "sampledInputBps": [
+            500,
+            1000,
+            9000,
+            9500,
+            10000
+          ],
+          "maxParallelLegs": 2,
+          "globalOptimumClaimed": false
+        }
+      }
+    },
+    {
+      "label": "Buy with 10 SUI",
+      "collectionMs": 1310,
+      "result": {
+        "schemaVersion": 1,
+        "status": "ok",
+        "tokenIn": "0x2::sui::SUI",
+        "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+        "amountIn": "10000000000",
+        "decimalsIn": 9,
+        "decimalsOut": 6,
+        "slippageBps": 100,
+        "generatedAt": "2026-12-04T22:57:21.013Z",
+        "expiresAt": "2026-12-04T22:57:51.013Z",
+        "baseline": {
+          "id": "suidex-v3:10000000000",
+          "type": "direct",
+          "tokenIn": "0x2::sui::SUI",
+          "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "amountIn": "10000000000",
+          "amountOut": "375730853201",
+          "minAmountOut": "371973544669",
+          "legs": [
+            {
+              "type": "direct",
+              "venue": "v3",
+              "venueLabel": "SuiDex V3",
+              "executionKind": "suidex-v3-direct",
+              "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+              "tokenIn": "0x2::sui::SUI",
+              "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "amountIn": "10000000000",
+              "amountOut": "375730853201",
+              "minAmountOut": "371973544669",
+              "priceImpactPercent": 0.26,
+              "priceImpactTier": "low",
+              "gasEstimate": null,
+              "feePercent": 0.25,
+              "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+              "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "id": "suidex-v3",
+              "poolIds": [
+                "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+              ]
+            }
+          ],
+          "slippageBps": 100,
+          "minVisibleBps": 0,
+          "visibleAmountIn": "0",
+          "outputLossBps": 0,
+          "gasEstimate": null,
+          "generatedAt": "2026-12-04T22:57:21.013Z",
+          "expiresAt": "2026-12-04T22:57:51.013Z"
+        },
+        "policies": [
+          {
+            "minVisibleBps": 500,
+            "plan": {
+              "id": "cetus-tree:500000000+suidex-v3:9500000000",
+              "type": "split",
+              "tokenIn": "0x2::sui::SUI",
+              "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "amountIn": "10000000000",
+              "amountOut": "375724933633",
+              "minAmountOut": "371967684298",
+              "legs": [
+                {
+                  "id": "cetus-tree",
+                  "type": "direct",
+                  "venue": "cetus",
+                  "venueLabel": "Cetus",
+                  "executionKind": "cetus-direct",
+                  "pairId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+                  "poolIds": [
+                    "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+                  ],
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "500000000",
+                  "amountOut": "18777802183",
+                  "priceImpactPercent": 0.25338183050888086,
+                  "feePercent": 0.25,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x2::sui::SUI",
+                  "aToB": false,
+                  "adapterData": {
+                    "spotOutputPerInput": 37.65100517211008,
+                    "feeAmount": "1250000",
+                    "feeRate": 2500,
+                    "tickSpacing": 60,
+                    "poolVersion": "1127184612"
+                  },
+                  "minAmountOut": "18590024162",
+                  "priceImpactTier": "low",
+                  "gasEstimate": null
+                },
+                {
+                  "type": "direct",
+                  "venue": "v3",
+                  "venueLabel": "SuiDex V3",
+                  "executionKind": "suidex-v3-direct",
+                  "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "9500000000",
+                  "amountOut": "356947131450",
+                  "minAmountOut": "353377660136",
+                  "priceImpactPercent": 0.26,
+                  "priceImpactTier": "low",
+                  "gasEstimate": null,
+                  "feePercent": 0.25,
+                  "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                  "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "id": "suidex-v3",
+                  "poolIds": [
+                    "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+                  ]
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 500,
+              "visibleAmountIn": "500000000",
+              "outputLossBps": 0.15,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:21.013Z",
+              "expiresAt": "2026-12-04T22:57:51.013Z"
+            }
+          },
+          {
+            "minVisibleBps": 1000,
+            "plan": {
+              "id": "cetus-tree:1000000000+suidex-v3:9000000000",
+              "type": "split",
+              "tokenIn": "0x2::sui::SUI",
+              "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "amountIn": "10000000000",
+              "amountOut": "375717443966",
+              "minAmountOut": "371960269527",
+              "legs": [
+                {
+                  "id": "cetus-tree",
+                  "type": "direct",
+                  "venue": "cetus",
+                  "venueLabel": "Cetus",
+                  "executionKind": "cetus-direct",
+                  "pairId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+                  "poolIds": [
+                    "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+                  ],
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "1000000000",
+                  "amountOut": "37554331162",
+                  "priceImpactPercent": 0.25676342415871245,
+                  "feePercent": 0.25,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x2::sui::SUI",
+                  "aToB": false,
+                  "adapterData": {
+                    "spotOutputPerInput": 37.65100517211008,
+                    "feeAmount": "2500000",
+                    "feeRate": 2500,
+                    "tickSpacing": 60,
+                    "poolVersion": "1127184612"
+                  },
+                  "minAmountOut": "37178787851",
+                  "priceImpactTier": "low",
+                  "gasEstimate": null
+                },
+                {
+                  "type": "direct",
+                  "venue": "v3",
+                  "venueLabel": "SuiDex V3",
+                  "executionKind": "suidex-v3-direct",
+                  "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "9000000000",
+                  "amountOut": "338163112804",
+                  "minAmountOut": "334781481676",
+                  "priceImpactPercent": 0.26,
+                  "priceImpactTier": "low",
+                  "gasEstimate": null,
+                  "feePercent": 0.25,
+                  "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                  "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "id": "suidex-v3",
+                  "poolIds": [
+                    "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+                  ]
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 1000,
+              "visibleAmountIn": "1000000000",
+              "outputLossBps": 0.35,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:21.013Z",
+              "expiresAt": "2026-12-04T22:57:51.013Z"
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "id": "suidex-v2",
+            "venue": "suidex",
+            "label": "SuiDEX V2",
+            "status": "available",
+            "poolIds": [
+              "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+            ],
+            "availableForAmountIn": [
+              "10000000000",
+              "1000000000",
+              "500000000",
+              "9500000000",
+              "9000000000"
+            ]
+          },
+          {
+            "id": "suidex-v3",
+            "venue": "v3",
+            "label": "SuiDEX V3",
+            "status": "available",
+            "poolIds": [
+              "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+            ],
+            "availableForAmountIn": [
+              "10000000000",
+              "1000000000",
+              "500000000",
+              "9500000000",
+              "9000000000"
+            ]
+          },
+          {
+            "id": "turbos",
+            "venue": "turbos",
+            "label": "Turbos",
+            "status": "available",
+            "poolIds": [
+              "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+            ],
+            "availableForAmountIn": [
+              "10000000000",
+              "1000000000",
+              "500000000",
+              "9500000000",
+              "9000000000"
+            ]
+          },
+          {
+            "id": "cetus-tree",
+            "venue": "cetus",
+            "label": "Cetus TREE/SUI",
+            "poolIds": [
+              "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "10000000000",
+              "1000000000",
+              "500000000",
+              "9500000000",
+              "9000000000"
+            ]
+          },
+          {
+            "id": "aftermath-boom",
+            "venue": "aftermath",
+            "label": "Aftermath via BOOM",
+            "poolIds": [
+              "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+              "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "1000000000",
+              "500000000"
+            ]
+          },
+          {
+            "id": "aftermath-shock",
+            "venue": "aftermath",
+            "label": "Aftermath via SHOCK",
+            "poolIds": [
+              "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+              "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "1000000000",
+              "500000000"
+            ]
+          }
+        ],
+        "warnings": [],
+        "costPolicy": {
+          "previewOnly": true,
+          "productionDefaultsSelected": false,
+          "maxOutputLossBps": 50,
+          "minVisibleSui": "10000000",
+          "gasIncludedInRanking": false
+        },
+        "search": {
+          "method": "quoted portions",
+          "sampledInputBps": [
+            500,
+            1000,
+            9000,
+            9500,
+            10000
+          ],
+          "maxParallelLegs": 2,
+          "globalOptimumClaimed": false
+        }
+      }
+    },
+    {
+      "label": "Buy with 100 SUI",
+      "collectionMs": 1399,
+      "result": {
+        "schemaVersion": 1,
+        "status": "ok",
+        "tokenIn": "0x2::sui::SUI",
+        "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+        "amountIn": "100000000000",
+        "decimalsIn": 9,
+        "decimalsOut": 6,
+        "slippageBps": 100,
+        "generatedAt": "2026-12-04T22:57:22.322Z",
+        "expiresAt": "2026-12-04T22:57:52.322Z",
+        "baseline": {
+          "id": "suidex-v3:100000000000",
+          "type": "direct",
+          "tokenIn": "0x2::sui::SUI",
+          "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "amountIn": "100000000000",
+          "amountOut": "3751971286040",
+          "minAmountOut": "3714451573180",
+          "legs": [
+            {
+              "type": "direct",
+              "venue": "v3",
+              "venueLabel": "SuiDex V3",
+              "executionKind": "suidex-v3-direct",
+              "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+              "tokenIn": "0x2::sui::SUI",
+              "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "amountIn": "100000000000",
+              "amountOut": "3751971286040",
+              "minAmountOut": "3714451573180",
+              "priceImpactPercent": 0.4,
+              "priceImpactTier": "low",
+              "gasEstimate": null,
+              "feePercent": 0.25,
+              "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+              "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "id": "suidex-v3",
+              "poolIds": [
+                "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+              ]
+            }
+          ],
+          "slippageBps": 100,
+          "minVisibleBps": 0,
+          "visibleAmountIn": "0",
+          "outputLossBps": 0,
+          "gasEstimate": null,
+          "generatedAt": "2026-12-04T22:57:22.322Z",
+          "expiresAt": "2026-12-04T22:57:52.322Z"
+        },
+        "policies": [
+          {
+            "minVisibleBps": 500,
+            "plan": {
+              "id": "cetus-tree:10000000000+suidex-v3:90000000000",
+              "type": "split",
+              "tokenIn": "0x2::sui::SUI",
+              "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "amountIn": "100000000000",
+              "amountOut": "3752621490254",
+              "minAmountOut": "3715095275352",
+              "legs": [
+                {
+                  "id": "cetus-tree",
+                  "type": "direct",
+                  "venue": "cetus",
+                  "venueLabel": "Cetus",
+                  "executionKind": "cetus-direct",
+                  "pairId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+                  "poolIds": [
+                    "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+                  ],
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "10000000000",
+                  "amountOut": "375314282242",
+                  "priceImpactPercent": 0.31759297623921157,
+                  "feePercent": 0.25,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x2::sui::SUI",
+                  "aToB": false,
+                  "adapterData": {
+                    "spotOutputPerInput": 37.65100517211008,
+                    "feeAmount": "25000000",
+                    "feeRate": 2500,
+                    "tickSpacing": 60,
+                    "poolVersion": "1127184612"
+                  },
+                  "minAmountOut": "371561139420",
+                  "priceImpactTier": "low",
+                  "gasEstimate": null
+                },
+                {
+                  "type": "direct",
+                  "venue": "v3",
+                  "venueLabel": "SuiDex V3",
+                  "executionKind": "suidex-v3-direct",
+                  "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "90000000000",
+                  "amountOut": "3377307208012",
+                  "minAmountOut": "3343534135932",
+                  "priceImpactPercent": 0.39,
+                  "priceImpactTier": "low",
+                  "gasEstimate": null,
+                  "feePercent": 0.25,
+                  "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                  "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "id": "suidex-v3",
+                  "poolIds": [
+                    "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+                  ]
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 500,
+              "visibleAmountIn": "10000000000",
+              "outputLossBps": -1.73,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:22.322Z",
+              "expiresAt": "2026-12-04T22:57:52.322Z"
+            }
+          },
+          {
+            "minVisibleBps": 1000,
+            "plan": {
+              "id": "cetus-tree:10000000000+suidex-v3:90000000000",
+              "type": "split",
+              "tokenIn": "0x2::sui::SUI",
+              "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "amountIn": "100000000000",
+              "amountOut": "3752621490254",
+              "minAmountOut": "3715095275352",
+              "legs": [
+                {
+                  "id": "cetus-tree",
+                  "type": "direct",
+                  "venue": "cetus",
+                  "venueLabel": "Cetus",
+                  "executionKind": "cetus-direct",
+                  "pairId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+                  "poolIds": [
+                    "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+                  ],
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "10000000000",
+                  "amountOut": "375314282242",
+                  "priceImpactPercent": 0.31759297623921157,
+                  "feePercent": 0.25,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x2::sui::SUI",
+                  "aToB": false,
+                  "adapterData": {
+                    "spotOutputPerInput": 37.65100517211008,
+                    "feeAmount": "25000000",
+                    "feeRate": 2500,
+                    "tickSpacing": 60,
+                    "poolVersion": "1127184612"
+                  },
+                  "minAmountOut": "371561139420",
+                  "priceImpactTier": "low",
+                  "gasEstimate": null
+                },
+                {
+                  "type": "direct",
+                  "venue": "v3",
+                  "venueLabel": "SuiDex V3",
+                  "executionKind": "suidex-v3-direct",
+                  "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+                  "tokenIn": "0x2::sui::SUI",
+                  "tokenOut": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "amountIn": "90000000000",
+                  "amountOut": "3377307208012",
+                  "minAmountOut": "3343534135932",
+                  "priceImpactPercent": 0.39,
+                  "priceImpactTier": "low",
+                  "gasEstimate": null,
+                  "feePercent": 0.25,
+                  "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                  "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "id": "suidex-v3",
+                  "poolIds": [
+                    "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+                  ]
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 1000,
+              "visibleAmountIn": "10000000000",
+              "outputLossBps": -1.73,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:22.322Z",
+              "expiresAt": "2026-12-04T22:57:52.322Z"
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "id": "suidex-v2",
+            "venue": "suidex",
+            "label": "SuiDEX V2",
+            "status": "available",
+            "poolIds": [
+              "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+            ],
+            "availableForAmountIn": [
+              "10000000000",
+              "5000000000"
+            ]
+          },
+          {
+            "id": "suidex-v3",
+            "venue": "v3",
+            "label": "SuiDEX V3",
+            "status": "available",
+            "poolIds": [
+              "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+            ],
+            "availableForAmountIn": [
+              "100000000000",
+              "90000000000",
+              "10000000000",
+              "95000000000",
+              "5000000000"
+            ]
+          },
+          {
+            "id": "turbos",
+            "venue": "turbos",
+            "label": "Turbos",
+            "status": "available",
+            "poolIds": [
+              "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+            ],
+            "availableForAmountIn": [
+              "100000000000",
+              "90000000000",
+              "10000000000",
+              "95000000000",
+              "5000000000"
+            ]
+          },
+          {
+            "id": "cetus-tree",
+            "venue": "cetus",
+            "label": "Cetus TREE/SUI",
+            "poolIds": [
+              "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "100000000000",
+              "90000000000",
+              "10000000000",
+              "95000000000",
+              "5000000000"
+            ]
+          },
+          {
+            "id": "aftermath-boom",
+            "venue": "aftermath",
+            "label": "Aftermath via BOOM",
+            "poolIds": [
+              "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+              "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+            ],
+            "status": "unavailable",
+            "availableForAmountIn": [],
+            "reason": "No portion passed the preview validation and impact limits."
+          },
+          {
+            "id": "aftermath-shock",
+            "venue": "aftermath",
+            "label": "Aftermath via SHOCK",
+            "poolIds": [
+              "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+              "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+            ],
+            "status": "unavailable",
+            "availableForAmountIn": [],
+            "reason": "No portion passed the preview validation and impact limits."
+          }
+        ],
+        "warnings": [],
+        "costPolicy": {
+          "previewOnly": true,
+          "productionDefaultsSelected": false,
+          "maxOutputLossBps": 50,
+          "minVisibleSui": "10000000",
+          "gasIncludedInRanking": false
+        },
+        "search": {
+          "method": "quoted portions",
+          "sampledInputBps": [
+            500,
+            1000,
+            9000,
+            9500,
+            10000
+          ],
+          "maxParallelLegs": 2,
+          "globalOptimumClaimed": false
+        }
+      }
+    },
+    {
+      "label": "Sell 10,000 TREE",
+      "collectionMs": 1268,
+      "result": {
+        "schemaVersion": 1,
+        "status": "ok",
+        "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+        "tokenOut": "0x2::sui::SUI",
+        "amountIn": "10000000000",
+        "decimalsIn": 6,
+        "decimalsOut": 9,
+        "slippageBps": 100,
+        "generatedAt": "2026-12-04T22:57:23.721Z",
+        "expiresAt": "2026-12-04T22:57:53.721Z",
+        "baseline": {
+          "id": "aftermath-boom:10000000000",
+          "type": "direct",
+          "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "tokenOut": "0x2::sui::SUI",
+          "amountIn": "10000000000",
+          "amountOut": "265391808",
+          "minAmountOut": "262737890",
+          "legs": [
+            {
+              "id": "aftermath-boom",
+              "type": "multi-hop",
+              "venue": "aftermath",
+              "venueLabel": "Cetus + Aftermath via BOOM",
+              "executionKind": "tree-multi-hop",
+              "pairId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+              "poolIds": [
+                "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+              ],
+              "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "tokenOut": "0x2::sui::SUI",
+              "amountIn": "10000000000",
+              "amountOut": "265391808",
+              "priceImpactPercent": 3.194575121362697,
+              "feePercent": 3.038207149000005,
+              "coinAType": null,
+              "coinBType": null,
+              "hops": [
+                {
+                  "id": "aftermath:0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                  "type": "direct",
+                  "venue": "aftermath",
+                  "venueLabel": "Aftermath",
+                  "executionKind": "aftermath-dao-direct",
+                  "pairId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                  "poolIds": [
+                    "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+                  ],
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                  "amountIn": "10000000000",
+                  "amountOut": "11642204956",
+                  "priceImpactPercent": 2.2073406374035875,
+                  "feePercent": 2.0587950999999993,
+                  "coinAType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                  "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "adapterData": {
+                    "spotOutputPerInput": 1.1904988607409621,
+                    "lpCoinType": "0x46b50c5f465a07a429a38d45f37fa6f544e38a108004e7bb3227aa2975cf911d::af_lp::AF_LP",
+                    "underlyingPoolId": "0x2eb0b762b9625ddb82b296542662c74d297cfc508e04523f69f3ebf73c372334",
+                    "daoFeePoolId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                    "daoFeeBps": 200,
+                    "poolFeeIn": "100000000000000",
+                    "poolFeeOut": "0",
+                    "protocolFeePercent": 0.05,
+                    "quoteSource": "native-allowlisted-swap-simulation"
+                  },
+                  "minAmountOut": "11525782907",
+                  "priceImpactTier": "medium",
+                  "gasEstimate": null
+                },
+                {
+                  "id": "cetus:0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+                  "type": "direct",
+                  "venue": "cetus",
+                  "venueLabel": "Cetus",
+                  "executionKind": "cetus-direct",
+                  "pairId": "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+                  "poolIds": [
+                    "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+                  ],
+                  "tokenIn": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "11642204956",
+                  "amountOut": "265391808",
+                  "priceImpactPercent": 1.0095179846767666,
+                  "feePercent": 1,
+                  "coinAType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                  "coinBType": "0x2::sui::SUI",
+                  "aToB": true,
+                  "adapterData": {
+                    "spotOutputPerInput": 0.02302813854038792,
+                    "feeAmount": "116422050",
+                    "feeRate": 10000,
+                    "tickSpacing": 200,
+                    "poolVersion": "1127184612"
+                  },
+                  "minAmountOut": "262737890",
+                  "priceImpactTier": "medium",
+                  "gasEstimate": null
+                }
+              ],
+              "adapterData": {
+                "partnerType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                "spotOutputPerInput": 0.02741497269731686
+              },
+              "minAmountOut": "262737890",
+              "priceImpactTier": "medium",
+              "gasEstimate": null
+            }
+          ],
+          "slippageBps": 100,
+          "minVisibleBps": 0,
+          "visibleAmountIn": "0",
+          "outputLossBps": 0,
+          "gasEstimate": null,
+          "generatedAt": "2026-12-04T22:57:23.721Z",
+          "expiresAt": "2026-12-04T22:57:53.721Z"
+        },
+        "policies": [
+          {
+            "minVisibleBps": 500,
+            "plan": {
+              "id": "aftermath-boom:9500000000+cetus-tree:500000000",
+              "type": "split",
+              "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "tokenOut": "0x2::sui::SUI",
+              "amountIn": "10000000000",
+              "amountOut": "265389195",
+              "minAmountOut": "262735304",
+              "legs": [
+                {
+                  "id": "aftermath-boom",
+                  "type": "multi-hop",
+                  "venue": "aftermath",
+                  "venueLabel": "Cetus + Aftermath via BOOM",
+                  "executionKind": "tree-multi-hop",
+                  "pairId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                  "poolIds": [
+                    "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                    "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+                  ],
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "9500000000",
+                  "amountOut": "252142549",
+                  "priceImpactPercent": 3.1867686303913234,
+                  "feePercent": 3.038207149000005,
+                  "coinAType": null,
+                  "coinBType": null,
+                  "hops": [
+                    {
+                      "id": "aftermath:0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                      "type": "direct",
+                      "venue": "aftermath",
+                      "venueLabel": "Aftermath",
+                      "executionKind": "aftermath-dao-direct",
+                      "pairId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                      "poolIds": [
+                        "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+                      ],
+                      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                      "tokenOut": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "amountIn": "9500000000",
+                      "amountOut": "11060933503",
+                      "priceImpactPercent": 2.199924066721737,
+                      "feePercent": 2.0587950999999993,
+                      "coinAType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                      "adapterData": {
+                        "spotOutputPerInput": 1.1904988607409621,
+                        "lpCoinType": "0x46b50c5f465a07a429a38d45f37fa6f544e38a108004e7bb3227aa2975cf911d::af_lp::AF_LP",
+                        "underlyingPoolId": "0x2eb0b762b9625ddb82b296542662c74d297cfc508e04523f69f3ebf73c372334",
+                        "daoFeePoolId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                        "daoFeeBps": 200,
+                        "poolFeeIn": "100000000000000",
+                        "poolFeeOut": "0",
+                        "protocolFeePercent": 0.05,
+                        "quoteSource": "native-allowlisted-swap-simulation"
+                      },
+                      "minAmountOut": "10950324168",
+                      "priceImpactTier": "medium",
+                      "gasEstimate": null
+                    },
+                    {
+                      "id": "cetus:0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+                      "type": "direct",
+                      "venue": "cetus",
+                      "venueLabel": "Cetus",
+                      "executionKind": "cetus-direct",
+                      "pairId": "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+                      "poolIds": [
+                        "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+                      ],
+                      "tokenIn": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "tokenOut": "0x2::sui::SUI",
+                      "amountIn": "11060933503",
+                      "amountOut": "252142549",
+                      "priceImpactPercent": 1.0090427376997502,
+                      "feePercent": 1,
+                      "coinAType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "coinBType": "0x2::sui::SUI",
+                      "aToB": true,
+                      "adapterData": {
+                        "spotOutputPerInput": 0.02302813854038792,
+                        "feeAmount": "110609336",
+                        "feeRate": 10000,
+                        "tickSpacing": 200,
+                        "poolVersion": "1127184612"
+                      },
+                      "minAmountOut": "249621124",
+                      "priceImpactTier": "medium",
+                      "gasEstimate": null
+                    }
+                  ],
+                  "adapterData": {
+                    "partnerType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                    "spotOutputPerInput": 0.02741497269731686
+                  },
+                  "minAmountOut": "249621124",
+                  "priceImpactTier": "medium",
+                  "gasEstimate": null
+                },
+                {
+                  "id": "cetus-tree",
+                  "type": "direct",
+                  "venue": "cetus",
+                  "venueLabel": "Cetus",
+                  "executionKind": "cetus-direct",
+                  "pairId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+                  "poolIds": [
+                    "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+                  ],
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "500000000",
+                  "amountOut": "13246646",
+                  "priceImpactPercent": 0.2500925881777416,
+                  "feePercent": 0.25,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x2::sui::SUI",
+                  "aToB": true,
+                  "adapterData": {
+                    "spotOutputPerInput": 0.026559715880859095,
+                    "feeAmount": "1250000",
+                    "feeRate": 2500,
+                    "tickSpacing": 60,
+                    "poolVersion": "1127184612"
+                  },
+                  "minAmountOut": "13114180",
+                  "priceImpactTier": "low",
+                  "gasEstimate": null
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 500,
+              "visibleAmountIn": "500000000",
+              "outputLossBps": 0.09,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:23.721Z",
+              "expiresAt": "2026-12-04T22:57:53.721Z"
+            }
+          },
+          {
+            "minVisibleBps": 1000,
+            "plan": {
+              "id": "aftermath-boom:9000000000+cetus-tree:1000000000",
+              "type": "split",
+              "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "tokenOut": "0x2::sui::SUI",
+              "amountIn": "10000000000",
+              "amountOut": "265384420",
+              "minAmountOut": "262730577",
+              "legs": [
+                {
+                  "id": "aftermath-boom",
+                  "type": "multi-hop",
+                  "venue": "aftermath",
+                  "venueLabel": "Cetus + Aftermath via BOOM",
+                  "executionKind": "tree-multi-hop",
+                  "pairId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                  "poolIds": [
+                    "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                    "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+                  ],
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "9000000000",
+                  "amountOut": "238891152",
+                  "priceImpactPercent": 3.178961269105407,
+                  "feePercent": 3.038207149000005,
+                  "coinAType": null,
+                  "coinBType": null,
+                  "hops": [
+                    {
+                      "id": "aftermath:0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                      "type": "direct",
+                      "venue": "aftermath",
+                      "venueLabel": "Aftermath",
+                      "executionKind": "aftermath-dao-direct",
+                      "pairId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                      "poolIds": [
+                        "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+                      ],
+                      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                      "tokenOut": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "amountIn": "9000000000",
+                      "amountOut": "10479573877",
+                      "priceImpactPercent": 2.1925063649596455,
+                      "feePercent": 2.0587950999999993,
+                      "coinAType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                      "adapterData": {
+                        "spotOutputPerInput": 1.1904988607409621,
+                        "lpCoinType": "0x46b50c5f465a07a429a38d45f37fa6f544e38a108004e7bb3227aa2975cf911d::af_lp::AF_LP",
+                        "underlyingPoolId": "0x2eb0b762b9625ddb82b296542662c74d297cfc508e04523f69f3ebf73c372334",
+                        "daoFeePoolId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                        "daoFeeBps": 200,
+                        "poolFeeIn": "100000000000000",
+                        "poolFeeOut": "0",
+                        "protocolFeePercent": 0.05,
+                        "quoteSource": "native-allowlisted-swap-simulation"
+                      },
+                      "minAmountOut": "10374778139",
+                      "priceImpactTier": "medium",
+                      "gasEstimate": null
+                    },
+                    {
+                      "id": "cetus:0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+                      "type": "direct",
+                      "venue": "cetus",
+                      "venueLabel": "Cetus",
+                      "executionKind": "cetus-direct",
+                      "pairId": "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+                      "poolIds": [
+                        "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+                      ],
+                      "tokenIn": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "tokenOut": "0x2::sui::SUI",
+                      "amountIn": "10479573877",
+                      "amountOut": "238891152",
+                      "priceImpactPercent": 1.0085678177447432,
+                      "feePercent": 1,
+                      "coinAType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "coinBType": "0x2::sui::SUI",
+                      "aToB": true,
+                      "adapterData": {
+                        "spotOutputPerInput": 0.02302813854038792,
+                        "feeAmount": "104795739",
+                        "feeRate": 10000,
+                        "tickSpacing": 200,
+                        "poolVersion": "1127184612"
+                      },
+                      "minAmountOut": "236502241",
+                      "priceImpactTier": "medium",
+                      "gasEstimate": null
+                    }
+                  ],
+                  "adapterData": {
+                    "partnerType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                    "spotOutputPerInput": 0.02741497269731686
+                  },
+                  "minAmountOut": "236502241",
+                  "priceImpactTier": "medium",
+                  "gasEstimate": null
+                },
+                {
+                  "id": "cetus-tree",
+                  "type": "direct",
+                  "venue": "cetus",
+                  "venueLabel": "Cetus",
+                  "executionKind": "cetus-direct",
+                  "pairId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+                  "poolIds": [
+                    "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+                  ],
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "1000000000",
+                  "amountOut": "26493268",
+                  "priceImpactPercent": 0.25018295059016094,
+                  "feePercent": 0.25,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x2::sui::SUI",
+                  "aToB": true,
+                  "adapterData": {
+                    "spotOutputPerInput": 0.026559715880859095,
+                    "feeAmount": "2500000",
+                    "feeRate": 2500,
+                    "tickSpacing": 60,
+                    "poolVersion": "1127184612"
+                  },
+                  "minAmountOut": "26228336",
+                  "priceImpactTier": "low",
+                  "gasEstimate": null
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 1000,
+              "visibleAmountIn": "1000000000",
+              "outputLossBps": 0.27,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:23.721Z",
+              "expiresAt": "2026-12-04T22:57:53.721Z"
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "id": "suidex-v2",
+            "venue": "suidex",
+            "label": "SuiDEX V2",
+            "status": "available",
+            "poolIds": [
+              "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+            ],
+            "availableForAmountIn": [
+              "10000000000",
+              "500000000",
+              "9500000000",
+              "1000000000",
+              "9000000000"
+            ]
+          },
+          {
+            "id": "suidex-v3",
+            "venue": "v3",
+            "label": "SuiDEX V3",
+            "status": "available",
+            "poolIds": [
+              "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+            ],
+            "availableForAmountIn": [
+              "10000000000",
+              "500000000",
+              "9500000000",
+              "1000000000",
+              "9000000000"
+            ]
+          },
+          {
+            "id": "turbos",
+            "venue": "turbos",
+            "label": "Turbos",
+            "status": "available",
+            "poolIds": [
+              "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+            ],
+            "availableForAmountIn": [
+              "10000000000",
+              "500000000",
+              "9500000000",
+              "1000000000",
+              "9000000000"
+            ]
+          },
+          {
+            "id": "cetus-tree",
+            "venue": "cetus",
+            "label": "Cetus TREE/SUI",
+            "poolIds": [
+              "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "10000000000",
+              "500000000",
+              "9500000000",
+              "1000000000",
+              "9000000000"
+            ]
+          },
+          {
+            "id": "aftermath-boom",
+            "venue": "aftermath",
+            "label": "Aftermath via BOOM",
+            "poolIds": [
+              "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+              "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "10000000000",
+              "500000000",
+              "9500000000",
+              "1000000000",
+              "9000000000"
+            ]
+          },
+          {
+            "id": "aftermath-shock",
+            "venue": "aftermath",
+            "label": "Aftermath via SHOCK",
+            "poolIds": [
+              "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+              "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "10000000000",
+              "500000000",
+              "9500000000",
+              "1000000000",
+              "9000000000"
+            ]
+          }
+        ],
+        "warnings": [],
+        "costPolicy": {
+          "previewOnly": true,
+          "productionDefaultsSelected": false,
+          "maxOutputLossBps": 50,
+          "minVisibleSui": "10000000",
+          "gasIncludedInRanking": false
+        },
+        "search": {
+          "method": "quoted portions",
+          "sampledInputBps": [
+            500,
+            1000,
+            9000,
+            9500,
+            10000
+          ],
+          "maxParallelLegs": 2,
+          "globalOptimumClaimed": false
+        }
+      }
+    },
+    {
+      "label": "Sell 100,000 TREE",
+      "collectionMs": 1215,
+      "result": {
+        "schemaVersion": 1,
+        "status": "ok",
+        "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+        "tokenOut": "0x2::sui::SUI",
+        "amountIn": "100000000000",
+        "decimalsIn": 6,
+        "decimalsOut": 9,
+        "slippageBps": 100,
+        "generatedAt": "2026-12-04T22:57:24.989Z",
+        "expiresAt": "2026-12-04T22:57:54.989Z",
+        "baseline": {
+          "id": "cetus-tree:100000000000",
+          "type": "direct",
+          "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "tokenOut": "0x2::sui::SUI",
+          "amountIn": "100000000000",
+          "amountOut": "2648854608",
+          "minAmountOut": "2622366062",
+          "legs": [
+            {
+              "id": "cetus-tree",
+              "type": "direct",
+              "venue": "cetus",
+              "venueLabel": "Cetus",
+              "executionKind": "cetus-direct",
+              "pairId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+              "poolIds": [
+                "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+              ],
+              "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "tokenOut": "0x2::sui::SUI",
+              "amountIn": "100000000000",
+              "amountOut": "2648854608",
+              "priceImpactPercent": 0.2679614540243791,
+              "feePercent": 0.25,
+              "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "coinBType": "0x2::sui::SUI",
+              "aToB": true,
+              "adapterData": {
+                "spotOutputPerInput": 0.026559715880859095,
+                "feeAmount": "250000000",
+                "feeRate": 2500,
+                "tickSpacing": 60,
+                "poolVersion": "1127184612"
+              },
+              "minAmountOut": "2622366062",
+              "priceImpactTier": "low",
+              "gasEstimate": null
+            }
+          ],
+          "slippageBps": 100,
+          "minVisibleBps": 0,
+          "visibleAmountIn": "100000000000",
+          "outputLossBps": 0,
+          "gasEstimate": null,
+          "generatedAt": "2026-12-04T22:57:24.989Z",
+          "expiresAt": "2026-12-04T22:57:54.989Z"
+        },
+        "policies": [
+          {
+            "minVisibleBps": 500,
+            "plan": {
+              "id": "aftermath-boom:10000000000+cetus-tree:90000000000",
+              "type": "split",
+              "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "tokenOut": "0x2::sui::SUI",
+              "amountIn": "100000000000",
+              "amountOut": "2649403883",
+              "minAmountOut": "2622909845",
+              "legs": [
+                {
+                  "id": "aftermath-boom",
+                  "type": "multi-hop",
+                  "venue": "aftermath",
+                  "venueLabel": "Cetus + Aftermath via BOOM",
+                  "executionKind": "tree-multi-hop",
+                  "pairId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                  "poolIds": [
+                    "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                    "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+                  ],
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "10000000000",
+                  "amountOut": "265391808",
+                  "priceImpactPercent": 3.194575121362697,
+                  "feePercent": 3.038207149000005,
+                  "coinAType": null,
+                  "coinBType": null,
+                  "hops": [
+                    {
+                      "id": "aftermath:0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                      "type": "direct",
+                      "venue": "aftermath",
+                      "venueLabel": "Aftermath",
+                      "executionKind": "aftermath-dao-direct",
+                      "pairId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                      "poolIds": [
+                        "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+                      ],
+                      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                      "tokenOut": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "amountIn": "10000000000",
+                      "amountOut": "11642204956",
+                      "priceImpactPercent": 2.2073406374035875,
+                      "feePercent": 2.0587950999999993,
+                      "coinAType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                      "adapterData": {
+                        "spotOutputPerInput": 1.1904988607409621,
+                        "lpCoinType": "0x46b50c5f465a07a429a38d45f37fa6f544e38a108004e7bb3227aa2975cf911d::af_lp::AF_LP",
+                        "underlyingPoolId": "0x2eb0b762b9625ddb82b296542662c74d297cfc508e04523f69f3ebf73c372334",
+                        "daoFeePoolId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                        "daoFeeBps": 200,
+                        "poolFeeIn": "100000000000000",
+                        "poolFeeOut": "0",
+                        "protocolFeePercent": 0.05,
+                        "quoteSource": "native-allowlisted-swap-simulation"
+                      },
+                      "minAmountOut": "11525782907",
+                      "priceImpactTier": "medium",
+                      "gasEstimate": null
+                    },
+                    {
+                      "id": "cetus:0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+                      "type": "direct",
+                      "venue": "cetus",
+                      "venueLabel": "Cetus",
+                      "executionKind": "cetus-direct",
+                      "pairId": "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+                      "poolIds": [
+                        "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+                      ],
+                      "tokenIn": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "tokenOut": "0x2::sui::SUI",
+                      "amountIn": "11642204956",
+                      "amountOut": "265391808",
+                      "priceImpactPercent": 1.0095179846767666,
+                      "feePercent": 1,
+                      "coinAType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "coinBType": "0x2::sui::SUI",
+                      "aToB": true,
+                      "adapterData": {
+                        "spotOutputPerInput": 0.02302813854038792,
+                        "feeAmount": "116422050",
+                        "feeRate": 10000,
+                        "tickSpacing": 200,
+                        "poolVersion": "1127184612"
+                      },
+                      "minAmountOut": "262737890",
+                      "priceImpactTier": "medium",
+                      "gasEstimate": null
+                    }
+                  ],
+                  "adapterData": {
+                    "partnerType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                    "spotOutputPerInput": 0.02741497269731686
+                  },
+                  "minAmountOut": "262737890",
+                  "priceImpactTier": "medium",
+                  "gasEstimate": null
+                },
+                {
+                  "id": "cetus-tree",
+                  "type": "direct",
+                  "venue": "cetus",
+                  "venueLabel": "Cetus",
+                  "executionKind": "cetus-direct",
+                  "pairId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+                  "poolIds": [
+                    "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+                  ],
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "90000000000",
+                  "amountOut": "2384012075",
+                  "priceImpactPercent": 0.26616559311346544,
+                  "feePercent": 0.25,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x2::sui::SUI",
+                  "aToB": true,
+                  "adapterData": {
+                    "spotOutputPerInput": 0.026559715880859095,
+                    "feeAmount": "225000000",
+                    "feeRate": 2500,
+                    "tickSpacing": 60,
+                    "poolVersion": "1127184612"
+                  },
+                  "minAmountOut": "2360171955",
+                  "priceImpactTier": "low",
+                  "gasEstimate": null
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 500,
+              "visibleAmountIn": "90000000000",
+              "outputLossBps": -2.07,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:24.989Z",
+              "expiresAt": "2026-12-04T22:57:54.989Z"
+            }
+          },
+          {
+            "minVisibleBps": 1000,
+            "plan": {
+              "id": "aftermath-boom:10000000000+cetus-tree:90000000000",
+              "type": "split",
+              "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "tokenOut": "0x2::sui::SUI",
+              "amountIn": "100000000000",
+              "amountOut": "2649403883",
+              "minAmountOut": "2622909845",
+              "legs": [
+                {
+                  "id": "aftermath-boom",
+                  "type": "multi-hop",
+                  "venue": "aftermath",
+                  "venueLabel": "Cetus + Aftermath via BOOM",
+                  "executionKind": "tree-multi-hop",
+                  "pairId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                  "poolIds": [
+                    "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                    "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+                  ],
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "10000000000",
+                  "amountOut": "265391808",
+                  "priceImpactPercent": 3.194575121362697,
+                  "feePercent": 3.038207149000005,
+                  "coinAType": null,
+                  "coinBType": null,
+                  "hops": [
+                    {
+                      "id": "aftermath:0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                      "type": "direct",
+                      "venue": "aftermath",
+                      "venueLabel": "Aftermath",
+                      "executionKind": "aftermath-dao-direct",
+                      "pairId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                      "poolIds": [
+                        "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+                      ],
+                      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                      "tokenOut": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "amountIn": "10000000000",
+                      "amountOut": "11642204956",
+                      "priceImpactPercent": 2.2073406374035875,
+                      "feePercent": 2.0587950999999993,
+                      "coinAType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                      "adapterData": {
+                        "spotOutputPerInput": 1.1904988607409621,
+                        "lpCoinType": "0x46b50c5f465a07a429a38d45f37fa6f544e38a108004e7bb3227aa2975cf911d::af_lp::AF_LP",
+                        "underlyingPoolId": "0x2eb0b762b9625ddb82b296542662c74d297cfc508e04523f69f3ebf73c372334",
+                        "daoFeePoolId": "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+                        "daoFeeBps": 200,
+                        "poolFeeIn": "100000000000000",
+                        "poolFeeOut": "0",
+                        "protocolFeePercent": 0.05,
+                        "quoteSource": "native-allowlisted-swap-simulation"
+                      },
+                      "minAmountOut": "11525782907",
+                      "priceImpactTier": "medium",
+                      "gasEstimate": null
+                    },
+                    {
+                      "id": "cetus:0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+                      "type": "direct",
+                      "venue": "cetus",
+                      "venueLabel": "Cetus",
+                      "executionKind": "cetus-direct",
+                      "pairId": "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+                      "poolIds": [
+                        "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+                      ],
+                      "tokenIn": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "tokenOut": "0x2::sui::SUI",
+                      "amountIn": "11642204956",
+                      "amountOut": "265391808",
+                      "priceImpactPercent": 1.0095179846767666,
+                      "feePercent": 1,
+                      "coinAType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                      "coinBType": "0x2::sui::SUI",
+                      "aToB": true,
+                      "adapterData": {
+                        "spotOutputPerInput": 0.02302813854038792,
+                        "feeAmount": "116422050",
+                        "feeRate": 10000,
+                        "tickSpacing": 200,
+                        "poolVersion": "1127184612"
+                      },
+                      "minAmountOut": "262737890",
+                      "priceImpactTier": "medium",
+                      "gasEstimate": null
+                    }
+                  ],
+                  "adapterData": {
+                    "partnerType": "0x3766e534b5dc6cdb7defd998debf19f72565f4a7b8224e36b050f690b71a8819::boom::BOOM",
+                    "spotOutputPerInput": 0.02741497269731686
+                  },
+                  "minAmountOut": "262737890",
+                  "priceImpactTier": "medium",
+                  "gasEstimate": null
+                },
+                {
+                  "id": "cetus-tree",
+                  "type": "direct",
+                  "venue": "cetus",
+                  "venueLabel": "Cetus",
+                  "executionKind": "cetus-direct",
+                  "pairId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+                  "poolIds": [
+                    "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+                  ],
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "90000000000",
+                  "amountOut": "2384012075",
+                  "priceImpactPercent": 0.26616559311346544,
+                  "feePercent": 0.25,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x2::sui::SUI",
+                  "aToB": true,
+                  "adapterData": {
+                    "spotOutputPerInput": 0.026559715880859095,
+                    "feeAmount": "225000000",
+                    "feeRate": 2500,
+                    "tickSpacing": 60,
+                    "poolVersion": "1127184612"
+                  },
+                  "minAmountOut": "2360171955",
+                  "priceImpactTier": "low",
+                  "gasEstimate": null
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 1000,
+              "visibleAmountIn": "90000000000",
+              "outputLossBps": -2.07,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:24.989Z",
+              "expiresAt": "2026-12-04T22:57:54.989Z"
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "id": "suidex-v2",
+            "venue": "suidex",
+            "label": "SuiDEX V2",
+            "status": "available",
+            "poolIds": [
+              "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+            ],
+            "availableForAmountIn": [
+              "100000000000",
+              "95000000000",
+              "10000000000",
+              "5000000000",
+              "90000000000"
+            ]
+          },
+          {
+            "id": "suidex-v3",
+            "venue": "v3",
+            "label": "SuiDEX V3",
+            "status": "available",
+            "poolIds": [
+              "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+            ],
+            "availableForAmountIn": [
+              "100000000000",
+              "95000000000",
+              "10000000000",
+              "5000000000",
+              "90000000000"
+            ]
+          },
+          {
+            "id": "turbos",
+            "venue": "turbos",
+            "label": "Turbos",
+            "status": "available",
+            "poolIds": [
+              "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+            ],
+            "availableForAmountIn": [
+              "100000000000",
+              "95000000000",
+              "10000000000",
+              "5000000000",
+              "90000000000"
+            ]
+          },
+          {
+            "id": "cetus-tree",
+            "venue": "cetus",
+            "label": "Cetus TREE/SUI",
+            "poolIds": [
+              "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "100000000000",
+              "95000000000",
+              "10000000000",
+              "5000000000",
+              "90000000000"
+            ]
+          },
+          {
+            "id": "aftermath-boom",
+            "venue": "aftermath",
+            "label": "Aftermath via BOOM",
+            "poolIds": [
+              "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+              "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "100000000000",
+              "95000000000",
+              "10000000000",
+              "5000000000",
+              "90000000000"
+            ]
+          },
+          {
+            "id": "aftermath-shock",
+            "venue": "aftermath",
+            "label": "Aftermath via SHOCK",
+            "poolIds": [
+              "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+              "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "10000000000",
+              "5000000000"
+            ]
+          }
+        ],
+        "warnings": [],
+        "costPolicy": {
+          "previewOnly": true,
+          "productionDefaultsSelected": false,
+          "maxOutputLossBps": 50,
+          "minVisibleSui": "10000000",
+          "gasIncludedInRanking": false
+        },
+        "search": {
+          "method": "quoted portions",
+          "sampledInputBps": [
+            500,
+            1000,
+            9000,
+            9500,
+            10000
+          ],
+          "maxParallelLegs": 2,
+          "globalOptimumClaimed": false
+        }
+      }
+    },
+    {
+      "label": "Sell 1,000,000 TREE",
+      "collectionMs": 2867,
+      "result": {
+        "schemaVersion": 1,
+        "status": "ok",
+        "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+        "tokenOut": "0x2::sui::SUI",
+        "amountIn": "1000000000000",
+        "decimalsIn": 6,
+        "decimalsOut": 9,
+        "slippageBps": 100,
+        "generatedAt": "2026-12-04T22:57:26.204Z",
+        "expiresAt": "2026-12-04T22:57:56.204Z",
+        "baseline": {
+          "id": "suidex-v3:1000000000000",
+          "type": "direct",
+          "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "tokenOut": "0x2::sui::SUI",
+          "amountIn": "1000000000000",
+          "amountOut": "26466596889",
+          "minAmountOut": "26201930921",
+          "legs": [
+            {
+              "type": "direct",
+              "venue": "v3",
+              "venueLabel": "SuiDex V3",
+              "executionKind": "suidex-v3-direct",
+              "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+              "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "tokenOut": "0x2::sui::SUI",
+              "amountIn": "1000000000000",
+              "amountOut": "26466596889",
+              "minAmountOut": "26201930921",
+              "priceImpactPercent": 0.29,
+              "priceImpactTier": "low",
+              "gasEstimate": null,
+              "feePercent": 0.25,
+              "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+              "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "id": "suidex-v3",
+              "poolIds": [
+                "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+              ]
+            }
+          ],
+          "slippageBps": 100,
+          "minVisibleBps": 0,
+          "visibleAmountIn": "0",
+          "outputLossBps": 0,
+          "gasEstimate": null,
+          "generatedAt": "2026-12-04T22:57:26.204Z",
+          "expiresAt": "2026-12-04T22:57:56.204Z"
+        },
+        "policies": [
+          {
+            "minVisibleBps": 500,
+            "plan": {
+              "id": "cetus-tree:100000000000+suidex-v3:900000000000",
+              "type": "split",
+              "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "tokenOut": "0x2::sui::SUI",
+              "amountIn": "1000000000000",
+              "amountOut": "26469790952",
+              "minAmountOut": "26205093043",
+              "legs": [
+                {
+                  "id": "cetus-tree",
+                  "type": "direct",
+                  "venue": "cetus",
+                  "venueLabel": "Cetus",
+                  "executionKind": "cetus-direct",
+                  "pairId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+                  "poolIds": [
+                    "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+                  ],
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "100000000000",
+                  "amountOut": "2648854608",
+                  "priceImpactPercent": 0.2679614540243791,
+                  "feePercent": 0.25,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x2::sui::SUI",
+                  "aToB": true,
+                  "adapterData": {
+                    "spotOutputPerInput": 0.026559715880859095,
+                    "feeAmount": "250000000",
+                    "feeRate": 2500,
+                    "tickSpacing": 60,
+                    "poolVersion": "1127184612"
+                  },
+                  "minAmountOut": "2622366062",
+                  "priceImpactTier": "low",
+                  "gasEstimate": null
+                },
+                {
+                  "type": "direct",
+                  "venue": "v3",
+                  "venueLabel": "SuiDex V3",
+                  "executionKind": "suidex-v3-direct",
+                  "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "900000000000",
+                  "amountOut": "23820936344",
+                  "minAmountOut": "23582726981",
+                  "priceImpactPercent": 0.28,
+                  "priceImpactTier": "low",
+                  "gasEstimate": null,
+                  "feePercent": 0.25,
+                  "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                  "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "id": "suidex-v3",
+                  "poolIds": [
+                    "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+                  ]
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 500,
+              "visibleAmountIn": "100000000000",
+              "outputLossBps": -1.2,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:26.204Z",
+              "expiresAt": "2026-12-04T22:57:56.204Z"
+            }
+          },
+          {
+            "minVisibleBps": 1000,
+            "plan": {
+              "id": "cetus-tree:100000000000+suidex-v3:900000000000",
+              "type": "split",
+              "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+              "tokenOut": "0x2::sui::SUI",
+              "amountIn": "1000000000000",
+              "amountOut": "26469790952",
+              "minAmountOut": "26205093043",
+              "legs": [
+                {
+                  "id": "cetus-tree",
+                  "type": "direct",
+                  "venue": "cetus",
+                  "venueLabel": "Cetus",
+                  "executionKind": "cetus-direct",
+                  "pairId": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+                  "poolIds": [
+                    "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+                  ],
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "100000000000",
+                  "amountOut": "2648854608",
+                  "priceImpactPercent": 0.2679614540243791,
+                  "feePercent": 0.25,
+                  "coinAType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "coinBType": "0x2::sui::SUI",
+                  "aToB": true,
+                  "adapterData": {
+                    "spotOutputPerInput": 0.026559715880859095,
+                    "feeAmount": "250000000",
+                    "feeRate": 2500,
+                    "tickSpacing": 60,
+                    "poolVersion": "1127184612"
+                  },
+                  "minAmountOut": "2622366062",
+                  "priceImpactTier": "low",
+                  "gasEstimate": null
+                },
+                {
+                  "type": "direct",
+                  "venue": "v3",
+                  "venueLabel": "SuiDex V3",
+                  "executionKind": "suidex-v3-direct",
+                  "pairId": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+                  "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "tokenOut": "0x2::sui::SUI",
+                  "amountIn": "900000000000",
+                  "amountOut": "23820936344",
+                  "minAmountOut": "23582726981",
+                  "priceImpactPercent": 0.28,
+                  "priceImpactTier": "low",
+                  "gasEstimate": null,
+                  "feePercent": 0.25,
+                  "coinAType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+                  "coinBType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+                  "id": "suidex-v3",
+                  "poolIds": [
+                    "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+                  ]
+                }
+              ],
+              "slippageBps": 100,
+              "minVisibleBps": 1000,
+              "visibleAmountIn": "100000000000",
+              "outputLossBps": -1.2,
+              "gasEstimate": null,
+              "generatedAt": "2026-12-04T22:57:26.204Z",
+              "expiresAt": "2026-12-04T22:57:56.204Z"
+            }
+          }
+        ],
+        "coverage": [
+          {
+            "id": "suidex-v2",
+            "venue": "suidex",
+            "label": "SuiDEX V2",
+            "status": "available",
+            "poolIds": [
+              "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+            ],
+            "availableForAmountIn": [
+              "1000000000000",
+              "100000000000",
+              "50000000000",
+              "900000000000",
+              "950000000000"
+            ]
+          },
+          {
+            "id": "suidex-v3",
+            "venue": "v3",
+            "label": "SuiDEX V3",
+            "status": "available",
+            "poolIds": [
+              "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+            ],
+            "availableForAmountIn": [
+              "1000000000000",
+              "100000000000",
+              "50000000000",
+              "900000000000",
+              "950000000000"
+            ]
+          },
+          {
+            "id": "turbos",
+            "venue": "turbos",
+            "label": "Turbos",
+            "status": "available",
+            "poolIds": [
+              "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+            ],
+            "availableForAmountIn": [
+              "1000000000000",
+              "100000000000",
+              "50000000000",
+              "900000000000",
+              "950000000000"
+            ]
+          },
+          {
+            "id": "cetus-tree",
+            "venue": "cetus",
+            "label": "Cetus TREE/SUI",
+            "poolIds": [
+              "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "1000000000000",
+              "100000000000",
+              "50000000000",
+              "900000000000",
+              "950000000000"
+            ]
+          },
+          {
+            "id": "aftermath-boom",
+            "venue": "aftermath",
+            "label": "Aftermath via BOOM",
+            "poolIds": [
+              "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+              "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+            ],
+            "status": "available",
+            "availableForAmountIn": [
+              "100000000000",
+              "50000000000"
+            ]
+          },
+          {
+            "id": "aftermath-shock",
+            "venue": "aftermath",
+            "label": "Aftermath via SHOCK",
+            "poolIds": [
+              "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+              "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+            ],
+            "status": "unavailable",
+            "availableForAmountIn": [],
+            "reason": "No portion passed the preview validation and impact limits."
+          }
+        ],
+        "warnings": [],
+        "costPolicy": {
+          "previewOnly": true,
+          "productionDefaultsSelected": false,
+          "maxOutputLossBps": 50,
+          "minVisibleSui": "10000000",
+          "gasIncludedInRanking": false
+        },
+        "search": {
+          "method": "quoted portions",
+          "sampledInputBps": [
+            500,
+            1000,
+            9000,
+            9500,
+            10000
+          ],
+          "maxParallelLegs": 2,
+          "globalOptimumClaimed": false
+        }
+      }
+    }
+  ],
+  "completedAt": "2026-12-04T22:57:29.072Z"
+}

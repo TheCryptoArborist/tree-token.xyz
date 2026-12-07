@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Get an automatic TREE quote, simulate your route, and review a limited wallet-approved 1 SUI buy or 10,000 TREE sell test.">
+  <title>Swap TREE · Routing Preview</title>
+  <link rel="icon" type="image/png" href="/assets/tree-command-logo-v2-512.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to swap</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://tree-token.xyz/dapp/" aria-label="TREE Command Center">
+        <img src="/assets/tree-command-logo-v2-512.png" width="42" height="42" alt="">
+        <span><strong>TREE</strong><small>Command Center</small></span>
+      </a>
+      <div class="header-actions">
+        <a class="back-link" href="https://tree-token.xyz/dapp/#swap">Main swapper <span aria-hidden="true">↗</span></a>
+        <button class="button button-quiet" id="walletButton" type="button">Connect wallet</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="intro" aria-labelledby="pageTitle">
+      <p class="eyebrow">TREE on Sui <span aria-hidden="true">/</span> Preview</p>
+      <h1 id="pageTitle">Swap TREE.</h1>
+      <p>One quote across TREE liquidity. Routing is automatic.</p>
+    </section>
+
+    <section class="swap-card" aria-label="Automatic TREE swap preview">
+      <div class="card-heading"><span class="network"><span aria-hidden="true"></span>Sui Mainnet</span><span id="modeBadge" class="preview-tag">Simulation only</span></div>
+      <form id="quoteForm" novalidate>
+        <div class="direction-control" role="group" aria-label="Swap direction">
+          <button id="buyDirection" type="button" aria-pressed="true">Buy TREE</button>
+          <button id="sellDirection" type="button" aria-pressed="false">Sell TREE</button>
+        </div>
+
+        <div class="token-card pay-card">
+          <label for="amountInput">You pay</label>
+          <div class="amount-entry">
+            <input id="amountInput" name="amount" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="10" placeholder="0.0" aria-label="Amount to pay" aria-describedby="inputAmountHint">
+            <span class="token-pill"><img id="inputIcon" src="/assets/sui-token.svg" width="26" height="26" alt=""><strong id="inputSymbol">SUI</strong></span>
+          </div>
+          <div class="amount-presets" id="amountPresets" role="group" aria-label="Example trade sizes"></div>
+          <span id="inputAmountHint" class="sr-only">Enter a positive amount. The quote refreshes automatically after you finish typing.</span>
+        </div>
+
+        <div class="swap-arrow" aria-hidden="true">↓</div>
+
+        <div class="token-card receive-card">
+          <span class="field-label" id="outputLabel">You receive · estimated</span>
+          <div class="amount-entry output-entry">
+            <strong id="expectedOutput" class="output-value" aria-labelledby="outputLabel">—</strong>
+            <span class="token-pill"><img id="outputIcon" src="/assets/tree-token.png" width="26" height="26" alt=""><strong id="outputSymbol">TREE</strong></span>
+          </div>
+          <span class="route-caption" id="routeCaption">Finding your route…</span>
+        </div>
+
+        <div class="quote-refresh"><span id="quoteFreshness" class="freshness">Getting a fresh quote</span><button id="quoteButton" class="text-button" type="submit">Refresh quote <span aria-hidden="true">↻</span></button></div>
+      </form>
+
+      <dl class="swap-facts">
+        <div><dt>Minimum received</dt><dd id="minimumReceived">—</dd></div>
+        <div><dt>Slippage tolerance</dt><dd>1%</dd></div>
+        <div><dt>Estimated network cost</dt><dd id="networkCost">Compare after wallet connection</dd></div>
+      </dl>
+
+      <div id="quoteStatus" class="status" role="status" aria-live="polite"></div>
+      <button id="simulateButton" class="button button-primary" type="button" disabled>Finding route…</button>
+      <p id="simulationHint" class="action-note">Preview the swap with your wallet address. No signature or payment is requested.</p>
+      <div id="simulationStatus" class="status" role="status" aria-live="polite"></div>
+      <div id="simulationResult" hidden></div>
+
+      <section id="testReview" class="test-review" aria-labelledby="testReviewTitle" hidden>
+        <div class="review-heading"><h2 id="testReviewTitle">Review your test swap</h2><span id="testReviewExpiry" class="freshness"></span></div>
+        <div id="testReviewDetails"></div>
+        <p id="realTransactionNote" class="real-transaction-note">This is a real transaction on Sui Mainnet. Review the input amount before approving. Network gas is paid in SUI.</p>
+        <button id="approveSwapButton" class="button button-primary" type="button" disabled>Approve swap in wallet</button>
+        <button id="cancelReviewButton" class="text-button cancel-review" type="button">Cancel review</button>
+      </section>
+      <div id="testStatus" class="status" role="status" aria-live="polite"></div>
+      <section id="testAttempt" class="test-attempt" aria-label="Test swap transaction" hidden>
+        <div id="receiptDetails"></div>
+        <span class="digest-label">Transaction digest</span>
+        <code id="testDigest" class="transaction-digest"></code>
+        <div class="receipt-actions">
+          <button id="copyDigestButton" class="text-button" type="button">Copy digest</button>
+          <a id="transactionLink" target="_blank" rel="noopener noreferrer">View transaction ↗</a>
+        </div>
+        <button id="checkSwapButton" class="button button-quiet" type="button" hidden>Check confirmation</button>
+        <p id="indexingNote" class="indexing-note" hidden>DEX Screener indexing is not checked automatically. Look for this transaction on the pair pages:
+          <span class="indexing-links"><a id="cetusPairLink" href="https://dexscreener.com/sui/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355" target="_blank" rel="noopener noreferrer">Cetus TREE/SUI ↗</a><a id="turbosPairLink" href="https://dexscreener.com/sui/0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee" target="_blank" rel="noopener noreferrer">Turbos TREE/SUI ↗</a></span>
+        </p>
+      </section>
+
+      <details id="routeDetails" class="route-details" hidden>
+        <summary><span>View route</span><span id="routeSummary" class="route-summary"></span></summary>
+        <div class="route-content">
+          <p class="route-explanation" id="routeExplanation">Selected routes include direct TREE/SUI activity on Cetus or Turbos. Pool fees are included. Candidate network costs are compared for your connected wallet before simulation or review.</p>
+          <p class="route-explanation" id="gasComparisonSummary" hidden></p>
+          <div id="allocationDetails" class="allocation-details"></div>
+          <div id="quoteWarnings" class="warnings" hidden></div>
+          <section class="coverage-section" aria-labelledby="coverageTitle">
+            <h2 id="coverageTitle">Pools checked</h2>
+            <p class="section-note">Quotes check SuiDEX V2, SuiDEX V3, Cetus, Turbos and both supported Aftermath paths. Availability depends on the trade size. Only the selected routes above receive an allocation.</p>
+            <ul id="coverageList" class="coverage-list"></ul>
+          </section>
+        </div>
+      </details>
+    </section>
+
+    <p id="previewNote" class="preview-note">This preview quotes and simulates swaps. Wallet-approved test swaps are available only on tree-token.xyz.</p>
+    <footer class="page-footer"><span>TREE · Rooted in liquidity</span><a href="https://tree-token.xyz/dapp/#swap">Back to the main swapper <span aria-hidden="true">↗</span></a></footer>
+  </main>
+</body>
+</html>

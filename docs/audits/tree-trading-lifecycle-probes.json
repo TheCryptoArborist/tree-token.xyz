@@ -1,0 +1,173 @@
+{
+  "kind": "isolated-source-function-probes",
+  "result": "documented-behavior-reproduced",
+  "testedOn": "isolated-mocked-wallet-and-network",
+  "applicationSource": "76e2bbc1879a71cb950092606c99f3d335b91394",
+  "observedAt": "2026-12-07T04:37:25.083Z",
+  "actualWalletConnected": false,
+  "actualSignatureRequested": false,
+  "actualTransactionSubmitted": false,
+  "actualNetworkRequests": 0,
+  "releaseRecord": {
+    "path": "production/tree-compact-swap-release-20261206.json",
+    "sha256": "cf92f736be5de27b2a5a104e0213842dca56e92e22bd8a2f8cdcc957712368d8",
+    "candidateId": "6b1631a2c93863bc27049226",
+    "canonicalUrl": "https://tree-token.xyz/dapp/#swap"
+  },
+  "probeScriptSha256": "dc8f15ea3a35302c7abd18fb69b48f8a64051d571811d01b0560a508bbe60008",
+  "publishedSourceBinding": [
+    {
+      "path": "dapp/v3-transactions.js",
+      "publishedPath": "/dapp/v3-transactions.js",
+      "sha1": "8bf07dd1e2f22bfeb4012399c6174eb0e63d69c1",
+      "sha256": "9ce75c7cbed223181f7d325076b042a0f879bd7dbd61f98ec3f8eb81a760498f",
+      "matchesPublishedInventory": true
+    },
+    {
+      "path": "dapp/earn-transactions.js",
+      "publishedPath": "/dapp/earn-transactions.js",
+      "sha1": "d13f1091f5c9f806e67a65774e9272e2b27033ad",
+      "sha256": "d596c1e0fdf4bd5ae509ec72b5e5fdaac5e2971a0eeb870b8afecb513179d88c",
+      "matchesPublishedInventory": true
+    },
+    {
+      "path": "dapp/earn-transactions-core.js",
+      "publishedPath": "/dapp/earn-transactions-core.js",
+      "sha1": "10476fe1c83f8c6e3d1f134baf659a80e0df20f9",
+      "sha256": "26fcf060159a0bdc47fe5e6497b952b7be15de98cd93a1885eef5f492c174f8d",
+      "matchesPublishedInventory": true
+    },
+    {
+      "path": "dapp/v3-workspace.js",
+      "publishedPath": "/dapp/v3-workspace.js",
+      "sha1": "2a10b24345bc03691b8d2c390ff75f8c4597d917",
+      "sha256": "537d47855862d49cf944b9bb1348edf89bf3d032839d2a37fd86c91f7cc553d3",
+      "matchesPublishedInventory": true
+    },
+    {
+      "path": "dapp/v3-transaction-core.js",
+      "publishedPath": "/dapp/v3-transaction-core.js",
+      "sha1": "3894865f8eee0ea8e8c742b43739e0dfe20051a4",
+      "sha256": "9a87a8d7e25d3901d951f49749710167e63b344d53ba0068f26dc691baf4fb9e",
+      "matchesPublishedInventory": true
+    },
+    {
+      "path": "dapp/limit-orders.js",
+      "publishedPath": "/dapp/limit-orders.js",
+      "sha1": "8b2c6be8c57c12bd319a1fc85aa6832cb5f160ab",
+      "sha256": "7d0bf417e46b30e06327297f9e61ad0148d7220ba82f4abe7b1df9541494ada9",
+      "matchesPublishedInventory": true
+    },
+    {
+      "path": "dapp/limit-orders-core.js",
+      "publishedPath": "/dapp/limit-orders-core.js",
+      "sha1": "b8be25ebe611096ee87bb1f892e5fa3a35271ef2",
+      "sha256": "5cf809f48eb589aa514293c9f787a22639bf6d047c8693a534688f54ec29208b",
+      "matchesPublishedInventory": true
+    },
+    {
+      "path": "dapp/earn-v3-zap.js",
+      "publishedPath": "/dapp/earn-v3-zap.js",
+      "sha1": "00485a5f168cc22affdfb8b48523280467711705",
+      "sha256": "c11d85a57e840efe81900099a3ed6161de08df908f87f9a5a3776dfd334c23e4",
+      "matchesPublishedInventory": true
+    },
+    {
+      "path": "scripts/wallet.js",
+      "publishedPath": "/scripts/wallet.js",
+      "sha1": "6f06e9bf3905ab8d8b9751b72ffab67843f69f28",
+      "sha256": "f68b4b1f349cf8b94e96960efe27a798fe1f8e8b8543426c75394120c1ed227e",
+      "matchesPublishedInventory": true
+    },
+    {
+      "path": "dapp/interaction-bootstrap.js",
+      "publishedPath": "/dapp/interaction-bootstrap.js",
+      "sha1": "cad4a5eb555aa6ab1025cf074ca426ea719bf5b2",
+      "sha256": "5a3ab9ac8ff0da4d1b056495c2d1ba0c50ec85143c8a21e0af87799ff9fd2c88",
+      "matchesPublishedInventory": true
+    },
+    {
+      "path": "dapp/swap-preview/app.js",
+      "publishedPath": "/dapp/swap-preview/app.js",
+      "sha1": "4ef2b4f6ff0cf83befb36719491e9afc5d268886",
+      "sha256": "d44bf1c86d8bcd4ed873996b02d53ef021ee1c783945e4ce7df67bab4ee621e6",
+      "matchesPublishedInventory": true
+    },
+    {
+      "path": "production/normal-swap-static/index.html",
+      "publishedPath": "/dapp/index.html",
+      "sha1": "dbdc1aec259778af3d99657857b439871aef148e",
+      "sha256": "42add9226a323a5f7534c597c841c395b022432a55ec656180bc24cf36e44394",
+      "matchesPublishedInventory": true
+    }
+  ],
+  "executedSourceSha256": {
+    "dapp/v3-transactions.js": "9ce75c7cbed223181f7d325076b042a0f879bd7dbd61f98ec3f8eb81a760498f",
+    "dapp/earn-transactions.js": "d596c1e0fdf4bd5ae509ec72b5e5fdaac5e2971a0eeb870b8afecb513179d88c",
+    "dapp/v3-workspace.js": "537d47855862d49cf944b9bb1348edf89bf3d032839d2a37fd86c91f7cc553d3",
+    "dapp/limit-orders.js": "7d0bf417e46b30e06327297f9e61ad0148d7220ba82f4abe7b1df9541494ada9"
+  },
+  "observations": [
+    {
+      "id": "v3-sign-retries-after-ambiguous-error",
+      "mockSigningCalls": 2,
+      "finalError": "The connected wallet does not expose a compatible signing method."
+    },
+    {
+      "id": "v3-union-digest",
+      "parsedDigest": null
+    },
+    {
+      "id": "v3-object-adapter-retries-rejection",
+      "mockSigningCalls": 2,
+      "finalError": "User rejected"
+    },
+    {
+      "id": "earn-v2-stale-slippage-writeback",
+      "requestSlippages": [
+        "100",
+        "50"
+      ],
+      "activeSlippageBps": 50,
+      "retainedMinimum": "99000000",
+      "expectedMinimumForActiveSlippage": "99500000",
+      "quoteStillAcceptedByCoreIdentityValidator": true
+    },
+    {
+      "id": "v3-positions-stale-owner-writeback",
+      "currentOwner": "0x2222222222222222222222222222222222222222222222222222222222222222",
+      "positionsLoadedFor": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "renderOrder": [
+        "0x2222222222222222222222222222222222222222222222222222222222222222",
+        "0x1111111111111111111111111111111111111111111111111111111111111111"
+      ]
+    },
+    {
+      "id": "limit-balance-stale-owner-writeback",
+      "currentOwner": "0x2222222222222222222222222222222222222222222222222222222222222222",
+      "balanceOwner": "0x1111111111111111111111111111111111111111111111111111111111111111",
+      "displayedSuiRaw": "11"
+    },
+    {
+      "id": "limit-active-past-writeback",
+      "finalTab": "active",
+      "finalIds": [
+        "past-order"
+      ],
+      "renderOrder": [
+        {
+          "tab": "active",
+          "ids": [
+            "active-order"
+          ]
+        },
+        {
+          "tab": "active",
+          "ids": [
+            "past-order"
+          ]
+        }
+      ]
+    }
+  ]
+}

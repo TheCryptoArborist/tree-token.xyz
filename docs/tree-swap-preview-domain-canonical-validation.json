@@ -1,0 +1,70 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "checkedAt": "2026-12-05T03:17:46.601Z",
+  "url": "https://tree-token.xyz/dapp/swap-preview/",
+  "origin": "https://tree-token.xyz",
+  "publishedDeploy": "6b13801435ff9bc07dbb9e5d",
+  "publishedAt": "2026-12-05T03:16:16.128Z",
+  "sourceCommit": "1e0eb463f3b231864eb506b9313174824693212c",
+  "publicationControlCommit": "49b1d8b20078a6268579ae4aaba9b1776263b9e9",
+  "publicationRun": {
+    "id": 47472150691,
+    "url": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47472150691",
+    "conclusion": "success"
+  },
+  "publicationArtifact": {
+    "id": 15911718300,
+    "sha256": "33a9ce97e062d348e42c65ec954acb57a9072ce0de1174b26e5c91459ada104b"
+  },
+  "checks": {
+    "pageLoaded": true,
+    "canonicalOriginRetained": true,
+    "canonicalLinks": true,
+    "buyQuote": true,
+    "sellQuote": true,
+    "fivePercentPolicy": true,
+    "tenPercentPolicy": true,
+    "noSwapSubmission": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "applicationConsoleErrors": [],
+  "observations": {
+    "method": "Actual browser navigation and accessibility-tree interaction review after publication.",
+    "buy": {
+      "input": "10 SUI",
+      "baseline": "375730.853201 TREE",
+      "fivePercent": "375724.933633 TREE",
+      "tenPercent": "375717.443966 TREE",
+      "fivePercentAllocation": "0.5 SUI direct Cetus TREE/SUI; 9.5 SUI SuiDex V3",
+      "tenPercentAllocation": "1 SUI direct Cetus TREE/SUI; 9 SUI SuiDex V3"
+    },
+    "sell": {
+      "input": "10000 TREE",
+      "baseline": "0.265391808 SUI",
+      "fivePercent": "0.265389195 SUI",
+      "tenPercent": "0.265384420 SUI",
+      "fivePercentAllocation": "500 TREE direct Cetus TREE/SUI; 9500 TREE via Aftermath BOOM and Cetus SUI/BOOM",
+      "tenPercentAllocation": "1000 TREE direct Cetus TREE/SUI; 9000 TREE via Aftermath BOOM and Cetus SUI/BOOM"
+    },
+    "coverage": "All six allowlisted TREE pool families showed available portion quotes in both directions.",
+    "navigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "console": "Observed errors came only from the browser extension metadata reporter; no application errors were observed.",
+    "delivery": "Canonical page marked as the browser deliverable."
+  },
+  "limitations": [
+    "Quotes are timestamp-specific and expire; refresh for a new comparison.",
+    "No wallet connection or wallet warning classification was tested.",
+    "No screenshot, physical mobile, signed swap or third-party indexing result is claimed by this domain-delivery review."
+  ],
+  "precedingAttempt": {
+    "runId": 47471940813,
+    "conclusion": "failure",
+    "reason": "ECONNRESET before publication; Netlify independently confirmed unchanged live baseline and an unpublished ready candidate before retry."
+  }
+}

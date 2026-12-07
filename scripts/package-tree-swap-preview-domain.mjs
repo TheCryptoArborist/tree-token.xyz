@@ -1,0 +1,126 @@
+// Build only the new read-only quote function from the already-reviewed source.
+// Existing production functions and dependency pins are never rebuilt or changed.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { canonical, fingerprint } from './release-preserved-production.mjs';
+
+export const PACKAGE_REVIEWED_COMMIT = '6da1087f42173af1fb972270b6b8244bd385faeb';
+export const PACKAGE_NAME = 'tree-swap-plan';
+export const PACKAGE_HANDLER = 'netlify/preview-functions/tree-swap-plan.ts';
+// Complete inspected local import closure, including type-only imports. Each
+// byte is compared with the immutable reviewed commit before packaging/release.
+export const PACKAGE_SOURCE_PATHS = [PACKAGE_HANDLER, 'netlify/lib/tree-split-planner.ts',
+  'netlify/lib/tree-split-quote-provider.ts', 'netlify/lib/tree-split-types.ts',
+  'netlify/lib/tree-swap-route.ts', 'netlify/lib/tree-external-swap-quotes.ts',
+  'netlify/lib/cetus-tree-constants.ts', 'package.json', 'package-lock.json'];
+export const PACKAGE_ZIP_PATH = '.netlify/tree-swap-preview-domain/tree-swap-plan.zip';
+export const PACKAGE_MANIFEST_PATH = '.netlify/tree-swap-preview-domain/package.json';
+const ROOT = fileURLToPath(new URL('../', import.meta.url));
+const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+const same = (a, b, label) => assert(canonical(a) === canonical(b), label + ' changed; stop.');
+const gitBytes = (...args) => execFileSync('git', args, { cwd: ROOT, stdio: ['ignore', 'pipe', 'pipe'] });
+const git = (...args) => gitBytes(...args).toString().trim();
+const safeCommit = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
+
+export async function reviewedPackageSources() {
+  const sourceFiles = [];
+  for (const p of PACKAGE_SOURCE_PATHS) {
+    const file = path.join(ROOT, p), stat = await fs.lstat(file);
+    assert(stat.isFile() && !stat.isSymbolicLink(), 'Regular source file required: ' + p);
+    const actual = await fs.readFile(file), reviewed = gitBytes('show', `${PACKAGE_REVIEWED_COMMIT}:${p}`);
+    assert(actual.equals(reviewed), 'Quote source or dependency lock differs from the reviewed preview: ' + p);
+    sourceFiles.push({ path: p, sha256: sha(actual) });
+  }
+  // The reviewed files use static ES imports. Check their complete relative
+  // closure as well as byte parity so a packaging omission cannot go unnoticed.
+  const allowed = new Set(PACKAGE_SOURCE_PATHS);
+  for (const p of PACKAGE_SOURCE_PATHS.filter(p => p.endsWith('.ts'))) {
+    const source = await fs.readFile(path.join(ROOT, p), 'utf8');
+    assert(!/\b(?:import|require)\s*\(/.test(source), 'A dynamic source import requires separate review.');
+    for (const match of source.matchAll(/\bfrom\s*['"]([^'"]+)['"]/g)) {
+      if (match[1].startsWith('.')) {
+        const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(p), match[1]));
+        assert(allowed.has(resolved), 'Unlisted local quote dependency: ' + resolved);
+      }
+    }
+  }
+  return sourceFiles;
+}
+
+export function validatePackageManifest(pack, sourceCommit, sourceFiles, bytes) {
+  assert.equal(pack.schemaVersion, 1); assert.equal(pack.name, PACKAGE_NAME);
+  assert.equal(pack.path, PACKAGE_ZIP_PATH); assert.equal(pack.sourceCommit, sourceCommit);
+  assert.equal(pack.reviewedSourceCommit, PACKAGE_REVIEWED_COMMIT);
+  assert(safeCommit(sourceCommit), 'Invalid package source commit.');
+  same(pack.sourceFiles, sourceFiles, 'Complete quote source and dependency-lock hashes');
+  assert.equal(pack.sourceSHA256, fingerprint(sourceFiles));
+  assert.equal(pack.tooling?.zipItVersion, '16.3.0'); assert.match(pack.tooling?.nodeVersion || '', /^v24\./);
+  same(pack.tooling?.dependencyVersions, { '@mysten/sui': '2.26.1', 'aftermath-ts-sdk': '2.3.0', 'turbos-clmm-sdk': '4.0.1' }, 'Pinned quote SDK versions');
+  assert.equal(pack.runtimeVersion, 'nodejs24.x'); assert.equal(pack.invocationMode, 'stream');
+  assert.equal(pack.runtime, 'js'); assert.equal(pack.priority, 10);
+  same(pack.buildData, { bootstrapVersion: '2.24.0', runtimeAPIVersion: 2 }, 'Quote bootstrap');
+  same(pack.routes, [{ pattern: '/api/tree-swap-plan', literal: '/api/tree-swap-plan', methods: [] }], 'Exact quote route');
+  for (const key of ['excludedRoutes', 'eventSubscriptions'])
+    assert(pack[key] == null || Array.isArray(pack[key]) && pack[key].length === 0, 'Unreviewed quote package configuration: ' + key);
+  for (const key of ['schedule', 'trafficRules', 'memory', 'vcpu', 'region'])
+    assert(pack[key] == null, 'Unreviewed quote package configuration: ' + key);
+  assert(Number.isSafeInteger(pack.bytes) && pack.bytes > 0 && pack.bytes < 5_000_000, 'Unexpected quote package size.');
+  assert.equal(bytes.length, pack.bytes); assert.equal(sha(bytes), pack.sha256, 'Quote archive digest differs from the bound package.');
+  assert(bytes[0] === 0x50 && bytes[1] === 0x4b, 'The quote package is not a ZIP archive.');
+}
+
+export async function readPreparedPackage(sourceCommit) {
+  const pack = JSON.parse(await fs.readFile(path.join(ROOT, PACKAGE_MANIFEST_PATH), 'utf8'));
+  assert.equal((await fs.readFile(path.join(ROOT, PACKAGE_MANIFEST_PATH + '.sha256'), 'utf8')).trim(), fingerprint(pack), 'Prepared package manifest integrity mismatch.');
+  const bytes = await fs.readFile(path.join(ROOT, PACKAGE_ZIP_PATH));
+  validatePackageManifest(pack, sourceCommit, await reviewedPackageSources(), bytes);
+  return { manifest: pack, bytes };
+}
+
+export async function buildPackage() {
+  const sourceCommit = process.env.SOURCE_COMMIT || git('rev-parse', 'HEAD');
+  assert(safeCommit(sourceCommit)); assert.equal(git('rev-parse', 'HEAD'), sourceCommit);
+  assert.match(process.version, /^v24\./, 'Use the reviewed Node 24 build runtime.');
+  const sourceFiles = await reviewedPackageSources();
+  const version = async name => JSON.parse(await fs.readFile(path.join(ROOT, 'node_modules', name, 'package.json'), 'utf8')).version;
+  assert.equal(await version('@netlify/zip-it-and-ship-it'), '16.3.0');
+  const dependencyVersions = {};
+  for (const name of ['@mysten/sui', 'aftermath-ts-sdk', 'turbos-clmm-sdk']) dependencyVersions[name] = await version(name);
+  same(dependencyVersions, { '@mysten/sui': '2.26.1', 'aftermath-ts-sdk': '2.3.0', 'turbos-clmm-sdk': '4.0.1' }, 'Installed locked quote SDKs');
+  const directory = path.join(ROOT, path.dirname(PACKAGE_ZIP_PATH));
+  await fs.mkdir(directory, { recursive: true });
+  assert(!await fs.stat(path.join(ROOT, PACKAGE_MANIFEST_PATH)).catch(() => null), 'A prepared package already exists; use the exact artifact instead of rebuilding.');
+  // Only the prepare job imports build tooling. Publish consumes the exact ZIP
+  // from its successful, source-bound artifact and never runs npm or a bundler.
+  const { zipFunction } = await import('@netlify/zip-it-and-ship-it');
+  const built = await zipFunction(path.join(ROOT, PACKAGE_HANDLER), directory, {
+    basePath: ROOT, repositoryRoot: ROOT, config: { '*': { nodeBundler: 'esbuild', nodeVersion: '24.x' } },
+  });
+  assert(built && built.name === PACKAGE_NAME, 'Only the new quote handler may be packaged.');
+  assert.equal(path.resolve(built.path), path.join(ROOT, PACKAGE_ZIP_PATH));
+  const bytes = await fs.readFile(built.path);
+  const fields = ['runtime', 'runtimeVersion', 'invocationMode', 'buildData', 'routes', 'priority', 'schedule',
+    'excludedRoutes', 'trafficRules', 'eventSubscriptions', 'memory', 'vcpu', 'region'];
+  const manifest = { schemaVersion: 1, name: PACKAGE_NAME, path: PACKAGE_ZIP_PATH, sourceCommit,
+    reviewedSourceCommit: PACKAGE_REVIEWED_COMMIT, sourceFiles, sourceSHA256: fingerprint(sourceFiles),
+    sha256: sha(bytes), bytes: bytes.length,
+    tooling: { zipItVersion: '16.3.0', nodeVersion: process.version, dependencyVersions },
+    ...JSON.parse(JSON.stringify(Object.fromEntries(fields.filter(k => built[k] !== undefined).map(k => [k, built[k]])))) };
+  validatePackageManifest(manifest, sourceCommit, sourceFiles, bytes);
+  // Recheck inputs after packaging, guarding concurrent local source edits.
+  same(await reviewedPackageSources(), sourceFiles, 'Quote sources during packaging');
+  await fs.writeFile(path.join(ROOT, PACKAGE_MANIFEST_PATH), JSON.stringify(manifest, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+  await fs.writeFile(path.join(ROOT, PACKAGE_MANIFEST_PATH + '.sha256'), fingerprint(manifest) + '\n', { flag: 'wx', mode: 0o600 });
+  console.log(JSON.stringify({ name: PACKAGE_NAME, sha256: manifest.sha256, bytes: manifest.bytes,
+    sourceCommit, reviewedSourceCommit: PACKAGE_REVIEWED_COMMIT, sourceFiles: sourceFiles.length,
+    runtimeVersion: manifest.runtimeVersion, invocationMode: manifest.invocationMode }));
+  return manifest;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  buildPackage().catch(error => { console.error(error.message); process.exitCode = 1; });
+}

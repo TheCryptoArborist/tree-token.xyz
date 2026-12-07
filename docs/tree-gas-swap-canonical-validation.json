@@ -1,0 +1,285 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "publishedDeployId": "6b1414cec350b480de7ececf",
+  "sourceCommit": "2bccc2d102e0a324ccffe67ee854f96cb91b7ba6",
+  "publicationControlCommit": "3f334d9e937bb6e175088e127d95458635fff827",
+  "origin": "https://tree-token.xyz",
+  "url": "https://tree-token.xyz/dapp/swap-preview/",
+  "publishedAt": "2026-12-05T13:48:54.516Z",
+  "browserCheckedAt": "2026-12-05T13:50:22.022Z",
+  "followupApiCheckedAt": "2026-12-05T13:51:01.414Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalUrl": true,
+    "canonicalLinks": true,
+    "limitedTestLabel": true,
+    "default10000TreeSell": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "gasDisclosure": true,
+    "unavailableVenueDisclosed": true,
+    "simulationRequiresWallet": true,
+    "ineligibleWinnerRemainsSimulationOnly": true,
+    "separateApprovalDisabledBeforeReview": true,
+    "noApplicationErrorObserved": true,
+    "noSwapSubmission": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "applicationErrors": [],
+  "observations": {
+    "title": "Swap TREE \u00b7 Routing Preview",
+    "headline": "One quote across TREE liquidity. Routing is automatic.",
+    "mode": "Limited live test",
+    "networkCost": "Compare after wallet connection",
+    "sell": {
+      "amountIn": "10,000 TREE",
+      "estimatedOutput": "0.268333011 SUI",
+      "minimumReceived": "0.265649681 SUI",
+      "selectedRoutes": 1,
+      "primaryAction": "Connect wallet to simulate",
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 100,
+          "directTreeSui": true
+        }
+      ],
+      "executionEligibility": "Simulation-only because the selected single route does not meet the existing two-to-six-route live-test requirement."
+    },
+    "buy": {
+      "amountIn": "10 SUI",
+      "estimatedOutput": "370,553.83913 TREE",
+      "minimumReceived": "366,848.300739 TREE",
+      "selectedRoutes": 1,
+      "primaryAction": "Connect wallet to simulate",
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 100,
+          "directTreeSui": true
+        }
+      ],
+      "coverage": {
+        "available": [
+          "Turbos",
+          "Cetus TREE/SUI",
+          "Aftermath via BOOM",
+          "Aftermath via SHOCK"
+        ],
+        "unavailable": [
+          "SuiDEX V2",
+          "SuiDEX V3"
+        ],
+        "displayedReason": "No matching direct quote was returned for this amount.",
+        "warningDisclosed": true
+      }
+    },
+    "routeSelectorCount": 0,
+    "approvalHiddenAndDisabledWithoutCheckedReview": true,
+    "canonicalNavigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "browserExtensionNoise": "Only metadata errors from an unrelated chrome-extension content script were observed; no TREE application error was observed.",
+    "finalBrowserState": "Canonical 10-SUI buy page with route details expanded; marked as the deliverable."
+  },
+  "followupApiObservation": {
+    "purpose": "Resolve whether the transient SuiDEX unavailability persisted after publication.",
+    "methods": [
+      "GET"
+    ],
+    "requests": 2,
+    "codeOrDeploymentChanged": false,
+    "legacyQuote": {
+      "status": 200,
+      "elapsedMs": 4846,
+      "returnedVenues": [
+        "SuiDEX V2",
+        "SuiDEX V3",
+        "Turbos"
+      ],
+      "warnings": []
+    },
+    "automaticQuote": {
+      "status": 200,
+      "elapsedMs": 7628,
+      "amountIn": "10 SUI",
+      "amountOut": "372,576.406995 TREE",
+      "selectedRoutes": 3,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 5
+        },
+        {
+          "route": "SuiDEX V2",
+          "percent": 10
+        },
+        {
+          "route": "SuiDEX V3",
+          "percent": 85
+        }
+      ],
+      "availableFamilies": [
+        "SuiDEX V2",
+        "SuiDEX V3",
+        "Turbos",
+        "Cetus TREE/SUI",
+        "Aftermath via BOOM",
+        "Aftermath via SHOCK"
+      ],
+      "requestedAmountCount": 20,
+      "quotedAmountCount": 20,
+      "searchComplete": true,
+      "gasCandidateCount": 8,
+      "eligibleSubsets": 27,
+      "gasIncludedInServerRanking": false
+    },
+    "interpretation": "SuiDEX quote availability recovered without a code or deployment change. The exact reason for the earlier upstream response is unknown. This recovery was observed through API responses, not a second browser quote."
+  },
+  "deploymentAudit": {
+    "state": "ready",
+    "locked": true,
+    "currentPublishedDeployMatched": true,
+    "unrelatedCompleteFunctionRecordsPreserved": 62,
+    "functionsTotal": 63,
+    "schedulesPreserved": 5,
+    "unrelatedFunctionRecordsAndSchedulesEqual": true,
+    "releaseReportCanonicalAssetsMatched": true
+  },
+  "limitations": [
+    "Browser review exercised public quotes and UI controls only; owner-specific gas ranking was verified separately with the pinned SDK and a public treasury fixture.",
+    "The public quote is a gross-output comparison. A connected owner must request simulation or review to measure complete transactions and compare gas.",
+    "Quotes, route allocations and availability are timestamped observations and are not future approval quotes.",
+    "Actual user-wallet compatibility, approval, execution and transaction-level third-party chart indexing remain unverified.",
+    "The existing executable test remains limited to 10,000 TREE sales with an eligible two-to-six-route winner and required direct Cetus activity. Other selections remain simulation-only.",
+    "The bounded shortlist and 5% grid do not claim a continuous global optimum."
+  ],
+  "canonicalAssetAudit": {
+    "schemaVersion": 1,
+    "classification": "READ_ONLY_CANONICAL_ASSET_AUDIT",
+    "startedAt": "2026-12-05T13:56:57.726Z",
+    "origin": "https://tree-token.xyz",
+    "release": {
+      "candidateId": "6b1414cec350b480de7ececf",
+      "sourceCommit": "2bccc2d102e0a324ccffe67ee854f96cb91b7ba6",
+      "reportPath": "production/tree-gas-swap-preview-release-20261205.json",
+      "reportSHA256": "9bb6d9570fb31d69eb2d4b81b4e56157ff486aade785fd82f95e3424808d5862"
+    },
+    "methodsUsed": [
+      "GET"
+    ],
+    "walletConnected": false,
+    "signatureRequested": false,
+    "swapSubmitted": false,
+    "htmlNormalization": {
+      "path": "/dapp/swap-preview/index.html",
+      "helper": "storedPlayHTML",
+      "source": "scripts/release-arcade-cutoff.mjs",
+      "allowedSnippetId": "tree-arcade-arboretum-link",
+      "allowedSnippetBytes": 572,
+      "allowedSnippetSHA1": "4d6f2df1b41d19c3aa51581d26d6199c89f6446b",
+      "otherAssets": "raw byte SHA1; no normalization"
+    },
+    "assets": [
+      {
+        "path": "/dapp/swap-preview/index.html",
+        "status": 200,
+        "contentType": "text/html; charset=UTF-8",
+        "bytes": 8313,
+        "checkedBytes": 7741,
+        "expectedSHA1": "9ed8fae15e640fafde00917f02e9d90b0706a6ae",
+        "rawSHA1": "fa68f088a5f6018016031f80370e98c3a7068168",
+        "checkedSHA1": "9ed8fae15e640fafde00917f02e9d90b0706a6ae",
+        "normalizationApplied": true,
+        "removedBytes": 572,
+        "matches": true
+      },
+      {
+        "path": "/dapp/swap-preview/app.js",
+        "status": 200,
+        "contentType": "application/javascript; charset=UTF-8",
+        "bytes": 52537,
+        "checkedBytes": 52537,
+        "expectedSHA1": "d717778af61c1fd1abb7b4153e0b62d1670d83e4",
+        "rawSHA1": "d717778af61c1fd1abb7b4153e0b62d1670d83e4",
+        "checkedSHA1": "d717778af61c1fd1abb7b4153e0b62d1670d83e4",
+        "normalizationApplied": false,
+        "removedBytes": 0,
+        "matches": true
+      },
+      {
+        "path": "/dapp/swap-preview/styles.css",
+        "status": 200,
+        "contentType": "text/css; charset=UTF-8",
+        "bytes": 13151,
+        "checkedBytes": 13151,
+        "expectedSHA1": "80279545d5401e3450d1f37a39af5af0014d2319",
+        "rawSHA1": "80279545d5401e3450d1f37a39af5af0014d2319",
+        "checkedSHA1": "80279545d5401e3450d1f37a39af5af0014d2319",
+        "normalizationApplied": false,
+        "removedBytes": 0,
+        "matches": true
+      },
+      {
+        "path": "/dapp/tree-gas-routing.js",
+        "status": 200,
+        "contentType": "application/javascript; charset=UTF-8",
+        "bytes": 16846,
+        "checkedBytes": 16846,
+        "expectedSHA1": "f8dbe32991073f90e0329c5a92a12bbf2f3804b9",
+        "rawSHA1": "f8dbe32991073f90e0329c5a92a12bbf2f3804b9",
+        "checkedSHA1": "f8dbe32991073f90e0329c5a92a12bbf2f3804b9",
+        "normalizationApplied": false,
+        "removedBytes": 0,
+        "matches": true
+      },
+      {
+        "path": "/dapp/tree-swap-test.js",
+        "status": 200,
+        "contentType": "application/javascript; charset=UTF-8",
+        "bytes": 30759,
+        "checkedBytes": 30759,
+        "expectedSHA1": "3eb26b1a092748ec4c93a6aaad22d2feefc6ab5a",
+        "rawSHA1": "3eb26b1a092748ec4c93a6aaad22d2feefc6ab5a",
+        "checkedSHA1": "3eb26b1a092748ec4c93a6aaad22d2feefc6ab5a",
+        "normalizationApplied": false,
+        "removedBytes": 0,
+        "matches": true
+      },
+      {
+        "path": "/dapp/tree-split-transaction.js",
+        "status": 200,
+        "contentType": "application/javascript; charset=UTF-8",
+        "bytes": 25221,
+        "checkedBytes": 25221,
+        "expectedSHA1": "0d7246e19e0e6f02104b1b8de14660d35c1a271f",
+        "rawSHA1": "0d7246e19e0e6f02104b1b8de14660d35c1a271f",
+        "checkedSHA1": "0d7246e19e0e6f02104b1b8de14660d35c1a271f",
+        "normalizationApplied": false,
+        "removedBytes": 0,
+        "matches": true
+      },
+      {
+        "path": "/scripts/wallet.js",
+        "status": 200,
+        "contentType": "application/javascript; charset=UTF-8",
+        "bytes": 32775,
+        "checkedBytes": 32775,
+        "expectedSHA1": "6f06e9bf3905ab8d8b9751b72ffab67843f69f28",
+        "rawSHA1": "6f06e9bf3905ab8d8b9751b72ffab67843f69f28",
+        "checkedSHA1": "6f06e9bf3905ab8d8b9751b72ffab67843f69f28",
+        "normalizationApplied": false,
+        "removedBytes": 0,
+        "matches": true
+      }
+    ],
+    "completedAt": "2026-12-05T13:57:02.234Z",
+    "success": true
+  }
+}

@@ -1,0 +1,115 @@
+name: Verify TREE split swap preview
+
+on:
+  pull_request:
+    paths:
+      - 'dapp/swap-preview/**'
+      - 'dapp/tree-split-transaction.js'
+      - 'dapp/tree-swap-test.js'
+      - 'dapp/tree-gas-routing.js'
+      - 'netlify/lib/tree-split-*.ts'
+      - 'netlify/lib/tree-external-swap-quotes.ts'
+      - 'netlify/preview-functions/tree-swap-plan.ts'
+      - 'scripts/build-feature-preview.mjs'
+      - 'scripts/tree-swap-preview-files.mjs'
+      - 'scripts/benchmark-tree-split.mjs'
+      - 'scripts/compare-tree-split-gas.mjs'
+      - 'scripts/simulate-tree-split.mjs'
+      - 'scripts/validate-tree-auto-swap.mjs'
+      - 'scripts/validate-tree-wallet-test.mjs'
+      - 'scripts/validate-tree-broad-swap.mjs'
+      - 'scripts/validate-tree-gas-swap.mjs'
+      - 'scripts/validate-tree-buy-split.mjs'
+      - 'scripts/package-tree-buy-split-preview.mjs'
+      - 'scripts/release-tree-buy-split-preview.mjs'
+      - 'scripts/tree-buy-split-preview-control.mjs'
+      - 'scripts/package-tree-wallet-eligibility-preview.mjs'
+      - 'scripts/release-tree-wallet-eligibility-preview.mjs'
+      - 'scripts/tree-wallet-eligibility-preview-control.mjs'
+      - 'tests/tree-gas-*.test.*'
+      - 'tests/tree-wallet-eligibility-preview-*.test.mjs'
+      - 'tests/tree-buy-split-preview-*.test.mjs'
+      - 'tests/tree-broad-aggregation.test.ts'
+      - 'tests/tree-automatic-routing.test.ts'
+      - 'tests/tree-wallet-test-routing.test.ts'
+      - 'tests/tree-swap-test.test.mjs'
+      - 'tests/tree-split-*.test.*'
+      - 'tests/tree-external-swap-quotes.test.ts'
+      - 'tests/tree-swap-preview-ui.test.mjs'
+      - 'netlify.toml'
+      - 'docs/tree-wallet-eligibility-*.json'
+      - 'docs/tree-wallet-eligibility-preview.md'
+      - 'production/tree-wallet-eligibility-*.json'
+      - '.github/workflows/tree-wallet-eligibility-preview.yml'
+      - 'docs/tree-buy-split-*.json'
+      - 'docs/tree-buy-split-preview.md'
+      - 'production/tree-buy-split-*.json'
+      - '.github/workflows/tree-buy-split-preview.yml'
+      - 'scripts/*tree-four-pool*.mjs'
+      - 'tests/tree-four-pool-preview-*.test.mjs'
+      - 'docs/tree-four-pool-*.json'
+      - 'docs/tree-four-pool-preview.md'
+      - 'production/tree-four-pool-*.json'
+      - '.github/workflows/tree-four-pool-preview.yml'
+      - 'scripts/*tree-bounded-buy*.mjs'
+      - 'scripts/validate-tree-buy-wallet-test.mjs'
+      - 'tests/tree-bounded-buy-preview-*.test.mjs'
+      - 'docs/tree-bounded-buy-*.json'
+      - 'docs/tree-buy-wallet-test-validation-*.json'
+      - 'docs/tree-bounded-buy-preview.md'
+      - 'production/tree-bounded-buy-*.json'
+      - '.github/workflows/tree-bounded-buy-preview.yml'
+      - '.github/workflows/verify-tree-swap-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate routing, exact amounts, transactions, and preview data flow
+        run: node --test tests/tree-gas-candidates.test.ts tests/tree-gas-routing.test.mjs tests/tree-broad-aggregation.test.ts tests/tree-automatic-routing.test.ts tests/tree-wallet-test-routing.test.ts tests/tree-split-planner.test.ts tests/tree-split-quote-provider.test.ts tests/tree-external-swap-quotes.test.ts tests/tree-split-transaction.test.mjs tests/tree-swap-test.test.mjs tests/tree-swap-preview-ui.test.mjs
+      - name: Check broad validation script syntax
+        run: node --check scripts/validate-tree-broad-swap.mjs
+      - name: Validate exact bounded buy release controls
+        run: |
+          node --test tests/tree-bounded-buy-preview-release.test.mjs tests/tree-bounded-buy-preview-control.test.mjs tests/tree-bounded-buy-preview-package.test.mjs
+          node --check scripts/release-tree-bounded-buy-preview.mjs
+          node --check scripts/package-tree-bounded-buy-preview.mjs
+          node --check scripts/tree-bounded-buy-preview-control.mjs
+          node --check scripts/tree-bounded-buy-preview-evidence.mjs
+          node --check scripts/validate-tree-buy-wallet-test.mjs
+      - name: Check gas validation script syntax
+        run: node --check scripts/validate-tree-gas-swap.mjs
+      - name: Validate directional buy split release controls
+        run: |
+          node --test tests/tree-buy-split-preview-release.test.mjs tests/tree-buy-split-preview-control.test.mjs tests/tree-buy-split-preview-package.test.mjs
+          node --check scripts/validate-tree-buy-split.mjs
+          node --check scripts/release-tree-buy-split-preview.mjs
+          node --check scripts/package-tree-buy-split-preview.mjs
+          node --check scripts/tree-buy-split-preview-control.mjs
+      - name: Validate bounded eligibility release controls and evidence
+        run: |
+          node --test tests/tree-wallet-eligibility-preview-release.test.mjs tests/tree-wallet-eligibility-preview-control.test.mjs tests/tree-wallet-eligibility-preview-package.test.mjs
+          node --check scripts/release-tree-wallet-eligibility-preview.mjs
+          node --check scripts/package-tree-wallet-eligibility-preview.mjs
+          node --check scripts/tree-wallet-eligibility-preview-control.mjs
+          node --check scripts/validate-tree-wallet-test.mjs
+      - name: Validate mandatory four-pool release controls
+        run: |
+          node --test tests/tree-four-pool-preview-release.test.mjs tests/tree-four-pool-preview-control.test.mjs tests/tree-four-pool-preview-package.test.mjs
+          node --check scripts/validate-tree-four-pool.mjs
+          node --check scripts/validate-tree-four-pool-wallet-test.mjs
+          node --check scripts/release-tree-four-pool-preview.mjs
+          node --check scripts/package-tree-four-pool-preview.mjs
+          node --check scripts/tree-four-pool-preview-control.mjs
+      - run: npm run build:preview
+      - run: git diff --check

@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "classification": "STATIC_RECEIPT_LAYOUT_FIXTURE",
+  "candidateSourceCommit": "059f0f06a16d2010179d661cb9c8569de7433e20",
+  "verificationCommit": "fdc0c546bee0b844bf0689daf60a9c12357e2b33",
+  "collectedAt": "2026-12-06T22:25:22.512Z",
+  "sourceHashes": {
+    "dapp/swap-preview/app.js": "1b625ee15820024bac8afb6777e03272bea50113e99a565ff907a1606b3ed43c",
+    "dapp/swap-preview/index.html": "d0fff4720c1bbd38a5652958526625f383eba3de5ff424f256b188e23752f4ea",
+    "dapp/swap-preview/styles.css": "d334a5da707d3750f7b2e79f1d364d7a986375422f8c27db7c86707a88046f54",
+    "dapp/tree-swap-test.js": "cf2d3c90279b27f473406ba82c4890bdcfedf8c64a5e4a52d839871f92bacf23",
+    "dapp/tree-swap-receipt.js": "c128e6cf4ffe8e487ae4b8b7e1d9849e88e18d299792e9ec71c01bf8dd1bbf83",
+    "dapp/tree-split-transaction.js": "502be60184de75ebfa9e2a433244d72773ceb12e807df28716fe8c236012b0b7",
+    "dapp/tree-gas-routing.js": "84b41a76d7e563a77f700f1514780a27a2c6445c942a20234734af0169fc4ff2",
+    "tests/tree-swap-preview-ui.test.mjs": "fbbd43bc708757bc08938a20560a1c9abf0393bb7f8cff30ad8baf6380c8a5f7",
+    "docs/tree-live-buy-mainnet-receipt-20261206.json": "14edec3f485e65f15ed608cf65bb92db68394e68ebe717623663708fb10d1b26",
+    "docs/tree-live-buy-onchain-audit-20261206.json": "014b55286ab03886e35aa44d2e0bb36e230a37874041deb2109c184e3d03341d",
+    "docs/tree-buy-wallet-test-validation-ci-20261206.json": "a44236648c56765495423e3896206c250ab843ab93c75757019b4cb376a1e371"
+  },
+  "testScriptSHA256": "a5203655cde3fab00ff6a977a569ae222f53acf0e3185a34b0948256e2ddba85",
+  "fixtureGenerationPassed": true,
+  "layoutAssertionsRun": true,
+  "success": true,
+  "browser": {
+    "playwright": "1.65.2",
+    "chromium": "159.0.8154.6"
+  },
+  "cases": [
+    {
+      "scenario": "complete",
+      "width": 375,
+      "viewportWidth": 375,
+      "documentWidth": 375,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "textOverflow": [],
+      "originalNesting": true,
+      "label": "Controlled fixture — not a new transactionRecorded 1 SUI buy. Layout only; no live network, wallet, signing, or submission.",
+      "status": "The swap and activity in all four required pools were verified on Sui Mainnet.",
+      "receiptText": "Test swap confirmedSpent1 SUIReceived37,250.936303 TREENet gas0.005376807 SUIWallet0x18d72fc2a3df6d92d0806da3b04d92be056e2d6d35882a56c16ddb25f48d35d6Pool activity4 of 4 verifiedCetus ↗Verified on-chain0.05 SUI → 1,854.089305 TREE5% of swap inputSuiDEX V2 ↗Verified on-chain0.85 SUI → 31,704.951027 TREE85% of swap inputSuiDEX V3 ↗Verified on-chain0.05 SUI → 1,863.294806 TREE5% of swap inputTurbos ↗Verified on-chain0.05 SUI → 1,828.601165 TREE5% of swap input",
+      "digest": "MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+      "pools": [
+        {
+          "name": "Cetus ↗",
+          "href": "https://suiscan.xyz/mainnet/object/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+          "amount": "0.05 SUI → 1,854.089305 TREE",
+          "verified": "Verified on-chain"
+        },
+        {
+          "name": "SuiDEX V2 ↗",
+          "href": "https://suiscan.xyz/mainnet/object/0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc",
+          "amount": "0.85 SUI → 31,704.951027 TREE",
+          "verified": "Verified on-chain"
+        },
+        {
+          "name": "SuiDEX V3 ↗",
+          "href": "https://suiscan.xyz/mainnet/object/0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+          "amount": "0.05 SUI → 1,863.294806 TREE",
+          "verified": "Verified on-chain"
+        },
+        {
+          "name": "Turbos ↗",
+          "href": "https://suiscan.xyz/mainnet/object/0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee",
+          "amount": "0.05 SUI → 1,828.601165 TREE",
+          "verified": "Verified on-chain"
+        }
+      ],
+      "refresh": {
+        "text": "Check confirmation",
+        "hidden": true,
+        "disabled": true
+      },
+      "indexingText": "DEX Screener indexing is not checked automatically. Look for this transaction on the pair pages:\n          Cetus TREE/SUI ↗Turbos TREE/SUI ↗\n        ",
+      "dexLinks": [
+        {
+          "label": "Cetus TREE/SUI ↗",
+          "href": "https://dexscreener.com/sui/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "label": "Turbos TREE/SUI ↗",
+          "href": "https://dexscreener.com/sui/0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee",
+          "rel": "noopener noreferrer"
+        }
+      ],
+      "transactionLink": "https://suiscan.xyz/mainnet/tx/MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+      "scripts": 0,
+      "enabledButtons": 0,
+      "forbiddenControls": 0,
+      "walletPresent": false,
+      "cssSHA256": "d334a5da707d3750f7b2e79f1d364d7a986375422f8c27db7c86707a88046f54",
+      "deniedRequests": [],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshots": [
+        "complete-375-page.png",
+        "complete-375-receipt.png"
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "legacy",
+      "width": 375,
+      "viewportWidth": 375,
+      "documentWidth": 375,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "textOverflow": [],
+      "originalNesting": true,
+      "label": "Controlled fixture — not a new transactionRecorded 1 SUI buy. Layout only; no live network, wallet, signing, or submission.",
+      "status": "The swap and direct Cetus activity were verified on Sui Mainnet. Additional pool checks are not recorded in this receipt.",
+      "receiptText": "Test swap confirmedSpent1 SUIReceived37,250.936303 TREENet gas0.005376807 SUIWallet0x18d72fc2a3df6d92d0806da3b04d92be056e2d6d35882a56c16ddb25f48d35d6Cetus activityVerified on-chainThis saved receipt checked Cetus activity. Check all pool activity to verify the four required pools. This only reads the existing transaction; no wallet approval or new swap is needed.",
+      "digest": "MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+      "pools": [],
+      "refresh": {
+        "text": "Check all pool activity",
+        "hidden": false,
+        "disabled": true
+      },
+      "indexingText": "DEX Screener indexing is not checked automatically. Look for this transaction on the pair pages:\n          Cetus TREE/SUI ↗Turbos TREE/SUI ↗\n        ",
+      "dexLinks": [
+        {
+          "label": "Cetus TREE/SUI ↗",
+          "href": "https://dexscreener.com/sui/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "label": "Turbos TREE/SUI ↗",
+          "href": "https://dexscreener.com/sui/0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee",
+          "rel": "noopener noreferrer"
+        }
+      ],
+      "transactionLink": "https://suiscan.xyz/mainnet/tx/MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+      "scripts": 0,
+      "enabledButtons": 0,
+      "forbiddenControls": 0,
+      "walletPresent": false,
+      "cssSHA256": "d334a5da707d3750f7b2e79f1d364d7a986375422f8c27db7c86707a88046f54",
+      "deniedRequests": [],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshots": [
+        "legacy-375-page.png",
+        "legacy-375-receipt.png"
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "complete",
+      "width": 1200,
+      "viewportWidth": 1200,
+      "documentWidth": 1200,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "textOverflow": [],
+      "originalNesting": true,
+      "label": "Controlled fixture — not a new transactionRecorded 1 SUI buy. Layout only; no live network, wallet, signing, or submission.",
+      "status": "The swap and activity in all four required pools were verified on Sui Mainnet.",
+      "receiptText": "Test swap confirmedSpent1 SUIReceived37,250.936303 TREENet gas0.005376807 SUIWallet0x18d72fc2a3df6d92d0806da3b04d92be056e2d6d35882a56c16ddb25f48d35d6Pool activity4 of 4 verifiedCetus ↗Verified on-chain0.05 SUI → 1,854.089305 TREE5% of swap inputSuiDEX V2 ↗Verified on-chain0.85 SUI → 31,704.951027 TREE85% of swap inputSuiDEX V3 ↗Verified on-chain0.05 SUI → 1,863.294806 TREE5% of swap inputTurbos ↗Verified on-chain0.05 SUI → 1,828.601165 TREE5% of swap input",
+      "digest": "MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+      "pools": [
+        {
+          "name": "Cetus ↗",
+          "href": "https://suiscan.xyz/mainnet/object/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+          "amount": "0.05 SUI → 1,854.089305 TREE",
+          "verified": "Verified on-chain"
+        },
+        {
+          "name": "SuiDEX V2 ↗",
+          "href": "https://suiscan.xyz/mainnet/object/0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc",
+          "amount": "0.85 SUI → 31,704.951027 TREE",
+          "verified": "Verified on-chain"
+        },
+        {
+          "name": "SuiDEX V3 ↗",
+          "href": "https://suiscan.xyz/mainnet/object/0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+          "amount": "0.05 SUI → 1,863.294806 TREE",
+          "verified": "Verified on-chain"
+        },
+        {
+          "name": "Turbos ↗",
+          "href": "https://suiscan.xyz/mainnet/object/0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee",
+          "amount": "0.05 SUI → 1,828.601165 TREE",
+          "verified": "Verified on-chain"
+        }
+      ],
+      "refresh": {
+        "text": "Check confirmation",
+        "hidden": true,
+        "disabled": true
+      },
+      "indexingText": "DEX Screener indexing is not checked automatically. Look for this transaction on the pair pages:\n          Cetus TREE/SUI ↗Turbos TREE/SUI ↗\n        ",
+      "dexLinks": [
+        {
+          "label": "Cetus TREE/SUI ↗",
+          "href": "https://dexscreener.com/sui/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "label": "Turbos TREE/SUI ↗",
+          "href": "https://dexscreener.com/sui/0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee",
+          "rel": "noopener noreferrer"
+        }
+      ],
+      "transactionLink": "https://suiscan.xyz/mainnet/tx/MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+      "scripts": 0,
+      "enabledButtons": 0,
+      "forbiddenControls": 0,
+      "walletPresent": false,
+      "cssSHA256": "d334a5da707d3750f7b2e79f1d364d7a986375422f8c27db7c86707a88046f54",
+      "deniedRequests": [],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshots": [
+        "complete-1200-page.png",
+        "complete-1200-receipt.png"
+      ],
+      "passed": true
+    },
+    {
+      "scenario": "legacy",
+      "width": 1200,
+      "viewportWidth": 1200,
+      "documentWidth": 1200,
+      "horizontalOverflow": 0,
+      "overflowing": [],
+      "textOverflow": [],
+      "originalNesting": true,
+      "label": "Controlled fixture — not a new transactionRecorded 1 SUI buy. Layout only; no live network, wallet, signing, or submission.",
+      "status": "The swap and direct Cetus activity were verified on Sui Mainnet. Additional pool checks are not recorded in this receipt.",
+      "receiptText": "Test swap confirmedSpent1 SUIReceived37,250.936303 TREENet gas0.005376807 SUIWallet0x18d72fc2a3df6d92d0806da3b04d92be056e2d6d35882a56c16ddb25f48d35d6Cetus activityVerified on-chainThis saved receipt checked Cetus activity. Check all pool activity to verify the four required pools. This only reads the existing transaction; no wallet approval or new swap is needed.",
+      "digest": "MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+      "pools": [],
+      "refresh": {
+        "text": "Check all pool activity",
+        "hidden": false,
+        "disabled": true
+      },
+      "indexingText": "DEX Screener indexing is not checked automatically. Look for this transaction on the pair pages:\n          Cetus TREE/SUI ↗Turbos TREE/SUI ↗\n        ",
+      "dexLinks": [
+        {
+          "label": "Cetus TREE/SUI ↗",
+          "href": "https://dexscreener.com/sui/0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+          "rel": "noopener noreferrer"
+        },
+        {
+          "label": "Turbos TREE/SUI ↗",
+          "href": "https://dexscreener.com/sui/0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee",
+          "rel": "noopener noreferrer"
+        }
+      ],
+      "transactionLink": "https://suiscan.xyz/mainnet/tx/MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+      "scripts": 0,
+      "enabledButtons": 0,
+      "forbiddenControls": 0,
+      "walletPresent": false,
+      "cssSHA256": "d334a5da707d3750f7b2e79f1d364d7a986375422f8c27db7c86707a88046f54",
+      "deniedRequests": [],
+      "pageErrors": [],
+      "consoleErrors": [],
+      "screenshots": [
+        "legacy-1200-page.png",
+        "legacy-1200-receipt.png"
+      ],
+      "passed": true
+    }
+  ],
+  "networkRequests": [
+    {
+      "case": "complete-375",
+      "method": "GET",
+      "url": "http://127.0.0.1:45873/complete.html",
+      "allowed": true
+    },
+    {
+      "case": "legacy-375",
+      "method": "GET",
+      "url": "http://127.0.0.1:45873/legacy.html",
+      "allowed": true
+    },
+    {
+      "case": "complete-1200",
+      "method": "GET",
+      "url": "http://127.0.0.1:45873/complete.html",
+      "allowed": true
+    },
+    {
+      "case": "legacy-1200",
+      "method": "GET",
+      "url": "http://127.0.0.1:45873/legacy.html",
+      "allowed": true
+    }
+  ],
+  "walletConnected": false,
+  "signed": false,
+  "submitted": false,
+  "liveReconciliationPerformed": false,
+  "limitations": [
+    "This is a static layout fixture, not a deployed-page or new-transaction confirmation.",
+    "Receipt markup comes from the exact candidate renderTestState function and recorded finalized buy evidence.",
+    "The original swap-card nesting and CSS are retained. Fixture labels and disabled receipt controls are test-only.",
+    "No application script executes in Chromium. Actual refresh behavior is covered by automated UI/controller tests.",
+    "DEX Screener indexing is not tested or asserted here. Links are checked as text and destinations only."
+  ],
+  "sourceBindingPassed": true,
+  "recordedBuyDigest": "MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+  "recordedEvidenceVerificationPassed": true,
+  "fixtureSHA256": {
+    "/complete.html": "5b6b4647f2b3ab8e32ec4c45a3f79dc3ac53cfbfda23067c84415aba4d869db6",
+    "/legacy.html": "cd15f41a67590c2c17c5bc71d12a4f4dd4a1947f855bb5a9728325aa34f76519"
+  },
+  "completedAt": "2026-12-06T22:25:28.698Z"
+}

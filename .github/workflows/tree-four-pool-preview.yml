@@ -1,0 +1,257 @@
+name: Verify and release mandatory four-pool TREE routing
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/release-tree-four-pool-preview.mjs'
+      - 'scripts/package-tree-four-pool-preview.mjs'
+      - 'scripts/tree-four-pool-preview-control.mjs'
+      - 'tests/tree-four-pool-preview-release.test.mjs'
+      - 'tests/tree-four-pool-preview-control.test.mjs'
+      - 'tests/tree-four-pool-preview-package.test.mjs'
+      - '.github/workflows/tree-four-pool-preview.yml'
+  push:
+    branches:
+      - release/tree-four-pool-preview-prepare
+      - release/tree-four-pool-preview-publish
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate narrow release, candidate binding and workflow controls
+        run: |
+          node --test tests/tree-four-pool-preview-release.test.mjs tests/tree-four-pool-preview-control.test.mjs tests/tree-four-pool-preview-package.test.mjs
+          node --check scripts/release-tree-four-pool-preview.mjs
+          node --check scripts/package-tree-four-pool-preview.mjs
+          node --check scripts/tree-four-pool-preview-control.mjs
+          git diff --check
+
+  prepare:
+    needs: verify
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/release/tree-four-pool-preview-prepare' &&
+      contains(github.event.head_commit.message, '[prepare tree four pool preview]') &&
+      contains(github.event.head_commit.message, '[skip netlify]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Read the exact freshly reviewed baseline pin
+        id: pin
+        env:
+          RELEASE_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import {REVIEWED_BASELINE} from './scripts/release-tree-four-pool-preview.mjs';
+          import {parsePreparationPin} from './scripts/tree-four-pool-preview-control.mjs';
+          const id=parsePreparationPin(process.env.RELEASE_MESSAGE,REVIEWED_BASELINE);
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`expected_deploy=${id}\n`);
+          JS
+      - name: Install the unchanged lock and verify the scoped implementation
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          node --test tests/tree-broad-aggregation.test.ts tests/tree-wallet-test-routing.test.ts tests/tree-automatic-routing.test.ts tests/tree-split-planner.test.ts tests/tree-split-quote-provider.test.ts tests/tree-external-swap-quotes.test.ts tests/tree-split-transaction.test.mjs tests/tree-swap-test.test.mjs tests/tree-swap-preview-ui.test.mjs tests/tree-gas-routing.test.mjs tests/tree-gas-candidates.test.ts tests/sti-preview-build.test.mjs
+          npm run verify:backend-source
+      - name: Revalidate four-pool buys, sells and bounded preparation without signing
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tree-four-pool-sdk" --no-package-lock --ignore-scripts --no-audit --no-fund '@mysten/sui@2.23.1'
+          node scripts/validate-tree-four-pool.mjs --sdk-root "$RUNNER_TEMP/tree-four-pool-sdk/node_modules/@mysten/sui" --out "$RUNNER_TEMP/tree-four-pool-prepare-evidence.json"
+          node scripts/validate-tree-four-pool-wallet-test.mjs --sdk-root "$RUNNER_TEMP/tree-four-pool-sdk/node_modules/@mysten/sui" --out "$RUNNER_TEMP/tree-four-pool-sell-prepare-evidence.json"
+          TREE_FOUR_POOL_EVIDENCE_FILE="$RUNNER_TEMP/tree-four-pool-prepare-evidence.json" TREE_FOUR_POOL_SELL_EVIDENCE_FILE="$RUNNER_TEMP/tree-four-pool-sell-prepare-evidence.json" node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import {validateFreshAcceptanceEvidence,validateFreshSellRegressionEvidence} from './scripts/release-tree-four-pool-preview.mjs';
+          validateFreshAcceptanceEvidence(JSON.parse(fs.readFileSync(process.env.TREE_FOUR_POOL_EVIDENCE_FILE)));
+          validateFreshSellRegressionEvidence(JSON.parse(fs.readFileSync(process.env.TREE_FOUR_POOL_SELL_EVIDENCE_FILE)));
+          JS
+      - name: Package only the existing preview quote function
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          node scripts/package-tree-four-pool-preview.mjs
+      - name: Preserve the current live inventory and verify the four-pool candidate
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          EXPECTED_DEPLOY: ${{ steps.pin.outputs.expected_deploy }}
+          SOURCE_COMMIT: ${{ github.sha }}
+          TREE_FOUR_POOL_EVIDENCE_FILE: ${{ runner.temp }}/tree-four-pool-prepare-evidence.json
+          TREE_FOUR_POOL_SELL_EVIDENCE_FILE: ${{ runner.temp }}/tree-four-pool-sell-prepare-evidence.json
+        run: |
+          node scripts/release-tree-four-pool-preview.mjs candidate
+          node scripts/release-tree-four-pool-preview.mjs verify
+      - uses: actions/upload-artifact@v4
+        id: candidate_artifact
+        if: always()
+        with:
+          name: tree-four-pool-preview-candidate-${{ github.run_id }}
+          path: |
+            .netlify/tree-four-pool-preview/state.json
+            .netlify/tree-four-pool-preview/state.json.sha256
+            .netlify/tree-four-pool-preview/report.json
+            .netlify/tree-four-pool-preview/report.json.sha256
+            .netlify/tree-four-pool-preview/tree-swap-plan.zip
+            .netlify/tree-four-pool-preview/package.json
+            .netlify/tree-four-pool-preview/package.json.sha256
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30
+      - name: Record the concrete candidate and immutable artifact
+        if: always()
+        env:
+          ARTIFACT_ID: ${{ steps.candidate_artifact.outputs.artifact-id }}
+          ARTIFACT_SHA256: ${{ steps.candidate_artifact.outputs.artifact-digest }}
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const filename='.netlify/tree-four-pool-preview/report.json';
+          if(!fs.existsSync(filename))process.exit(0);
+          const r=JSON.parse(fs.readFileSync(filename));
+          const c={sourceCommit:r.sourceCommit,expectedDeploy:r.baselineId,candidateId:r.candidateId,
+            candidateRunId:process.env.GITHUB_RUN_ID,candidateArtifactId:process.env.ARTIFACT_ID,candidateArtifactSHA256:process.env.ARTIFACT_SHA256};
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `### TREE preview candidate — production unchanged\n\nCandidate review: ${r.url}\nCanonical target: ${r.canonicalUrl}\n\nSource: ${r.sourceCommit}\nCandidate: ${r.candidateId}\nBaseline: ${r.baselineId}\n\nThis run must finish successfully. Review the actual candidate and record the outcomes in docs/tree-four-pool-preview-validation.json. A separate control commit may change only that review record.\n\nPublication control line:\n\n\`Tree-Four-Pool-Preview-Release: ${JSON.stringify(c)}\`\n`);
+          JS
+
+  publish_or_audit:
+    needs: verify
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/release/tree-four-pool-preview-publish' &&
+      contains(github.event.head_commit.message, '[skip netlify]') &&
+      (contains(github.event.head_commit.message, '[publish tree four pool preview]') ||
+       contains(github.event.head_commit.message, '[audit tree four pool preview]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Validate the narrow publication control and actual browser review
+        id: control
+        env:
+          RELEASE_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {REVIEWED_BASELINE,SOURCE_PATHS,REVIEW_PATH} from './scripts/release-tree-four-pool-preview.mjs';
+          import {parseReleaseControl,validateControlChanges} from './scripts/tree-four-pool-preview-control.mjs';
+          const c=parseReleaseControl(process.env.RELEASE_MESSAGE,REVIEWED_BASELINE);
+          execFileSync('git',['merge-base','--is-ancestor',c.sourceCommit,'HEAD']);
+          const changed=execFileSync('git',['diff','--name-only',c.sourceCommit,'HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
+          validateControlChanges(changed,REVIEW_PATH);
+          for(const p of SOURCE_PATHS)assert(fs.readFileSync(p).equals(execFileSync('git',['show',`${c.sourceCommit}:${p}`])),`Candidate source changed: ${p}`);
+          const review=JSON.parse(fs.readFileSync(REVIEW_PATH));
+          assert.equal(review.validated,true); assert.equal(review.candidateId,c.candidateId); assert.equal(review.sourceCommit,c.sourceCommit);
+          fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'tree-four-pool-preview-control.json'),JSON.stringify(c));
+          fs.copyFileSync(REVIEW_PATH,path.join(process.env.RUNNER_TEMP,'tree-four-pool-preview-browser-review.json'));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,`source_commit=${c.sourceCommit}\nmode=${c.mode}\n`);
+          JS
+      - name: Check out the exact verified candidate source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.control.outputs.source_commit }}
+          persist-credentials: false
+      - name: Verify the successful prepare run and immutable artifact digest
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+            const {pathToFileURL}=require('node:url');
+            const {validatePrepareArtifact}=await import(pathToFileURL(path.resolve('scripts/tree-four-pool-preview-control.mjs')).href);
+            const c=JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,'tree-four-pool-preview-control.json')));
+            const run=(await github.rest.actions.getWorkflowRun({...context.repo,run_id:Number(c.candidateRunId)})).data;
+            const artifact=(await github.rest.actions.getArtifact({...context.repo,artifact_id:Number(c.candidateArtifactId)})).data;
+            validatePrepareArtifact(c,run,artifact,context.repo.owner+'/'+context.repo.repo);
+            const response=await github.rest.actions.downloadArtifact({...context.repo,artifact_id:Number(c.candidateArtifactId),archive_format:'zip'});
+            const bytes=Buffer.from(response.data); assert(bytes.length<8000000,'Unexpected archive size.');
+            assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),c.candidateArtifactSHA256,'Archive digest mismatch.');
+            fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'tree-four-pool-preview-candidate.zip'),bytes);
+      - name: Extract only bounded release records and the exact prepared function package
+        run: |
+          python3 - <<'PY'
+          import os, pathlib, stat, zipfile
+          expected={'state.json','state.json.sha256','report.json','report.json.sha256','tree-swap-plan.zip','package.json','package.json.sha256'}
+          with zipfile.ZipFile(pathlib.Path(os.environ['RUNNER_TEMP'])/'tree-four-pool-preview-candidate.zip') as archive:
+              entries=[entry for entry in archive.infolist() if not entry.is_dir()]
+              assert len(entries)==len(expected) and {entry.filename for entry in entries}==expected, 'Unexpected archive contents'
+              assert all(not stat.S_ISLNK(entry.external_attr>>16) and entry.file_size<(5000000 if entry.filename=='tree-swap-plan.zip' else 3000000) for entry in entries), 'Unsafe archive entry'
+              assert sum(entry.file_size for entry in entries)<12000000, 'Unexpected expanded archive size'
+              destination=pathlib.Path('.netlify/tree-four-pool-preview')
+              destination.mkdir(parents=True,exist_ok=True)
+              for entry in entries:(destination/entry.filename).write_bytes(archive.read(entry))
+          PY
+      - name: Reverify and publish only the reviewed new candidate, or audit read-only
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          import {fingerprint} from './scripts/release-preserved-production.mjs';
+          import {main,validateBrowserReview} from './scripts/release-tree-four-pool-preview.mjs';
+          const c=JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,'tree-four-pool-preview-control.json')));
+          const state=JSON.parse(fs.readFileSync('.netlify/tree-four-pool-preview/state.json'));
+          assert.equal(fs.readFileSync('.netlify/tree-four-pool-preview/state.json.sha256','utf8').trim(),fingerprint(state));
+          assert.equal(state.id,c.candidateId); assert.equal(state.sourceCommit,c.sourceCommit); assert(state.technicalVerifiedAt);
+          const reviewFile=path.join(process.env.RUNNER_TEMP,'tree-four-pool-preview-browser-review.json');
+          validateBrowserReview(JSON.parse(fs.readFileSync(reviewFile)),state);
+          Object.assign(process.env,{EXPECTED_DEPLOY:c.expectedDeploy,EXPECTED_CANDIDATE:c.candidateId,
+            SOURCE_COMMIT:c.sourceCommit,TREE_FOUR_POOL_REVIEW_FILE:reviewFile});
+          if(c.mode==='publish')await main('verify');
+          await main(c.mode);
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tree-four-pool-preview-${{ steps.control.outputs.mode }}-${{ github.run_id }}
+          path: |
+            .netlify/tree-four-pool-preview/state.json
+            .netlify/tree-four-pool-preview/state.json.sha256
+            .netlify/tree-four-pool-preview/report.json
+            .netlify/tree-four-pool-preview/report.json.sha256
+            .netlify/tree-four-pool-preview/tree-swap-plan.zip
+            .netlify/tree-four-pool-preview/package.json
+            .netlify/tree-four-pool-preview/package.json.sha256
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Record the observed outcome
+        if: always()
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          const filename='.netlify/tree-four-pool-preview/report.json';
+          if(!fs.existsSync(filename))process.exit(0);
+          const r=JSON.parse(fs.readFileSync(filename));
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+            `### Canonical TREE preview evidence\n\nLast completed phase: ${r.mode}\nCandidate: ${r.candidateId}\nSource: ${r.sourceCommit}\nPublished candidate verified: ${r.publishedCandidateVerified}\n\n${r.canonicalUrl}\n\nRead the job conclusion. If publication was acknowledged before a timeout, use the exact candidate-bound audit marker; never retry publication blindly.\n`);
+          JS

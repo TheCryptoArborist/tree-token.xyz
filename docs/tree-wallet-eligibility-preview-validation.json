@@ -1,0 +1,120 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "candidateId": "6b1427e4b4dd5ad49e496b9d",
+  "sourceCommit": "cf1c86954e19509782aac8ce6f53cb35b9da8bf6",
+  "origin": "https://6b1427e4b4dd5ad49e496b9d--tree-token.netlify.app",
+  "checkedAt": "2026-12-05T15:09:06.647Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "gasDisclosure": true,
+    "simulationRequiresWallet": true,
+    "canonicalExecutionGate": true,
+    "noSwapSubmission": true,
+    "boundedTestScope": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "pageTitle": "Swap TREE · Routing Preview",
+    "headline": "One quote across TREE liquidity. Routing is automatic.",
+    "buy": {
+      "amountIn": "10 SUI",
+      "estimatedOutput": "372,576.406995 TREE",
+      "minimumReceived": "368,850.642927 TREE",
+      "selectedRoutes": 3,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 5,
+          "input": "0.5 SUI",
+          "output": "18,539.55075 TREE",
+          "directTreeSui": true
+        },
+        {
+          "route": "SuiDex V2",
+          "percent": 10,
+          "input": "1 SUI",
+          "output": "37,295.63048 TREE"
+        },
+        {
+          "route": "SuiDex V3",
+          "percent": 85,
+          "input": "8.5 SUI",
+          "output": "316,741.225765 TREE"
+        }
+      ]
+    },
+    "sell": {
+      "amountIn": "10,000 TREE",
+      "estimatedOutput": "0.268333011 SUI",
+      "minimumReceived": "0.265649681 SUI",
+      "selectedRoutes": 1,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 100,
+          "input": "10,000 TREE",
+          "output": "0.268333011 SUI",
+          "directTreeSui": true
+        }
+      ]
+    },
+    "coverage": {
+      "poolCount": 8,
+      "availableFamilies": [
+        "SuiDEX V2",
+        "SuiDEX V3",
+        "Turbos",
+        "Cetus TREE/SUI",
+        "Aftermath via BOOM",
+        "Aftermath via SHOCK"
+      ]
+    },
+    "networkCostBeforeConnection": "Compare after wallet connection",
+    "routeDisclosure": "Candidate network costs are compared after you connect a wallet and request simulation or review.",
+    "canonicalNavigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "offCanonicalGate": "Simulation only. This preview quotes and simulates swaps. Live test approval is available only on tree-token.xyz.",
+    "primaryAction": "Connect wallet to simulate",
+    "approvalButton": {
+      "enabled": false,
+      "visible": false
+    },
+    "routeChoiceControls": 0,
+    "consoleApplicationErrors": 0,
+    "unrelatedConsoleMessages": [
+      "Browser extension metadata-delivery errors originated from chrome-extension://kcdongibgcplmaagnmgpjhpjgmmaaaaa/content-script.bundle.js. No TREE application errors were observed."
+    ],
+    "singleRouteDisclosure": "The selected route includes direct TREE/SUI activity on Cetus or Turbos. Only this selected route receives an allocation.",
+    "boundedTestScope": {
+      "offCanonical": "Both the 10 SUI buy and exact 10,000 TREE sell remain simulation-only; approval is hidden and disabled.",
+      "canonicalFooter": "Only the 10,000 TREE sell test can request approval here. Your wallet authorizes the real swap; other quotes remain simulation-only.",
+      "scopeVerification": "The unchanged fixed amount, direction, 1% slippage, direct Cetus requirement and one-to-six route guard were separately covered by source review, automated tests and the fresh read-only controller preparation."
+    },
+    "reviewActions": [
+      "Opened the actual immutable candidate in the cloud browser.",
+      "Read the automatically returned 10 SUI buy quote and expanded route details.",
+      "Selected Sell TREE and entered 10000; read the automatically returned direct Cetus quote and all six pool families.",
+      "Inspected the rendered controls and canonical navigation links.",
+      "Read console errors and warnings; only browser-extension metadata errors were present.",
+      "Opened the existing canonical preview and observed its exact-10,000-TREE live-test scope notice."
+    ]
+  },
+  "limitations": [
+    "This was a real browser review of the immutable unpublished candidate; the updated canonical page will be checked after publication.",
+    "The public quote is pre-gas until an owner-specific comparison. Checked gas comparison, exact winning bytes and bounded controller preparation were separately validated with the pinned SDK and a public owner fixture.",
+    "No wallet was connected, signature requested or transaction submitted. No user wallet warning behavior or transaction indexing is claimed.",
+    "The browser cannot exercise the canonical approval path on the off-canonical candidate. The candidate enforced its simulation-only gate; the bounded-test implementation is supported by the separate automated and live read-only evidence.",
+    "These observations are timestamped quotes and are not future output guarantees."
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "candidateId": "6b15ddf1045b2d564d256393",
+  "sourceCommit": "059f0f06a16d2010179d661cb9c8569de7433e20",
+  "origin": "https://6b15ddf1045b2d564d256393--tree-token.netlify.app",
+  "checkedAt": "2026-12-06T22:26:39.686016Z",
+  "viewportWidths": [
+    375,
+    1200,
+    1363
+  ],
+  "checks": {
+    "fourPoolReceipt": true,
+    "legacyReceiptRefresh": true,
+    "directionCorrectAmounts": true,
+    "honestIndexingLinks": true,
+    "noWalletAction": true,
+    "mobileLayout": true,
+    "unchangedLiveScope": true
+  },
+  "candidateDeliveryMatchesReviewedSource": true,
+  "candidateBrowser": {
+    "testedOn": "immutable deployed candidate",
+    "viewportWidth": 1363,
+    "documentScrollWidth": 1348,
+    "horizontalOverflow": false,
+    "buySelected": true,
+    "amountSui": "1",
+    "candidateOriginMode": "simulation-only",
+    "approvalHidden": true,
+    "approvalDisabled": true,
+    "receiptHiddenWithoutSavedAttempt": true,
+    "quoteLoaded": true,
+    "quoteExpiredOutputCleared": true,
+    "walletConnected": false
+  },
+  "receiptEvidence": {
+    "testedOn": "same-source-local",
+    "runtime": "Isolated GitHub Actions Chromium with static fixtures served only on runner loopback",
+    "sourceCommit": "059f0f06a16d2010179d661cb9c8569de7433e20",
+    "passed": true,
+    "classification": "STATIC_RECEIPT_LAYOUT_FIXTURE",
+    "verificationCommit": "fdc0c546bee0b844bf0689daf60a9c12357e2b33",
+    "runId": 47709885439,
+    "artifactId": 16012773723,
+    "artifactSHA256": "89e43f48ada85e624afd0ecabea32c6bc5366569051b9f74d85c790ae5bfb546",
+    "reportSHA256": "96403ddae4ff6223c0a4d532e8b701aad32caf7a81c012c1a38fe7a2ff90317a",
+    "cases": [
+      {
+        "scenario": "complete",
+        "viewportWidth": 375,
+        "passed": true,
+        "horizontalOverflow": 0,
+        "poolRows": 4
+      },
+      {
+        "scenario": "legacy",
+        "viewportWidth": 375,
+        "passed": true,
+        "horizontalOverflow": 0,
+        "poolRows": 0
+      },
+      {
+        "scenario": "complete",
+        "viewportWidth": 1200,
+        "passed": true,
+        "horizontalOverflow": 0,
+        "poolRows": 4
+      },
+      {
+        "scenario": "legacy",
+        "viewportWidth": 1200,
+        "passed": true,
+        "horizontalOverflow": 0,
+        "poolRows": 0
+      }
+    ],
+    "screenshotsVisuallyReviewed": [
+      "complete-375-receipt.png",
+      "legacy-375-receipt.png",
+      "complete-1200-receipt.png"
+    ]
+  },
+  "behavioralEvidence": {
+    "focusedTestsPassed": 161,
+    "bothDirectionsAmountTests": true,
+    "oldConfirmedCacheReadOnlyMainnetUpgrade": true,
+    "confirmedRefreshFailurePreservesResult": true,
+    "sourceAcceptanceRunId": 47708601516,
+    "agentSignCalls": 0,
+    "agentExecuteCalls": 0,
+    "agentBroadcastLockCalls": 0
+  },
+  "scope": {
+    "liveBuySui": "1",
+    "liveSellTree": "10000",
+    "otherAmounts": "simulation-only",
+    "requiredDirectPools": [
+      "Cetus",
+      "SuiDEX V2",
+      "SuiDEX V3",
+      "Turbos"
+    ],
+    "aftermath": "optional"
+  },
+  "limitations": [
+    "The user browser cache is not accessible in the agent browser. Receipt layouts use a prominently labeled exact-source fixture based on the existing finalized buy.",
+    "The static layout fixture disables receipt controls; read-only refresh behavior is proven separately by UI/controller tests and the checked mainnet reconciliation acceptance.",
+    "Local Chromium was unavailable and the cloud browser rejected file-protocol fixture navigation. No file/data URL workaround was attempted. The separate repository CI test supplied the layout evidence.",
+    "The first layout CI attempt stopped at workflow validation due to job-level runner context; the successful run uses step-level environment references. Application source did not change.",
+    "This review does not verify automatic DEX Screener indexing or a live sell. No transaction was signed or submitted."
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "candidateId": "6b15932dee36dc26623c60ed",
+  "sourceCommit": "2e806e8a45b144c9a1f76f6ce1c3aa369fa686a8",
+  "origin": "https://6b15932dee36dc26623c60ed--tree-token.netlify.app",
+  "checkedAt": "2026-12-06T16:56:48Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "gasDisclosure": true,
+    "simulationRequiresWallet": true,
+    "canonicalExecutionGate": true,
+    "noSwapSubmission": true,
+    "boundedTestScope": true,
+    "fourRequiredPoolsBuy": true,
+    "fourRequiredPoolsSell": true,
+    "aftermathOptional": true,
+    "buySimulationOnly": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "pageTitle": "Swap TREE · Routing Preview",
+    "headline": "One quote across TREE liquidity. Routing is automatic.",
+    "buys": [
+      {
+        "amountIn": "10 SUI",
+        "estimatedOutput": "372,230.025915 TREE",
+        "minimumReceived": "368,507.725658 TREE",
+        "selectedRoutes": 4,
+        "allocation": [
+          {
+            "route": "Cetus",
+            "percent": 5,
+            "input": "0.5 SUI",
+            "output": "18,540.330912 TREE",
+            "directTreeSui": true
+          },
+          {
+            "route": "SuiDex V2",
+            "percent": 10,
+            "input": "1 SUI",
+            "output": "37,295.63048 TREE"
+          },
+          {
+            "route": "SuiDex V3",
+            "percent": 80,
+            "input": "8 SUI",
+            "output": "298,110.440977 TREE"
+          },
+          {
+            "route": "Turbos",
+            "percent": 5,
+            "input": "0.5 SUI",
+            "output": "18,283.623546 TREE",
+            "directTreeSui": true
+          }
+        ]
+      },
+      {
+        "amountIn": "1 SUI",
+        "estimatedOutput": "37,253.629035 TREE",
+        "minimumReceived": "36,881.092746 TREE",
+        "selectedRoutes": 5,
+        "allocation": [
+          {
+            "route": "SuiDex V2 + Aftermath via SHOCK",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,866.539832 TREE",
+            "path": "SUI → SHOCK → TREE"
+          },
+          {
+            "route": "Cetus",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,854.089305 TREE",
+            "directTreeSui": true
+          },
+          {
+            "route": "SuiDex V2",
+            "percent": 80,
+            "input": "0.8 SUI",
+            "output": "29,841.103927 TREE"
+          },
+          {
+            "route": "SuiDex V3",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,863.294806 TREE"
+          },
+          {
+            "route": "Turbos",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,828.601165 TREE",
+            "directTreeSui": true
+          }
+        ]
+      }
+    ],
+    "sell": {
+      "amountIn": "10,000 TREE",
+      "estimatedOutput": "0.268139177 SUI",
+      "minimumReceived": "0.265457788 SUI",
+      "selectedRoutes": 4,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 85,
+          "input": "8,500 TREE",
+          "output": "0.228074082 SUI",
+          "directTreeSui": true
+        },
+        {
+          "route": "SuiDex V2",
+          "percent": 5,
+          "input": "500 TREE",
+          "output": "0.013315671 SUI"
+        },
+        {
+          "route": "SuiDex V3",
+          "percent": 5,
+          "input": "500 TREE",
+          "output": "0.013350085 SUI"
+        },
+        {
+          "route": "Turbos",
+          "percent": 5,
+          "input": "500 TREE",
+          "output": "0.013399339 SUI",
+          "directTreeSui": true
+        }
+      ],
+      "warning": "One or more allowlisted TREE venues were unavailable for this amount."
+    },
+    "coverage": {
+      "poolCount": 8,
+      "availableFamilies": [
+        "SuiDEX V2",
+        "SuiDEX V3",
+        "Turbos",
+        "Cetus TREE/SUI",
+        "Aftermath via BOOM",
+        "Aftermath via SHOCK"
+      ]
+    },
+    "policyDisclosure": "Every swap includes the direct TREE/SUI pools on Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Both Aftermath paths are considered and may receive an additional allocation.",
+    "networkCostBeforeConnection": "Compare after wallet connection",
+    "canonicalNavigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "offCanonicalGate": "This preview quotes and simulates swaps. Live test approval is available only on tree-token.xyz.",
+    "primaryAction": "Connect wallet to simulate",
+    "approvalButton": {
+      "enabled": false,
+      "visible": false
+    },
+    "routeChoiceControls": 0,
+    "consoleApplicationErrors": 0,
+    "unrelatedConsoleMessages": [
+      "Browser extension metadata-delivery errors originated from chrome-extension://kcdongibgcplmaagnmgpjhpjgmmaaaaa/content-script.bundle.js."
+    ],
+    "boundedTestScope": {
+      "offCanonical": "Both buy sizes and the exact 10,000 TREE sell were simulation-only, with approval hidden and disabled.",
+      "canonicalFooter": "Only the 10,000 TREE sell test can request approval here. Your wallet authorizes the real swap; other quotes remain simulation-only.",
+      "scopeVerification": "The new four-pool controller and preserved amount/slippage/approval scope were separately checked in tests and fresh unsigned mainnet preparation. The existing canonical page's bounded-scope footer was observed before publication."
+    },
+    "reviewActions": [
+      "Opened the actual immutable candidate in the cloud browser.",
+      "Expanded the automatic 10 SUI buy and inspected all four required route rows.",
+      "Selected the 1 SUI preset and inspected the five-route quote, including optional Aftermath via SHOCK alongside all four required direct pools.",
+      "Selected Sell TREE; inspected the automatic 10,000 TREE four-pool quote.",
+      "Observed input/direction changes clearing the old quote and action while new quotes loaded.",
+      "Inspected DOM-backed navigation, route controls, disabled/hidden approval and browser console logs.",
+      "Opened the existing canonical preview and observed the limited 10,000 TREE test scope."
+    ]
+  },
+  "limitations": [
+    "This is the actual unpublished immutable candidate review; canonical updated-page review follows publication.",
+    "Browser quotes precede owner-specific gas comparison. Separate fresh unsigned mainnet evidence checks four-, five- and six-route candidates and exact winning transaction bytes.",
+    "The sell carried the existing sampled-venue warning while all six families had at least one available portion. No reduced-pool allocation was shown; the exact unavailable sampled fraction and upstream cause were not established.",
+    "The standalone wallet-test GET was safely unavailable in CI candidate verification; fresh CI bounded preparation using the measured automatic plan passed. This browser review does not claim continuous quote availability.",
+    "No wallet was connected, signature requested or transaction submitted. Real receipts, wallet warning behavior and external transaction indexing remain unverified.",
+    "All observed prices and allocations are timestamped and can change with pool state."
+  ]
+}

@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "publishedDeployId": "6b1427e4b4dd5ad49e496b9d",
+  "sourceCommit": "cf1c86954e19509782aac8ce6f53cb35b9da8bf6",
+  "publicationControlCommit": "6237d111f4e40e598ebda17af63e8f36148496d8",
+  "origin": "https://tree-token.xyz",
+  "url": "https://tree-token.xyz/dapp/swap-preview/",
+  "publishedAt": "2026-12-05T15:11:48.148Z",
+  "browserCheckedAt": "2026-12-05T15:13:06.596Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalUrl": true,
+    "canonicalLinks": true,
+    "limitedTestLabel": true,
+    "default10000TreeSell": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "gasDisclosure": true,
+    "unavailableVenueDisclosed": true,
+    "simulationRequiresWallet": true,
+    "singleCetusWinnerCanRequestReview": true,
+    "otherAmountAndBuysRemainSimulationOnly": true,
+    "separateApprovalDisabledBeforeReview": true,
+    "noApplicationErrorObserved": true,
+    "noSwapSubmission": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "applicationErrors": [],
+  "observations": {
+    "title": "Swap TREE · Routing Preview",
+    "headline": "One quote across TREE liquidity. Routing is automatic.",
+    "mode": "Limited live test",
+    "networkCost": "Compare after wallet connection",
+    "initialSell": {
+      "amountIn": "10,000 TREE",
+      "estimatedOutput": "0.268333011 SUI",
+      "minimumReceived": "0.265649681 SUI",
+      "selectedRoutes": 1,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 100,
+          "input": "10,000 TREE",
+          "output": "0.268333011 SUI",
+          "directTreeSui": true
+        }
+      ],
+      "primaryAction": "Connect wallet to review",
+      "executionNotice": "Live test: sell 10,000 TREE through the direct Cetus TREE/SUI pool. Review and simulation come before a separate wallet approval.",
+      "coverage": {
+        "poolCount": 8,
+        "availableFamilies": [
+          "SuiDEX V2",
+          "SuiDEX V3",
+          "Turbos",
+          "Cetus TREE/SUI",
+          "Aftermath via BOOM",
+          "Aftermath via SHOCK"
+        ]
+      }
+    },
+    "buy": {
+      "amountIn": "10 SUI",
+      "estimatedOutput": "372,576.406995 TREE",
+      "minimumReceived": "368,850.642927 TREE",
+      "selectedRoutes": 3,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 5,
+          "input": "0.5 SUI",
+          "output": "18,539.55075 TREE",
+          "directTreeSui": true
+        },
+        {
+          "route": "SuiDex V2",
+          "percent": 10,
+          "input": "1 SUI",
+          "output": "37,295.63048 TREE"
+        },
+        {
+          "route": "SuiDex V3",
+          "percent": 85,
+          "input": "8.5 SUI",
+          "output": "316,741.225765 TREE"
+        }
+      ],
+      "primaryAction": "Connect wallet to simulate",
+      "scopeNotice": "Live test uses 10,000 TREE. Other amounts and buys support unsigned simulation.",
+      "coverage": {
+        "poolCount": 8,
+        "availableFamilies": [
+          "SuiDEX V2",
+          "SuiDEX V3",
+          "Turbos",
+          "Cetus TREE/SUI",
+          "Aftermath via BOOM",
+          "Aftermath via SHOCK"
+        ]
+      }
+    },
+    "otherAmountSell": {
+      "amountIn": "100,000 TREE",
+      "estimatedOutput": "2.682892475 SUI",
+      "minimumReceived": "2.656063551 SUI",
+      "selectedRoutes": 1,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 100,
+          "directTreeSui": true
+        }
+      ],
+      "primaryAction": "Connect wallet to simulate",
+      "coverage": {
+        "poolCount": 8,
+        "availableFamilies": [
+          "SuiDEX V2",
+          "SuiDEX V3",
+          "Turbos",
+          "Cetus TREE/SUI",
+          "Aftermath via BOOM",
+          "Aftermath via SHOCK"
+        ]
+      },
+      "warning": "One or more allowlisted TREE venues were unavailable for this amount.",
+      "warningInterpretation": "Read-only source analysis confirmed that warnings are combined across sampled input portions, while Available means at least one accepted portion quote exists for that family. A failed portion can therefore leave a warning alongside an Available family. The generic phrase for this amount does not identify the affected fraction."
+    },
+    "finalSell": {
+      "amountIn": "10,000 TREE",
+      "estimatedOutput": "0.268333011 SUI",
+      "minimumReceived": "0.265649681 SUI",
+      "selectedRoutes": 1,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 100,
+          "input": "10,000 TREE",
+          "output": "0.268333011 SUI",
+          "directTreeSui": true
+        }
+      ],
+      "primaryAction": "Connect wallet to review",
+      "coverage": {
+        "available": [
+          "Turbos",
+          "Cetus TREE/SUI",
+          "Aftermath via BOOM",
+          "Aftermath via SHOCK"
+        ],
+        "unavailable": [
+          "SuiDEX V2",
+          "SuiDEX V3"
+        ],
+        "displayedReason": "No matching direct quote was returned for this amount.",
+        "warningDisclosed": true
+      }
+    },
+    "routeSelectorCount": 0,
+    "approvalHiddenAndDisabledWithoutCheckedReview": true,
+    "canonicalNavigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "browserExtensionNoise": "Only metadata-delivery errors from an unrelated chrome-extension content script were observed; no TREE application error was observed.",
+    "finalBrowserState": "Canonical 10,000-TREE sell page with route details expanded and Connect wallet to review; marked as the deliverable."
+  },
+  "deploymentAudit": {
+    "checkedAt": "2026-12-05T15:12:18.062Z",
+    "state": "ready",
+    "locked": true,
+    "currentPublishedDeployMatched": true,
+    "functionsTotal": 63,
+    "unrelatedCompleteFunctionRecordsPreserved": 62,
+    "schedulesPreserved": 5,
+    "unrelatedFunctionRecordsAndSchedulesEqual": true,
+    "releaseReportCanonicalAssetsMatched": true
+  },
+  "limitations": [
+    "Browser review exercised public quotes and eligibility controls only. The actual gas-selected transaction handoff was separately validated with the pinned SDK and an already-public treasury fixture.",
+    "The public quote remains a gross-output comparison. A connected owner requests simulation or review to measure complete transactions and compare gas.",
+    "Quote prices, allocations and venue availability are timestamped observations, not a future approval quote. Initial sell and buy quotes showed all six families available; a later sell refresh disclosed SuiDEX V2/V3 unavailability.",
+    "The single direct Cetus route now passes the exact-10,000-TREE bounded test gate. Other amounts, buys and winners without the required direct Cetus leg remain simulation-only.",
+    "No actual user wallet was connected; user-wallet compatibility, approval, execution, receipt recovery and transaction-level third-party indexing remain unverified.",
+    "The bounded shortlist and 5% allocation grid do not claim a continuous global optimum.",
+    "Available is aggregated across the sampled portions, not a claim that every portion quote succeeded. The generic unavailable-venue warning can coexist with all families marked Available; this is a wording limitation, not evidence that unavailable routes were executed."
+  ],
+  "followupApiObservation": {
+    "purpose": "One read-only follow-up to the observed transient SuiDEX quote unavailability during canonical browser review.",
+    "checkedAt": "2026-12-05T15:13:42.924Z",
+    "startedAt": "2026-12-05T15:13:33.180Z",
+    "method": "GET",
+    "requests": 1,
+    "httpStatus": 200,
+    "elapsedMs": 9745,
+    "codeOrDeploymentChanged": false,
+    "status": "ok",
+    "amountIn": "10000000000",
+    "amountOut": "268333011",
+    "selectedRoutes": 1,
+    "allocation": [
+      {
+        "venue": "cetus",
+        "id": "cetus-tree",
+        "amountIn": "10000000000",
+        "amountOut": "268333011"
+      }
+    ],
+    "coverage": [
+      {
+        "id": "suidex-v2",
+        "venue": "suidex",
+        "label": "SuiDEX V2",
+        "status": "available",
+        "poolIds": [
+          "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+        ],
+        "availableForAmountIn": [
+          "10000000000",
+          "500000000",
+          "1000000000",
+          "1500000000",
+          "2000000000",
+          "2500000000",
+          "3000000000",
+          "3500000000",
+          "4000000000",
+          "4500000000",
+          "5000000000",
+          "5500000000",
+          "6000000000",
+          "6500000000",
+          "7000000000",
+          "7500000000",
+          "8000000000",
+          "8500000000",
+          "9000000000",
+          "9500000000"
+        ]
+      },
+      {
+        "id": "suidex-v3",
+        "venue": "v3",
+        "label": "SuiDEX V3",
+        "status": "available",
+        "poolIds": [
+          "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+        ],
+        "availableForAmountIn": [
+          "10000000000",
+          "500000000",
+          "1000000000",
+          "1500000000",
+          "2000000000",
+          "2500000000",
+          "3000000000",
+          "3500000000",
+          "4000000000",
+          "4500000000",
+          "5000000000",
+          "5500000000",
+          "6000000000",
+          "6500000000",
+          "7000000000",
+          "7500000000",
+          "8000000000",
+          "8500000000",
+          "9000000000",
+          "9500000000"
+        ]
+      },
+      {
+        "id": "turbos",
+        "venue": "turbos",
+        "label": "Turbos",
+        "status": "available",
+        "poolIds": [
+          "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+        ],
+        "availableForAmountIn": [
+          "10000000000",
+          "500000000",
+          "1000000000",
+          "1500000000",
+          "2000000000",
+          "2500000000",
+          "3000000000",
+          "3500000000",
+          "4000000000",
+          "4500000000",
+          "5000000000",
+          "5500000000",
+          "6000000000",
+          "6500000000",
+          "7000000000",
+          "7500000000",
+          "8000000000",
+          "8500000000",
+          "9000000000",
+          "9500000000"
+        ]
+      },
+      {
+        "id": "cetus-tree",
+        "venue": "cetus",
+        "label": "Cetus TREE/SUI",
+        "poolIds": [
+          "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+        ],
+        "status": "available",
+        "availableForAmountIn": [
+          "10000000000",
+          "500000000",
+          "1000000000",
+          "1500000000",
+          "2000000000",
+          "2500000000",
+          "3000000000",
+          "3500000000",
+          "4000000000",
+          "4500000000",
+          "5000000000",
+          "5500000000",
+          "6000000000",
+          "6500000000",
+          "7000000000",
+          "7500000000",
+          "8000000000",
+          "8500000000",
+          "9000000000",
+          "9500000000"
+        ]
+      },
+      {
+        "id": "aftermath-boom",
+        "venue": "aftermath",
+        "label": "Aftermath via BOOM",
+        "poolIds": [
+          "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+          "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+        ],
+        "status": "available",
+        "availableForAmountIn": [
+          "10000000000",
+          "500000000",
+          "1000000000",
+          "1500000000",
+          "2000000000",
+          "2500000000",
+          "3000000000",
+          "3500000000",
+          "4000000000",
+          "4500000000",
+          "5000000000",
+          "5500000000",
+          "6000000000",
+          "6500000000",
+          "7000000000",
+          "7500000000",
+          "8000000000",
+          "8500000000",
+          "9000000000",
+          "9500000000"
+        ]
+      },
+      {
+        "id": "aftermath-shock",
+        "venue": "aftermath",
+        "label": "Aftermath via SHOCK",
+        "poolIds": [
+          "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+          "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+        ],
+        "status": "available",
+        "availableForAmountIn": [
+          "10000000000",
+          "500000000",
+          "1000000000",
+          "1500000000",
+          "2000000000",
+          "2500000000",
+          "3000000000",
+          "3500000000",
+          "4000000000",
+          "4500000000",
+          "5000000000",
+          "5500000000",
+          "6000000000",
+          "6500000000",
+          "7000000000",
+          "7500000000",
+          "8000000000",
+          "8500000000",
+          "9000000000",
+          "9500000000"
+        ]
+      }
+    ],
+    "warnings": [],
+    "gasCandidateCount": 8,
+    "search": {
+      "method": "exhaustive quoted grid",
+      "sampledInputBps": [
+        500,
+        1000,
+        1500,
+        2000,
+        2500,
+        3000,
+        3500,
+        4000,
+        4500,
+        5000,
+        5500,
+        6000,
+        6500,
+        7000,
+        7500,
+        8000,
+        8500,
+        9000,
+        9500,
+        10000
+      ],
+      "maxParallelLegs": 6,
+      "globalOptimumClaimed": false,
+      "gridStepBps": 500,
+      "requestedAmountCount": 20,
+      "quotedAmountCount": 20,
+      "complete": true,
+      "candidateAllocations": 53130
+    },
+    "generatedAt": "2026-12-05T15:13:39.486Z",
+    "expiresAt": "2026-12-05T15:14:09.486Z",
+    "walletConnected": false,
+    "signatureRequested": false,
+    "swapSubmitted": false,
+    "interpretation": "All six families returned valid quotes at all 20 sampled input sizes, with no warnings and eight gas candidates. SuiDEX availability recovered without a code or deployment change. This was an API observation, not a second browser quote; the earlier upstream cause is unknown."
+  }
+}

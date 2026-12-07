@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "candidateId": "6b144071fcd6331ceb63091f",
+  "sourceCommit": "fc1b0c97947b769959acd81e96a3cc9b7a393669",
+  "origin": "https://tree-token.xyz",
+  "checkedAt": "2026-12-05T16:58:41.188269Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "gasDisclosure": true,
+    "simulationRequiresWallet": true,
+    "canonicalExecutionGate": true,
+    "noSwapSubmission": true,
+    "boundedTestScope": true,
+    "automaticBuySplit": true,
+    "buySimulationOnly": true,
+    "sellPolicyPreserved": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "pageTitle": "Swap TREE · Routing Preview",
+    "headline": "One quote across TREE liquidity. Routing is automatic.",
+    "buys": [
+      {
+        "amountIn": "10 SUI",
+        "estimatedOutput": "372,577.355403 TREE",
+        "minimumReceived": "368,851.581851 TREE",
+        "selectedRoutes": 3,
+        "allocation": [
+          {
+            "route": "Cetus",
+            "percent": 5,
+            "input": "0.5 SUI",
+            "output": "18,540.499158 TREE",
+            "directTreeSui": true
+          },
+          {
+            "route": "SuiDex V2",
+            "percent": 10,
+            "input": "1 SUI",
+            "output": "37,295.63048 TREE"
+          },
+          {
+            "route": "SuiDex V3",
+            "percent": 85,
+            "input": "8.5 SUI",
+            "output": "316,741.225765 TREE"
+          }
+        ]
+      },
+      {
+        "amountIn": "1 SUI",
+        "estimatedOutput": "37,289.300438 TREE",
+        "minimumReceived": "36,916.407435 TREE",
+        "selectedRoutes": 3,
+        "allocation": [
+          {
+            "route": "SuiDex V2 + Aftermath via SHOCK",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,866.539832 TREE",
+            "path": "SUI → SHOCK → TREE"
+          },
+          {
+            "route": "Cetus",
+            "percent": 5,
+            "input": "0.05 SUI",
+            "output": "1,854.106131 TREE",
+            "directTreeSui": true
+          },
+          {
+            "route": "SuiDex V2",
+            "percent": 90,
+            "input": "0.9 SUI",
+            "output": "33,568.654475 TREE"
+          }
+        ]
+      }
+    ],
+    "sell": {
+      "amountIn": "10,000 TREE",
+      "estimatedOutput": "0.268319285 SUI",
+      "minimumReceived": "0.265636093 SUI",
+      "selectedRoutes": 1,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 100,
+          "input": "10,000 TREE",
+          "output": "0.268319285 SUI",
+          "directTreeSui": true
+        }
+      ]
+    },
+    "coverage": {
+      "poolCount": 8,
+      "availableFamilies": [
+        "SuiDEX V2",
+        "SuiDEX V3",
+        "Turbos",
+        "Cetus TREE/SUI",
+        "Aftermath via BOOM",
+        "Aftermath via SHOCK"
+      ]
+    },
+    "buyPolicyDisclosure": "Buy swaps automatically split across at least two routes.",
+    "networkCostBeforeConnection": "Compare after wallet connection",
+    "routeDisclosure": "Candidate network costs are compared after you connect a wallet and request simulation or review.",
+    "canonicalNavigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "approvalButton": {
+      "enabled": false,
+      "visible": false
+    },
+    "routeChoiceControls": 0,
+    "consoleApplicationErrors": 0,
+    "unrelatedConsoleMessages": [
+      "Browser extension metadata-delivery errors originated from chrome-extension://kcdongibgcplmaagnmgpjhpjgmmaaaaa/content-script.bundle.js. No TREE application errors were observed."
+    ],
+    "boundedTestScope": {
+      "canonicalFooter": "Only the 10,000 TREE sell test can request approval here. Your wallet authorizes the real swap; other quotes remain simulation-only.",
+      "sellNotice": "Live test: sell 10,000 TREE through the direct Cetus TREE/SUI pool. Review and simulation come before a separate wallet approval.",
+      "buyNotice": "Live test uses 10,000 TREE. Other amounts and buys support unsigned simulation.",
+      "observedApproval": {
+        "visible": false,
+        "enabled": false
+      },
+      "scopeVerification": "The unchanged sell controller and both buy split guards passed separate automated and fresh mainnet read-only validation."
+    },
+    "reviewActions": [
+      "Reloaded the published canonical preview after the exact candidate became ready and locked.",
+      "Verified the exact 10,000 TREE sell offered Connect wallet to review and expanded its 100% Cetus allocation.",
+      "Selected Buy TREE and entered 10 SUI; verified three routes, the new buy-split disclosure and Connect wallet to simulate.",
+      "Selected 1 SUI; verified its three routes including Aftermath via SHOCK and the same buy-split disclosure.",
+      "Verified no route-choice controls and no visible or enabled buy approval action.",
+      "Checked canonical navigation and browser console errors; only extension-origin metadata messages were present.",
+      "Marked the canonical preview as the live deliverable."
+    ],
+    "primaryActions": {
+      "buy1Sui": "Connect wallet to simulate",
+      "buy10Sui": "Connect wallet to simulate",
+      "sell10000Tree": "Connect wallet to review"
+    },
+    "quoteWarnings": [
+      {
+        "case": "sell10000Tree",
+        "text": "One or more allowlisted TREE venues were unavailable for this amount.",
+        "availableFamilySummaries": 6,
+        "explanation": "Availability summarizes usable quotes across sampled portions. The warning is retained when a sampled portion lacks a venue quote; the exact upstream cause is not established. The selected sell remained the quoted direct Cetus route."
+      }
+    ]
+  },
+  "limitations": [
+    "This browser review did not connect a wallet or run owner-specific simulation. The public quote remains before gas; the separately recorded checked mainnet simulations validated both buy sizes and the unchanged sell controller.",
+    "No user wallet signature, real swap, actual receipt recovery, wallet warning behavior or transaction-level chart indexing was tested.",
+    "The final selected gas allocation can differ from the displayed initial quote while remaining split on buys.",
+    "Observed output and availability are timestamped and may change with liquidity and network state."
+  ],
+  "url": "https://tree-token.xyz/dapp/swap-preview/",
+  "publishedAt": "2026-12-05T16:55:15.581Z",
+  "publicationControl": "4635fe99e42ac4c36d37ac2cf51e51e9fa055ab5",
+  "source": "Actual post-publication canonical browser review, with independent Netlify record audit and exact-asset technical checks.",
+  "independentBackendAudit": {
+    "checkedAt": "2026-12-05 16:57:24 UTC",
+    "publishedId": "6b144071fcd6331ceb63091f",
+    "state": "ready",
+    "locked": true,
+    "publishedAt": "2026-12-05T16:55:15.581Z",
+    "completeUnrelatedFunctionRecordsPreserved": 62,
+    "preparedFunctionRecordMatched": true,
+    "completeScheduleRecordsPreserved": 5,
+    "totalFunctions": 63,
+    "method": "Independent current Netlify site/deploy API response compared field-for-field with the captured artifact baseline"
+  },
+  "technicalReleaseEvidence": "production/tree-buy-split-preview-release-20261205.json"
+}

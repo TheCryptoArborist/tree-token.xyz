@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-12-05 16:57:24 UTC",
+  "publishedId": "6b144071fcd6331ceb63091f",
+  "state": "ready",
+  "locked": true,
+  "publishedAt": "2026-12-05T16:55:15.581Z",
+  "completeUnrelatedFunctionRecordsPreserved": 62,
+  "preparedFunctionRecordMatched": true,
+  "completeScheduleRecordsPreserved": 5,
+  "totalFunctions": 63,
+  "method": "Independent current Netlify site/deploy API response compared field-for-field with the captured artifact baseline"
+}

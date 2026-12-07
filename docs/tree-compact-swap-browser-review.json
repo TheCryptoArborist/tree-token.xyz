@@ -1,0 +1,63 @@
+{
+  "validated": true,
+  "candidateId": "6b1631a2c93863bc27049226",
+  "sourceCommit": "76e2bbc1879a71cb950092606c99f3d335b91394",
+  "origin": "https://6b1631a2c93863bc27049226--tree-token.netlify.app",
+  "mainPath": "/dapp/#swap",
+  "checkedAt": "2026-12-07T04:17:55.192Z",
+  "viewportWidths": [
+    375,
+    1280
+  ],
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "normalBuyQuote": true,
+    "normalSellQuote": true,
+    "fourRequiredPools": true,
+    "aftermathOptional": true,
+    "noRouteSelectors": true,
+    "compactDefault": true,
+    "tradeDetailsToggle": true,
+    "routeComparisonToggle": true,
+    "honestComparison": true,
+    "gasDisclosure": true,
+    "receiptCollapsed": true,
+    "separateWalletApproval": true,
+    "canonicalExecutionGate": true,
+    "previewScopeUnchanged": true,
+    "otherMainSectionsPreserved": true,
+    "mobileLayout": true,
+    "sharedTheme": true
+  },
+  "behaviorEvidence": {
+    "testedOn": "source-bound-isolated-node-mocks",
+    "sourceCommit": "76e2bbc1879a71cb950092606c99f3d335b91394",
+    "sha256": "0bc7cfc701b9d889225046d251306b68e187578150d4d3d2e5148ff01789b71c"
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "evidence": {
+    "prepareRunId": "47747202684",
+    "candidateArtifactId": "16029050860",
+    "candidateArtifactSHA256": "8cf4cd88be4b072edc7583426348f18b55a7c19fe64a36edcaeff70bde72cd5b",
+    "browserArtifactId": "16028358184",
+    "browserArtifactSHA256": "fd18c617a3cc257e9b9add5ac1d37e3f38d2526b7a2b55c929a812d41d3d480d",
+    "browserReportSHA256": "487af28385ea6fb7f0a3f5e15c579f8daf50856d386568e0e02fa373ecf0e227",
+    "browserTestedAt": "2026-12-07T04:11:12.996Z",
+    "visuallyReviewedScreenshots": {
+      "main-buy-375.png": "3019cafc2f2b626417946093895655d7f1672869e4567827af7bfa28c3b6804a",
+      "route-buy-375.png": "b5394608536053b9f0608e26fead34e41688931246ba31c967c4ee122c48984e",
+      "main-buy-1280.png": "cc60b83a4f99bfd8c04f691121a2858e4723fc798c4a1d538d2f254a873b8356",
+      "route-buy-1280.png": "8c0a407bc0c2c7424ce180ceeba2c545d9a36dff34e42683c45906f900a27a33"
+    },
+    "notes": [
+      "Reviewed actual candidate screenshots at 375px and 1280px. Compact form and Route comparison fit each viewport; details are initially collapsed.",
+      "Main swap and comparison use the Command Center dark navy/cyan palette; primary button matches the Limit green-to-teal action.",
+      "Browser run used live read-only buy and sell quote requests and compared displayed candidate outputs with the responses.",
+      "Wallet/controller timing and exact handoff evidence comes from source-bound isolated mocks; no wallet was connected and no signature or transaction was requested."
+    ]
+  }
+}

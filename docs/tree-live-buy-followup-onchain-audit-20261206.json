@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "classification": "READ_ONLY_INDEPENDENT_FINALIZED_TRANSACTION_AUDIT",
+  "verifiedAt": "2026-12-06T23:11:53.915Z",
+  "sourceFile": "tree-live-buy-followup-mainnet-receipt-20261206.json",
+  "sourceSHA256": "22b585e1775a6172eb790a4589d9eb8269071c5a2dbbc962f8f8a1e8ac706d58",
+  "retrievedAt": "2026-12-06T23:10:43.939Z",
+  "rpc": "https://fullnode.mainnet.sui.io:443",
+  "sdk": "2.23.1",
+  "digest": "3Ue3tcbUxP1RthnhsbmfsLao3kuDmyG4mKT1fu9Wrkx1",
+  "derivedDigestMatchesBCS": true,
+  "decodedBytesMatchReturnedTransaction": true,
+  "transactionBCSSHA256": "72ec045c89215a27bd301a921be7ee6f4f3fcbd17d59899378025e875422692c",
+  "network": "mainnet",
+  "chainIdentifier": "4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S",
+  "status": "success",
+  "checkpoint": "353157875",
+  "timestamp": "2026-12-06T23:08:45.675Z",
+  "owner": "0x18d72fc2a3df6d92d0806da3b04d92be056e2d6d35882a56c16ddb25f48d35d6",
+  "senderAndGasOwnerMatch": true,
+  "allocation": [
+    {
+      "venue": "Cetus",
+      "pool": "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355",
+      "inputIndex": 6,
+      "commandIndex": 4,
+      "eventIndex": 0,
+      "amountIn": "50000000",
+      "amountOut": "1854076813",
+      "allocationPercent": 5,
+      "onchainMinimumOut": "1835536045",
+      "minimumInputIndex": 11,
+      "call": "0x276cc3060ce52f746c711627dcc72fb859d75f0f31f6a0ed4cfe0ff32c7fdacd::pool::flash_swap",
+      "eventType": "0x1eabed72c53feb3805120a081dc15963c204dc8d091542592abaf7a35689b2fb::pool::SwapEvent",
+      "objectType": "0x1eabed72c53feb3805120a081dc15963c204dc8d091542592abaf7a35689b2fb::pool::Pool<0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE,0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI>",
+      "inputVersion": "1132025593",
+      "outputVersion": "1132254494",
+      "outputDigest": "CmNH6PJSGGMkJcWfTU898Pz3NfekyeC3ebmoMSj8xhqb",
+      "positiveSwapAndPoolWriteVerified": true
+    },
+    {
+      "venue": "SuiDEX V2",
+      "pool": "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc",
+      "inputIndex": 14,
+      "commandIndex": 15,
+      "eventIndex": 2,
+      "amountIn": "150000000",
+      "amountOut": "5590673942",
+      "allocationPercent": 15,
+      "onchainMinimumOut": "5534767203",
+      "minimumInputIndex": 16,
+      "call": "0xbfac5e1c6bf6ef29b12f7723857695fd2f4da9a11a7d88162c15e9124c243a4a::router::swap_exact_tokens0_for_tokens1_composable",
+      "eventType": "0xbfac5e1c6bf6ef29b12f7723857695fd2f4da9a11a7d88162c15e9124c243a4a::pair::Swap<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI,0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE>",
+      "objectType": "0xbfac5e1c6bf6ef29b12f7723857695fd2f4da9a11a7d88162c15e9124c243a4a::pair::Pair<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI,0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE>",
+      "inputVersion": "1132025593",
+      "outputVersion": "1132254494",
+      "outputDigest": "4sa46JeAsFv6mJMX6qxwKNo2tsmyjiYXrFso2dHbF8z7",
+      "positiveSwapAndPoolWriteVerified": true
+    },
+    {
+      "venue": "SuiDEX V3",
+      "pool": "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf",
+      "inputIndex": 17,
+      "commandIndex": 20,
+      "eventIndex": 3,
+      "amountIn": "750000000",
+      "amountOut": "27949264283",
+      "allocationPercent": 75,
+      "onchainMinimumOut": "27669771641",
+      "minimumInputIndex": 22,
+      "call": "0xb5f529c1dcda6580a61bf7ee9fbd524b50be62f11044d137c8202c8cbace9e56::trade::flash_swap",
+      "eventType": "0xb5f529c1dcda6580a61bf7ee9fbd524b50be62f11044d137c8202c8cbace9e56::trade::SwapEvent",
+      "objectType": "0xb5f529c1dcda6580a61bf7ee9fbd524b50be62f11044d137c8202c8cbace9e56::pool::Pool<0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI,0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE>",
+      "inputVersion": "1132025593",
+      "outputVersion": "1132254494",
+      "outputDigest": "HxzBeNWKndVEjHB1NstyK7mNKy6K8z8K8XW1eEHwB1H4",
+      "positiveSwapAndPoolWriteVerified": true
+    },
+    {
+      "venue": "Turbos",
+      "pool": "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee",
+      "inputIndex": 23,
+      "commandIndex": 29,
+      "eventIndex": 5,
+      "amountIn": "50000000",
+      "amountOut": "1828548089",
+      "allocationPercent": 5,
+      "onchainMinimumOut": "1810262609",
+      "minimumInputIndex": 30,
+      "call": "0xa5a0c25c79e428eba04fb98b3fb2a34db45ab26d4c8faf0d7e39d66a63891e64::swap_router::swap_b_a_with_return_",
+      "eventType": "0x91bfbc386a41afcfd9b2533058d7e915a1d3829089cc268ff4333d54d6339ca1::pool::SwapEvent",
+      "objectType": "0x91bfbc386a41afcfd9b2533058d7e915a1d3829089cc268ff4333d54d6339ca1::pool::Pool<0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE,0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI,0x91bfbc386a41afcfd9b2533058d7e915a1d3829089cc268ff4333d54d6339ca1::fee10000bps::FEE10000BPS>",
+      "inputVersion": "1132025593",
+      "outputVersion": "1132254494",
+      "outputDigest": "8pQaZxSvTzNpErt4hHoUd6DnptiFyayzutNCxXiDSAHh",
+      "positiveSwapAndPoolWriteVerified": true
+    }
+  ],
+  "amountIn": "1000000000",
+  "amountOut": "37222563127",
+  "onchainMinimumOut": "36850337498",
+  "gas": {
+    "computationCost": "100000",
+    "storageCost": "29343600",
+    "storageRebate": "23078892",
+    "nonRefundableStorageFee": "2308",
+    "net": "6364708",
+    "budget": "6464708"
+  },
+  "ownerBalanceChanges": [
+    {
+      "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+      "address": "0x18d72fc2a3df6d92d0806da3b04d92be056e2d6d35882a56c16ddb25f48d35d6",
+      "amount": "-1006364708"
+    },
+    {
+      "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "address": "0x18d72fc2a3df6d92d0806da3b04d92be056e2d6d35882a56c16ddb25f48d35d6",
+      "amount": "37222563127"
+    }
+  ],
+  "allFourPoolsWereMutableInputsAndWereWritten": true,
+  "allFourSwapsHavePositiveInputAndOutput": true,
+  "allFourOutputsMergedAndTransferredToOwner": true,
+  "aftermathSelected": false,
+  "swapEventCount": 4,
+  "totalEventCount": 6,
+  "commands": 35,
+  "screenshotComparison": {
+    "source": "User-provided follow-up screenshot; values transcribed separately from chain retrieval.",
+    "spentRawSui": "1000000000",
+    "receivedRawTree": "37222563127",
+    "netGasRawSui": "6364708",
+    "allocationPercent": [
+      5,
+      15,
+      75,
+      5
+    ],
+    "outputsRawTree": [
+      "1854076813",
+      "5590673942",
+      "27949264283",
+      "1828548089"
+    ],
+    "allShownAmountsAndSharesMatch": true
+  },
+  "reviewedPlanVerified": false,
+  "limitations": [
+    "This independently audits the finalized transaction bytes, effects, events and balances. The user browser pretrade reviewed plan was not retrieved or reconstructed.",
+    "Onchain minimum amounts are decoded from actual transaction inputs and linked to the output-enforcing split/merge calls; they do not establish a separate saved pretrade quote.",
+    "SuiDEX V2 has no pool ID in its Swap event. Its one typed Swap event is bound to the exact mutable pair input, typed swap call, matching pair object type and finalized write.",
+    "This proves this finalized buy only. Third-party chart indexing, future availability and sell execution are not asserted."
+  ],
+  "agentSigned": false,
+  "agentSubmitted": false,
+  "agentSimulated": false,
+  "walletConnected": false,
+  "forbiddenCalls": {
+    "sign": 0,
+    "execute": 0,
+    "simulate": 0
+  },
+  "guidanceReadLive": [
+    "README.md",
+    "accessing-data/SKILL.md",
+    "accessing-data/grpc.md"
+  ]
+}

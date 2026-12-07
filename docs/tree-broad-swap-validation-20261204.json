@@ -1,0 +1,1224 @@
+{
+  "schemaVersion": 1,
+  "classification": "READ_ONLY_BROAD_AGGREGATION_VALIDATION",
+  "collectedAt": "2026-12-05T04:43:07.887Z",
+  "sdkVersion": "2.23.1",
+  "network": "mainnet",
+  "owner": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+  "ownerSource": "Already-public project treasury fixture; no user wallet is connected.",
+  "signed": false,
+  "submitted": false,
+  "walletConnected": false,
+  "checksEnabled": true,
+  "quoteSource": "Committed broad planner and native read-only quote providers",
+  "limitations": [
+    "The composition scenarios deliberately exercise multiple adapters; they are not optimizer recommendations.",
+    "All simulations use actual public-owner coins and enabled validity checks; no synthetic Balance inputs are used.",
+    "No signature, submission, new finalized transaction, wallet warning or transaction-level chart indexing is tested.",
+    "The optimizer exhausts a 5% sampled grid. It does not claim a continuous or gas-adjusted global optimum.",
+    "These timestamped observations expire and are not a current quote for the user to approve."
+  ],
+  "results": [
+    {
+      "name": "automatic-buy-10-sui",
+      "kind": "automatic",
+      "direction": "buy",
+      "success": true,
+      "amountIn": "10000000000",
+      "quoteMs": 13350,
+      "totalMs": 13820,
+      "routeCount": 2,
+      "quotedAmountOut": "375724933633",
+      "minAmountOut": "371967684298",
+      "amountOut": "375724933633",
+      "netSuiChange": "-9999448049",
+      "gasCost": "-551951",
+      "warnings": [],
+      "quoteDifferenceRaw": "0",
+      "commandCount": 26,
+      "transactionBytes": 2755,
+      "gasBudget": "1623852",
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "15838400",
+        "storageRebate": "16490351",
+        "nonRefundableStorageFee": "1649"
+      },
+      "quoteGeneratedAt": "2026-12-05T04:43:07.888Z",
+      "quoteExpiresAt": "2026-12-05T04:43:37.888Z",
+      "simulatedAt": "2026-12-05T04:43:21.708Z",
+      "allocations": [
+        {
+          "id": "cetus-tree",
+          "amountIn": "500000000",
+          "amountOut": "18777802183",
+          "minAmountOut": "18590024162",
+          "poolIds": [
+            "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "suidex-v3",
+          "amountIn": "9500000000",
+          "amountOut": "356947131450",
+          "minAmountOut": "353377660136",
+          "poolIds": [
+            "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+          ],
+          "type": "direct"
+        }
+      ],
+      "search": {
+        "method": "exhaustive quoted grid",
+        "sampledInputBps": [
+          500,
+          1000,
+          1500,
+          2000,
+          2500,
+          3000,
+          3500,
+          4000,
+          4500,
+          5000,
+          5500,
+          6000,
+          6500,
+          7000,
+          7500,
+          8000,
+          8500,
+          9000,
+          9500,
+          10000
+        ],
+        "maxParallelLegs": 6,
+        "globalOptimumClaimed": false,
+        "gridStepBps": 500,
+        "requestedAmountCount": 20,
+        "quotedAmountCount": 20,
+        "complete": true,
+        "candidateAllocations": 22610
+      },
+      "baselineAmountOut": "375730853201",
+      "baselineKind": "sampled-aggregate",
+      "coverage": [
+        {
+          "id": "suidex-v2",
+          "venue": "suidex",
+          "label": "SuiDEX V2",
+          "status": "available",
+          "poolIds": [
+            "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+          ],
+          "availableForAmountIn": [
+            "10000000000",
+            "500000000",
+            "1000000000",
+            "1500000000",
+            "2000000000",
+            "3000000000",
+            "3500000000",
+            "4000000000",
+            "2500000000",
+            "4500000000",
+            "5000000000",
+            "5500000000",
+            "6000000000",
+            "6500000000",
+            "7500000000",
+            "8000000000",
+            "8500000000",
+            "9000000000",
+            "9500000000",
+            "7000000000"
+          ]
+        },
+        {
+          "id": "suidex-v3",
+          "venue": "v3",
+          "label": "SuiDEX V3",
+          "status": "available",
+          "poolIds": [
+            "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+          ],
+          "availableForAmountIn": [
+            "10000000000",
+            "500000000",
+            "1000000000",
+            "1500000000",
+            "2000000000",
+            "3000000000",
+            "3500000000",
+            "4000000000",
+            "2500000000",
+            "4500000000",
+            "5000000000",
+            "5500000000",
+            "6000000000",
+            "6500000000",
+            "7500000000",
+            "8000000000",
+            "8500000000",
+            "9000000000",
+            "9500000000",
+            "7000000000"
+          ]
+        },
+        {
+          "id": "turbos",
+          "venue": "turbos",
+          "label": "Turbos",
+          "status": "available",
+          "poolIds": [
+            "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+          ],
+          "availableForAmountIn": [
+            "10000000000",
+            "500000000",
+            "1000000000",
+            "1500000000",
+            "2000000000",
+            "3000000000",
+            "3500000000",
+            "4000000000",
+            "2500000000",
+            "4500000000",
+            "5000000000",
+            "5500000000",
+            "6000000000",
+            "6500000000",
+            "7500000000",
+            "8000000000",
+            "8500000000",
+            "9000000000",
+            "9500000000",
+            "7000000000"
+          ]
+        },
+        {
+          "id": "cetus-tree",
+          "venue": "cetus",
+          "label": "Cetus TREE/SUI",
+          "poolIds": [
+            "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+          ],
+          "status": "available",
+          "availableForAmountIn": [
+            "10000000000",
+            "500000000",
+            "1000000000",
+            "1500000000",
+            "2000000000",
+            "3000000000",
+            "3500000000",
+            "4000000000",
+            "2500000000",
+            "4500000000",
+            "5000000000",
+            "5500000000",
+            "6000000000",
+            "6500000000",
+            "7500000000",
+            "8000000000",
+            "8500000000",
+            "9000000000",
+            "9500000000",
+            "7000000000"
+          ]
+        },
+        {
+          "id": "aftermath-boom",
+          "venue": "aftermath",
+          "label": "Aftermath via BOOM",
+          "poolIds": [
+            "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+            "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+          ],
+          "status": "available",
+          "availableForAmountIn": [
+            "500000000",
+            "1000000000",
+            "1500000000",
+            "2000000000",
+            "3000000000",
+            "3500000000",
+            "2500000000"
+          ]
+        },
+        {
+          "id": "aftermath-shock",
+          "venue": "aftermath",
+          "label": "Aftermath via SHOCK",
+          "poolIds": [
+            "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+            "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+          ],
+          "status": "available",
+          "availableForAmountIn": [
+            "500000000",
+            "1000000000"
+          ]
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "-9999448049"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "375724933633"
+        }
+      ],
+      "signed": false,
+      "submitted": false,
+      "checksEnabled": true
+    },
+    {
+      "name": "automatic-sell-10000-tree",
+      "kind": "automatic",
+      "direction": "sell",
+      "success": true,
+      "amountIn": "10000000000",
+      "quoteMs": 9170,
+      "totalMs": 9834,
+      "routeCount": 3,
+      "quotedAmountOut": "265400476",
+      "minAmountOut": "262746473",
+      "amountOut": "265400476",
+      "netSuiChange": "254570102",
+      "gasCost": "10830374",
+      "warnings": [],
+      "quoteDifferenceRaw": "0",
+      "commandCount": 35,
+      "transactionBytes": 4180,
+      "gasBudget": "12018176",
+      "gasUsed": {
+        "computationCost": "170000",
+        "storageCost": "62396000",
+        "storageRebate": "51735626",
+        "nonRefundableStorageFee": "5174"
+      },
+      "quoteGeneratedAt": "2026-12-05T04:43:21.710Z",
+      "quoteExpiresAt": "2026-12-05T04:43:51.710Z",
+      "simulatedAt": "2026-12-05T04:43:31.545Z",
+      "allocations": [
+        {
+          "id": "aftermath-boom",
+          "amountIn": "9000000000",
+          "amountOut": "238891152",
+          "minAmountOut": "236502241",
+          "poolIds": [
+            "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+            "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+          ],
+          "type": "multi-hop"
+        },
+        {
+          "id": "aftermath-shock",
+          "amountIn": "500000000",
+          "amountOut": "13262678",
+          "minAmountOut": "13130052",
+          "poolIds": [
+            "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53",
+            "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158"
+          ],
+          "type": "multi-hop"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "500000000",
+          "amountOut": "13246646",
+          "minAmountOut": "13114180",
+          "poolIds": [
+            "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+          ],
+          "type": "direct"
+        }
+      ],
+      "search": {
+        "method": "exhaustive quoted grid",
+        "sampledInputBps": [
+          500,
+          1000,
+          1500,
+          2000,
+          2500,
+          3000,
+          3500,
+          4000,
+          4500,
+          5000,
+          5500,
+          6000,
+          6500,
+          7000,
+          7500,
+          8000,
+          8500,
+          9000,
+          9500,
+          10000
+        ],
+        "maxParallelLegs": 6,
+        "globalOptimumClaimed": false,
+        "gridStepBps": 500,
+        "requestedAmountCount": 20,
+        "quotedAmountCount": 20,
+        "complete": true,
+        "candidateAllocations": 53130
+      },
+      "baselineAmountOut": "265405227",
+      "baselineKind": "sampled-aggregate",
+      "coverage": [
+        {
+          "id": "suidex-v2",
+          "venue": "suidex",
+          "label": "SuiDEX V2",
+          "status": "available",
+          "poolIds": [
+            "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+          ],
+          "availableForAmountIn": [
+            "10000000000",
+            "500000000",
+            "1500000000",
+            "2000000000",
+            "2500000000",
+            "3000000000",
+            "3500000000",
+            "4000000000",
+            "1000000000",
+            "4500000000",
+            "5000000000",
+            "5500000000",
+            "6000000000",
+            "6500000000",
+            "7000000000",
+            "7500000000",
+            "8000000000",
+            "8500000000",
+            "9500000000",
+            "9000000000"
+          ]
+        },
+        {
+          "id": "suidex-v3",
+          "venue": "v3",
+          "label": "SuiDEX V3",
+          "status": "available",
+          "poolIds": [
+            "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+          ],
+          "availableForAmountIn": [
+            "10000000000",
+            "500000000",
+            "1500000000",
+            "2000000000",
+            "2500000000",
+            "3000000000",
+            "3500000000",
+            "4000000000",
+            "1000000000",
+            "4500000000",
+            "5000000000",
+            "5500000000",
+            "6000000000",
+            "6500000000",
+            "7000000000",
+            "7500000000",
+            "8000000000",
+            "8500000000",
+            "9500000000",
+            "9000000000"
+          ]
+        },
+        {
+          "id": "turbos",
+          "venue": "turbos",
+          "label": "Turbos",
+          "status": "available",
+          "poolIds": [
+            "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+          ],
+          "availableForAmountIn": [
+            "10000000000",
+            "500000000",
+            "1500000000",
+            "2000000000",
+            "2500000000",
+            "3000000000",
+            "3500000000",
+            "4000000000",
+            "1000000000",
+            "4500000000",
+            "5000000000",
+            "5500000000",
+            "6000000000",
+            "6500000000",
+            "7000000000",
+            "7500000000",
+            "8000000000",
+            "8500000000",
+            "9500000000",
+            "9000000000"
+          ]
+        },
+        {
+          "id": "cetus-tree",
+          "venue": "cetus",
+          "label": "Cetus TREE/SUI",
+          "poolIds": [
+            "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+          ],
+          "status": "available",
+          "availableForAmountIn": [
+            "10000000000",
+            "500000000",
+            "1500000000",
+            "2000000000",
+            "2500000000",
+            "3000000000",
+            "3500000000",
+            "4000000000",
+            "1000000000",
+            "4500000000",
+            "5000000000",
+            "5500000000",
+            "6000000000",
+            "6500000000",
+            "7000000000",
+            "7500000000",
+            "8000000000",
+            "8500000000",
+            "9500000000",
+            "9000000000"
+          ]
+        },
+        {
+          "id": "aftermath-boom",
+          "venue": "aftermath",
+          "label": "Aftermath via BOOM",
+          "poolIds": [
+            "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+            "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+          ],
+          "status": "available",
+          "availableForAmountIn": [
+            "10000000000",
+            "500000000",
+            "1500000000",
+            "2000000000",
+            "2500000000",
+            "3000000000",
+            "3500000000",
+            "4000000000",
+            "1000000000",
+            "4500000000",
+            "5000000000",
+            "5500000000",
+            "6000000000",
+            "6500000000",
+            "7000000000",
+            "7500000000",
+            "8000000000",
+            "8500000000",
+            "9500000000",
+            "9000000000"
+          ]
+        },
+        {
+          "id": "aftermath-shock",
+          "venue": "aftermath",
+          "label": "Aftermath via SHOCK",
+          "poolIds": [
+            "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+            "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+          ],
+          "status": "available",
+          "availableForAmountIn": [
+            "10000000000",
+            "500000000",
+            "1500000000",
+            "2000000000",
+            "2500000000",
+            "3000000000",
+            "3500000000",
+            "4000000000",
+            "1000000000",
+            "4500000000",
+            "5000000000",
+            "5500000000",
+            "6000000000",
+            "6500000000",
+            "7000000000",
+            "7500000000",
+            "8000000000",
+            "8500000000",
+            "9500000000",
+            "9000000000"
+          ]
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "254570102"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "-10000000000"
+        }
+      ],
+      "signed": false,
+      "submitted": false,
+      "checksEnabled": true
+    },
+    {
+      "name": "automatic-sell-500000-tree",
+      "kind": "automatic",
+      "direction": "sell",
+      "success": true,
+      "amountIn": "500000000000",
+      "quoteMs": 13549,
+      "totalMs": 14266,
+      "routeCount": 3,
+      "quotedAmountOut": "13239191474",
+      "minAmountOut": "13106799560",
+      "amountOut": "13239191474",
+      "netSuiChange": "13239086675",
+      "gasCost": "104799",
+      "warnings": [],
+      "quoteDifferenceRaw": "0",
+      "commandCount": 41,
+      "transactionBytes": 4628,
+      "gasBudget": "1292602",
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "47994000",
+        "storageRebate": "47989201",
+        "nonRefundableStorageFee": "4799"
+      },
+      "quoteGeneratedAt": "2026-12-05T04:43:31.546Z",
+      "quoteExpiresAt": "2026-12-05T04:44:01.546Z",
+      "simulatedAt": "2026-12-05T04:43:45.813Z",
+      "allocations": [
+        {
+          "id": "aftermath-boom",
+          "amountIn": "25000000000",
+          "amountOut": "661878429",
+          "minAmountOut": "655259645",
+          "poolIds": [
+            "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+            "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+          ],
+          "type": "multi-hop"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "225000000000",
+          "amountOut": "5958581706",
+          "minAmountOut": "5898995889",
+          "poolIds": [
+            "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "suidex-v3",
+          "amountIn": "250000000000",
+          "amountOut": "6618731339",
+          "minAmountOut": "6552544026",
+          "poolIds": [
+            "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+          ],
+          "type": "direct"
+        }
+      ],
+      "search": {
+        "method": "exhaustive quoted grid",
+        "sampledInputBps": [
+          500,
+          1000,
+          1500,
+          2000,
+          2500,
+          3000,
+          3500,
+          4000,
+          4500,
+          5000,
+          5500,
+          6000,
+          6500,
+          7000,
+          7500,
+          8000,
+          8500,
+          9000,
+          9500,
+          10000
+        ],
+        "maxParallelLegs": 6,
+        "globalOptimumClaimed": false,
+        "gridStepBps": 500,
+        "requestedAmountCount": 20,
+        "quotedAmountCount": 20,
+        "complete": true,
+        "candidateAllocations": 14041
+      },
+      "baselineAmountOut": "13239191474",
+      "baselineKind": "sampled-aggregate",
+      "coverage": [
+        {
+          "id": "suidex-v2",
+          "venue": "suidex",
+          "label": "SuiDEX V2",
+          "status": "available",
+          "poolIds": [
+            "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+          ],
+          "availableForAmountIn": [
+            "500000000000",
+            "50000000000",
+            "75000000000",
+            "25000000000",
+            "100000000000",
+            "125000000000",
+            "150000000000",
+            "175000000000",
+            "200000000000",
+            "225000000000",
+            "250000000000",
+            "275000000000",
+            "300000000000",
+            "325000000000",
+            "350000000000",
+            "375000000000",
+            "450000000000",
+            "425000000000",
+            "400000000000",
+            "475000000000"
+          ]
+        },
+        {
+          "id": "suidex-v3",
+          "venue": "v3",
+          "label": "SuiDEX V3",
+          "status": "available",
+          "poolIds": [
+            "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+          ],
+          "availableForAmountIn": [
+            "500000000000",
+            "50000000000",
+            "75000000000",
+            "25000000000",
+            "100000000000",
+            "125000000000",
+            "150000000000",
+            "175000000000",
+            "200000000000",
+            "225000000000",
+            "250000000000",
+            "275000000000",
+            "300000000000",
+            "325000000000",
+            "350000000000",
+            "375000000000",
+            "450000000000",
+            "425000000000",
+            "400000000000",
+            "475000000000"
+          ]
+        },
+        {
+          "id": "turbos",
+          "venue": "turbos",
+          "label": "Turbos",
+          "status": "available",
+          "poolIds": [
+            "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+          ],
+          "availableForAmountIn": [
+            "500000000000",
+            "50000000000",
+            "75000000000",
+            "25000000000",
+            "100000000000",
+            "125000000000",
+            "150000000000",
+            "175000000000",
+            "200000000000",
+            "225000000000",
+            "250000000000",
+            "275000000000",
+            "300000000000",
+            "325000000000",
+            "350000000000",
+            "375000000000",
+            "450000000000",
+            "425000000000",
+            "400000000000",
+            "475000000000"
+          ]
+        },
+        {
+          "id": "cetus-tree",
+          "venue": "cetus",
+          "label": "Cetus TREE/SUI",
+          "poolIds": [
+            "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+          ],
+          "status": "available",
+          "availableForAmountIn": [
+            "500000000000",
+            "50000000000",
+            "75000000000",
+            "25000000000",
+            "100000000000",
+            "125000000000",
+            "150000000000",
+            "175000000000",
+            "200000000000",
+            "225000000000",
+            "250000000000",
+            "275000000000",
+            "300000000000",
+            "325000000000",
+            "350000000000",
+            "375000000000",
+            "450000000000",
+            "425000000000",
+            "400000000000",
+            "475000000000"
+          ]
+        },
+        {
+          "id": "aftermath-boom",
+          "venue": "aftermath",
+          "label": "Aftermath via BOOM",
+          "poolIds": [
+            "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+            "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+          ],
+          "status": "available",
+          "availableForAmountIn": [
+            "50000000000",
+            "75000000000",
+            "25000000000",
+            "100000000000",
+            "125000000000"
+          ]
+        },
+        {
+          "id": "aftermath-shock",
+          "venue": "aftermath",
+          "label": "Aftermath via SHOCK",
+          "poolIds": [
+            "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+            "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+          ],
+          "status": "available",
+          "availableForAmountIn": [
+            "25000000000"
+          ]
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "13239086675"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "-500000000000"
+        }
+      ],
+      "signed": false,
+      "submitted": false,
+      "checksEnabled": true
+    },
+    {
+      "name": "composition-3-buy",
+      "kind": "composition",
+      "direction": "buy",
+      "success": true,
+      "amountIn": "1000000000",
+      "quoteMs": 4743,
+      "totalMs": 8568,
+      "routeCount": 3,
+      "quotedAmountOut": "37571923404",
+      "minAmountOut": "37196204172",
+      "amountOut": "37571923404",
+      "netSuiChange": "-999448425",
+      "gasCost": "-551575",
+      "warnings": [],
+      "quoteDifferenceRaw": "0",
+      "commandCount": 32,
+      "transactionBytes": 3410,
+      "gasBudget": "1624228",
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "19600400",
+        "storageRebate": "20251975",
+        "nonRefundableStorageFee": "2025"
+      },
+      "quoteGeneratedAt": "2026-12-05T04:43:45.814Z",
+      "quoteExpiresAt": "2026-12-05T04:44:15.814Z",
+      "simulatedAt": "2026-12-05T04:43:54.383Z",
+      "allocations": [
+        {
+          "id": "cetus-tree",
+          "amountIn": "150000000",
+          "amountOut": "5633474349",
+          "minAmountOut": "5577139606",
+          "poolIds": [
+            "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "suidex-v3",
+          "amountIn": "700000000",
+          "amountOut": "26305026392",
+          "minAmountOut": "26041976129",
+          "poolIds": [
+            "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "turbos",
+          "amountIn": "150000000",
+          "amountOut": "5633422663",
+          "minAmountOut": "5577088437",
+          "poolIds": [
+            "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+          ],
+          "type": "direct"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "-999448425"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "37571923404"
+        }
+      ],
+      "signed": false,
+      "submitted": false,
+      "checksEnabled": true
+    },
+    {
+      "name": "composition-3-sell",
+      "kind": "composition",
+      "direction": "sell",
+      "success": true,
+      "amountIn": "10000000000",
+      "quoteMs": 4272,
+      "totalMs": 4832,
+      "routeCount": 3,
+      "quotedAmountOut": "264226443",
+      "minAmountOut": "261584180",
+      "amountOut": "264226443",
+      "netSuiChange": "264124285",
+      "gasCost": "102158",
+      "warnings": [],
+      "quoteDifferenceRaw": "0",
+      "commandCount": 33,
+      "transactionBytes": 3411,
+      "gasBudget": "1289960",
+      "gasUsed": {
+        "computationCost": "100000",
+        "storageCost": "21576400",
+        "storageRebate": "21574242",
+        "nonRefundableStorageFee": "2158"
+      },
+      "quoteGeneratedAt": "2026-12-05T04:43:54.384Z",
+      "quoteExpiresAt": "2026-12-05T04:44:24.384Z",
+      "simulatedAt": "2026-12-05T04:43:59.216Z",
+      "allocations": [
+        {
+          "id": "cetus-tree",
+          "amountIn": "1500000000",
+          "amountOut": "39739867",
+          "minAmountOut": "39342469",
+          "poolIds": [
+            "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "suidex-v3",
+          "amountIn": "7000000000",
+          "amountOut": "185343374",
+          "minAmountOut": "183489941",
+          "poolIds": [
+            "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "turbos",
+          "amountIn": "1500000000",
+          "amountOut": "39143202",
+          "minAmountOut": "38751770",
+          "poolIds": [
+            "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+          ],
+          "type": "direct"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "264124285"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "-10000000000"
+        }
+      ],
+      "signed": false,
+      "submitted": false,
+      "checksEnabled": true
+    },
+    {
+      "name": "composition-6-buy",
+      "kind": "composition",
+      "direction": "buy",
+      "success": true,
+      "amountIn": "1000000000",
+      "quoteMs": 3988,
+      "totalMs": 4565,
+      "routeCount": 6,
+      "quotedAmountOut": "37021649217",
+      "minAmountOut": "36651432728",
+      "amountOut": "37021649217",
+      "netSuiChange": "-1013375196",
+      "gasCost": "13375196",
+      "warnings": [],
+      "quoteDifferenceRaw": "0",
+      "commandCount": 52,
+      "transactionBytes": 6115,
+      "gasBudget": "15550999",
+      "gasUsed": {
+        "computationCost": "159000",
+        "storageCost": "87172000",
+        "storageRebate": "73955804",
+        "nonRefundableStorageFee": "7396"
+      },
+      "quoteGeneratedAt": "2026-12-05T04:43:59.217Z",
+      "quoteExpiresAt": "2026-12-05T04:44:29.217Z",
+      "simulatedAt": "2026-12-05T04:44:03.783Z",
+      "allocations": [
+        {
+          "id": "aftermath-boom",
+          "amountIn": "200000000",
+          "amountOut": "7065379821",
+          "minAmountOut": "6994726023",
+          "poolIds": [
+            "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043",
+            "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1"
+          ],
+          "type": "multi-hop"
+        },
+        {
+          "id": "aftermath-shock",
+          "amountIn": "200000000",
+          "amountOut": "7420076345",
+          "minAmountOut": "7345875582",
+          "poolIds": [
+            "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158",
+            "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53"
+          ],
+          "type": "multi-hop"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "150000000",
+          "amountOut": "5633474349",
+          "minAmountOut": "5577139606",
+          "poolIds": [
+            "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "suidex-v2",
+          "amountIn": "150000000",
+          "amountOut": "5632455661",
+          "minAmountOut": "5576131105",
+          "poolIds": [
+            "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "suidex-v3",
+          "amountIn": "150000000",
+          "amountOut": "5636840378",
+          "minAmountOut": "5580471975",
+          "poolIds": [
+            "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "turbos",
+          "amountIn": "150000000",
+          "amountOut": "5633422663",
+          "minAmountOut": "5577088437",
+          "poolIds": [
+            "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+          ],
+          "type": "direct"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "-1013375196"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "37021649217"
+        }
+      ],
+      "signed": false,
+      "submitted": false,
+      "checksEnabled": true
+    },
+    {
+      "name": "composition-6-sell",
+      "kind": "composition",
+      "direction": "sell",
+      "success": true,
+      "amountIn": "10000000000",
+      "quoteMs": 3656,
+      "totalMs": 4538,
+      "routeCount": 6,
+      "quotedAmountOut": "264411165",
+      "minAmountOut": "261767056",
+      "amountOut": "264411165",
+      "netSuiChange": "246844061",
+      "gasCost": "17567104",
+      "warnings": [],
+      "quoteDifferenceRaw": "0",
+      "commandCount": 53,
+      "transactionBytes": 6116,
+      "gasBudget": "18753906",
+      "gasUsed": {
+        "computationCost": "293000",
+        "storageCost": "86305600",
+        "storageRebate": "69031496",
+        "nonRefundableStorageFee": "6904"
+      },
+      "quoteGeneratedAt": "2026-12-05T04:44:03.784Z",
+      "quoteExpiresAt": "2026-12-05T04:44:33.784Z",
+      "simulatedAt": "2026-12-05T04:44:08.323Z",
+      "allocations": [
+        {
+          "id": "aftermath-boom",
+          "amountIn": "2000000000",
+          "amountOut": "53146928",
+          "minAmountOut": "52615459",
+          "poolIds": [
+            "0x6fba21685755c76b39aedb6da0d894cbfafe46822b8ff091f223d098468a29a1",
+            "0xae74d149e064bdd2ca0fb3f9dc32157d8653457875618eb6e75054a3949e9043"
+          ],
+          "type": "multi-hop"
+        },
+        {
+          "id": "aftermath-shock",
+          "amountIn": "2000000000",
+          "amountOut": "52962741",
+          "minAmountOut": "52433114",
+          "poolIds": [
+            "0x637c93e47274c1d5cf2f8f230dfebf22875e227c220c2156469578f8f4504c53",
+            "0x3f155c4c82d36b85dd36de72a922626188e20643048b6b8ab972ffee9bb0c158"
+          ],
+          "type": "multi-hop"
+        },
+        {
+          "id": "cetus-tree",
+          "amountIn": "1500000000",
+          "amountOut": "39739867",
+          "minAmountOut": "39342469",
+          "poolIds": [
+            "0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "suidex-v2",
+          "amountIn": "1500000000",
+          "amountOut": "39701898",
+          "minAmountOut": "39304880",
+          "poolIds": [
+            "0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "suidex-v3",
+          "amountIn": "1500000000",
+          "amountOut": "39716529",
+          "minAmountOut": "39319364",
+          "poolIds": [
+            "0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf"
+          ],
+          "type": "direct"
+        },
+        {
+          "id": "turbos",
+          "amountIn": "1500000000",
+          "amountOut": "39143202",
+          "minAmountOut": "38751770",
+          "poolIds": [
+            "0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee"
+          ],
+          "type": "direct"
+        }
+      ],
+      "ownerBalanceChanges": [
+        {
+          "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "246844061"
+        },
+        {
+          "coinType": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+          "address": "0x956624f2fbbdf16bb5e334b550efd975ff7677e34bbd4e18cb6f485756af6c08",
+          "amount": "-10000000000"
+        }
+      ],
+      "signed": false,
+      "submitted": false,
+      "checksEnabled": true
+    }
+  ],
+  "success": true,
+  "forbiddenCalls": {
+    "execute": 0
+  },
+  "completedAt": "2026-12-05T04:44:08.324Z"
+}

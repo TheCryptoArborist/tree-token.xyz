@@ -1,0 +1,35 @@
+name: Read-only TREE dApp efficiency audit
+on:
+  push:
+    branches: [audit/tree-dapp-efficiency]
+permissions:
+  contents: read
+jobs:
+  observe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check read-only audit syntax
+        run: node --check scripts/audit-tree-dapp-efficiency.mjs
+      - name: Install isolated browser tools
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tree-dapp-audit-browser" --no-package-lock --ignore-scripts --no-audit --no-fund 'playwright@1.56.1'
+          node "$RUNNER_TEMP/tree-dapp-audit-browser/node_modules/playwright/cli.js" install --with-deps --only-shell chromium
+      - name: Observe canonical pages without a wallet
+        env:
+          PLAYWRIGHT_MODULE: ${{ runner.temp }}/tree-dapp-audit-browser/node_modules/playwright/index.mjs
+        run: node scripts/audit-tree-dapp-efficiency.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tree-dapp-efficiency-${{ github.run_id }}
+          path: .tree-dapp-audit/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,414 @@
+{
+  "sourceCommit": "8035d27fb847c3cbd521cb8a35769ac0aff9c348",
+  "candidate": "https://6b1622de30b73fecc51ad747--tree-token.netlify.app",
+  "testedAt": "2026-12-07T03:09:42.234Z",
+  "widths": [
+    375,
+    1280
+  ],
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "normalBuyQuote": true,
+    "normalSellQuote": true,
+    "fourRequiredPools": true,
+    "aftermathOptional": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "gasDisclosure": true,
+    "separateWalletApproval": true,
+    "canonicalExecutionGate": true,
+    "previewScopeUnchanged": true,
+    "otherMainSectionsPreserved": true,
+    "mobileLayout": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "transactionSubmitted": false,
+  "errors": [],
+  "observations": [
+    {
+      "width": 375,
+      "buy": {
+        "amountIn": "1250000000",
+        "amountOut": "46357099501",
+        "legs": [
+          {
+            "venue": "aftermath",
+            "amountIn": "125000000"
+          },
+          {
+            "venue": "cetus",
+            "amountIn": "62500000"
+          },
+          {
+            "venue": "suidex",
+            "amountIn": "62500000"
+          },
+          {
+            "venue": "v3",
+            "amountIn": "937500000"
+          },
+          {
+            "venue": "turbos",
+            "amountIn": "62500000"
+          }
+        ],
+        "generatedAt": "2026-12-07T03:09:43.428Z",
+        "expiresAt": "2026-12-07T03:10:13.428Z",
+        "requestedAt": "2026-12-07T03:09:43.403Z",
+        "observedAt": "2026-12-07T03:09:46.761Z",
+        "attempt": 1,
+        "numericLayout": {
+          "lineCount": 1,
+          "text": "46,357.099501",
+          "scrollWidth": 287,
+          "clientWidth": 287
+        }
+      },
+      "sell": {
+        "amountIn": "12500000000",
+        "amountOut": "336133928",
+        "legs": [
+          {
+            "venue": "cetus",
+            "amountIn": "9375000000"
+          },
+          {
+            "venue": "suidex",
+            "amountIn": "1875000000"
+          },
+          {
+            "venue": "v3",
+            "amountIn": "625000000"
+          },
+          {
+            "venue": "turbos",
+            "amountIn": "625000000"
+          }
+        ],
+        "generatedAt": "2026-12-07T03:10:17.218Z",
+        "expiresAt": "2026-12-07T03:10:47.218Z",
+        "requestedAt": "2026-12-07T03:10:17.184Z",
+        "observedAt": "2026-12-07T03:10:20.147Z",
+        "attempt": 1,
+        "numericLayout": {
+          "lineCount": 1,
+          "text": "0.336133928",
+          "scrollWidth": 287,
+          "clientWidth": 287
+        }
+      },
+      "buyLayout": {
+        "left": 9,
+        "right": 366,
+        "viewport": 375,
+        "width": 357,
+        "scrollWidth": 357,
+        "clientWidth": 357,
+        "outside": []
+      },
+      "sellLayout": {
+        "left": 9,
+        "right": 366,
+        "viewport": 375,
+        "width": 357,
+        "scrollWidth": 357,
+        "clientWidth": 357,
+        "outside": []
+      },
+      "v3Layout": {
+        "left": 15,
+        "right": 360,
+        "viewport": 375,
+        "width": 345,
+        "scrollWidth": 345,
+        "clientWidth": 345,
+        "outside": []
+      },
+      "coverageStyle": {
+        "textTransform": "none",
+        "borderWidth": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px"
+      },
+      "sharedWorkspaceMovedAndReturned": true
+    },
+    {
+      "width": 1280,
+      "buy": {
+        "amountIn": "1250000000",
+        "amountOut": "46357099501",
+        "legs": [
+          {
+            "venue": "aftermath",
+            "amountIn": "125000000"
+          },
+          {
+            "venue": "cetus",
+            "amountIn": "62500000"
+          },
+          {
+            "venue": "suidex",
+            "amountIn": "62500000"
+          },
+          {
+            "venue": "v3",
+            "amountIn": "937500000"
+          },
+          {
+            "venue": "turbos",
+            "amountIn": "62500000"
+          }
+        ],
+        "generatedAt": "2026-12-07T03:10:50.589Z",
+        "expiresAt": "2026-12-07T03:11:20.589Z",
+        "requestedAt": "2026-12-07T03:10:50.558Z",
+        "observedAt": "2026-12-07T03:10:53.801Z",
+        "attempt": 1,
+        "numericLayout": {
+          "lineCount": 1,
+          "text": "46,357.099501",
+          "scrollWidth": 278,
+          "clientWidth": 278
+        }
+      },
+      "sell": {
+        "amountIn": "12500000000",
+        "amountOut": "336133928",
+        "legs": [
+          {
+            "venue": "cetus",
+            "amountIn": "9375000000"
+          },
+          {
+            "venue": "suidex",
+            "amountIn": "1875000000"
+          },
+          {
+            "venue": "v3",
+            "amountIn": "625000000"
+          },
+          {
+            "venue": "turbos",
+            "amountIn": "625000000"
+          }
+        ],
+        "generatedAt": "2026-12-07T03:11:24.353Z",
+        "expiresAt": "2026-12-07T03:11:54.353Z",
+        "requestedAt": "2026-12-07T03:11:24.231Z",
+        "observedAt": "2026-12-07T03:11:26.771Z",
+        "attempt": 1,
+        "numericLayout": {
+          "lineCount": 1,
+          "text": "0.336133928",
+          "scrollWidth": 290,
+          "clientWidth": 290
+        }
+      },
+      "buyLayout": {
+        "left": 404,
+        "right": 876,
+        "viewport": 1280,
+        "width": 472,
+        "scrollWidth": 472,
+        "clientWidth": 472,
+        "outside": []
+      },
+      "sellLayout": {
+        "left": 404,
+        "right": 876,
+        "viewport": 1280,
+        "width": 472,
+        "scrollWidth": 472,
+        "clientWidth": 472,
+        "outside": []
+      },
+      "v3Layout": {
+        "left": 380,
+        "right": 900,
+        "viewport": 1280,
+        "width": 520,
+        "scrollWidth": 520,
+        "clientWidth": 520,
+        "outside": []
+      },
+      "coverageStyle": {
+        "textTransform": "none",
+        "borderWidth": "0px",
+        "backgroundColor": "rgba(0, 0, 0, 0)",
+        "padding": "0px"
+      },
+      "sharedWorkspaceMovedAndReturned": true
+    }
+  ],
+  "quoteAttempts": [
+    {
+      "caseName": "main-buy-375",
+      "attempt": 1,
+      "mode": "wallet-swap",
+      "tokenIn": "0x2::sui::SUI",
+      "amountIn": "1250000000",
+      "startedAt": "2026-12-07T03:09:42.994Z",
+      "httpStatus": 200,
+      "requestedAt": "2026-12-07T03:09:43.403Z",
+      "respondedAt": "2026-12-07T03:09:46.685Z",
+      "status": "ok",
+      "generatedAt": "2026-12-07T03:09:43.428Z",
+      "expiresAt": "2026-12-07T03:10:13.428Z",
+      "reason": null,
+      "unavailablePools": [],
+      "retryable": false,
+      "uiObservedAt": "2026-12-07T03:09:46.761Z"
+    },
+    {
+      "caseName": "main-sell-375",
+      "attempt": 1,
+      "mode": "wallet-swap",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "12500000000",
+      "startedAt": "2026-12-07T03:10:16.778Z",
+      "httpStatus": 200,
+      "requestedAt": "2026-12-07T03:10:17.184Z",
+      "respondedAt": "2026-12-07T03:10:20.124Z",
+      "status": "ok",
+      "generatedAt": "2026-12-07T03:10:17.218Z",
+      "expiresAt": "2026-12-07T03:10:47.218Z",
+      "reason": null,
+      "unavailablePools": [],
+      "retryable": false,
+      "uiObservedAt": "2026-12-07T03:10:20.147Z"
+    },
+    {
+      "caseName": "main-buy-1280",
+      "attempt": 1,
+      "mode": "wallet-swap",
+      "tokenIn": "0x2::sui::SUI",
+      "amountIn": "1250000000",
+      "startedAt": "2026-12-07T03:10:50.147Z",
+      "httpStatus": 200,
+      "requestedAt": "2026-12-07T03:10:50.558Z",
+      "respondedAt": "2026-12-07T03:10:53.739Z",
+      "status": "ok",
+      "generatedAt": "2026-12-07T03:10:50.589Z",
+      "expiresAt": "2026-12-07T03:11:20.589Z",
+      "reason": null,
+      "unavailablePools": [],
+      "retryable": false,
+      "uiObservedAt": "2026-12-07T03:10:53.801Z"
+    },
+    {
+      "caseName": "main-sell-1280",
+      "attempt": 1,
+      "mode": "wallet-swap",
+      "tokenIn": "0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE",
+      "amountIn": "12500000000",
+      "startedAt": "2026-12-07T03:11:23.825Z",
+      "httpStatus": 200,
+      "requestedAt": "2026-12-07T03:11:24.231Z",
+      "respondedAt": "2026-12-07T03:11:26.749Z",
+      "status": "ok",
+      "generatedAt": "2026-12-07T03:11:24.353Z",
+      "expiresAt": "2026-12-07T03:11:54.353Z",
+      "reason": null,
+      "unavailablePools": [],
+      "retryable": false,
+      "uiObservedAt": "2026-12-07T03:11:26.771Z"
+    },
+    {
+      "caseName": "bounded-preview-375",
+      "attempt": 1,
+      "mode": "automatic",
+      "tokenIn": "0x2::sui::SUI",
+      "amountIn": "10000000000",
+      "startedAt": "2026-12-07T03:11:56.772Z",
+      "httpStatus": 200,
+      "requestedAt": "2026-12-07T03:11:57.175Z",
+      "respondedAt": "2026-12-07T03:11:59.687Z",
+      "status": "ok",
+      "generatedAt": "2026-12-07T03:11:57.234Z",
+      "expiresAt": "2026-12-07T03:12:27.234Z",
+      "reason": null,
+      "unavailablePools": [],
+      "retryable": false,
+      "uiObservedAt": "2026-12-07T03:11:59.763Z"
+    }
+  ],
+  "pacing": [
+    {
+      "caseName": "main-buy-375",
+      "waitedMs": 0,
+      "startedAt": "2026-12-07T03:09:42.993Z"
+    },
+    {
+      "caseName": "main-sell-375",
+      "waitedMs": 29813,
+      "startedAt": "2026-12-07T03:09:46.948Z"
+    },
+    {
+      "caseName": "main-buy-1280",
+      "waitedMs": 28711,
+      "startedAt": "2026-12-07T03:10:21.436Z"
+    },
+    {
+      "caseName": "main-sell-1280",
+      "waitedMs": 29522,
+      "startedAt": "2026-12-07T03:10:54.279Z"
+    },
+    {
+      "caseName": "bounded-preview-375",
+      "waitedMs": 28862,
+      "startedAt": "2026-12-07T03:11:27.909Z"
+    }
+  ],
+  "quoteCheckLimits": {
+    "maxAttempts": 3,
+    "caseTimeoutMs": 180000,
+    "responseTimeoutMs": 65000,
+    "availabilityCooldownMs": 30000,
+    "independentCaseSpacingMs": 30000,
+    "runTimeoutMs": 900000
+  },
+  "receiptRecovery": {
+    "tested": false,
+    "reason": "This browser check uses no wallet or receipt fixture. Source-bound read-only acceptance evidence is recorded separately."
+  },
+  "previewObservation": {
+    "width": 375,
+    "quote": {
+      "amountIn": "10000000000",
+      "amountOut": "370732322878",
+      "legs": [
+        {
+          "venue": "cetus",
+          "amountIn": "500000000"
+        },
+        {
+          "venue": "suidex",
+          "amountIn": "500000000"
+        },
+        {
+          "venue": "v3",
+          "amountIn": "8500000000"
+        },
+        {
+          "venue": "turbos",
+          "amountIn": "500000000"
+        }
+      ],
+      "generatedAt": "2026-12-07T03:11:57.234Z",
+      "expiresAt": "2026-12-07T03:12:27.234Z",
+      "requestedAt": "2026-12-07T03:11:57.175Z",
+      "observedAt": "2026-12-07T03:11:59.763Z",
+      "attempt": 1,
+      "numericLayout": {
+        "lineCount": 2,
+        "text": "370,732.322878",
+        "scrollWidth": 187,
+        "clientWidth": 187
+      }
+    },
+    "ordinaryBuySimulationOnly": true
+  },
+  "passed": true
+}

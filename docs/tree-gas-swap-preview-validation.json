@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "candidateId": "6b1414cec350b480de7ececf",
+  "sourceCommit": "2bccc2d102e0a324ccffe67ee854f96cb91b7ba6",
+  "origin": "https://6b1414cec350b480de7ececf--tree-token.netlify.app",
+  "checkedAt": "2026-12-05T13:45:31.995Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "gasDisclosure": true,
+    "simulationRequiresWallet": true,
+    "canonicalExecutionGate": true,
+    "noSwapSubmission": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "pageTitle": "Swap TREE \u00b7 Routing Preview",
+    "headline": "One quote across TREE liquidity. Routing is automatic.",
+    "buy": {
+      "amountIn": "10 SUI",
+      "estimatedOutput": "372,576.406995 TREE",
+      "minimumReceived": "368,850.642927 TREE",
+      "selectedRoutes": 3,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 5,
+          "input": "0.5 SUI",
+          "output": "18,539.55075 TREE",
+          "directTreeSui": true
+        },
+        {
+          "route": "SuiDex V2",
+          "percent": 10,
+          "input": "1 SUI",
+          "output": "37,295.63048 TREE"
+        },
+        {
+          "route": "SuiDex V3",
+          "percent": 85,
+          "input": "8.5 SUI",
+          "output": "316,741.225765 TREE"
+        }
+      ]
+    },
+    "sell": {
+      "amountIn": "10,000 TREE",
+      "estimatedOutput": "0.268333011 SUI",
+      "minimumReceived": "0.265649681 SUI",
+      "selectedRoutes": 1,
+      "allocation": [
+        {
+          "route": "Cetus",
+          "percent": 100,
+          "input": "10,000 TREE",
+          "output": "0.268333011 SUI",
+          "directTreeSui": true
+        }
+      ]
+    },
+    "coverage": {
+      "poolCount": 8,
+      "availableFamilies": [
+        "SuiDEX V2",
+        "SuiDEX V3",
+        "Turbos",
+        "Cetus TREE/SUI",
+        "Aftermath via BOOM",
+        "Aftermath via SHOCK"
+      ]
+    },
+    "networkCostBeforeConnection": "Compare after wallet connection",
+    "routeDisclosure": "Candidate network costs are compared after you connect a wallet and request simulation or review.",
+    "canonicalNavigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "offCanonicalGate": "Simulation only. This preview quotes and simulates swaps. Live test approval is available only on tree-token.xyz.",
+    "primaryAction": "Connect wallet to simulate",
+    "approvalButton": {
+      "enabled": false,
+      "visible": false
+    },
+    "routeChoiceControls": 0,
+    "quoteExpiryClearsOutput": true,
+    "consoleApplicationErrors": 0,
+    "unrelatedConsoleMessages": [
+      "Browser extension metadata-delivery errors originated from chrome-extension://kcdongibgcplmaagnmgpjhpjgmmaaaaa/content-script.bundle.js. No TREE application errors were observed."
+    ]
+  },
+  "limitations": [
+    "This was a real browser review of the immutable unpublished candidate; canonical production will be checked after publication.",
+    "The public quote is pre-gas until an owner-specific comparison. Checked gas math and winning-byte handling were separately validated with the pinned SDK and actual public owner funds.",
+    "No wallet was connected, signature requested or transaction submitted. No chart indexing or user wallet warning behavior is claimed.",
+    "These observations are timestamped quotes and are not future output guarantees."
+  ]
+}

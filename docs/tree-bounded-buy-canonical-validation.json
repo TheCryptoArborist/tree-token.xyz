@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "origin": "https://tree-token.xyz",
+  "url": "https://tree-token.xyz/dapp/swap-preview/?test=buy-1-sui",
+  "candidateId": "6b15ace8c71fbf34a9a4fff9",
+  "sourceCommit": "4b46fe77c153b5f647a5597c3e7f1561a91697dd",
+  "checkedAt": "2026-12-06T18:58:29.562Z",
+  "checks": {
+    "pageLoaded": true,
+    "buyEntryQuery": true,
+    "buyOneSuiSelected": true,
+    "limitedLiveTestBadge": true,
+    "connectWalletToReview": true,
+    "fourRequiredPoolsBuy": true,
+    "aftermathOptional": true,
+    "gasDisclosure": true,
+    "separateWalletApproval": true,
+    "approvalHiddenBeforeReview": true,
+    "noRouteSelectors": true,
+    "canonicalLinks": true,
+    "noSwapSubmission": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "pageTitle": "Swap TREE · Routing Preview",
+    "network": "Sui Mainnet",
+    "badge": "Limited live test",
+    "direction": "Buy TREE",
+    "amount": "1 SUI",
+    "estimatedOutput": "37,253.629035 TREE",
+    "minimumReceived": "36,881.092746 TREE",
+    "slippage": "1%",
+    "primaryAction": "Connect wallet to review",
+    "scope": "Live test: buy TREE with 1 SUI across Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Review and simulation come before a separate wallet approval.",
+    "footer": "Only the 1 SUI buy and 10,000 TREE sell tests can request approval here. Your wallet authorizes the real swap; other amounts remain simulation-only.",
+    "networkCost": "Compare after wallet connection",
+    "allocation": [
+      {
+        "name": "SuiDex V2 + Aftermath via SHOCK",
+        "percent": 5,
+        "input": "0.05 SUI",
+        "output": "1,866.539832 TREE"
+      },
+      {
+        "name": "Cetus",
+        "percent": 5,
+        "input": "0.05 SUI",
+        "output": "1,854.089305 TREE"
+      },
+      {
+        "name": "SuiDex V2",
+        "percent": 80,
+        "input": "0.8 SUI",
+        "output": "29,841.103927 TREE"
+      },
+      {
+        "name": "SuiDex V3",
+        "percent": 5,
+        "input": "0.05 SUI",
+        "output": "1,863.294806 TREE"
+      },
+      {
+        "name": "Turbos",
+        "percent": 5,
+        "input": "0.05 SUI",
+        "output": "1,828.601165 TREE"
+      }
+    ],
+    "selectedRoutes": 5,
+    "underlyingPoolsChecked": 8,
+    "allSixFamiliesAvailable": true,
+    "approvalVisible": false,
+    "approvalDisabled": true,
+    "nativeSelectCount": 0,
+    "applicationConsoleErrors": 0,
+    "unrelatedConsoleErrors": "Browser extension metadata-delivery errors originated from chrome-extension://kcdongibgcplmaagnmgpjhpjgmmaaaaa/content-script.bundle.js.",
+    "deliverableTab": "46"
+  },
+  "limitations": [
+    "This is a timestamped gross quote before the user's owner-specific gas comparison and final review.",
+    "No wallet was connected, signature requested or real swap submitted. Actual buy receipt and external transaction indexing remain unverified."
+  ]
+}

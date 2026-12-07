@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "validated": true,
+  "candidateId": "6b15ace8c71fbf34a9a4fff9",
+  "sourceCommit": "4b46fe77c153b5f647a5597c3e7f1561a91697dd",
+  "origin": "https://6b15ace8c71fbf34a9a4fff9--tree-token.netlify.app",
+  "url": "https://6b15ace8c71fbf34a9a4fff9--tree-token.netlify.app/dapp/swap-preview/?test=buy-1-sui",
+  "buyEntryPath": "/dapp/swap-preview/?test=buy-1-sui",
+  "checkedAt": "2026-12-06T18:49:20.395Z",
+  "checks": {
+    "pageLoaded": true,
+    "canonicalLinks": true,
+    "automaticBuyQuote": true,
+    "automaticSellQuote": true,
+    "noRouteSelectors": true,
+    "routeDetails": true,
+    "gasDisclosure": true,
+    "simulationRequiresWallet": true,
+    "canonicalExecutionGate": true,
+    "noSwapSubmission": true,
+    "boundedTestScope": true,
+    "fourRequiredPoolsBuy": true,
+    "fourRequiredPoolsSell": true,
+    "aftermathOptional": true,
+    "boundedBuyScope": true,
+    "boundedSellScope": true,
+    "buyEntryQuery": true,
+    "otherAmountsSimulationOnly": true,
+    "separateWalletApproval": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "errors": [],
+  "observations": {
+    "pageTitle": "Swap TREE · Routing Preview",
+    "browserTab": "45",
+    "initialDirection": "Buy TREE",
+    "initialAmount": "1",
+    "network": "Sui Mainnet",
+    "candidateBadge": "Simulation only",
+    "buy1": {
+      "input": "1 SUI",
+      "output": "37,253.629035 TREE",
+      "minimum": "36,881.092746 TREE",
+      "routes": [
+        {
+          "name": "SuiDex V2 + Aftermath via SHOCK",
+          "percent": 5
+        },
+        {
+          "name": "Cetus",
+          "percent": 5
+        },
+        {
+          "name": "SuiDex V2",
+          "percent": 80
+        },
+        {
+          "name": "SuiDex V3",
+          "percent": 5
+        },
+        {
+          "name": "Turbos",
+          "percent": 5
+        }
+      ]
+    },
+    "sell10000": {
+      "input": "10,000 TREE",
+      "output": "0.268139177 SUI",
+      "minimum": "0.265457788 SUI",
+      "routes": [
+        {
+          "name": "Cetus",
+          "percent": 85
+        },
+        {
+          "name": "SuiDex V2",
+          "percent": 5
+        },
+        {
+          "name": "SuiDex V3",
+          "percent": 5
+        },
+        {
+          "name": "Turbos",
+          "percent": 5
+        }
+      ]
+    },
+    "buy10": {
+      "input": "10 SUI",
+      "output": "372,230.025915 TREE",
+      "minimum": "368,507.725658 TREE",
+      "routes": [
+        {
+          "name": "Cetus",
+          "percent": 5
+        },
+        {
+          "name": "SuiDex V2",
+          "percent": 10
+        },
+        {
+          "name": "SuiDex V3",
+          "percent": 80
+        },
+        {
+          "name": "Turbos",
+          "percent": 5
+        }
+      ]
+    },
+    "selectedPools": "All four required direct venues appeared in both directions. Optional SHOCK appeared in the 1 SUI gross quote; BOOM remained available without allocation.",
+    "policyText": "Every swap includes the direct TREE/SUI pools on Cetus, Turbos, SuiDEX V2 and SuiDEX V3. Both Aftermath paths are considered and may receive an additional allocation.",
+    "primaryAction": "Connect wallet to simulate",
+    "networkCost": "Compare after wallet connection",
+    "slippage": "1%",
+    "candidateExecutionDisclosure": "This preview quotes and simulates swaps. Live test approval is available only on tree-token.xyz.",
+    "approvalControl": {
+      "id": "approveSwapButton",
+      "label": "Approve swap in wallet",
+      "visible": false,
+      "disabled": true
+    },
+    "canonicalNavigation": [
+      "https://tree-token.xyz/dapp/",
+      "https://tree-token.xyz/dapp/#swap"
+    ],
+    "nativeSelectCount": 0,
+    "routeParticipationSelectors": 0,
+    "layout": {
+      "viewportWidth": 1363,
+      "documentWidth": 1348,
+      "horizontalOverflow": false,
+      "visualReview": "No clipped fields or overlapping controls observed in the desktop screenshot."
+    },
+    "expiry": "Observed the 1 SUI buy and the sell quote expire, clearing their output, minimum and selected routes and presenting Refresh quote.",
+    "applicationConsoleErrors": 0,
+    "unrelatedConsoleErrors": "Only browser extension metadata-delivery errors from chrome-extension://kcdongibgcplmaagnmgpjhpjgmmaaaaa/content-script.bundle.js were observed.",
+    "browserActions": [
+      "Opened the exact candidate buy query and observed Buy TREE with 1 SUI selected.",
+      "Expanded the route and checked five positive allocations including all four required direct venues.",
+      "Inspected the separate hidden and disabled approval control, wallet-required simulation action and canonical navigation.",
+      "Observed expiry clear stale values.",
+      "Selected Sell TREE and inspected the 10,000 TREE four-pool quote.",
+      "Selected Buy TREE, which changed to 10 SUI, and verified its simulation-only action and four-pool quote."
+    ]
+  },
+  "scopeEvidence": {
+    "candidateBrowser": "The candidate origin remained simulation-only for 1 SUI, 10 SUI and 10,000 TREE. No wallet was connected or approval action invoked.",
+    "exactContracts": "Successful prepare run 47686811925 independently validated exact buy1 and sell10000 descriptors and rejected an unapproved 10 SUI wallet-test request.",
+    "canonicalFlow": "The 54 browser-flow unit tests cover canonical connection/review/separate approval, exact amount limits and pending recovery. Actual canonical UI is checked after publication.",
+    "checkedPreparation": "The same successful source-bound run passed fifteen directional, five bounded-sell and five bounded-buy unsigned checked mainnet simulations."
+  },
+  "limitations": [
+    "This browser review is of the immutable candidate, where live approval is intentionally disabled. It does not claim user-wallet signing, a finalized transaction or external indexing.",
+    "The exact live amount contracts are supported by the separate successful source-bound API/controller checks; canonical UI behavior is verified after publication.",
+    "Displayed prices and allocations are timestamped gross quotes before actual-owner gas comparison."
+  ]
+}

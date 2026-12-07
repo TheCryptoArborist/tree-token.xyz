@@ -1,0 +1,177 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-12-07T04:40:34.243Z",
+  "result": "six-published-source-behaviors-reproduced",
+  "applicationSource": "76e2bbc1879a71cb950092606c99f3d335b91394",
+  "deployId": "6b1631a2c93863bc27049226",
+  "publishedInventory": "production/tree-compact-swap-release-20261206.json",
+  "sourceBindings": [
+    {
+      "publicPath": "/dapp/index.html",
+      "sourcePath": "production/normal-swap-static/index.html",
+      "sha1": "dbdc1aec259778af3d99657857b439871aef148e"
+    },
+    {
+      "publicPath": "/dapp/app.js",
+      "sourcePath": "production/stats-market-static/app.js",
+      "sha1": "2cf96ab7c214482c9df068af6f6d962a37302865"
+    },
+    {
+      "publicPath": "/dapp/panel-router.js",
+      "sourcePath": "dapp/panel-router.js",
+      "sha1": "3064000549d9eac55c1d28e78174e543a7f96eed"
+    },
+    {
+      "publicPath": "/scripts/profile-studio.js",
+      "sourcePath": "scripts/profile-studio.js",
+      "sha1": "25d36d17d5893e9a1d66c2a9941f33411ed89c13"
+    },
+    {
+      "publicPath": "/dapp/victory-center.js",
+      "sourcePath": "dapp/victory-center.js",
+      "sha1": "5247f64b488bc7280cef6672e938720cdfbbd733"
+    },
+    {
+      "publicPath": "/dapp/victory-v3-reinvest-core.js",
+      "sourcePath": "dapp/victory-v3-reinvest-core.js",
+      "sha1": "113a53348c5dd16892c400ac4e8b168c22afb765"
+    },
+    {
+      "publicPath": "/dapp/earn-transactions-core.js",
+      "sourcePath": "dapp/earn-transactions-core.js",
+      "sha1": "10476fe1c83f8c6e3d1f134baf659a80e0df20f9"
+    },
+    {
+      "publicPath": "/dapp/v3-transaction-core.js",
+      "sourcePath": "dapp/v3-transaction-core.js",
+      "sha1": "3894865f8eee0ea8e8c742b43739e0dfe20051a4"
+    },
+    {
+      "publicPath": "/dapp/victory-transaction-core.js",
+      "sourcePath": "dapp/victory-transaction-core.js",
+      "sha1": "af81164c4cd3e260160b3cab8bf45f1ba8e73e0b"
+    }
+  ],
+  "methodology": "Exact published function/callback extraction with controlled DOM/read/image dependencies; one real pure quote validator. No live network, browser performance, wallet or transaction execution. Reproducing a defect is not a fix or application test pass.",
+  "forbidden": {
+    "externalFetchAttempts": 0,
+    "walletConnections": 0,
+    "signatures": 0,
+    "submissions": 0
+  },
+  "results": [
+    {
+      "id": "burn-nonempty-history",
+      "reproduced": true,
+      "evidence": {
+        "directError": "ReferenceError: compact is not defined",
+        "freshHeadline": "123,456",
+        "retainedHistory": "<p>Loading verified burn transactions…</p>",
+        "finalStatuses": [
+          {
+            "group": "burn",
+            "state": "Snapshot",
+            "source": "TREE project records fallback",
+            "timestamp": "Project snapshot — June 22, 2026"
+          },
+          {
+            "group": "supply",
+            "state": "Snapshot",
+            "source": "TREE project records fallback",
+            "timestamp": "Project snapshot — June 22, 2026"
+          }
+        ]
+      },
+      "limitation": "Conditional on nonempty recentBurns; no live burn response was fetched."
+    },
+    {
+      "id": "duplicate-active-tab-dispatch",
+      "reproduced": true,
+      "evidence": [
+        {
+          "initialHash": "#stats",
+          "clicked": "#stats",
+          "showPanelCalls": 2,
+          "historyWrites": 0
+        },
+        {
+          "initialHash": "#swap",
+          "clicked": "#stats",
+          "showPanelCalls": 1,
+          "historyWrites": 1
+        }
+      ]
+    },
+    {
+      "id": "stats-out-of-order-refresh",
+      "reproduced": true,
+      "evidence": {
+        "mockRequests": 2,
+        "renders": [
+          {
+            "price": 2,
+            "state": "Live"
+          },
+          {
+            "price": 1,
+            "state": "Live"
+          }
+        ],
+        "finalCachedPrice": 1
+      }
+    },
+    {
+      "id": "profile-older-decode-failure",
+      "reproduced": true,
+      "evidence": {
+        "afterNewer": "newer-photo",
+        "finalPhoto": "default",
+        "finalStatus": "That image could not be read.",
+        "revoked": [
+          "blob:1",
+          "blob:2"
+        ]
+      },
+      "limitation": "Controlled image promises; no user photo was opened, uploaded or modified."
+    },
+    {
+      "id": "embedded-profile-navigation-tabstops",
+      "reproduced": true,
+      "evidence": {
+        "inPageTabCount": 9,
+        "tabbableHashTabs": 0,
+        "selectedHashTabs": 0
+      },
+      "limitation": "The separate /play/profile-studio/ link remains a normal focusable anchor; this fixture concerns the in-page tab strip."
+    },
+    {
+      "id": "victory-v3-stale-input-context",
+      "reproduced": true,
+      "evidence": {
+        "requestedSlippageBps": [
+          100,
+          100
+        ],
+        "selected": {
+          "positionId": "0xbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "slippageBps": 50,
+          "ticks": [
+            -1200,
+            1200
+          ]
+        },
+        "committed": {
+          "positionId": "0xaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "slippageBps": 50,
+          "ticks": [
+            -600,
+            600
+          ],
+          "minSwapOutRaw": "594"
+        },
+        "acceptedByPublishedValidator": true
+      },
+      "limitation": "Quote/read dependencies are controlled. This does not execute the wallet approval or transaction builder."
+    }
+  ]
+}

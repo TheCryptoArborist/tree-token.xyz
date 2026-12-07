@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "classification": "USER_PROVIDED_MOBILE_RECEIPT_SCREENSHOT",
+  "sourceFilename": "295F4802-056F-4E18-AB5D-B491551F24BF.png",
+  "sourceSHA256": "da0f050142fe0bfa553d3bc63868861f28d8afa425ae1f6b635d7e6bfd857b2e",
+  "imageWidth": 1284,
+  "imageHeight": 2778,
+  "observedOrigin": "https://tree-token.xyz",
+  "transactionDigestShown": "3Ue3tcbUxP1RthnhsbmfsLao3kuDmyG4mKT1fu9Wrkx1",
+  "confirmedReceiptShown": true,
+  "verifiedPoolCount": 4,
+  "requiredPoolCount": 4,
+  "allRequiredRowsVisible": true,
+  "poolStatuses": {
+    "cetus": "Verified on-chain",
+    "suidex": "Verified on-chain",
+    "v3": "Verified on-chain",
+    "turbos": "Verified on-chain"
+  },
+  "amountInSui": "1",
+  "amountOutTree": "37222.563127",
+  "netGasSui": "0.006364708",
+  "allocations": [
+    {
+      "venue": "cetus",
+      "sharePercent": 5,
+      "amountInSui": "0.05",
+      "amountOutTree": "1854.076813"
+    },
+    {
+      "venue": "suidex",
+      "sharePercent": 15,
+      "amountInSui": "0.15",
+      "amountOutTree": "5590.673942"
+    },
+    {
+      "venue": "v3",
+      "sharePercent": 75,
+      "amountInSui": "0.75",
+      "amountOutTree": "27949.264283"
+    },
+    {
+      "venue": "turbos",
+      "sharePercent": 5,
+      "amountInSui": "0.05",
+      "amountOutTree": "1828.548089"
+    }
+  ],
+  "labelsReadable": true,
+  "observedClippingInReceipt": false,
+  "cetusAndTurbosPairLinksVisible": true,
+  "indexingNoticeVisible": true,
+  "indexingNotice": "DEX Screener indexing is not checked automatically. Look for this transaction on the pair pages:",
+  "differentFromPriorReceiptDigest": "MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM",
+  "limitations": [
+    "This file records the visible user-provided screenshot, not independent blockchain or DEX Screener verification.",
+    "The browser address bar shows the domain only; the exact route/query and cache-refresh flow are not established by the screenshot.",
+    "A new transaction digest is visible. This is not proof that the old confirmed-receipt refresh was exercised.",
+    "The screenshot does not establish other device sizes, unrestricted trade execution, optional Aftermath execution or a live sell."
+  ]
+}

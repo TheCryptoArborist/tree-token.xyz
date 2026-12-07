@@ -1,0 +1,2064 @@
+{
+  "startedAt": "2026-12-07T04:31:04.437Z",
+  "finishedAt": "2026-12-07T04:33:45.525Z",
+  "sourceCommit": "cb851b207c99e6ef41a553b785ac1f3d5dbd7a96",
+  "applicationSource": "76e2bbc1879a71cb950092606c99f3d335b91394",
+  "expectedDeploy": "6b1631a2c93863bc27049226",
+  "origin": "https://tree-token.xyz",
+  "sourceHTMLSHA256": "42add9226a323a5f7534c597c841c395b022432a55ec656180bc24cf36e44394",
+  "canonicalHTMLSHA256": "56a8ce209ef38715686526107919c30b193160443d5249abf3fe7d551e1d5a66",
+  "deliveryNormalization": "The same exact known path-guarded Netlify snippet removal used by the publication verifier; all remaining bytes must match source.",
+  "methodology": "Cold-cache Chromium diagnostics, one desktop and one mobile context; no CPU or network throttling. Timing is a bounded synthetic observation, not field Core Web Vitals. Request interception disables browser cache. Tab navigation only; no wallet connection, input quotes, user-requested swap simulation, signing, or submission. Existing automatic public read-only simulations, such as the VICTORY APR preview, occurred and were recorded.",
+  "walletsConnected": false,
+  "signaturesRequested": false,
+  "transactionsSubmitted": false,
+  "errors": [],
+  "kind": "summarized-actual-browser-observations",
+  "workflowRun": 47749709486,
+  "workflowUrl": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47749709486",
+  "artifactId": 16030345256,
+  "artifactSHA256": "3972417e0caf39c329f4c48c1743d699e9bbc713d7909743a558caadfa5ebc8d",
+  "artifactReportSHA256": "7573c399c23429de443ef4a5447894fa68fd00acbd970c4bc5c02fbbd5d33ddc",
+  "resourceTimingCaveats": [
+    "Resource byte sums exclude top-level navigation and may omit opaque cross-origin resource bytes. They are recorded resource bytes, not a complete wire capture.",
+    "Page request events include frames and redirects; top-frame performance resource entries have different scope.",
+    "Phase records when a request started, not what caused it; the Stats iframe continues work during later tabs.",
+    "One cold-cache context per width with no CPU/network throttling; this is not field Core Web Vitals, a low-end phone test, or a before/after performance comparison."
+  ],
+  "contexts": [
+    {
+      "width": 1280,
+      "summary": {
+        "requests": 341,
+        "httpErrors": 1,
+        "failed": 3,
+        "pageErrors": 0,
+        "byPhase": {
+          "Swap startup": 126,
+          "Limit": 1,
+          "Victory": 5,
+          "Stats": 50,
+          "Burn": 102,
+          "Canopy": 14,
+          "Documents": 2,
+          "Documents idle": 1,
+          "Profile Studio": 40
+        },
+        "repeatedAPI": {
+          "https://tree-token.xyz/api/tree-dashboard": 1,
+          "https://tree-token.xyz/api/tree-liquidity": 2,
+          "https://tree-token.xyz/api/tree-volume": 2,
+          "https://tree-token.xyz/api/tree-nftree": 1,
+          "https://tree-token.xyz/api/tree-v3-overview": 5,
+          "https://tree-token.xyz/api/tree-exposure": 1,
+          "https://tree-token.xyz/api/tree-badges": 1,
+          "https://tree-token.xyz/api/tree-limit-orders?action=config": 1,
+          "https://tree-token.xyz/api/tree-knowledge-trial?action=status": 1,
+          "https://tree-token.xyz/api/tree-burn-overview": 1,
+          "https://tree-token.xyz/api/tree-knowledge-trial-correction": 1
+        }
+      },
+      "failed": [
+        {
+          "phase": "Swap startup",
+          "url": "https://api.slush.app/api/wallet/metadata",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "phase": "Stats",
+          "url": "https://api.slush.app/api/wallet/metadata",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "phase": "Profile Studio",
+          "url": "https://noodles.fi/cdn-cgi/rum?",
+          "error": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": [
+        {
+          "phase": "Swap startup",
+          "url": "https://tree-token.xyz/api/tree-nftree",
+          "status": 503
+        }
+      ],
+      "consoleErrors": [
+        {
+          "phase": "Swap startup",
+          "text": "Access to fetch at 'https://api.slush.app/api/wallet/metadata' from origin 'https://tree-token.xyz' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+        },
+        {
+          "phase": "Swap startup",
+          "text": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "phase": "Swap startup",
+          "text": "Error fetching metadata TypeError: Failed to fetch\n    at U (https://cdn.jsdelivr.net/npm/@mysten/slush-wallet@1.1.14/+esm:7:5384)\n    at Q (https://cdn.jsdelivr.net/npm/@mysten/slush-wallet@1.1.14/+esm:7:5691)\n    at https://tree-token.xyz/scripts/wallet.js?v=20261118-wallet1:71:7"
+        },
+        {
+          "phase": "Swap startup",
+          "text": "Failed to load resource: the server responded with a status of 503 ()"
+        },
+        {
+          "phase": "Stats",
+          "text": "Access to fetch at 'https://api.slush.app/api/wallet/metadata' from origin 'https://noodles.fi' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+        },
+        {
+          "phase": "Stats",
+          "text": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "phase": "Stats",
+          "text": "Error fetching metadata TypeError: Failed to fetch\n    at a_ (https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:43354)\n    at https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:320675\n    at Object.initialize (https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:320873)\n    at https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:123545\n    at Array.map (<anonymous>)\n    at un (https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:123501)\n    at https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:320184\n    at module evaluation (https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:325016)\n    at W (https://noodles.fi/_next/static/chunks/turbopack-1alam72vpw35c.js:1:7647)\n    at B (https://noodles.fi/_next/static/chunks/turbopack-1alam72vpw35c.js:1:7188)"
+        }
+      ],
+      "pageErrors": [],
+      "startupHosts": {
+        "tree-token.xyz": 86,
+        "esm.run": 6,
+        "cdn.jsdelivr.net": 27,
+        "fullnode.mainnet.sui.io": 5,
+        "dex.suidex.org": 1,
+        "api.slush.app": 1
+      },
+      "observations": [
+        {
+          "label": "Swap",
+          "checkedAt": "2026-12-07T04:31:20.359Z",
+          "url": "https://tree-token.xyz/dapp/#swap",
+          "title": "TREE Command Center | Swap",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [
+            "Swap TREE."
+          ],
+          "resourceCount": 119,
+          "navigation": [
+            {
+              "domContentLoaded": 862.2000000000116,
+              "load": 1110,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 520
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 520
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7164940,
+          "recordedEncodedBytes": 7131340,
+          "recordedDecodedBytes": 8713001,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 672,
+              "size": 488920,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 0.0007054390695359973,
+          "largestRecordedResources": [
+            {
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png",
+              "type": "css",
+              "start": 405.80000000001746,
+              "duration": 230.19999999998254,
+              "transfer": 1500691,
+              "encoded": 1500391,
+              "decoded": 1500391
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-thickquidity-art.png",
+              "type": "img",
+              "start": 855.1000000000058,
+              "duration": 250.39999999999418,
+              "transfer": 1387188,
+              "encoded": 1386888,
+              "decoded": 1386888
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-thickquidity-logo.png",
+              "type": "img",
+              "start": 855.1000000000058,
+              "duration": 208.10000000000582,
+              "transfer": 1159639,
+              "encoded": 1159339,
+              "decoded": 1159339
+            },
+            {
+              "url": "https://tree-token.xyz/thick.png",
+              "type": "img",
+              "start": 174.89999999999418,
+              "duration": 216.70000000001164,
+              "transfer": 1004636,
+              "encoded": 1004336,
+              "decoded": 1004336
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-leafy-sui-frame.png",
+              "type": "img",
+              "start": 855.2000000000116,
+              "duration": 114.79999999998836,
+              "transfer": 768065,
+              "encoded": 767765,
+              "decoded": 767765
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-crypto-arborist-badge.png",
+              "type": "img",
+              "start": 855.2000000000116,
+              "duration": 110.5,
+              "transfer": 411209,
+              "encoded": 410909,
+              "decoded": 410909
+            },
+            {
+              "url": "https://tree-token.xyz/assets/tree-command-logo-v2-512.png",
+              "type": "img",
+              "start": 174.89999999999418,
+              "duration": 190.10000000000582,
+              "transfer": 319522,
+              "encoded": 319222,
+              "decoded": 319222
+            },
+            {
+              "url": "https://tree-token.xyz/assets/tree-token.png",
+              "type": "img",
+              "start": 175,
+              "duration": 167.60000000000582,
+              "transfer": 41780,
+              "encoded": 41480,
+              "decoded": 41480
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-nftree-art.jpg",
+              "type": "img",
+              "start": 855.1000000000058,
+              "duration": 112.79999999998836,
+              "transfer": 37533,
+              "encoded": 37233,
+              "decoded": 37233
+            },
+            {
+              "url": "https://esm.run/@mysten/sui@2.23.1/grpc",
+              "type": "script",
+              "start": 321,
+              "duration": 156.10000000000582,
+              "transfer": 32356,
+              "encoded": 32056,
+              "decoded": 160888
+            },
+            {
+              "url": "https://tree-token.xyz/assets/victory-token.png",
+              "type": "img",
+              "start": 175,
+              "duration": 126.89999999999418,
+              "transfer": 26249,
+              "encoded": 25949,
+              "decoded": 25949
+            },
+            {
+              "url": "https://esm.run/@mysten/sui@2.23.1/transactions",
+              "type": "script",
+              "start": 439.6000000000058,
+              "duration": 72.60000000000582,
+              "transfer": 22312,
+              "encoded": 22012,
+              "decoded": 83360
+            }
+          ],
+          "hiddenEmbeddedProfileAssets": {
+            "resources": [
+              {
+                "url": "https://tree-token.xyz/assets/profile-nftree-art.jpg",
+                "type": "img",
+                "start": 855.1000000000058,
+                "duration": 112.79999999998836,
+                "transfer": 37533,
+                "encoded": 37233,
+                "decoded": 37233
+              },
+              {
+                "url": "https://tree-token.xyz/assets/profile-thickquidity-logo.png",
+                "type": "img",
+                "start": 855.1000000000058,
+                "duration": 208.10000000000582,
+                "transfer": 1159639,
+                "encoded": 1159339,
+                "decoded": 1159339
+              },
+              {
+                "url": "https://tree-token.xyz/assets/profile-thickquidity-art.png",
+                "type": "img",
+                "start": 855.1000000000058,
+                "duration": 250.39999999999418,
+                "transfer": 1387188,
+                "encoded": 1386888,
+                "decoded": 1386888
+              },
+              {
+                "url": "https://tree-token.xyz/assets/profile-crypto-arborist-badge.png",
+                "type": "img",
+                "start": 855.2000000000116,
+                "duration": 110.5,
+                "transfer": 411209,
+                "encoded": 410909,
+                "decoded": 410909
+              },
+              {
+                "url": "https://tree-token.xyz/assets/profile-leafy-sui-frame.png",
+                "type": "img",
+                "start": 855.2000000000116,
+                "duration": 114.79999999998836,
+                "transfer": 768065,
+                "encoded": 767765,
+                "decoded": 767765
+              }
+            ],
+            "encodedBytes": 3762134,
+            "transferBytes": 3763634,
+            "fractionOfRecordedResourceTransfer": 0.5252847895446437
+          }
+        },
+        {
+          "label": "Swap idle",
+          "checkedAt": "2026-12-07T04:31:40.520Z",
+          "url": "https://tree-token.xyz/dapp/#swap",
+          "title": "TREE Command Center | Swap",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [
+            "Swap TREE."
+          ],
+          "resourceCount": 119,
+          "navigation": [
+            {
+              "domContentLoaded": 862.2000000000116,
+              "load": 1110,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 520
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 520
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7164940,
+          "recordedEncodedBytes": 7131340,
+          "recordedDecodedBytes": 8713001,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 672,
+              "size": 488920,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 0.0007054390695359973
+        },
+        {
+          "label": "Limit",
+          "checkedAt": "2026-12-07T04:31:43.267Z",
+          "url": "https://tree-token.xyz/dapp/#limit",
+          "title": "TREE Command Center | Limit",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [],
+          "resourceCount": 120,
+          "navigation": [
+            {
+              "domContentLoaded": 862.2000000000116,
+              "load": 1110,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 520
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 520
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165721,
+          "recordedEncodedBytes": 7131821,
+          "recordedDecodedBytes": 8713482,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 672,
+              "size": 488920,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 0.0007054390695359973
+        },
+        {
+          "label": "Earn",
+          "checkedAt": "2026-12-07T04:31:45.977Z",
+          "url": "https://tree-token.xyz/dapp/#earn",
+          "title": "TREE Command Center | Earn",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [
+            "SUI / TREE V2"
+          ],
+          "resourceCount": 120,
+          "navigation": [
+            {
+              "domContentLoaded": 862.2000000000116,
+              "load": 1110,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 520
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 520
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165721,
+          "recordedEncodedBytes": 7131821,
+          "recordedDecodedBytes": 8713482,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 672,
+              "size": 488920,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 0.0007054390695359973
+        },
+        {
+          "label": "V3",
+          "checkedAt": "2026-12-07T04:31:48.683Z",
+          "url": "https://tree-token.xyz/dapp/#v3",
+          "title": "TREE Command Center | V3",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [
+            "V3 Concentrated Liquidity",
+            "SUI / TREE",
+            "Reinvest VICTORY into SUI / TREE V3"
+          ],
+          "resourceCount": 120,
+          "navigation": [
+            {
+              "domContentLoaded": 862.2000000000116,
+              "load": 1110,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 520
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 520
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165721,
+          "recordedEncodedBytes": 7131821,
+          "recordedDecodedBytes": 8713482,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 672,
+              "size": 488920,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 0.0007054390695359973
+        },
+        {
+          "label": "Victory",
+          "checkedAt": "2026-12-07T04:31:51.428Z",
+          "url": "https://tree-token.xyz/dapp/#victory",
+          "title": "TREE Command Center | VICTORY",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [
+            "VICTORY Center"
+          ],
+          "resourceCount": 125,
+          "navigation": [
+            {
+              "domContentLoaded": 862.2000000000116,
+              "load": 1110,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 520
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 520
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165721,
+          "recordedEncodedBytes": 7131821,
+          "recordedDecodedBytes": 8713482,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 672,
+              "size": 488920,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 0.0007054390695359973
+        },
+        {
+          "label": "Stats",
+          "checkedAt": "2026-12-07T04:31:54.096Z",
+          "url": "https://tree-token.xyz/dapp/#stats",
+          "title": "TREE Command Center | Stats",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [
+            "TREE / SUI Stats",
+            "TREE / USD",
+            "Tree",
+            "Burn Tracker"
+          ],
+          "resourceCount": 128,
+          "navigation": [
+            {
+              "domContentLoaded": 862.2000000000116,
+              "load": 1110,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 520
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 520
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165721,
+          "recordedEncodedBytes": 7131821,
+          "recordedDecodedBytes": 8713482,
+          "longTaskCount": 1,
+          "longTaskTotalMs": 120,
+          "lastLCPEntry": [
+            {
+              "start": 672,
+              "size": 488920,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 0.0007054390695359973
+        },
+        {
+          "label": "Burn",
+          "checkedAt": "2026-12-07T04:31:56.726Z",
+          "url": "https://tree-token.xyz/dapp/#removed",
+          "title": "TREE Command Center | Burn",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [
+            "Burn Tracker",
+            "Recent Burns"
+          ],
+          "resourceCount": 128,
+          "navigation": [
+            {
+              "domContentLoaded": 862.2000000000116,
+              "load": 1110,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 520
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 520
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165721,
+          "recordedEncodedBytes": 7131821,
+          "recordedDecodedBytes": 8713482,
+          "longTaskCount": 3,
+          "longTaskTotalMs": 367,
+          "lastLCPEntry": [
+            {
+              "start": 672,
+              "size": 488920,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 0.0007054390695359973
+        },
+        {
+          "label": "Canopy",
+          "checkedAt": "2026-12-07T04:31:59.538Z",
+          "url": "https://tree-token.xyz/dapp/#leaderboard",
+          "title": "TREE Command Center | Canopy",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [
+            "Canopy Board"
+          ],
+          "resourceCount": 128,
+          "navigation": [
+            {
+              "domContentLoaded": 862.2000000000116,
+              "load": 1110,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 520
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 520
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165721,
+          "recordedEncodedBytes": 7131821,
+          "recordedDecodedBytes": 8713482,
+          "longTaskCount": 4,
+          "longTaskTotalMs": 473,
+          "lastLCPEntry": [
+            {
+              "start": 672,
+              "size": 488920,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 0.0007054390695359973
+        },
+        {
+          "label": "Documents",
+          "checkedAt": "2026-12-07T04:32:02.243Z",
+          "url": "https://tree-token.xyz/dapp/#documents",
+          "title": "TREE Command Center | Documents",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [
+            "TREE Documents & Verification",
+            "Litepaper",
+            "About TREE",
+            "Tokenomics",
+            "Roadmap & FAQ",
+            "Profile Studio"
+          ],
+          "resourceCount": 128,
+          "navigation": [
+            {
+              "domContentLoaded": 862.2000000000116,
+              "load": 1110,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 520
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 520
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165721,
+          "recordedEncodedBytes": 7131821,
+          "recordedDecodedBytes": 8713482,
+          "longTaskCount": 5,
+          "longTaskTotalMs": 618,
+          "lastLCPEntry": [
+            {
+              "start": 672,
+              "size": 488920,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 0.0007054390695359973
+        },
+        {
+          "label": "Documents idle",
+          "checkedAt": "2026-12-07T04:32:17.406Z",
+          "url": "https://tree-token.xyz/dapp/#documents",
+          "title": "TREE Command Center | Documents",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [
+            "TREE Documents & Verification",
+            "Litepaper",
+            "About TREE",
+            "Tokenomics",
+            "Roadmap & FAQ",
+            "Profile Studio"
+          ],
+          "resourceCount": 128,
+          "navigation": [
+            {
+              "domContentLoaded": 862.2000000000116,
+              "load": 1110,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 520
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 520
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165721,
+          "recordedEncodedBytes": 7131821,
+          "recordedDecodedBytes": 8713482,
+          "longTaskCount": 5,
+          "longTaskTotalMs": 618,
+          "lastLCPEntry": [
+            {
+              "start": 672,
+              "size": 488920,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 0.0007054390695359973
+        },
+        {
+          "label": "Profile Studio",
+          "checkedAt": "2026-12-07T04:32:25.679Z",
+          "url": "https://tree-token.xyz/play/profile-studio/",
+          "title": "Tree Profile Studio \u00b7 Tree Arcade",
+          "width": 1280,
+          "documentWidth": 1280,
+          "outside": [],
+          "headings": [
+            "Tree Profile Studio",
+            "1. Upload your profile photo",
+            "2. Pick a border",
+            "3. Choose a badge",
+            "None",
+            "NFTs",
+            "TREE Ecosystem",
+            "Partners",
+            "November",
+            "December"
+          ],
+          "resourceCount": 38,
+          "navigation": [
+            {
+              "domContentLoaded": 655.7999999999884,
+              "load": 1082.5,
+              "transfer": 2750,
+              "encoded": 2450,
+              "decoded": 8357
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 460
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 460
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 5182354,
+          "recordedEncodedBytes": 5170954,
+          "recordedDecodedBytes": 5244360,
+          "longTaskCount": 1,
+          "longTaskTotalMs": 125,
+          "lastLCPEntry": [
+            {
+              "start": 460,
+              "size": 40334,
+              "tag": "H1",
+              "id": "",
+              "url": ""
+            }
+          ],
+          "layoutShiftRawSum": 0,
+          "largestRecordedResources": [
+            {
+              "url": "https://tree-token.xyz/assets/profile-studio/canopy-oak-warriors.png",
+              "type": "img",
+              "start": 655,
+              "duration": 249.79999999998836,
+              "transfer": 1937280,
+              "encoded": 1936980,
+              "decoded": 1936980
+            },
+            {
+              "url": "https://tree-token.xyz/play/root-rage/boss-fight-cover.jpg",
+              "type": "img",
+              "start": 654.7999999999884,
+              "duration": 259.20000000001164,
+              "transfer": 714115,
+              "encoded": 713815,
+              "decoded": 713815
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-studio/suidex-official.png",
+              "type": "img",
+              "start": 663.2000000000116,
+              "duration": 165.70000000001164,
+              "transfer": 628758,
+              "encoded": 628458,
+              "decoded": 628458
+            },
+            {
+              "url": "https://tree-token.xyz/assets/tree-token-logo-official.webp",
+              "type": "img",
+              "start": 655.2999999999884,
+              "duration": 201.40000000002328,
+              "transfer": 248314,
+              "encoded": 248014,
+              "decoded": 248014
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade/canopy-breaker-game.webp",
+              "type": "img",
+              "start": 654.7000000000116,
+              "duration": 197.59999999997672,
+              "transfer": 163882,
+              "encoded": 163582,
+              "decoded": 163582
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-studio/sovereign-city.webp",
+              "type": "img",
+              "start": 663.5,
+              "duration": 243.40000000002328,
+              "transfer": 116732,
+              "encoded": 116432,
+              "decoded": 116432
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade/arborist-trials-poster.webp",
+              "type": "img",
+              "start": 663.7000000000116,
+              "duration": 194.29999999998836,
+              "transfer": 100084,
+              "encoded": 99784,
+              "decoded": 99784
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade-seasonal/dec-snowfall-vanguard.webp",
+              "type": "img",
+              "start": 663.5,
+              "duration": 237.70000000001164,
+              "transfer": 93582,
+              "encoded": 93282,
+              "decoded": 93282
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade/tree-force-89-poster.webp",
+              "type": "img",
+              "start": 663.5,
+              "duration": 251.40000000002328,
+              "transfer": 91924,
+              "encoded": 91624,
+              "decoded": 91624
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade-seasonal/dec-christmas-hero.webp",
+              "type": "img",
+              "start": 663.5,
+              "duration": 210.5,
+              "transfer": 88298,
+              "encoded": 87998,
+              "decoded": 87998
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade-seasonal/nov-harvest-guardian.webp",
+              "type": "img",
+              "start": 663.2999999999884,
+              "duration": 216.40000000002328,
+              "transfer": 81540,
+              "encoded": 81240,
+              "decoded": 81240
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade-seasonal/nov-amber-vanguard.webp",
+              "type": "img",
+              "start": 663.2999999999884,
+              "duration": 217.20000000001164,
+              "transfer": 80584,
+              "encoded": 80284,
+              "decoded": 80284
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "width": 375,
+      "summary": {
+        "requests": 341,
+        "httpErrors": 1,
+        "failed": 3,
+        "pageErrors": 0,
+        "byPhase": {
+          "Swap startup": 126,
+          "Limit": 1,
+          "Victory": 5,
+          "Stats": 148,
+          "Burn": 13,
+          "Canopy": 8,
+          "Documents idle": 1,
+          "Profile Studio": 39
+        },
+        "repeatedAPI": {
+          "https://tree-token.xyz/api/tree-dashboard": 1,
+          "https://tree-token.xyz/api/tree-liquidity": 2,
+          "https://tree-token.xyz/api/tree-volume": 2,
+          "https://tree-token.xyz/api/tree-nftree": 1,
+          "https://tree-token.xyz/api/tree-v3-overview": 5,
+          "https://tree-token.xyz/api/tree-exposure": 1,
+          "https://tree-token.xyz/api/tree-badges": 1,
+          "https://tree-token.xyz/api/tree-limit-orders?action=config": 1,
+          "https://tree-token.xyz/api/tree-knowledge-trial?action=status": 1,
+          "https://tree-token.xyz/api/tree-knowledge-trial-correction": 1,
+          "https://tree-token.xyz/api/tree-burn-overview": 1
+        }
+      },
+      "failed": [
+        {
+          "phase": "Swap startup",
+          "url": "https://api.slush.app/api/wallet/metadata",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "phase": "Stats",
+          "url": "https://api.slush.app/api/wallet/metadata",
+          "error": "net::ERR_FAILED"
+        },
+        {
+          "phase": "Profile Studio",
+          "url": "https://noodles.fi/cdn-cgi/rum?",
+          "error": "net::ERR_ABORTED"
+        }
+      ],
+      "httpErrors": [
+        {
+          "phase": "Swap startup",
+          "url": "https://tree-token.xyz/api/tree-nftree",
+          "status": 503
+        }
+      ],
+      "consoleErrors": [
+        {
+          "phase": "Swap startup",
+          "text": "Access to fetch at 'https://api.slush.app/api/wallet/metadata' from origin 'https://tree-token.xyz' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+        },
+        {
+          "phase": "Swap startup",
+          "text": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "phase": "Swap startup",
+          "text": "Error fetching metadata TypeError: Failed to fetch\n    at U (https://cdn.jsdelivr.net/npm/@mysten/slush-wallet@1.1.14/+esm:7:5384)\n    at Q (https://cdn.jsdelivr.net/npm/@mysten/slush-wallet@1.1.14/+esm:7:5691)\n    at https://tree-token.xyz/scripts/wallet.js?v=20261118-wallet1:71:7"
+        },
+        {
+          "phase": "Swap startup",
+          "text": "Failed to load resource: the server responded with a status of 503 ()"
+        },
+        {
+          "phase": "Stats",
+          "text": "Access to fetch at 'https://api.slush.app/api/wallet/metadata' from origin 'https://noodles.fi' has been blocked by CORS policy: No 'Access-Control-Allow-Origin' header is present on the requested resource."
+        },
+        {
+          "phase": "Stats",
+          "text": "Failed to load resource: net::ERR_FAILED"
+        },
+        {
+          "phase": "Stats",
+          "text": "Error fetching metadata TypeError: Failed to fetch\n    at a_ (https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:43354)\n    at https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:320675\n    at Object.initialize (https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:320873)\n    at https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:123545\n    at Array.map (<anonymous>)\n    at un (https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:123501)\n    at https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:320184\n    at module evaluation (https://noodles.fi/_next/static/chunks/3gcrfo8psspv2.js:7:325016)\n    at W (https://noodles.fi/_next/static/chunks/turbopack-1alam72vpw35c.js:1:7647)\n    at B (https://noodles.fi/_next/static/chunks/turbopack-1alam72vpw35c.js:1:7188)"
+        }
+      ],
+      "pageErrors": [],
+      "startupHosts": {
+        "tree-token.xyz": 86,
+        "esm.run": 6,
+        "cdn.jsdelivr.net": 27,
+        "fullnode.mainnet.sui.io": 5,
+        "dex.suidex.org": 1,
+        "api.slush.app": 1
+      },
+      "observations": [
+        {
+          "label": "Swap",
+          "checkedAt": "2026-12-07T04:32:41.423Z",
+          "url": "https://tree-token.xyz/dapp/#swap",
+          "title": "TREE Command Center | Swap",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [
+            "Swap TREE."
+          ],
+          "resourceCount": 119,
+          "navigation": [
+            {
+              "domContentLoaded": 554.9000000000233,
+              "load": 740.1000000000349,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 424
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 424
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7164964,
+          "recordedEncodedBytes": 7131364,
+          "recordedDecodedBytes": 8713011,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 620,
+              "size": 160500,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 4.7260699588477363e-05,
+          "largestRecordedResources": [
+            {
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png",
+              "type": "css",
+              "start": 371.5,
+              "duration": 223.29999999998836,
+              "transfer": 1500691,
+              "encoded": 1500391,
+              "decoded": 1500391
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-thickquidity-art.png",
+              "type": "img",
+              "start": 546.9000000000233,
+              "duration": 186.20000000001164,
+              "transfer": 1387188,
+              "encoded": 1386888,
+              "decoded": 1386888
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-thickquidity-logo.png",
+              "type": "img",
+              "start": 546.7999999999884,
+              "duration": 156.20000000001164,
+              "transfer": 1159639,
+              "encoded": 1159339,
+              "decoded": 1159339
+            },
+            {
+              "url": "https://tree-token.xyz/thick.png",
+              "type": "img",
+              "start": 157.5,
+              "duration": 241.20000000001164,
+              "transfer": 1004636,
+              "encoded": 1004336,
+              "decoded": 1004336
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-leafy-sui-frame.png",
+              "type": "img",
+              "start": 546.9000000000233,
+              "duration": 123.59999999997672,
+              "transfer": 768065,
+              "encoded": 767765,
+              "decoded": 767765
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-crypto-arborist-badge.png",
+              "type": "img",
+              "start": 547,
+              "duration": 131.29999999998836,
+              "transfer": 411209,
+              "encoded": 410909,
+              "decoded": 410909
+            },
+            {
+              "url": "https://tree-token.xyz/assets/tree-command-logo-v2-512.png",
+              "type": "img",
+              "start": 157.5,
+              "duration": 208.90000000002328,
+              "transfer": 319522,
+              "encoded": 319222,
+              "decoded": 319222
+            },
+            {
+              "url": "https://tree-token.xyz/assets/tree-token.png",
+              "type": "img",
+              "start": 157.60000000003492,
+              "duration": 208.59999999997672,
+              "transfer": 41780,
+              "encoded": 41480,
+              "decoded": 41480
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-nftree-art.jpg",
+              "type": "img",
+              "start": 546.7000000000116,
+              "duration": 109.70000000001164,
+              "transfer": 37533,
+              "encoded": 37233,
+              "decoded": 37233
+            },
+            {
+              "url": "https://esm.run/@mysten/sui@2.23.1/grpc",
+              "type": "script",
+              "start": 386.79999999998836,
+              "duration": 75.70000000001164,
+              "transfer": 32356,
+              "encoded": 32056,
+              "decoded": 160888
+            },
+            {
+              "url": "https://tree-token.xyz/assets/victory-token.png",
+              "type": "img",
+              "start": 157.60000000003492,
+              "duration": 208.79999999998836,
+              "transfer": 26249,
+              "encoded": 25949,
+              "decoded": 25949
+            },
+            {
+              "url": "https://esm.run/@mysten/sui@2.23.1/transactions",
+              "type": "script",
+              "start": 393.9000000000233,
+              "duration": 70.39999999996508,
+              "transfer": 22312,
+              "encoded": 22012,
+              "decoded": 83360
+            }
+          ],
+          "hiddenEmbeddedProfileAssets": {
+            "resources": [
+              {
+                "url": "https://tree-token.xyz/assets/profile-nftree-art.jpg",
+                "type": "img",
+                "start": 546.7000000000116,
+                "duration": 109.70000000001164,
+                "transfer": 37533,
+                "encoded": 37233,
+                "decoded": 37233
+              },
+              {
+                "url": "https://tree-token.xyz/assets/profile-thickquidity-logo.png",
+                "type": "img",
+                "start": 546.7999999999884,
+                "duration": 156.20000000001164,
+                "transfer": 1159639,
+                "encoded": 1159339,
+                "decoded": 1159339
+              },
+              {
+                "url": "https://tree-token.xyz/assets/profile-leafy-sui-frame.png",
+                "type": "img",
+                "start": 546.9000000000233,
+                "duration": 123.59999999997672,
+                "transfer": 768065,
+                "encoded": 767765,
+                "decoded": 767765
+              },
+              {
+                "url": "https://tree-token.xyz/assets/profile-thickquidity-art.png",
+                "type": "img",
+                "start": 546.9000000000233,
+                "duration": 186.20000000001164,
+                "transfer": 1387188,
+                "encoded": 1386888,
+                "decoded": 1386888
+              },
+              {
+                "url": "https://tree-token.xyz/assets/profile-crypto-arborist-badge.png",
+                "type": "img",
+                "start": 547,
+                "duration": 131.29999999998836,
+                "transfer": 411209,
+                "encoded": 410909,
+                "decoded": 410909
+              }
+            ],
+            "encodedBytes": 3762134,
+            "transferBytes": 3763634,
+            "fractionOfRecordedResourceTransfer": 0.525283030033368
+          }
+        },
+        {
+          "label": "Swap idle",
+          "checkedAt": "2026-12-07T04:33:01.495Z",
+          "url": "https://tree-token.xyz/dapp/#swap",
+          "title": "TREE Command Center | Swap",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [
+            "Swap TREE."
+          ],
+          "resourceCount": 119,
+          "navigation": [
+            {
+              "domContentLoaded": 554.9000000000233,
+              "load": 740.1000000000349,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 424
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 424
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7164964,
+          "recordedEncodedBytes": 7131364,
+          "recordedDecodedBytes": 8713011,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 620,
+              "size": 160500,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 4.7260699588477363e-05
+        },
+        {
+          "label": "Limit",
+          "checkedAt": "2026-12-07T04:33:04.109Z",
+          "url": "https://tree-token.xyz/dapp/#limit",
+          "title": "TREE Command Center | Limit",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [],
+          "resourceCount": 120,
+          "navigation": [
+            {
+              "domContentLoaded": 554.9000000000233,
+              "load": 740.1000000000349,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 424
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 424
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165745,
+          "recordedEncodedBytes": 7131845,
+          "recordedDecodedBytes": 8713492,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 620,
+              "size": 160500,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 4.7260699588477363e-05
+        },
+        {
+          "label": "Earn",
+          "checkedAt": "2026-12-07T04:33:06.707Z",
+          "url": "https://tree-token.xyz/dapp/#earn",
+          "title": "TREE Command Center | Earn",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [
+            "SUI / TREE V2"
+          ],
+          "resourceCount": 120,
+          "navigation": [
+            {
+              "domContentLoaded": 554.9000000000233,
+              "load": 740.1000000000349,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 424
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 424
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165745,
+          "recordedEncodedBytes": 7131845,
+          "recordedDecodedBytes": 8713492,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 620,
+              "size": 160500,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 4.7260699588477363e-05
+        },
+        {
+          "label": "V3",
+          "checkedAt": "2026-12-07T04:33:09.308Z",
+          "url": "https://tree-token.xyz/dapp/#v3",
+          "title": "TREE Command Center | V3",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [
+            "V3 Concentrated Liquidity",
+            "SUI / TREE",
+            "Reinvest VICTORY into SUI / TREE V3"
+          ],
+          "resourceCount": 120,
+          "navigation": [
+            {
+              "domContentLoaded": 554.9000000000233,
+              "load": 740.1000000000349,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 424
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 424
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165745,
+          "recordedEncodedBytes": 7131845,
+          "recordedDecodedBytes": 8713492,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 620,
+              "size": 160500,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 4.7260699588477363e-05
+        },
+        {
+          "label": "Victory",
+          "checkedAt": "2026-12-07T04:33:11.936Z",
+          "url": "https://tree-token.xyz/dapp/#victory",
+          "title": "TREE Command Center | VICTORY",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [
+            "VICTORY Center"
+          ],
+          "resourceCount": 125,
+          "navigation": [
+            {
+              "domContentLoaded": 554.9000000000233,
+              "load": 740.1000000000349,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 424
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 424
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165745,
+          "recordedEncodedBytes": 7131845,
+          "recordedDecodedBytes": 8713492,
+          "longTaskCount": 0,
+          "longTaskTotalMs": 0,
+          "lastLCPEntry": [
+            {
+              "start": 620,
+              "size": 160500,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 4.7260699588477363e-05
+        },
+        {
+          "label": "Stats",
+          "checkedAt": "2026-12-07T04:33:14.543Z",
+          "url": "https://tree-token.xyz/dapp/#stats",
+          "title": "TREE Command Center | Stats",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [
+            "TREE / SUI Stats",
+            "TREE / USD",
+            "Tree",
+            "Burn Tracker"
+          ],
+          "resourceCount": 128,
+          "navigation": [
+            {
+              "domContentLoaded": 554.9000000000233,
+              "load": 740.1000000000349,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 424
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 424
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165745,
+          "recordedEncodedBytes": 7131845,
+          "recordedDecodedBytes": 8713492,
+          "longTaskCount": 3,
+          "longTaskTotalMs": 350,
+          "lastLCPEntry": [
+            {
+              "start": 620,
+              "size": 160500,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 4.7260699588477363e-05
+        },
+        {
+          "label": "Burn",
+          "checkedAt": "2026-12-07T04:33:17.141Z",
+          "url": "https://tree-token.xyz/dapp/#removed",
+          "title": "TREE Command Center | Burn",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [
+            "Burn Tracker",
+            "Recent Burns"
+          ],
+          "resourceCount": 128,
+          "navigation": [
+            {
+              "domContentLoaded": 554.9000000000233,
+              "load": 740.1000000000349,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 424
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 424
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165745,
+          "recordedEncodedBytes": 7131845,
+          "recordedDecodedBytes": 8713492,
+          "longTaskCount": 3,
+          "longTaskTotalMs": 350,
+          "lastLCPEntry": [
+            {
+              "start": 620,
+              "size": 160500,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 4.7260699588477363e-05
+        },
+        {
+          "label": "Canopy",
+          "checkedAt": "2026-12-07T04:33:19.785Z",
+          "url": "https://tree-token.xyz/dapp/#leaderboard",
+          "title": "TREE Command Center | Canopy",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [
+            "Canopy Board"
+          ],
+          "resourceCount": 128,
+          "navigation": [
+            {
+              "domContentLoaded": 554.9000000000233,
+              "load": 740.1000000000349,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 424
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 424
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165745,
+          "recordedEncodedBytes": 7131845,
+          "recordedDecodedBytes": 8713492,
+          "longTaskCount": 4,
+          "longTaskTotalMs": 453,
+          "lastLCPEntry": [
+            {
+              "start": 620,
+              "size": 160500,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 4.7260699588477363e-05
+        },
+        {
+          "label": "Documents",
+          "checkedAt": "2026-12-07T04:33:22.403Z",
+          "url": "https://tree-token.xyz/dapp/#documents",
+          "title": "TREE Command Center | Documents",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [
+            "TREE Documents & Verification",
+            "Litepaper",
+            "About TREE",
+            "Tokenomics",
+            "Roadmap & FAQ",
+            "Profile Studio"
+          ],
+          "resourceCount": 128,
+          "navigation": [
+            {
+              "domContentLoaded": 554.9000000000233,
+              "load": 740.1000000000349,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 424
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 424
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165745,
+          "recordedEncodedBytes": 7131845,
+          "recordedDecodedBytes": 8713492,
+          "longTaskCount": 4,
+          "longTaskTotalMs": 453,
+          "lastLCPEntry": [
+            {
+              "start": 620,
+              "size": 160500,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 4.7260699588477363e-05
+        },
+        {
+          "label": "Documents idle",
+          "checkedAt": "2026-12-07T04:33:37.477Z",
+          "url": "https://tree-token.xyz/dapp/#documents",
+          "title": "TREE Command Center | Documents",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [
+            "TREE Documents & Verification",
+            "Litepaper",
+            "About TREE",
+            "Tokenomics",
+            "Roadmap & FAQ",
+            "Profile Studio"
+          ],
+          "resourceCount": 128,
+          "navigation": [
+            {
+              "domContentLoaded": 554.9000000000233,
+              "load": 740.1000000000349,
+              "transfer": 19770,
+              "encoded": 19470,
+              "decoded": 86353
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 424
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 424
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 7165745,
+          "recordedEncodedBytes": 7131845,
+          "recordedDecodedBytes": 8713492,
+          "longTaskCount": 4,
+          "longTaskTotalMs": 453,
+          "lastLCPEntry": [
+            {
+              "start": 620,
+              "size": 160500,
+              "tag": "MAIN",
+              "id": "",
+              "url": "https://tree-token.xyz/assets/tree-command-watermark.png"
+            }
+          ],
+          "layoutShiftRawSum": 4.7260699588477363e-05
+        },
+        {
+          "label": "Profile Studio",
+          "checkedAt": "2026-12-07T04:33:45.448Z",
+          "url": "https://tree-token.xyz/play/profile-studio/",
+          "title": "Tree Profile Studio \u00b7 Tree Arcade",
+          "width": 375,
+          "documentWidth": 375,
+          "outside": [],
+          "headings": [
+            "Tree Profile Studio",
+            "1. Upload your profile photo",
+            "2. Pick a border",
+            "3. Choose a badge",
+            "None",
+            "NFTs",
+            "TREE Ecosystem",
+            "Partners",
+            "November",
+            "December"
+          ],
+          "resourceCount": 37,
+          "navigation": [
+            {
+              "domContentLoaded": 481,
+              "load": 873,
+              "transfer": 2752,
+              "encoded": 2452,
+              "decoded": 8357
+            }
+          ],
+          "paint": [
+            {
+              "name": "first-paint",
+              "start": 316
+            },
+            {
+              "name": "first-contentful-paint",
+              "start": 316
+            }
+          ],
+          "wallet": {
+            "connected": false,
+            "account": false,
+            "dialog": false
+          },
+          "recordedTransferBytes": 5094014,
+          "recordedEncodedBytes": 5082914,
+          "recordedDecodedBytes": 5156362,
+          "longTaskCount": 1,
+          "longTaskTotalMs": 115,
+          "lastLCPEntry": [
+            {
+              "start": 316,
+              "size": 18614,
+              "tag": "H1",
+              "id": "",
+              "url": ""
+            }
+          ],
+          "layoutShiftRawSum": 0,
+          "largestRecordedResources": [
+            {
+              "url": "https://tree-token.xyz/assets/profile-studio/canopy-oak-warriors.png",
+              "type": "img",
+              "start": 480.20000000001164,
+              "duration": 241.20000000001164,
+              "transfer": 1937280,
+              "encoded": 1936980,
+              "decoded": 1936980
+            },
+            {
+              "url": "https://tree-token.xyz/play/root-rage/boss-fight-cover.jpg",
+              "type": "img",
+              "start": 480,
+              "duration": 220.20000000001164,
+              "transfer": 714115,
+              "encoded": 713815,
+              "decoded": 713815
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-studio/suidex-official.png",
+              "type": "img",
+              "start": 488.4000000000233,
+              "duration": 211.59999999997672,
+              "transfer": 628758,
+              "encoded": 628458,
+              "decoded": 628458
+            },
+            {
+              "url": "https://tree-token.xyz/assets/tree-token-logo-official.webp",
+              "type": "img",
+              "start": 480.4000000000233,
+              "duration": 215.59999999997672,
+              "transfer": 248314,
+              "encoded": 248014,
+              "decoded": 248014
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade/canopy-breaker-game.webp",
+              "type": "img",
+              "start": 479.9000000000233,
+              "duration": 196.39999999996508,
+              "transfer": 163882,
+              "encoded": 163582,
+              "decoded": 163582
+            },
+            {
+              "url": "https://tree-token.xyz/assets/profile-studio/sovereign-city.webp",
+              "type": "img",
+              "start": 488.79999999998836,
+              "duration": 186.20000000001164,
+              "transfer": 116732,
+              "encoded": 116432,
+              "decoded": 116432
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade/arborist-trials-poster.webp",
+              "type": "img",
+              "start": 488.9000000000233,
+              "duration": 184.59999999997672,
+              "transfer": 100084,
+              "encoded": 99784,
+              "decoded": 99784
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade-seasonal/dec-snowfall-vanguard.webp",
+              "type": "img",
+              "start": 488.70000000001164,
+              "duration": 184.5,
+              "transfer": 93582,
+              "encoded": 93282,
+              "decoded": 93282
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade/tree-force-89-poster.webp",
+              "type": "img",
+              "start": 488.79999999998836,
+              "duration": 187.30000000004657,
+              "transfer": 91924,
+              "encoded": 91624,
+              "decoded": 91624
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade-seasonal/nov-harvest-guardian.webp",
+              "type": "img",
+              "start": 488.6000000000349,
+              "duration": 182.69999999995343,
+              "transfer": 81540,
+              "encoded": 81240,
+              "decoded": 81240
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade-seasonal/nov-amber-vanguard.webp",
+              "type": "img",
+              "start": 488.70000000001164,
+              "duration": 183.29999999998836,
+              "transfer": 80584,
+              "encoded": 80284,
+              "decoded": 80284
+            },
+            {
+              "url": "https://tree-token.xyz/assets/arcade-seasonal/dec-frost-sprout.webp",
+              "type": "img",
+              "start": 488.70000000001164,
+              "duration": 186,
+              "transfer": 78684,
+              "encoded": 78384,
+              "decoded": 78384
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "methodologyOriginal": "Cold-cache Chromium diagnostics, one desktop and one mobile context; no CPU or network throttling. Timing is a bounded synthetic observation, not field Core Web Vitals. Request interception disables browser cache. Tab navigation only; no wallet connection, input quotes, simulation, signing, or submission."
+}

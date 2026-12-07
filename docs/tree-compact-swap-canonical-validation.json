@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "classification": "ACTUAL_CANONICAL_BROWSER_REVIEW",
+  "canonicalUrl": "https://tree-token.xyz/dapp/#swap",
+  "deployId": "6b1631a2c93863bc27049226",
+  "sourceCommit": "76e2bbc1879a71cb950092606c99f3d335b91394",
+  "checkedAt": "2026-12-07T04:22:43.285Z",
+  "browser": "Cloud Chrome",
+  "viewport": {
+    "width": 1363
+  },
+  "source": "Root agent's fresh canonical page reload, DOM/accessibility observations, Route interaction and screenshot review; exact observations supplied in the collaboration transcript.",
+  "observedBuyQuote": {
+    "input": "1.25 SUI",
+    "output": "46,330.100405 TREE",
+    "primaryAction": "Connect wallet",
+    "routeSummary": "5 routes",
+    "allocations": [
+      {
+        "route": "Aftermath via SHOCK",
+        "sharePercent": 10,
+        "optional": true
+      },
+      {
+        "route": "Cetus direct TREE/SUI",
+        "sharePercent": 5,
+        "required": true
+      },
+      {
+        "route": "SuiDEX V2 direct TREE/SUI",
+        "sharePercent": 5,
+        "required": true
+      },
+      {
+        "route": "SuiDEX V3 direct TREE/SUI",
+        "sharePercent": 75,
+        "required": true
+      },
+      {
+        "route": "Turbos direct TREE/SUI",
+        "sharePercent": 5,
+        "required": true
+      }
+    ]
+  },
+  "routeComparison": {
+    "candidateCount": 4,
+    "quotedOutputsTree": [
+      "46,330.100405",
+      "46,315.083448",
+      "46,220.380907",
+      "46,205.368031"
+    ],
+    "selectedFirst": true,
+    "networkCosts": "Not measured while disconnected",
+    "allocationDetailsInitiallyCollapsed": true,
+    "poolCoverageInitiallyCollapsed": true,
+    "dialogClosedAfterInspection": true,
+    "focusAfterClose": "mainRouteButton"
+  },
+  "defaultDisclosures": {
+    "tradeDetailsOpen": false,
+    "receiptDetailsOpen": false
+  },
+  "sharedTheme": {
+    "panel": "#08111b",
+    "text": "#f5fbff",
+    "muted": "#9aa9b8",
+    "cyan": "#35c8ff",
+    "primaryActionBackground": "linear-gradient(135deg, rgb(53, 242, 140), rgb(32, 207, 167))",
+    "matchesLimitPrimaryGradient": true
+  },
+  "checks": {
+    "canonicalUrlVerified": true,
+    "compactMainRendered": true,
+    "ordinaryBuyQuote": true,
+    "allFourRequiredPoolsPresent": true,
+    "aftermathOptional": true,
+    "selectedAndAlternativeOutputsVisible": true,
+    "networkCostsNotClaimedBeforeWalletMeasurement": true,
+    "collapsedTradeAndReceiptDetails": true,
+    "routeOpenCloseAndFocusReturn": true,
+    "sharedCommandCenterTheme": true
+  },
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "liveWalletProviderTested": false,
+  "limitations": [
+    "Actual canonical review used a disconnected read-only quote; it did not measure a connected wallet's gas, open Slush, sign or submit a transaction.",
+    "Automatic preparation, race handling and exact prepared-review handoff were tested in separately labeled source-bound isolated mocks.",
+    "The observed quote and allocation describe this check only and may change.",
+    "Candidate mobile/desktop layouts and full byte inventories were validated separately; this canonical observation records a 1363px desktop viewport.",
+    "No new DEX Screener transaction indexing or user receipt recovery was tested for this static release."
+  ]
+}
