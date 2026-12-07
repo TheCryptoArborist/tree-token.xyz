@@ -7,8 +7,8 @@ const sha=s=>createHash('sha256').update(s).digest('hex');
 export function createStorageRehearsal({secretHash,playerHash,rehearsalId,profile,expiresAt,env=k=>globalThis.Netlify?.env?.get(k)??process.env[k]}){
  const wallet='0x'+'a'.repeat(64),organizer='0x'+'c'.repeat(64),runId=rehearsalId,now=Date.parse('2026-12-07T18:00:00Z');
  async function rpc(name,args){
-  const url=env('ARCADE_GROWTH_SUPABASE_URL'),key=env('ARCADE_GROWTH_SUPABASE_SECRET_KEY');
-  if(url!=='https://lehswszuekjqottolmsf.supabase.co'||!key)throw new CrownError('test-database-unavailable',503);
+  const url=env('TREE_KNOWLEDGE_TRIAL_SUPABASE_URL'),key=env('TREE_KNOWLEDGE_TRIAL_SUPABASE_SECRET_KEY');
+  if(url!=='https://charuqbsxmrirpxciljn.supabase.co'||!key)throw new CrownError('test-database-unavailable',503);
   const response=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({p_rehearsal_id:rehearsalId,...args}),signal:AbortSignal.timeout(12000)});
   const data=await response.json();if(!response.ok)throw new CrownError(data.message?.includes('version-conflict')?'version-conflict':'test-storage-unavailable',response.status===409?409:503);return data;
  }

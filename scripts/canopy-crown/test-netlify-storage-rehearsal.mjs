@@ -1,4 +1,4 @@
-// Creates one unpublished deploy on the EXISTING project. No publish/settings API.
+// Uses the existing preview database; creates one unpublished deploy on the EXISTING project. No publish/settings API.
 import {gunzipSync,gzipSync} from 'node:zlib';import fs from 'node:fs';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 import {SITE_ID,readToken,readOnlyApi,captureCurrent,assertPreserved} from './netlify-probe-preservation.mjs';
 const root='.netlify/canopy-netlify-storage-rehearsal',pkg=JSON.parse(fs.readFileSync(root+'/package.json'));
