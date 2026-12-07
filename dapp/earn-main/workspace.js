@@ -199,7 +199,7 @@ export function mountEarnWorkspace(doc = document, win = window) {
     mode = 'manage';
     manageKind = kind;
     const copy = {
-      v2: ['Add classic liquidity · V2', 'Choose SUI or TREE to create SUI/TREE pool shares, then stake those shares for farm rewards.'],
+      v2: ['Add classic liquidity · V2', 'Add SUI and TREE from your wallet, or choose Zap to start with one token. You can stake the resulting pool shares for farm rewards.'],
       v3: ['Add price-range liquidity · V3', 'Choose a price range for a new SUI/TREE position, or add liquidity to one you already hold.'],
       victory: ['Create a VICTORY lock', 'Choose how much VICTORY to lock and review the exact unlock date for your selected term.'],
       reinvest: ['Reinvest wallet VICTORY', 'Use a selected amount already in your wallet to add liquidity, with an optional lock allocation. Claim pending rewards first if you want to use them.'],
