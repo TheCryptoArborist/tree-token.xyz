@@ -288,3 +288,40 @@ that is intentional for service-only storage with public privileges revoked, not
 an invitation to grant client access. Existing unrelated advisor findings were
 outside this change. The preview schema's RLS and role privileges were independently
 queried and confirmed after applying it.
+
+## Shared Arcade session integration — December 7
+
+The review source now has an explicit wallet-auth entry, built with
+`node scripts/canopy-crown/prepare-wallet-review.mjs`. It reuses the existing
+`arcade-growth-wallet.js` provider and `tree-arcade:daily-growth:session:v1`
+login. It reads existing local/tab storage without deleting or changing it,
+requires the connected account to match, and directs users to the existing
+same-origin Arcade sign-in. No second wallet SDK, signing flow or payment flow
+was introduced. The fixture selector/clock/payment controls are hidden in this
+entry. The original fixture entry remains available for local rehearsals.
+
+Server authentication is extracted into `session-access.mjs` and wired into the
+closed Netlify candidate adapter. It hashes the bearer token, resolves the
+existing Arcade session RPC, checks expiry/revocation/origin/wallet, and queries
+the existing organizer RPC. Only literal boolean true grants organizer access.
+The adapter can use the existing TREE_KNOWLEDGE_TRIAL database configuration when
+ARCADE_GROWTH variables are absent; no environment settings were modified.
+
+Account changes immediately clear private UI and discard stale responses.
+Disconnects and expiry hide authenticated UI while retaining the shared stored
+session. A run capability may still submit only its already-issued attempt after
+session expiry; it cannot start runs or authorize organizer actions. Signed-out
+views now handle missing account/reward data safely.
+
+Validation: 215 tournament tests passed, targeted session/service checks passed,
+and [Chromium UI rehearsal](wallet-review-browser-20261207.json) covered signed-out,
+player, organizer, disconnect and restoration states without browser errors.
+The browser provider and session RPC were mocked: this is not an actual wallet
+signature or hosted-origin acceptance. The Node 22 function package builds
+successfully (641,487 bytes), with payments/scoring/awards still disabled.
+
+No deploy or database migration occurred in this step. Next assemble the complete
+hosted review with same-origin Arcade login and verified organizer/session RPCs;
+then perform an actual wallet sign-in and organizer review. The hosted review must
+not substitute the isolated storage-rehearsal fixture credentials for real auth.
+The previously declined deletion remains untouched.

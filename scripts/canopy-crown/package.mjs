@@ -16,6 +16,8 @@ const files = [
   "scripts/arcade-events/core.mjs",
   "scripts/canopy-crown/domain.mjs",
   "scripts/canopy-crown/service.mjs",
+  "scripts/canopy-crown/session-access.mjs",
+  "scripts/canopy-crown/replay-validation.mjs",
   "scripts/canopy-crown/store.mjs",
   "scripts/canopy-crown/payments.mjs",
   "scripts/canopy-crown/wallet-checkout.mjs",

@@ -1,11 +1,10 @@
+import { createSessionAccess } from "../../scripts/canopy-crown/session-access.mjs";
 import { createReplayValidator } from "../../scripts/canopy-crown/replay-validation.mjs";
-import { createHash } from "node:crypto";
 import { SuiGrpcClient } from "@mysten/sui/grpc";
 import { bcs } from "@mysten/sui/bcs";
 import { getCanonicalNftreeOwnership } from "../functions/nftree-wallet.ts";
 import {
   EVENT_ORIGINS,
-  validEventSession,
   requireEventHolder,
 } from "../lib/arcade-event-access.ts";
 import { readRecoveryTransaction } from "../lib/arcade-monthly-core.ts";
@@ -19,8 +18,8 @@ import {
 const env = (k: string) =>
   (globalThis as any).Netlify?.env?.get(k) ?? process.env[k];
 async function rpc(name: string, args: any) {
-  const url = env("ARCADE_GROWTH_SUPABASE_URL"),
-    key = env("ARCADE_GROWTH_SUPABASE_SECRET_KEY");
+  const url = env("ARCADE_GROWTH_SUPABASE_URL") || env("TREE_KNOWLEDGE_TRIAL_SUPABASE_URL"),
+    key = env("ARCADE_GROWTH_SUPABASE_SECRET_KEY") || env("TREE_KNOWLEDGE_TRIAL_SUPABASE_SECRET_KEY");
   if (!url || !key || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url))
     throw new CrownError("service-unavailable", 503);
   const r = await fetch(url.replace(/\/$/, "") + "/rest/v1/rpc/" + name, {
@@ -37,12 +36,14 @@ async function rpc(name: string, args: any) {
   if (!r.ok) {
     if (data.code === "23505") throw new CrownError("payment-used", 409);
     for (const code of [
+      "invalid-session",
+      "expired-session",
       "version-conflict",
       "organizer-required",
       "event-locked",
     ])
       if (data.message?.includes(code))
-        throw new CrownError(code, code === "organizer-required" ? 403 : 409);
+        throw new CrownError(code, code === "organizer-required" ? 403 : ["invalid-session","expired-session"].includes(code) ? 401 : 409);
     throw new CrownError("service-unavailable", 503);
   }
   return data;
@@ -63,25 +64,7 @@ export default createService({
   clock: Date.now,
   store: new CrownStore(rpc),
   capabilities: { payments: false, scoring: false, awards: false },
-  authenticate: async (req: Request, origin: string) => {
-    const m = /^Bearer ([a-f0-9]{64})$/.exec(
-      req.headers.get("authorization") || "",
-    );
-    if (!m) throw new CrownError("invalid-session", 401);
-    const base = {
-      p_token_sha256: createHash("sha256").update(m[1]).digest("hex"),
-      p_origin: origin,
-    };
-    return {
-      ...validEventSession(
-        await rpc("arcade_growth_read_session_v1", base),
-        origin,
-        Date.now(),
-      ),
-      base,
-    };
-  },
-  isOrganizer: (auth: any) => rpc("canopy_crown_organizer_v1", auth.base),
+  ...createSessionAccess({rpc}),
   eligibility: async (auth: any, origin: string) => {
     await requireEventHolder(auth, origin, getCanonicalNftreeOwnership);
     return true;

@@ -1230,3 +1230,15 @@ See [hosted evidence](netlify-storage-rehearsal-20261207.json) and
 No new hosting or environment configuration was added. An initial empty test table
 and helpers remain in the main database because their removal was declined; no
 player data was deleted. The successful rehearsal uses isolated preview storage.
+
+## December 7 — shared wallet session and organizer access source
+
+Added a wallet-auth review entry using the existing Arcade sign-in/provider.
+The closed Netlify adapter shares tested server session/organizer checks; the
+frontend binds tokens to the connected wallet, hides private controls on account
+change, and preserves shared login storage. 215 tests passed, as did mocked-wallet
+Chromium access checks and the Node 22 package build. See
+[wallet UI evidence](wallet-review-browser-20261207.json) and
+[integration limits/next hosted check](NETLIFY-WINNER-CHECK.md).
+No real wallet was signed, no deployment/migration was made, and money/official
+score capabilities remain disabled. A complete hosted wallet review remains next.

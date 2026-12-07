@@ -38,6 +38,7 @@ export function mountCrownCabinet(root) {
   return {
     clear() { current = null; clear(); selects.forEach(s=>s.replaceChildren()); root.querySelector('button').disabled = true; status.textContent = 'Loading this identity’s rewards…'; },
     update(view) {
+      if(!view.me){current=null;clear();selects.forEach(s=>s.replaceChildren());root.querySelector("button").disabled=true;status.textContent="Sign in to see your earned rewards.";return;}
       current = view;
       const selection = preferences.read(view, view.me.wallet);
       for (const select of selects) {

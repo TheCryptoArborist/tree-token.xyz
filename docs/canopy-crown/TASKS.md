@@ -20,7 +20,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Browser-emulated mobile and controller flows: controls recorded, save retry, persisted verification and reload; fix initial mobile Auto Fire state.
 - [ ] Perform final physical-device/controller and gameplay acceptance.
 - [x] Rehearse stored-attempt receipt, verification and retrieval on an unpublished Netlify deploy with the existing preview database (11,945 points matched).
-- [ ] Connect real wallet sessions/organizer permissions and assemble a complete user-review preview; hosted test currently uses fixture identities.
+- [x] Implement shared Arcade wallet-session and server organizer checks in review source; mocked-wallet browser checks and package build pass.
+- [ ] Assemble complete hosted wallet review with same-origin login/RPCs; perform actual wallet sign-in and organizer acceptance (hosted rehearsal still uses fixture identities).
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
 Official scoring remains disabled. The completed local review is a diagnostic;

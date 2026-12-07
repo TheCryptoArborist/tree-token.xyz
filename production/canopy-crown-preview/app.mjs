@@ -1,8 +1,20 @@
+import {createArcadeSessionClient} from "/crown/arcade-session.mjs";
 import { mountGameReview } from "/crown/game-bridge.mjs";
 import { renderPrizeMeter } from "/scripts/canopy-crown/prize-meter.mjs";
 import { mountCrownCabinet } from "/crown/cabinet.mjs";
 import { drawCrownProfile } from "/scripts/arcade-events/profile-cosmetics.mjs";
 const $ = (id) => document.getElementById(id);
+const walletMode=document.querySelector('meta[name="crown-auth"]')?.content==='arcade';
+let sessionClient, walletUiReady=false;
+if(walletMode){
+ const bridge=await import('/assets/arcade/arcade-growth-wallet.js');
+ let storage,legacyStorage;try{storage=localStorage;legacyStorage=sessionStorage;}catch{}
+ sessionClient=createArcadeSessionClient({bridge,storage,legacyStorage});
+ document.querySelector('label[for="identity"]').hidden=true;$('identity').hidden=true;
+ const link=document.createElement('a');link.href='/arcade/';link.textContent='Sign in on Tree Arcade';$('identity').after(link);
+ bridge.subscribeWalletState(()=>{sessionClient.invalidate();if(walletUiReady)void restoreWallet();});
+ window.addEventListener('storage',()=>{sessionClient.invalidate();if(walletUiReady)void restoreWallet();});
+}
 const cabinet = mountCrownCabinet($("reward-cabinet"));
 let view,
   epoch = 0,
@@ -36,6 +48,7 @@ function notice(text) {
   $("message").textContent = text;
 }
 async function api(action, b) {
+  if(sessionClient)return sessionClient.request(action,b);
   const current = epoch;
   const r = await fetch("/api/canopy-crown?action=" + action, {
     method: b ? "POST" : "GET",
@@ -98,7 +111,7 @@ function renderPrizeSummary(view) {
 function render() {
   cabinet.update(view);
   renderPrizeSummary(view);
-  const me = view.me,
+  const me = view.me || {wallet:"Not signed in",entry:null,runs:[],rewards:[]},
     admin = view.organizer,
     e = view.economics;
   $("phase").textContent =
@@ -116,8 +129,8 @@ function render() {
   $("coin").textContent = "Coin: " + view.terms.coinType;
   $("registration-end").textContent = date(view.registrationEnds);
   $("competition-end").textContent = date(view.endsAt);
-  $("register").hidden = !!me.entry;
-  $("register").disabled = !view.windows.registration;
+  $("register").hidden = walletMode || !!me.entry;
+  $("register").disabled = !view.windows.registration || (walletMode&&!view.capabilities?.payments);
   $("pay").hidden = !intent || !!me.entry;
   $("reconcile").hidden = !intent || !!me.entry;
   $("entry-status").textContent = me.entry
@@ -127,7 +140,7 @@ function render() {
       : "Registration is closed at the current fixture time.";
   $("play-panel").hidden = !me.entry;
   $("start").disabled = !view.windows.competition;
-  $("play-actual").disabled = !view.windows.competition;
+  $("play-actual").disabled = !view.windows.competition || (walletMode&&!view.capabilities?.scoring);
   $("finish").disabled = !run || !view.windows.competition;
   $("my-runs").replaceChildren(
     ...me.runs.map((r) =>
@@ -304,17 +317,19 @@ function render() {
     2,
   );
 }
-$("identity").onchange = async () => {
+async function restoreWallet() {
   epoch++;
+  $("admin").hidden=true;$("play-panel").hidden=true;$("wallet").textContent="Checking wallet session…";
   cabinet.clear();
   gameReview.clear();
   identity = $("identity").value;
   intent = null;
   run = null;
   notice("Restoring this wallet’s server records…");
-  await refresh();
-  notice("Identity restored.");
-};
+  try {await refresh();} catch(error){notice(error.message);return;}
+  notice(walletMode?"Arcade session checked.":"Identity restored.");
+}
+$("identity").onchange=restoreWallet;
 click("register", async () => {
   const d = await mutate("intent", {});
   if (d) {
@@ -432,9 +447,19 @@ $("export").onclick = () => {
   a.href = $("portrait").toDataURL("image/png");
   a.click();
 };
+walletUiReady=true;
+if(sessionClient){
+ let previous=sessionClient.session()?.token;
+ setInterval(()=>{const current=sessionClient.session()?.token;if(current!==previous){previous=current;sessionClient.invalidate();void restoreWallet();}},1000);
+}
+if(walletMode){
+ for(const id of ['register','pay','reconcile','start','finish','outcome'])$(id).hidden=true;
+ for(const element of document.querySelectorAll('[data-clock]'))element.hidden=true;
+ $('admin-lock').textContent='Sign in with an authorized organizer wallet to review records.';
+}
 await refresh();
 notice(
-  "Review preview ready. Start with Alice or Birch; switch to Organizer to review results.",
+  walletMode?"Wallet review ready. Sign in on Tree Arcade, then return here. Payments and official scores remain disabled.":"Review preview ready. Start with Alice or Birch; switch to Organizer to review results.",
 );
 
 // Refresh only the entry display so open forms and equipment choices stay intact.
