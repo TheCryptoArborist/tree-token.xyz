@@ -55,14 +55,18 @@ victory reporting now match browser/replay; see
 A fresh input-only attempt now earns two clears, completes Challenge and loses in
 wave three with browser/replay parity; see
 [earned-browser-analysis-20261206.json](earned-browser-analysis-20261206.json).
-Earned later-wave/Windfall/boss progress and full-run browser parity are next; physical controller validation,
+A saved input-only test pilot now completes all ten earned waves, Challenge,
+Windfall and the boss through victory with browser/replay parity; see
+[campaign-browser-analysis-20261206.json](campaign-browser-analysis-20261206.json).
+Next: measure full-run replay cost and define candidate input/resource limits.
+Original-r25 feel acceptance, broader seeds/paths, physical controller validation,
 multi-touch, physical mobile suspension, prolonged backgrounding and WebGL context
 recovery remain open under the acceptance gates in
 [TIMING-MODEL.md](TIMING-MODEL.md). These diagnostic captures do not validate scores.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-180 automated tests pass. Trusted score replay, real-wallet staging,
+181 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -138,7 +142,8 @@ Owner: Codex. Required before official scoring can open.
   ten-wave campaign traverses both bonuses to victory. Five tests cover ticket/
   state/counter guards, delayed capture endings and post-terminal suspension.
   Forced campaign kills are lifecycle coverage, not a valid gameplay replay.
-  Browser transition timing and real input parity remain unverified.
+  Subsequent saved Chromium captures now cover transitions and diagnostic inputs;
+  see the current evidence summary above. Official input rules remain unfinished.
 - [ ] **S2 — Complete the replay input format and recorder.** Preserve keyboard,
   controller, touch drag, mouse firing cadence, shield, auto-fire and pause/resume.
   Extend/version the draft format; the diagnostic journal is not score proof.
@@ -151,11 +156,13 @@ Owner: Codex. Required before official scoring can open.
 - [ ] **S3 — Implement the isolated server replay executor.** Recompute the first
   legitimate terminal state and score from the server-bound seed, pinned game
   package and inputs. Enforce CPU/memory limits and prevent network access.
-- [ ] **S4 — Prove gameplay/replay parity.** Fixed-step browser comparison remains failing.
+- [ ] **S4 — Prove gameplay/replay parity.** The original native-clock browser
+  does not match a naive fixed-step replay. The isolated shared-scheduler browser
+  prototype now matches saved diagnostic runs; original-r25 game-feel acceptance
+  and broader device/path coverage remain open. Historical native-clock findings:
   Two independent Chromium/WebGL captures load with no page/asset errors. Idle
   final results match but movement/death timing differ; held-fire scores differ
-  (700 browser / 400 simulation). Next measure native scene/delta/tween clocks and
-  input timing with recorded-frame alignment. Follow-up: both saved runs now match
+  (700 browser / 400 simulation). Follow-up: both saved runs now match
   captured states/results with separate scene/delta/tween clocks; scene timing alone
   still changes held-fire scoring. Four regressions pin the saved traces and clock
   guards. Broader device/pause coverage and a tamper-resistant timing protocol are

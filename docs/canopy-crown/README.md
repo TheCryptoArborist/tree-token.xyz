@@ -1026,3 +1026,32 @@ All 180 Canopy tests pass. Next: extend earned progression through later waves,
 Windfall and the boss, then complete campaign and gameplay acceptance. This is a
 prescribed diagnostic run, not official score verification. Approved preview,
 production and payment/scoring availability remain unchanged.
+
+### Full earned campaign diagnostic — December 6, 2026
+
+The new test pilot generates an input-only winning path from a fresh seed-123,
+three-life start. Mouse firing and rapid touch-drag callbacks earn all ten clears,
+play both bonus-round types, defeat the boss and reach the campaign-complete
+report. No game-state overrides, prepared clears, forced hits or continues are
+used. Full-width moves within one tick are intentionally synthetic; this does not
+represent human playability or physical-device acceptance.
+
+`generate-campaign-inputs.mjs` regenerates the saved sequence. The browser capture
+consumes it through original input callbacks, while replay independently consumes
+the applied-event record. `capture-fixed-browser-probe.mjs campaign` and
+`compare-fixed-browser-probe.mjs campaign` reproduce the comparison; `--fixture`
+uses the committed capture. The comparison indexes inputs by tick to avoid scanning
+the entire sequence for each simulation tick. See
+[campaign-browser-analysis-20261206.json](campaign-browser-analysis-20261206.json)
+for counts, hashes, transitions and limitations.
+
+Native-clock r25 feel acceptance, additional seeds and gameplay paths, remaining
+device checks, the canonical input protocol and bounded server execution remain
+open. Approved review and production are unchanged; this evidence does not enable
+payments or official scores.
+
+The Chromium Canvas run matched 18,417 preterminal ticks and the victory report
+at tick 18,418 (306.97 simulated seconds): 110,696 points, 234 kills, no continues.
+Maximum position difference was 6.73e-12; no page errors or missing assets occurred.
+All 181 Canopy tests pass. Next is measuring full-run replay cost and drafting
+input/resource limits, with timing/game-feel acceptance still required.
