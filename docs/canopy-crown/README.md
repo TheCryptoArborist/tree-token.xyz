@@ -1082,3 +1082,18 @@ All 187 Canopy tests pass. See [REPLAY-RESOURCE-LIMITS.md](REPLAY-RESOURCE-LIMIT
 for the candidate schema and the checks still required. Next is stateful input
 semantics, followed by isolated execution. The live replay boundary and preview
 remain unchanged; a valid envelope never makes a score trusted.
+
+### Candidate stateful input checks — December 6, 2026
+
+Added a sequence validator after the bounded envelope checks. It preserves input
+order while tracking keys, pointer ownership, touchbar presses and pause state.
+Duplicate presses, orphan movement, changed pointer ownership, unnormalized pause
+controls and tick advancement during pause fail closed. Cleanup releases remain
+valid, and held controls may remain when a game ends. All ten saved input-bearing
+browser captures pass unchanged, including the full campaign and mixed controls.
+Four new regression tests bring the suite to 191 passing tests.
+
+See [REPLAY-RESOURCE-LIMITS.md](REPLAY-RESOURCE-LIMITS.md) for semantics and limits.
+Next is an isolated worker that derives and enforces the first terminal state;
+physical-device acceptance and final protocol approval remain open. Preview,
+production and official scoring availability are unchanged.

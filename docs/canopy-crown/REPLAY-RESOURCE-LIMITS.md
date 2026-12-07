@@ -65,8 +65,8 @@ validator, memory sandbox or production worker; it has normal filesystem/network
 access, and its timeout is not an OS CPU quota.
 
 The candidate input-envelope validator is now implemented and tested (below).
-Next validate stateful input semantics and build an isolated worker with enforced
-CPU/RSS/network/filesystem constraints. Cover oversized
+Candidate stateful sequence checks are also implemented (below). Next build an
+isolated worker with enforced CPU/RSS/network/filesystem constraints. Cover oversized
 compressed/decoded bodies, malformed events, dense bursts, maximum-duration
 nonterminal traces, hostile seeds, cancellation, queue overload and worker kills.
 Keep worker infrastructure failures distinct from gameplay rejection and make
@@ -105,3 +105,35 @@ executor. Coordinates preserve the diagnostic ±4096 range pending device policy
 validating shape does not approve synthetic movement or establish human input.
 No production route calls this module. Limits remain provisional and are not
 published tournament rules.
+
+
+## Candidate input sequence checks
+
+`replay-input-sequence.mjs` first runs the byte/schema/binding validator and only
+then checks the parsed immutable records. Keys, pointer IDs and touchbar presses
+have independent state, preserving cross-device order and simultaneous pointers.
+Repeated downs and moves without an active pointer are rejected. An active pointer
+must retain its device/button identity. Key, pointer and touchbar releases are
+idempotent cleanup: a pause/blur bridge may discard an unapplied press but still
+emit its release. These releases are retained, not removed from replay.
+
+Pause transitions must alternate and finish resumed within the same next-tick
+batch: the scheduler cannot advance while paused. Only releases and neutral or
+disconnected controller snapshots are permitted between pause and resume. Raw ESC
+key events, controller Start (button 9) and pointer-out events are rejected at this
+layer; the browser adapters normalize them to pause transitions or pointer-up.
+No synthetic pause duration or client clock is accepted.
+
+Held controls may remain at the end of the input stream. The executor, not this
+validator, must prove the first terminal result and reject trailing events or an
+incorrect declared duration. Four regression tests preserve the exact inputs of
+all ten saved input-bearing browser captures (including the full campaign) and
+reject contradictory sequences. No captures were rewritten to make them pass.
+
+These checks describe the candidate normalized event protocol, not all native
+hardware behavior. They do not prove physical provenance, controller neutral
+rearming, human movement speed, gameplay-dependent permissions or legal scoring.
+A single device/button per pointer is the candidate ownership model; multi-button
+mouse behavior still needs device testing. Existing service authentication,
+attempt replay prevention and production replay schema remain untouched. All
+accepted results still carry `trusted:false, reviewOnly:true`.
