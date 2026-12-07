@@ -75,6 +75,14 @@ workflow/artifact references are recorded in
 
 ## Behavior
 
+- The V2 farm card labels its reserve-based balances **Current SUI share** and
+  **Current TREE share**. These are the staked LP amount multiplied by each pool
+  reserve and divided by LP supply, using integer arithmetic from on-chain reads.
+  The heading identifies the last-refresh scope and that pool activity changes
+  the balances. Existing display precision and native calculations are preserved;
+  these labels do not promise a fixed future withdrawal amount. Unstaked LP remains
+  separate, and the independently simulated reward estimate retains its accurate
+  description.
 - All combines the three position groups. Category selection filters the same DOM
   nodes and preserves their existing listeners; repeated filter changes do not
   invoke native position reloads.

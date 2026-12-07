@@ -33,7 +33,7 @@ function backend() {
 
 test('Earn release updates only four existing review paths and preserves all 888 unrelated assets', () => {
   assert.equal(BASELINE_STATIC_COUNT, 892); assert.equal(BASELINE_FUNCTION_COUNT, 63); assert.equal(BASELINE_SCHEDULE_COUNT, 5);
-  assert.equal(REVIEWED_BASELINE, '6b16de93eab9426213f27e98');
+  assert.equal(REVIEWED_BASELINE, '6b16f442941ca3f392cef5b7');
   assert.deepEqual(DELIVERY_PATHS, ['/dapp/earn-preview/index.html', '/dapp/earn-preview/workspace.js',
     '/dapp/earn-preview/workspace.css', '/dapp/earn-preview/panel-router.js']);
   assert.deepEqual(ADDED_PATHS, []);

@@ -9,8 +9,8 @@ import { canonical, fingerprint, environmentFor } from './release-preserved-prod
 import { SITE_ID, ACCOUNT_ID, validateBackend, compareBackend, functionsConfig,
   activeDeploys, storedPlayHTML } from './release-arcade-cutoff.mjs';
 
-export const REVIEWED_BASELINE = '6b16de93eab9426213f27e98';
-export const PROTECTED_SOURCE_COMMIT = 'da120e204d29c94d6faeff5b003b662643f6b5ac';
+export const REVIEWED_BASELINE = '6b16f442941ca3f392cef5b7';
+export const PROTECTED_SOURCE_COMMIT = 'f769fb7290fbb0f57bf406cc9f4964d552b15a0b';
 export const BASELINE_STATIC_COUNT = 892;
 export const BASELINE_FUNCTION_COUNT = 63;
 export const BASELINE_SCHEDULE_COUNT = 5;
@@ -28,9 +28,9 @@ export const EXISTING_PATHS = DELIVERY_PATHS;
 // Bind replacements to the exact existing review assets, not merely their names.
 // The complete current live inventory is captured again before candidate creation.
 export const REVIEWED_PREVIEW_SHA1 = Object.freeze({
-  '/dapp/earn-preview/index.html': '27ab313d8777d42cd0cf4c2c3436a78029371ec3',
-  '/dapp/earn-preview/workspace.js': '48b605da066031bc9761a6984e31f751ead36b42',
-  '/dapp/earn-preview/workspace.css': '728c392a45d0fad88226282047ff3fccefa2bfab',
+  '/dapp/earn-preview/index.html': '1eb21bd1b1491f3e152dc668bdc79c91cc4b9081',
+  '/dapp/earn-preview/workspace.js': '5d8723e80b834a0b36069a5140672cd360d07127',
+  '/dapp/earn-preview/workspace.css': '7d3015df8974975ffdc3905bd05d662e763e28ac',
   '/dapp/earn-preview/panel-router.js': '7a2ea2ece6ad9abc83e90aa68c6d4d2998a20bbc',
 });
 export const PROTECTED_STATIC_PATHS = ['scripts/wallet.js', 'dapp/tree-split-transaction.js',

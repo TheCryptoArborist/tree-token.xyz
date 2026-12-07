@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { parsePreparationPin, parseReleaseControl, validateControlChanges, validatePrepareArtifact,
   EXPECTED_PREFIX, RELEASE_PREFIX, PREPARE_BRANCH, WORKFLOW_PATH, ARTIFACT_PREFIX } from '../scripts/tree-earn-preview-control.mjs';
 
-const baseline = '6b16de93eab9426213f27e98';
+const baseline = '6b16f442941ca3f392cef5b7';
 const control = { expectedDeploy: baseline, candidateId: 'a'.repeat(24), sourceCommit: 'b'.repeat(40),
   candidateRunId: '47444014482', candidateArtifactId: '15040563694', candidateArtifactSHA256: 'c'.repeat(64) };
 const message = (value = control, action = 'publish') => `[${action} tree earn preview] [skip netlify]\n\n${RELEASE_PREFIX}${JSON.stringify(value)}`;
