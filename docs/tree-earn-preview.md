@@ -31,7 +31,29 @@ actions. Contextual category help follows the selected tab and is hidden while
 exploring or managing a position. Native range status, reward tokens and exact
 unlock dates remain in their original position cards.
 
-## Current published guidance revision
+## Current published V2 share labels
+
+[Open the updated V2 view](https://tree-token.xyz/dapp/earn-preview/#earn-v2).
+
+Published on 2026-12-07 as locked deploy `6b170447778654a411377079`, from source
+`4dd927b9a4604eea0c3fead0f33142195d2589ad`. Publication control is
+`a12d712e490221f3f4f68afad9082d8998b10a32`; workflow
+[47899455322](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47899455322)
+completed successfully.
+
+The V2 card now uses **Current SUI share** and **Current TREE share**, with the
+last-refresh explanation. Only the preview HTML changed. The other 891 static
+paths, all 63 complete backend records, five schedules and protected configuration
+were preserved. Native calculations, displayed precision and transaction code
+remain unchanged.
+
+All 43 required behavior and release/control checks passed, along with candidate
+browser checks at 375px and 1280px. The canonical V2 view and its delivered labels
+were verified after publication without connecting a wallet. Full preservation
+and publication evidence is recorded in
+[`tree-earn-v2-share-release-20261207.json`](tree-earn-v2-share-release-20261207.json).
+
+## Published newcomer guidance revision
 
 [Open the updated Earn workspace](https://tree-token.xyz/dapp/earn-preview/#earn).
 
@@ -146,6 +168,11 @@ records. Every existing preview SHA-1 is pinned to that baseline. The live
 inventory is captured again in the preparation workflow.
 
 ## Guidance consulted
+
+For the V2 share-label revision, the current MystenLabs README and
+`accessing-data/SKILL.md` were checked again alongside the frontend guidance
+below. The existing owner-scoped, integer-based on-chain reader was retained;
+no client, SDK or transaction migration was needed.
 
 Current MystenLabs `skills` README and `frontend-apps/SKILL.md`, plus
 `frontend-apps/non-react.md`, `frontend-apps/queries.md`,
