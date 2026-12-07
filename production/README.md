@@ -1,3 +1,19 @@
+# Christmas grove and traditional Advent artwork — published December 6, 2026
+
+The Daily screen again shows the growing grove above the Advent calendar. Each saved December date adds its own illustrated tree. December 1–25 forms the Christmas countdown, with December 26–31 in a separate Winter Bonus section. All 31 dates have finished transparent artwork, readable captions and responsive Image CDN delivery. Phone calendars use three larger doors across.
+
+Every tree retains the branching Tree Hero crest and the website's green, purple and gold identity. Garden Bot appears in the December 20 workshop; Tree Hero appears on Christmas Day and New Year's Eve.
+
+Locked ready deploy `6b163e5e156cb0b8677ed305`, published `2026-12-07T05:10:40.995Z` (December 6 in America/Chicago). Reviewed source `5df3f415aabb58bd10339c7ce2aa28385fa9975a`, merged main `9d5850bbf755a01318a72eb598360805f68aed98`, implementation PR #360. [Publication run 47754139441](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47754139441) passed and canonical Daily and the standalone artwork preview were checked after publication.
+
+Exactly five existing presentation files changed and 31 PNGs were added. All **852 unrelated existing static paths**, all **63 complete backend/provider records**, all **five schedules**, and protected runtime/configuration were preserved. Total: **888 static paths**. The capture includes the newer compact-swap release; no historical snapshot replaced it.
+
+Validation: **42 focused tests**, all **12 candidate browser scenarios at 320, 390 and 1280px**, all 31 image decodes at every width, and the standalone preview passed. Root reviewed the actual phone and desktop screenshots, including the corrected phone captions. Saved-date, account-clearing and verified-recovery cases used synthetic wallets and locally fulfilled API responses. No real wallet signature, payment or saved attendance was created by this review; physical phone interaction was not tested.
+
+Full release manifest: [arcade-christmas-release-20261206.json](arcade-christmas-release-20261206.json). Exact browser evidence: [arcade-christmas-browser-review.json](arcade-christmas-browser-review.json). Publication control: [arcade-christmas-publish.json](arcade-christmas-publish.json). Design and complete date map: [arcade-christmas-2026.md](../docs/arcade-christmas-2026.md). Original artwork prompts, hashes and references: [christmas-2026-art-generation.json](../docs/christmas-2026-art-generation.json).
+
+---
+
 # Profile Studio curved ribbons — published November 25, 2026
 
 All six ribbons now follow the circular frame with curved lettering, gold trim,
