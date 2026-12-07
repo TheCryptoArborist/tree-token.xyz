@@ -31,6 +31,28 @@ actions. Contextual category help follows the selected tab and is hidden while
 exploring or managing a position. Native range status, reward tokens and exact
 unlock dates remain in their original position cards.
 
+## Current published guidance revision
+
+[Open the updated Earn workspace](https://tree-token.xyz/dapp/earn-preview/#earn).
+
+Published on 2026-12-07 as locked deploy `6b16f442941ca3f392cef5b7`, from source
+`c2df4c0fdf5dd1cf67f101a967ec1dda50152d1b`. Publication control is
+`9d77844b52b3f937d9fc3dfe187bd077e1abb11c` and the successful publication workflow
+is [47886605622](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47886605622).
+
+This revision updates the preview HTML, stylesheet and presentation adapter. It
+retains all 892 paths, with 889 byte-identical paths, all 63 complete backend
+records, five schedules and protected configuration. The existing preview router
+and native wallet/transaction modules are unchanged.
+
+All 43 focused behavior and release/control tests passed. The actual candidate
+passed browser checks at 375px and 1280px. After publication, the canonical page
+was checked for the overview, comparison cards, Back navigation, V3 reward
+shortcut and collapsed beginner help. No wallet connection or transaction was
+used in these checks. Full hashes, safe configuration fingerprints and immutable
+publication evidence are recorded in
+[`tree-earn-labels-release-20261207.json`](tree-earn-labels-release-20261207.json).
+
 ## Initial published review
 
 [Open the Earn workspace review](https://tree-token.xyz/dapp/earn-preview/#earn).
