@@ -7,6 +7,7 @@ fs.cpSync(source,out,{recursive:true});const asset=out+'/play/treeforce89/assets
 let engine=fs.readFileSync(asset+'arcade-review-r25.js','utf8');
 function replace(a,b){assert.equal(engine.split(a).length,2,a);engine=engine.replace(a,b);}
 replace('init(e){initTournamentScene(this,e)}','init(e){initTournamentScene(this,e);this.sys.events.once("create",()=>installRecordedGameplay(this))}');
+replace('this.controllerState=w(typeof navigator<`u`?Array.from(navigator.getGamepads?.()||[]).find(e=>!!e):void 0)','this.controllerState=w(void 0)');
 replace('update(e,t){let r=typeof navigator<`u`?Array.from(navigator.getGamepads?.()||[]).find(e=>!!e):void 0','update(e,t){let r=(this.controllerProbe?.getGamepads()||[]).find(e=>!!e)');
 for(const [a,b] of [
  ['s.firePointerId=-2;s.fireHeld=true;s.fire(true)','s.mobileActionProbe?.enqueue("down")'],

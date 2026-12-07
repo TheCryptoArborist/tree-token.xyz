@@ -1202,3 +1202,17 @@ run scored zero; earned-score browser evidence is documented separately above.
 All 209 tests pass. See [browser report](recorded-game-browser-20261207.json).
 The hosted preview, Netlify adapter and live database remain unchanged; combined
 mobile/controller acceptance and unpublished Netlify integration remain next.
+
+
+## December 7 — combined mobile and controller checks
+
+Browser-emulated mobile and controller attempts passed the normal event-page flow,
+including forced save retry, persisted score verification and reload. Fixed the
+touch-device Auto Fire initial state by recording it at tick one; controller
+startup now goes through the recorded sample path. Both fresh test runs ended at
+zero points, with no browser errors and approval disabled. A saved earned mobile
+run also verifies in regression coverage. All 210 tests pass. See
+[mobile evidence](recorded-game-mobile-20261207.json),
+[controller evidence](recorded-game-controller-20261207.json), and
+[remaining hosted test requirements](NETLIFY-WINNER-CHECK.md). Physical-device
+acceptance remains open. No new hosting, live deployment or database migration.

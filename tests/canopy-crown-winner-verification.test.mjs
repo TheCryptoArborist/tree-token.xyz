@@ -46,3 +46,10 @@ test('receipt rejects changed binding, malformed compression and attempts to rep
  assert.equal((await h.submit({...evidence(),payload:gzipSync(JSON.stringify(changed)).toString('base64')})).status,400);
  assert.equal((await h.submit(evidence())).status,200);assert.equal((await h.submit(evidence(999))).status,409);assert.equal(h.calls,0);
 });
+
+test('mobile initial Auto Fire is replayed as an ordered action, not an assumed device setting',async()=>{
+ const mobile=JSON.parse(gunzipSync(fs.readFileSync('tests/fixtures/canopy-browser/fixed-touch.json.gz')));
+ const h=setup();const inputs=[{tick:1,event:{type:'touchbar',action:'auto'}},...mobile.appliedInputs];
+ const e={encoding:'gzip-base64',claimedScore:mobile.result.score,payload:gzipSync(JSON.stringify({protocol:profile.protocol,runId:id,eventId:'canopy-crown-89-2026-12',packageSha256:profile.packageSha256,seed:123,ticks:mobile.trace.length,inputs})).toString('base64')};
+ assert.equal((await h.submit(e)).status,200);assert.equal((await h.verify()).status,200);assert.equal(h.state.runs[0].winnerCheck.status,'matched');assert.equal(h.state.runs[0].winnerCheck.computedScore,mobile.result.score);
+});

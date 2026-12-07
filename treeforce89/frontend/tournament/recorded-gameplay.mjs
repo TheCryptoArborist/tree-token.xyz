@@ -11,7 +11,7 @@ export function installRecordedGameplay(scene){
  const ticket=scene.game.registry.get('tournamentTicket'),recorder=createAttemptRecorder(ticket);
  let keyboard,pointer,scheduler;
  const onApplied=row=>recorder.record(row);
- scheduler=installBrowserFixedProbe(scene,{beforeRender:()=>scene.controllerProbe?.poll(),beforeTick:frame=>{keyboard?.flush(frame.tick);pointer?.flush(frame.tick);scene.mobileActionProbe?.flush(frame.tick);scene.controllerProbe?.flush(frame.tick);},isTerminal:()=>!!scene.game.registry.get('tournamentEnded')});
+ scheduler=installBrowserFixedProbe(scene,{beforeRender:()=>scene.controllerProbe?.poll(),beforeTick:frame=>{if(frame.tick===1&&scene.autoFire)onApplied({tick:1,event:{type:'touchbar',action:'auto'}});keyboard?.flush(frame.tick);pointer?.flush(frame.tick);scene.mobileActionProbe?.flush(frame.tick);scene.controllerProbe?.flush(frame.tick);},isTerminal:()=>!!scene.game.registry.get('tournamentEnded')});
  keyboard=installBrowserKeyboardProbe(scene,scheduler,{onApplied,onPause:()=>{pointer?.cancel();scene.mobileActionProbe?.cancel();scene.controllerProbe?.cancel();}});
  pointer=installBrowserPointerProbe(scene,scheduler,{onApplied});
  scene.mobileActionProbe=createTouchbarActionProbe(scene,{onApplied});

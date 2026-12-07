@@ -193,3 +193,38 @@ the candidate now invokes the scene's existing shutdown cleanup on Phaser shutdo
 Next: qualify mobile/controller behavior in the combined interface and integrate
 this flow with the existing Netlify/database adapter on an unpublished deployment.
 No new hosting service, live migration, payment, payout or official score enablement.
+
+## Combined input checks and next hosted test — December 7
+
+The normal-interface browser harness now accepts `mobile` and `controller` modes.
+Mobile uses a 390×844 touch viewport, canvas drag, Auto Fire toggle, DOM Fire hold
+and touch cancellation. Controller mode injects browser gamepad samples for
+movement/fire, pause/resume and disconnect; it does not claim physical-controller
+qualification. Both inspect the submitted compressed input types and exercise
+failed-save retry, persistent SQL, organizer verification and reload.
+
+Mobile testing exposed an initial-state mismatch: r25 enables Auto Fire on touch
+devices, while the verifier starts with it off. The recording now includes that
+initial setting as an ordered Auto Fire action at the first tick, before queued
+player inputs. A saved mobile run regression verifies the resulting score.
+Controller initialization now starts neutral and receives its first state through
+the recorded sampling path, rather than consuming an unrecorded startup sample.
+
+For the unpublished Netlify/database rehearsal, the production adapter still needs
+the candidate profile and winner verifier injected behind a draft-only gate, plus
+a test origin/session path. Its current RPC names point at the tournament's single
+state row. Fixture attempts must use isolated rehearsal tables/RPC names in the
+existing database, not that live event row. Capture and preserve the full current
+Netlify inventory; deploy only the isolated test function on a non-published draft.
+Keep payments, awards and authoritative approval disabled. Verify authentication,
+saved-evidence retrieval, retry, score rejection and unchanged live inventories.
+This requires no new hosting provider. No live database migration or hosted
+integration test was performed during these input checks.
+
+Results: [mobile](recorded-game-mobile-20261207.json) and
+[emulated controller](recorded-game-controller-20261207.json) both passed with no
+browser errors and approval disabled. These fresh runs ended at zero points and
+exercise control transport and terminal persistence; the earned mobile-score
+regression covers score recomputation. All 210 tournament tests pass. The mobile
+rehearsal uses an already-dismissed first-time guide; the separate guide evidence
+does not replace physical-device acceptance of the combined page.

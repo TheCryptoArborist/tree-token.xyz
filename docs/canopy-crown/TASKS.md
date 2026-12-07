@@ -17,7 +17,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Browser rehearsal against persistent SQL: matched 11,945 points, survived reload, approval remained disabled.
 - [x] Rehearse fresh browser control recording, compression, server-issued attempts, submission and organizer verification locally (two fresh runs matched).
 - [x] Connect recording to the normal candidate game launch/submission UI with persistent local SQL and retrying the same saved evidence.
-- [ ] Qualify mobile/controller behavior in this combined interface and perform gameplay acceptance.
+- [x] Browser-emulated mobile and controller flows: controls recorded, save retry, persisted verification and reload; fix initial mobile Auto Fire state.
+- [ ] Perform final physical-device/controller and gameplay acceptance.
 - [ ] Integrate the verifier with the existing Netlify/database adapter and rehearse retrieval on an unpublished deploy.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
