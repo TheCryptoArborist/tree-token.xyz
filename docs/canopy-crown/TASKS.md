@@ -58,7 +58,9 @@ wave three with browser/replay parity; see
 A saved input-only test pilot now completes all ten earned waves, Challenge,
 Windfall and the boss through victory with browser/replay parity; see
 [campaign-browser-analysis-20261206.json](campaign-browser-analysis-20261206.json).
-Next: measure full-run replay cost and define candidate input/resource limits.
+Full-run replay cost is now measured in three cold processes; candidate limits
+are documented in [REPLAY-RESOURCE-LIMITS.md](REPLAY-RESOURCE-LIMITS.md).
+Next: implement and adversarially test the bounded input-envelope validator.
 Original-r25 feel acceptance, broader seeds/paths, physical controller validation,
 multi-touch, physical mobile suspension, prolonged backgrounding and WebGL context
 recovery remain open under the acceptance gates in
@@ -66,7 +68,7 @@ recovery remain open under the acceptance gates in
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-181 automated tests pass. Trusted score replay, real-wallet staging,
+182 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -173,6 +175,9 @@ Owner: Codex. Required before official scoring can open.
   mismatched seeds/builds, reused attempts, continues/debug paths, malformed or
   oversized traces and concurrent conflicts. Measure full-run evidence sizes and
   replay cost before approving limits; do not treat provisional limits as rules.
+  Progress: cold-process input-only campaign measurements and draft byte/event/
+  runtime/memory ceilings are recorded in REPLAY-RESOURCE-LIMITS.md. Local results
+  do not establish Netlify capacity; hostile workloads and OS isolation remain open.
 - [ ] **S6 — Connect the authenticated game to scoring.** Pin the approved complete
   package, replace fixture tickets with real service tickets and verify best-run
   selection/tie ordering. Keep scoring disabled until S1–S5 pass.

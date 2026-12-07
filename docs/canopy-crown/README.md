@@ -1055,3 +1055,17 @@ at tick 18,418 (306.97 simulated seconds): 110,696 points, 234 kills, no continu
 Maximum position difference was 6.73e-12; no page errors or missing assets occurred.
 All 181 Canopy tests pass. Next is measuring full-run replay cost and drafting
 input/resource limits, with timing/game-feel acceptance still required.
+
+### Replay cost baseline — December 6, 2026
+
+Added a cold-process input-only benchmark, separate from the browser trace
+comparison. Three independent workers reproduced the full campaign result in
+1.08–1.32 seconds elapsed, using 112.7–113.4 MiB peak RSS on this local host.
+The 61,394-event fixture is 6.30 MiB decoded and 185.9 KiB gzipped. Each sample
+checks the input hash, terminal tick and complete result against captured evidence.
+See [replay-cost-analysis-20261206.json](replay-cost-analysis-20261206.json) and
+[REPLAY-RESOURCE-LIMITS.md](REPLAY-RESOURCE-LIMITS.md) for proposed ceilings and
+measurement limitations. All 182 Canopy tests pass. Next is the bounded input
+validator and adversarial cases, followed by OS-isolated execution and host load
+testing. These measurements do not verify Netlify credits or launch capacity.
+Approved preview and production remain unchanged; official scores remain disabled.

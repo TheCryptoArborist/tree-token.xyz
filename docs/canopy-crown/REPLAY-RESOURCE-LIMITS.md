@@ -1,0 +1,76 @@
+# Replay resource and input limits — draft
+
+Measured December 6, 2026 (Central). These are engineering proposals, not tournament
+rules or deployed enforcement. Official score acceptance remains disabled.
+
+## Measured baseline
+
+Three fresh Node 24.22.3 processes replayed the saved seed-123 campaign, each
+reproducing the browser's tick 18,418 victory and 110,696-point terminal result.
+The benchmark loads only inputs and derives the result; it does not load the
+21.3 MB browser state trace or compare every intermediate state. Source:
+[replay-cost-analysis-20261206.json](replay-cost-analysis-20261206.json).
+
+| Measurement | Observed |
+| --- | --- |
+| End-to-end child process wall time | 1.08–1.32 seconds |
+| Worker CPU time (all threads) | 1.57–1.77 seconds |
+| Peak resident memory | 112.7–113.4 MiB |
+| Simulation loop | 0.89–0.95 seconds |
+| Input events | 61,394; maximum 4 in one tick |
+| Input JSON size | 6,603,283 bytes (6.30 MiB) |
+| Gzipped input size | 190,407 bytes (185.9 KiB) |
+| Simulated gameplay | 306.97 seconds |
+
+Run `node scripts/canopy-crown/benchmark-replay.mjs` to reproduce three cold
+process samples; `--runs=1` through `--runs=10` controls sample count. Each result
+must match the captured campaign and input hash. Measurements include diagnostic
+fixture setup and retained presentation logs. They exclude network, queues,
+database work, authentication and hosting overhead. CPU time can exceed elapsed
+time because Node uses multiple threads. No performance threshold is asserted in
+regression tests.
+
+## Candidate limits to stress-test
+
+| Boundary | Proposed initial ceiling | Basis / outstanding work |
+| --- | --- | --- |
+| Compressed input body | 1 MiB | About 5.5 times this fixture; check hosting ingress before choosing a transport. |
+| Decoded input body | 16 MiB | About 2.5 times this fixture; enforce while decompressing, before JSON parsing. |
+| Total events | 100,000 | Above this synthetic campaign; validate long normal attempts and accessibility/device patterns. |
+| Events per simulation tick | 16 | Four times the fixture peak; preserve original event order and test mixed-device bursts. |
+| Simulation ticks | 216,000 | Existing one-hour prototype ceiling; not a confirmed tournament attempt duration. |
+| Worker wall time | 15 seconds | Local harness timeout; benchmark the actual host and adversarial cases. |
+| V8 old-space heap | 256 MiB | Current benchmark flag; does not cap process RSS. |
+| Total worker memory | 512 MiB | Proposed OS/container-enforced ceiling; native allocations must also count. |
+| Concurrent jobs | 1 per allocated worker initially | Load-test the real queue/host before raising concurrency. |
+
+These ceilings are independent: an attempt must satisfy every approved ceiling.
+Neither gzip ratio nor a plausible score makes input safe. Tick order, integer
+ranges, device ownership, allowed fields, duplicate/conflicting edges and finite
+coordinates need strict validation. Reject data after the first terminal state;
+never accept supplied scene clocks, scores, upgrades or state snapshots. Bind
+inputs to a server-issued attempt, seed, complete pinned package and schema version.
+A transport format may reduce JSON overhead, but must preserve ordered input
+semantics; compact encoding is not yet designed or approved.
+
+The pilot uses mouse/touch callbacks and full-width moves within a tick. Its
+frequency and path are diagnostic evidence, not a definition of legal human
+input. Define device semantics before using any rate limit to disqualify players.
+
+## Enforcement still to build
+
+The measurement harness bounds decompression, scheduler ticks, V8 old-space and
+child runtime. It reads a trusted repository fixture. It is **not** an upload
+validator, memory sandbox or production worker; it has normal filesystem/network
+access, and its timeout is not an OS CPU quota.
+
+Next build and test a fail-closed input-envelope validator, then an isolated
+worker with enforced CPU/RSS/network/filesystem constraints. Cover oversized
+compressed/decoded bodies, malformed events, dense bursts, maximum-duration
+nonterminal traces, hostile seeds, cancellation, queue overload and worker kills.
+Keep worker infrastructure failures distinct from gameplay rejection and make
+attempt retries idempotent. Measure concurrency and actual host billing only after
+this executor exists. A single winning seed cannot establish worst-case limits.
+
+Netlify account credits and demand capacity remain unverified. Local performance
+must not be converted directly into a Netlify credit estimate or launch promise.

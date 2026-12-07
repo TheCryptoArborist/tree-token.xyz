@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-06",
+  "scope": "Cold-process input-only campaign replay using diagnostic fixture services; excludes browser trace decoding and per-tick comparison",
+  "host": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "arch": "x64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "logicalCpus": 5
+  },
+  "guards": {
+    "workerTimeoutMs": 15000,
+    "v8OldSpaceMiB": 256,
+    "maxDecodedInputBytes": 16777216,
+    "maxTicks": 216000
+  },
+  "ranges": {
+    "processWallMs": {
+      "min": 1080.369523,
+      "max": 1323.75534
+    },
+    "cpuMs": {
+      "min": 1574.169,
+      "max": 1773.245
+    },
+    "peakRssKiB": {
+      "min": 115404,
+      "max": 116112
+    },
+    "decodeMs": {
+      "min": 72.741224,
+      "max": 171.005909
+    },
+    "setupMs": {
+      "min": 55.9529,
+      "max": 104.19418200000001
+    },
+    "replayMs": {
+      "min": 890.6790669999999,
+      "max": 949.791055
+    }
+  },
+  "samples": [
+    {
+      "decodeMs": 171.005909,
+      "setupMs": 104.19418200000001,
+      "replayMs": 949.791055,
+      "workerMs": 1224.991146,
+      "cpuMs": 1773.245,
+      "peakRssKiB": 116112,
+      "heapUsedBytes": 33394992,
+      "compressedInputBytes": 190407,
+      "rawInputBytes": 6603283,
+      "inputSha256": "8a7e6806bf0261c08ff00741ae3c5341cf4dcd3c9f6ddc6c3f0114135f4a0eab",
+      "inputEvents": 61394,
+      "maxEventsPerTick": 4,
+      "terminalTick": 18418,
+      "result": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 110696,
+        "wave": 9,
+        "kills": 234,
+        "shotsFired": 1051,
+        "shotsHit": 306,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "campaign-complete",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "processWallMs": 1323.75534
+    },
+    {
+      "decodeMs": 72.741224,
+      "setupMs": 60.265924,
+      "replayMs": 890.6790669999999,
+      "workerMs": 1023.686215,
+      "cpuMs": 1574.169,
+      "peakRssKiB": 115404,
+      "heapUsedBytes": 32713232,
+      "compressedInputBytes": 190407,
+      "rawInputBytes": 6603283,
+      "inputSha256": "8a7e6806bf0261c08ff00741ae3c5341cf4dcd3c9f6ddc6c3f0114135f4a0eab",
+      "inputEvents": 61394,
+      "maxEventsPerTick": 4,
+      "terminalTick": 18418,
+      "result": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 110696,
+        "wave": 9,
+        "kills": 234,
+        "shotsFired": 1051,
+        "shotsHit": 306,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "campaign-complete",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "processWallMs": 1080.369523
+    },
+    {
+      "decodeMs": 104.93333799999999,
+      "setupMs": 55.9529,
+      "replayMs": 913.9156780000001,
+      "workerMs": 1074.801916,
+      "cpuMs": 1628.071,
+      "peakRssKiB": 116012,
+      "heapUsedBytes": 34774176,
+      "compressedInputBytes": 190407,
+      "rawInputBytes": 6603283,
+      "inputSha256": "8a7e6806bf0261c08ff00741ae3c5341cf4dcd3c9f6ddc6c3f0114135f4a0eab",
+      "inputEvents": 61394,
+      "maxEventsPerTick": 4,
+      "terminalTick": 18418,
+      "result": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 110696,
+        "wave": 9,
+        "kills": 234,
+        "shotsFired": 1051,
+        "shotsHit": 306,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "campaign-complete",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "processWallMs": 1136.5100969999999
+    }
+  ],
+  "limitations": [
+    "Local host measurements, not Netlify capacity or credit estimates",
+    "Diagnostic fixture retains presentation logs; production executor not implemented",
+    "V8 old-space flag is not a total-process memory limit",
+    "Child process is not network/filesystem isolation",
+    "Single seed and winning path, not worst-case workload"
+  ]
+}
