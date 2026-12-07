@@ -178,8 +178,11 @@ function fixture({ owner = '', v3Ready = true } = {}) {
   const root = add('earnWorkspace');
   for (const id of ['earnExplore', 'earnManageBar', 'earnExploreTitle', 'earnViewStatus', 'earnManageTitle',
     'earnManageDescription', 'earnTotalPositions', 'earnTotalDetail', 'earnFarmRewards', 'earnLockRewards',
-    'earnLockSuiRewards', 'earnWalletNote', 'earnWalletMessage']) add(id, root);
+    'earnLockSuiRewards', 'earnWalletNote', 'earnWalletMessage', 'earnCategoryDescription']) add(id, root);
   for (const id of ['earnAddPosition', 'earnCloseExplore', 'earnBackToPositions', 'earnConnectWallet', 'earnRefreshAll']) add(id, root, {}, 'button');
+  for (const [id, category] of [['earnV2RewardsLink', 'v2'], ['earnV3RewardsLink', 'v3'], ['earnVictoryRewardsLink', 'victory']]) {
+    add(id, root, { 'data-earn-show': category }, 'button');
+  }
   add('dappWallet', doc.body, {}, 'button');
   const categoryPanel = add('earnCategoryPanel', root), views = add('earnPositionViews', categoryPanel);
   for (const [category, suffix] of [['all', 'All'], ['v2', 'V2'], ['v3', 'V3'], ['victory', 'Victory']]) {
@@ -287,17 +290,42 @@ test('V3 readiness initializes views once even if the readiness event repeats', 
   assert.deepEqual(f.forbiddenClicks, []);
 });
 
+test('reward shortcuts focus their positions without reloading readers or opening financial actions', () => {
+  const f = fixture({ owner: OWNER_A });
+  mountEarnWorkspace(f.doc, f.win); f.ready();
+  const originalCards = [...f.doc.getElementById('v3PositionList').children];
+  f.doc.clicks.length = 0;
+  for (const [id, category] of [['earnV2RewardsLink', 'v2'], ['earnV3RewardsLink', 'v3'], ['earnVictoryRewardsLink', 'victory']]) {
+    f.doc.getElementById(id).click(); f.flush();
+    assert.equal(f.doc.body.dataset.earnCategory, category);
+    assert.equal(f.doc.body.dataset.earnView, 'positions');
+    assert.equal(f.doc.activeElement, f.doc.getElementById('earnCategoryPanel'));
+    assert.ok(f.doc.getElementById('earnCategoryDescription').textContent.length > 40);
+    assert.equal(f.doc.getElementById('earnCategoryDescription').hidden, false);
+  }
+  assert.deepEqual(f.doc.clicks, ['earnV2RewardsLink', 'earnV3RewardsLink', 'earnVictoryRewardsLink']);
+  assert.deepEqual(f.doc.getElementById('v3PositionList').children, originalCards);
+  assert.deepEqual(f.forbiddenClicks, []);
+  f.wallet(OWNER_B);
+  f.doc.getElementById('earnV3RewardsLink').click(); f.flush();
+  assert.equal(f.doc.body.dataset.earnCategory, 'victory', 'an obsolete wallet document cannot navigate back into its positions');
+  assert.equal(f.root.inert, true);
+});
+
 test('explicit Add actions open native forms and Back restores positions without invoking their submit controls', () => {
   const f = fixture(); const api = mountEarnWorkspace(f.doc, f.win);
   f.doc.clicks.length = 0;
   api.openExplore(); assert.equal(f.doc.body.dataset.earnView, 'explore');
+  assert.equal(f.doc.getElementById('earnCategoryDescription').hidden, true);
   for (const [kind, expected] of [
     ['v2', ['earnRoutesTab', 'earnV2ZapOpen']], ['v3', ['[data-v3-tab="zap"]']],
     ['victory', ['victoryLockerTab']], ['reinvest', ['victoryReinvestTab']],
   ]) {
     f.doc.clicks.length = 0; api.openManage(kind);
     assert.equal(f.doc.body.dataset.earnView, 'manage'); assert.deepEqual(f.doc.clicks, expected);
+    assert.equal(f.doc.getElementById('earnCategoryDescription').hidden, true);
     api.backToPositions(); f.flush(); assert.equal(f.doc.body.dataset.earnView, 'positions');
+    assert.equal(f.doc.getElementById('earnCategoryDescription').hidden, false);
   }
   assert.deepEqual(f.forbiddenClicks, []);
   assert(!f.doc.clicks.includes('dappWallet'));
@@ -341,7 +369,7 @@ test('native Compound enters management once and Back returns to its original V3
     assert.equal(f.doc.body.dataset.earnCategory, 'victory');
     assert.equal(f.doc.getElementById('earnManageBar').hidden, false);
     assert.equal(reinvest.hidden, false);
-    assert.equal(f.doc.getElementById('earnManageTitle').textContent, 'Reinvest VICTORY');
+    assert.equal(f.doc.getElementById('earnManageTitle').textContent, 'Reinvest wallet VICTORY');
     f.doc.getElementById('earnBackToPositions').click(); f.flush();
     assert.equal(f.doc.body.dataset.earnView, 'positions');
     assert.equal(f.doc.body.dataset.earnCategory, origin);
@@ -373,7 +401,7 @@ test('DOM summaries count actual positions once and retain separate token reward
   f.ready();
   assert.equal(f.doc.getElementById('earnTotalPositions').textContent, '6');
   assert.equal(f.doc.getElementById('earnFarmRewards').textContent, '12.345');
-  assert.equal(f.doc.getElementById('earnLockRewards').textContent, '7.5');
+  assert.equal(f.doc.getElementById('earnLockRewards').textContent, '7.5 VICTORY');
   assert.equal(f.doc.getElementById('earnLockSuiRewards').textContent, '0.002 SUI weekly rewards');
   f.doc.getElementById('earnV2PositionRefresh').disabled = true; f.mutate();
   assert.equal(f.doc.getElementById('earnTotalPositions').textContent, '5+');

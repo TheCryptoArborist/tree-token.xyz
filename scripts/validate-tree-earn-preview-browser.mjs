@@ -67,6 +67,10 @@ try {
       assert.equal(await page.locator('.earn-category-tabs [role="tab"]').count(), 4);
       const tabLabels = await page.locator('[data-earn-tab]').evaluateAll((nodes) => nodes.map((node) => node.dataset.earnTab));
       assert.deepEqual(tabLabels, ['all', 'v2', 'v3', 'victory']);
+      for (const [category, words] of [['all', ['All', 'positions']], ['v2', ['Classic', 'liquidity', 'V2']], ['v3', ['Price-range', 'liquidity', 'V3']], ['victory', ['VICTORY', 'locks']]]) {
+        const label = await page.locator(`[data-earn-tab="${category}"]`).innerText();
+        for (const word of words) assert.ok(label.includes(word), `${category} has a descriptive label.`);
+      }
       const tabGeometry = await page.locator('.earn-category-tabs [role="tab"]').evaluateAll((nodes) => nodes.map((node) => {
         const box = node.getBoundingClientRect(); return { left: box.left, right: box.right, width: box.width, height: box.height };
       }));
@@ -79,6 +83,14 @@ try {
       assert.equal(await page.locator('#victoryLocksTab').getAttribute('aria-selected'), 'true', 'VICTORY opens on existing locks.');
       assert.equal(await page.locator('#earnExplore').isVisible(), false);
       assert.equal(await page.locator('#earnManageBar').isVisible(), false);
+      assert.ok(await page.locator('#earnCategoryDescription').isVisible());
+      assert.match(await page.locator('#earnAddPosition').innerText(), /Explore earning options/);
+      assert.equal(await page.locator('#earnWorkspaceGuide').getAttribute('open'), null, 'Help starts collapsed.');
+      await page.locator('#earnWorkspaceGuide > summary').click();
+      assert.ok(await page.locator('#earnWorkspaceGuide').evaluate((node) => node.open));
+      assert.match(await page.locator('#earnWorkspaceGuide').innerText(), /claim/i);
+      assert.match(await page.locator('#earnWorkspaceGuide').innerText(), /reinvest/i);
+      await page.locator('#earnWorkspaceGuide > summary').click();
       row.checks.positionsDefault = true;
 
       for (const category of ['v2', 'v3', 'victory', 'all', 'v3', 'all']) {
@@ -92,6 +104,14 @@ try {
       }));
       assert.ok(retained.identity, 'Native delegated action/list nodes retain identity.');
       assert.equal(retained.nativeClicks, original.nativeClicks, 'Filtering must not reload native position views.');
+      for (const category of ['v2', 'v3', 'victory']) {
+        await page.locator(`[data-earn-show="${category}"]`).click();
+        assert.equal(await page.locator('body').getAttribute('data-earn-category'), category);
+        assert.equal(await page.evaluate(() => document.activeElement?.id), 'earnCategoryPanel');
+        assert.ok(await page.locator('#earnCategoryDescription').isVisible());
+      }
+      assert.equal(await page.evaluate(() => window.__earnTestObservation.positionViewClicks), original.nativeClicks, 'Reward navigation reuses the position views.');
+      await page.locator('[data-earn-tab="all"]').click();
       row.checks.filters = true;
 
       await page.locator('[data-earn-tab="all"]').focus();
@@ -107,9 +127,12 @@ try {
       assert.ok(await page.locator('#earnExplore').isVisible());
       assert.equal(await page.locator('.earn-opportunity').count(), 3);
       assert.equal(await page.locator('#earnCategoryPanel').isVisible(), false);
+      assert.equal(await page.locator('#earnCategoryDescription').isVisible(), false);
+      assert.equal(await page.locator('.earn-opportunity').evaluateAll((cards) => cards.every((card) => card.querySelector('dl'))), true, 'All opportunities use comparable information.');
       row.checks.explore = true;
       await page.locator('#earnCloseExplore').click();
       assert.equal(await page.locator('#earnExplore').isVisible(), false);
+      assert.ok(await page.locator('#earnCategoryDescription').isVisible());
       assert.equal(await page.locator('.earn-category-group:visible').count(), 3);
 
       // These controls open existing forms. Do not click their financial actions.

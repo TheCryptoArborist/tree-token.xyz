@@ -2,6 +2,12 @@
 // token balance reads, or route/quote requests. Original native nodes and listeners
 // remain in place; summaries read the same rendered results as the position cards.
 export const CATEGORIES = Object.freeze(['all', 'v2', 'v3', 'victory']);
+const CATEGORY_COPY = Object.freeze({
+  all: ['All positions', 'Your supported liquidity positions and VICTORY locks. Tab counts show positions you own.'],
+  v2: ['Classic liquidity · V2', 'Provide SUI/TREE liquidity and stake your pool-share tokens for farm rewards. Your farm position and available VICTORY appear here.'],
+  v3: ['Price-range liquidity · V3', 'Provide SUI/TREE liquidity within a price range you choose. Check each position’s range, fees and available rewards here.'],
+  victory: ['VICTORY locks', 'Track your locked VICTORY, available rewards and each lock’s exact unlock date.'],
+});
 
 export function categoryFromHash(hash) {
   const value = String(hash || '').replace(/^#/, '').toLowerCase();
@@ -80,6 +86,9 @@ export function mountEarnWorkspace(doc = document, win = window) {
     byId('earnExplore').hidden = mode !== 'explore';
     byId('earnManageBar').hidden = mode !== 'manage';
     categoryPanel.hidden = mode === 'explore';
+    text('earnCategoryDescription', CATEGORY_COPY[category][1]);
+    const description = byId('earnCategoryDescription');
+    if (description) description.hidden = mode !== 'positions';
     groups.forEach((group) => { group.hidden = category !== 'all' && category !== group.dataset.earnCategory; });
     tabs.forEach((tab) => {
       const selected = tab.dataset.earnTab === category;
@@ -102,7 +111,7 @@ export function mountEarnWorkspace(doc = document, win = window) {
     mode = 'positions';
     if (wasManage) showNativePositions();
     updateVisibility();
-    text('earnViewStatus', next === 'all' ? 'Showing all position types.' : `Showing ${next.toUpperCase()} positions.`);
+    text('earnViewStatus', `Showing ${CATEGORY_COPY[next][0].toLowerCase()}.`);
     if (history) win.history.pushState({ earnCategory: next }, '', `${win.location.pathname}#${next === 'all' ? 'earn' : `earn-${next}`}`);
     if (restore) win.requestAnimationFrame(() => {
       if (!ownerBoundary.pending) win.scrollTo({ top: scrollPositions.get(next) ?? Math.min(win.scrollY, root.offsetTop), behavior: 'auto' });
@@ -118,6 +127,7 @@ export function mountEarnWorkspace(doc = document, win = window) {
     updateVisibility();
     byId('earnExploreTitle').setAttribute('tabindex', '-1');
     byId('earnExploreTitle').focus({ preventScroll: true });
+    byId('earnExplore').scrollIntoView?.({ block: 'start', behavior: 'auto' });
   }
   function openManage(kind, { nativeClick = true } = {}) {
     if (ownerBoundary.pending) return;
@@ -126,10 +136,10 @@ export function mountEarnWorkspace(doc = document, win = window) {
     if (!CATEGORIES.includes(category) || category === 'all') return;
     mode = 'manage';
     const copy = {
-      v2: ['Add V2 liquidity', 'Provide SUI / TREE liquidity and stake your LP in the farm.'],
-      v3: ['Add V3 liquidity', 'Create a position or add to one you already hold.'],
-      victory: ['Create a VICTORY lock', 'Choose an amount and the contract lock term.'],
-      reinvest: ['Reinvest VICTORY', 'Use wallet VICTORY to add liquidity, with an optional lock allocation.'],
+      v2: ['Add classic liquidity · V2', 'Choose SUI or TREE to create SUI/TREE pool shares, then stake those shares for farm rewards.'],
+      v3: ['Add price-range liquidity · V3', 'Choose a price range for a new SUI/TREE position, or add liquidity to one you already hold.'],
+      victory: ['Create a VICTORY lock', 'Choose how much VICTORY to lock and review the exact unlock date for your selected term.'],
+      reinvest: ['Reinvest wallet VICTORY', 'Use a selected amount already in your wallet to add liquidity, with an optional lock allocation. Claim pending rewards first if you want to use them.'],
     }[kind];
     text('earnManageTitle', copy[0]);
     text('earnManageDescription', copy[1]);
@@ -143,6 +153,7 @@ export function mountEarnWorkspace(doc = document, win = window) {
     }
     updateVisibility();
     byId('earnBackToPositions').focus({ preventScroll: true });
+    byId('earnManageBar').scrollIntoView?.({ block: 'start', behavior: 'auto' });
   }
   function backToPositions() {
     selectCategory(returnCategory, { history: false });
@@ -201,9 +212,9 @@ export function mountEarnWorkspace(doc = document, win = window) {
       node.textContent = key === 'all' ? summary.total : counts[key] === null ? '—' : String(counts[key]);
     }
     text('earnTotalPositions', summary.total);
-    text('earnTotalDetail', !connected ? 'V2, V3 and VICTORY' : summary.complete ? 'Across V2, V3 and VICTORY' : 'Some positions are still unavailable');
+    text('earnTotalDetail', !connected ? 'Connect to see your positions' : summary.complete ? 'Your liquidity positions and locks' : 'Some positions are still unavailable');
     text('earnFarmRewards', connected && !loadingV2 && !v2Error && v2Ready ? value('earnV2ClaimableVictory').replace(/\s*VICTORY$/i, '') : '—');
-    text('earnLockRewards', connected && !loadingVictory && !victoryError ? value('victoryClaimableTotal').replace(/\s*VICTORY$/i, '') : '—');
+    text('earnLockRewards', connected && !loadingVictory && !victoryError ? value('victoryClaimableTotal') : '—');
     text('earnLockSuiRewards', connected && !loadingVictory && !victoryError ? `${value('victorySuiClaimableTotal')} weekly rewards` : 'VICTORY and weekly SUI');
     byId('earnWalletNote').hidden = connected;
     byId('earnRefreshAll').disabled = !connected || Boolean(loadingV2 || loadingVictory);
@@ -267,6 +278,13 @@ export function mountEarnWorkspace(doc = document, win = window) {
     }
   }, true);
   root.addEventListener('click', (event) => {
+    const positionLink = event.target.closest('[data-earn-show]');
+    if (positionLink && CATEGORIES.includes(positionLink.dataset.earnShow) && !ownerBoundary.pending) {
+      selectCategory(positionLink.dataset.earnShow, { restore: false });
+      categoryPanel.focus({ preventScroll: true });
+      categoryPanel.scrollIntoView?.({ block: 'start', behavior: 'auto' });
+      return;
+    }
     const action = event.target.closest('[data-earn-open]');
     if (action) openManage(action.dataset.earnOpen);
     // Native cross-links can also open these forms. Mirror their view without

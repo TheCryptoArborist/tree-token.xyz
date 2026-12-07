@@ -156,9 +156,57 @@ body.earn-preview #earnWorkspace .button.gold {
   color: #1b1000;
 }
 
-body.earn-preview #earnWorkspace .earn-summary {
+body.earn-preview #earnWorkspace .earn-workspace-guide {
+  margin: 0 0 18px;
+  border: 1px solid var(--line, rgba(112, 179, 220, .16));
+  border-radius: 12px;
+  background: var(--panel, #08111b);
+}
+
+body.earn-preview #earnWorkspace .earn-workspace-guide > summary {
+  min-height: 46px;
+  padding: 13px 16px;
+  color: var(--muted, #9aa9b8);
+  font-size: 13px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+body.earn-preview #earnWorkspace .earn-workspace-guide > summary::marker {
+  color: var(--cyan, #35c8ff);
+}
+
+body.earn-preview #earnWorkspace .earn-workspace-guide > summary span {
+  margin-right: 5px;
+  color: var(--text, #f5fbff);
+  font-weight: 750;
+}
+
+body.earn-preview #earnWorkspace .earn-guide-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding: 18px;
+  border-top: 1px solid var(--line, rgba(112, 179, 220, .16));
+}
+
+body.earn-preview #earnWorkspace .earn-guide-grid h2 {
+  margin: 0 0 6px;
+  color: var(--text, #f5fbff);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+body.earn-preview #earnWorkspace .earn-guide-grid p {
+  margin: 0;
+  color: var(--muted, #9aa9b8);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+body.earn-preview #earnWorkspace .earn-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin-bottom: 20px;
 }
@@ -190,11 +238,48 @@ body.earn-preview #earnWorkspace .earn-summary strong {
   overflow-wrap: anywhere;
 }
 
+body.earn-preview #earnWorkspace .earn-summary .earn-summary-label {
+  font-size: 20px;
+}
+
+body.earn-preview #earnWorkspace .earn-summary .earn-summary-hint {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+body.earn-preview #earnWorkspace .earn-summary-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 5px;
+  margin-top: auto;
+  padding: 7px 0 0;
+  border: 0;
+  background: transparent;
+  color: var(--cyan, #35c8ff);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+body.earn-preview #earnWorkspace .earn-summary-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+body.earn-preview #earnWorkspace .earn-summary-link span {
+  flex-shrink: 0;
+  color: inherit;
+}
+
 body.earn-preview #earnWorkspace .earn-category-tabs {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
-  margin: 0 0 18px;
+  margin: 0 0 10px;
   padding: 5px;
   border: 1px solid var(--line, rgba(112, 179, 220, .16));
   border-radius: 13px;
@@ -204,7 +289,7 @@ body.earn-preview #earnWorkspace .earn-category-tabs {
 body.earn-preview #earnWorkspace .earn-category-tabs [role="tab"] {
   display: flex;
   min-width: 0;
-  min-height: 44px;
+  min-height: 62px;
   align-items: center;
   justify-content: center;
   gap: 8px;
@@ -217,6 +302,45 @@ body.earn-preview #earnWorkspace .earn-category-tabs [role="tab"] {
   font-size: 13px;
   font-weight: 750;
   cursor: pointer;
+}
+
+body.earn-preview #earnWorkspace .earn-tab-label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.3;
+}
+
+body.earn-preview #earnWorkspace .earn-tab-label strong {
+  font-size: 13px;
+  font-weight: 750;
+}
+
+body.earn-preview #earnWorkspace .earn-tab-label small {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+body.earn-preview #earnWorkspace .earn-category-description {
+  margin: 0 2px 18px;
+  color: var(--muted, #9aa9b8);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.earn-preview #earnWorkspace :is(#earnCategoryPanel, #earnExplore, #earnManageBar) {
+  scroll-margin-top: 150px;
+}
+
+body.earn-preview #earnWorkspace #earnCategoryPanel:focus-visible {
+  outline: 2px solid var(--cyan, #35c8ff);
+  outline-offset: 6px;
+  border-radius: 16px;
+}
+
+body.earn-preview:not([data-earn-view="positions"]) #earnWorkspace .earn-summary {
+  display: none;
 }
 
 body.earn-preview #earnWorkspace .earn-category-tabs [role="tab"]:hover {
@@ -301,6 +425,13 @@ body.earn-preview #earnWorkspace .earn-group-heading h2 {
   font-size: 17px;
   font-weight: 750;
   line-height: 1.3;
+}
+
+body.earn-preview #earnWorkspace .earn-group-heading h2 span {
+  color: var(--muted, #9aa9b8);
+  font-size: .85em;
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 body.earn-preview #earnWorkspace .earn-group-heading :is(p, small) {
@@ -623,6 +754,31 @@ body.earn-preview #earnWorkspace #victory .victory-reward-card p {
   line-height: 1.5;
 }
 
+body.earn-preview #earnWorkspace #victory .victory-reinvest-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body.earn-preview #earnWorkspace #victory .victory-reinvest-modes button {
+  display: flex;
+  min-width: 0;
+  min-height: 58px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: normal;
+}
+
+body.earn-preview #earnWorkspace #victory .victory-reinvest-modes small {
+  color: var(--muted, #9aa9b8);
+  font-size: 11px;
+  font-weight: 500;
+}
+
 body.earn-preview #earnWorkspace #victory .victory-source-strip :is(strong, small, button) {
   font-size: 12px;
   line-height: 1.45;
@@ -678,7 +834,7 @@ body.earn-preview #earnWorkspace .earn-opportunity {
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
-  padding: 22px;
+  padding: 20px;
   border: 1px solid var(--line, rgba(112, 179, 220, .16));
   border-radius: 15px;
   background: var(--panel, #08111b);
@@ -697,9 +853,72 @@ body.earn-preview #earnWorkspace .earn-opportunity :is(p, li, small) {
   line-height: 1.55;
 }
 
+body.earn-preview #earnWorkspace .earn-opportunity-type {
+  color: var(--cyan, #35c8ff);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+body.earn-preview #earnWorkspace .earn-opportunity-facts {
+  display: grid;
+  gap: 13px;
+  margin: 0 0 4px;
+}
+
+body.earn-preview #earnWorkspace .earn-opportunity-facts dt {
+  margin-bottom: 3px;
+  color: var(--text, #f5fbff);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+body.earn-preview #earnWorkspace .earn-opportunity-facts dd {
+  margin: 0;
+  color: var(--muted, #9aa9b8);
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
 body.earn-preview #earnWorkspace .earn-opportunity .button {
   width: 100%;
   margin-top: auto;
+}
+
+body.earn-preview #earnWorkspace .earn-reinvest-entry {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 16px;
+  padding: 18px 20px;
+  border: 1px solid var(--line, rgba(112, 179, 220, .16));
+  border-radius: 14px;
+  background: var(--panel-soft, #0b1722);
+}
+
+body.earn-preview #earnWorkspace .earn-reinvest-entry > div {
+  min-width: 0;
+}
+
+body.earn-preview #earnWorkspace .earn-reinvest-entry h3 {
+  margin: 0 0 5px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+body.earn-preview #earnWorkspace .earn-reinvest-entry p {
+  max-width: 66ch;
+  margin: 0;
+  color: var(--muted, #9aa9b8);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.earn-preview #earnWorkspace .earn-reinvest-entry .button {
+  flex-shrink: 0;
 }
 
 body.earn-preview #earnWorkspace #earnManageBar {
@@ -726,6 +945,10 @@ body.earn-preview[data-earn-view="manage"] #earnWorkspace :is(input, select) {
 }
 
 @media (max-width: 760px) {
+  body.earn-preview #earnWorkspace :is(#earnCategoryPanel, #earnExplore, #earnManageBar) {
+    scroll-margin-top: 164px;
+  }
+
   body.earn-preview #earnWorkspace .earn-workspace-heading {
     align-items: flex-start;
     flex-direction: column;
@@ -740,12 +963,32 @@ body.earn-preview[data-earn-view="manage"] #earnWorkspace :is(input, select) {
     flex: 1;
   }
 
+  body.earn-preview #earnWorkspace .earn-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body.earn-preview #earnWorkspace .earn-guide-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  body.earn-preview #earnWorkspace .earn-group-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
   body.earn-preview #earnWorkspace .earn-opportunity-grid {
     grid-template-columns: 1fr;
   }
 
   body.earn-preview #earnWorkspace .earn-opportunity {
     padding: 20px;
+  }
+
+  body.earn-preview #earnWorkspace .earn-reinvest-entry {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
   }
 
   body.earn-preview #earnWorkspace .earn-v2-position-grid {
@@ -788,6 +1031,36 @@ body.earn-preview[data-earn-view="manage"] #earnWorkspace :is(input, select) {
 
   body.earn-preview #earnWorkspace .earn-summary strong {
     font-size: 17px;
+  }
+
+  body.earn-preview #earnWorkspace .earn-summary .earn-summary-label {
+    font-size: 17px;
+  }
+
+  body.earn-preview #earnWorkspace .earn-workspace-actions > .button {
+    flex-basis: 40%;
+  }
+
+  body.earn-preview #earnWorkspace .earn-category-tabs {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  body.earn-preview #earnWorkspace .earn-category-tabs [role="tab"] {
+    min-height: 80px;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 3px;
+  }
+
+  body.earn-preview #earnWorkspace .earn-tab-label strong {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  body.earn-preview #earnWorkspace .earn-tab-label small {
+    font-size: 11px;
+    white-space: nowrap;
   }
 
   body.earn-preview #earnWorkspace :is(.earn-group-heading, #earnWalletNote) {
@@ -844,15 +1117,6 @@ body.earn-preview[data-earn-view="manage"] #earnWorkspace :is(input, select) {
 }
 
 @media (max-width: 440px) {
-  body.earn-preview #earnWorkspace .earn-category-tabs [role="tab"] {
-    min-height: 58px;
-    flex-direction: column;
-    gap: 4px;
-    padding: 7px 4px;
-    font-size: 12px;
-    line-height: 1.2;
-  }
-
   body.earn-preview #earnWorkspace .earn-tab-count {
     min-height: 18px;
     padding-block: 0;

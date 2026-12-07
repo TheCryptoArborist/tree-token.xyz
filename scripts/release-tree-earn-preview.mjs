@@ -1,4 +1,4 @@
-// Additive canonical review only. Reuse every current file and backend record.
+// Canonical Earn review update only. Reuse every unrelated file and backend record.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -9,9 +9,9 @@ import { canonical, fingerprint, environmentFor } from './release-preserved-prod
 import { SITE_ID, ACCOUNT_ID, validateBackend, compareBackend, functionsConfig,
   activeDeploys, storedPlayHTML } from './release-arcade-cutoff.mjs';
 
-export const REVIEWED_BASELINE = '6b16ce9f44956f7af5898489';
-export const PROTECTED_SOURCE_COMMIT = '67b9cdee108719bc593bf42a0ae4c045bc67df1c';
-export const BASELINE_STATIC_COUNT = 888;
+export const REVIEWED_BASELINE = '6b16de93eab9426213f27e98';
+export const PROTECTED_SOURCE_COMMIT = 'da120e204d29c94d6faeff5b003b662643f6b5ac';
+export const BASELINE_STATIC_COUNT = 892;
 export const BASELINE_FUNCTION_COUNT = 63;
 export const BASELINE_SCHEDULE_COUNT = 5;
 export const ORIGINAL_MAIN_SHA1 = 'dbdc1aec259778af3d99657857b439871aef148e';
@@ -22,8 +22,17 @@ export const DELIVERY_SOURCES = Object.freeze(Object.fromEntries(
     .map(name => ['/dapp/earn-preview/' + name, 'dapp/earn-preview/' + name])));
 export const REVIEW_PATH = 'docs/tree-earn-preview-browser-review.json';
 export const PREVIEW_PATH = '/dapp/earn-preview/#earn';
-export const ADDED_PATHS = Object.freeze(Object.keys(DELIVERY_SOURCES));
-export const EXISTING_PATHS = Object.freeze([]);
+export const DELIVERY_PATHS = Object.freeze(Object.keys(DELIVERY_SOURCES));
+export const ADDED_PATHS = Object.freeze([]);
+export const EXISTING_PATHS = DELIVERY_PATHS;
+// Bind replacements to the exact existing review assets, not merely their names.
+// The complete current live inventory is captured again before candidate creation.
+export const REVIEWED_PREVIEW_SHA1 = Object.freeze({
+  '/dapp/earn-preview/index.html': '27ab313d8777d42cd0cf4c2c3436a78029371ec3',
+  '/dapp/earn-preview/workspace.js': '48b605da066031bc9761a6984e31f751ead36b42',
+  '/dapp/earn-preview/workspace.css': '728c392a45d0fad88226282047ff3fccefa2bfab',
+  '/dapp/earn-preview/panel-router.js': '7a2ea2ece6ad9abc83e90aa68c6d4d2998a20bbc',
+});
 export const PROTECTED_STATIC_PATHS = ['scripts/wallet.js', 'dapp/tree-split-transaction.js',
   'dapp/tree-swap-test.js', 'dapp/tree-gas-routing.js', 'dapp/tree-swap-receipt.js',
   'dapp/swap-preview/index.html', 'dapp/swap-preview/styles.css', 'dapp/swap-preview/app.js',
@@ -62,11 +71,14 @@ export function assembleFiles(baseline, overlays) {
     assert(p.startsWith('/') && !p.split('/').some(part => part === '.' || part === '..'), 'Invalid preserved path.');
     assert(/^[a-f0-9]{40}$/.test(digest), 'Invalid preserved digest.');
   }
-  same(Object.keys(overlays).sort(), ADDED_PATHS.toSorted(), 'Exact Earn preview delivery allowlist');
-  for (const p of ADDED_PATHS) assert(!Object.hasOwn(baseline, p), 'Review path already exists; capture and review new scope: ' + p);
+  same(Object.keys(overlays).sort(), DELIVERY_PATHS.toSorted(), 'Exact Earn preview delivery allowlist');
+  same(Object.keys(REVIEWED_PREVIEW_SHA1).sort(), EXISTING_PATHS.toSorted(), 'Reviewed existing preview paths');
+  for (const p of EXISTING_PATHS)
+    assert.equal(baseline[p], REVIEWED_PREVIEW_SHA1[p], 'Existing preview asset differs from the reviewed live baseline: ' + p);
   for (const digest of Object.values(overlays)) assert(/^[a-f0-9]{40}$/.test(digest), 'Invalid overlay digest.');
   const files = { ...baseline, ...overlays };
-  for (const p of Object.keys(baseline)) assert.equal(files[p], baseline[p], 'An existing published path changed: ' + p);
+  for (const p of Object.keys(baseline)) if (!EXISTING_PATHS.includes(p))
+    assert.equal(files[p], baseline[p], 'An unrelated published path changed: ' + p);
   assert.equal(Object.keys(files).length, Object.keys(baseline).length + ADDED_PATHS.length);
   assert.equal(baseline['/dapp/index.html'], ORIGINAL_MAIN_SHA1, 'Main HTML differs from the reviewed live baseline.');
   return files;
@@ -85,7 +97,7 @@ export function validateUploadRequirements(deploy, overlays) {
     assert.equal(deploy[key].length, 0, 'Non-static uploads prohibited: ' + key);
   assert.equal(new Set(deploy.required).size, deploy.required.length, 'Duplicate upload requirements.');
   for (const digest of deploy.required)
-    assert(ADDED_PATHS.some(p => overlays[p] === digest), 'A preserved file was requested for upload.');
+    assert(DELIVERY_PATHS.some(p => overlays[p] === digest), 'A preserved file was requested for upload.');
 }
 
 export function validateReleaseRequest({ mode, endpoint, method = 'GET', body, binary = false,
@@ -98,9 +110,9 @@ export function validateReleaseRequest({ mode, endpoint, method = 'GET', body, b
     assert(!binary && baseline?.id === REVIEWED_BASELINE);
     same(body, { files, functions: Object.fromEntries(baseline.available_functions.map(f => [f.n, f.d])),
       functions_config: functionsConfig(baseline), function_schedules: baseline.function_schedules,
-      draft: false, async: false, branch: baseline.branch, commit_ref: sourceCommit }, 'Exact additive candidate request');
+      draft: false, async: false, branch: baseline.branch, commit_ref: sourceCommit }, 'Exact preview-update candidate request');
   }
-  const uploadPath = safeId(stateId) && stateId !== REVIEWED_BASELINE && ADDED_PATHS
+  const uploadPath = safeId(stateId) && stateId !== REVIEWED_BASELINE && DELIVERY_PATHS
     .find(p => endpoint === `deploys/${stateId}/files/${p.slice(1)}`);
   const upload = mode === 'candidate' && method === 'PUT' && uploadPath && binary
     && Buffer.isBuffer(body) && sha(body) === overlays?.[uploadPath];
@@ -415,7 +427,7 @@ export async function main(mode = process.argv[2]) {
   }
   async function verifyDelivery(origin) {
     assert(origin === 'https://tree-token.xyz' || origin === originFor(state.id));
-    const verifyPaths = [...ADDED_PATHS, '/dapp/index.html', '/scripts/wallet.js',
+    const verifyPaths = [...DELIVERY_PATHS, '/dapp/index.html', '/scripts/wallet.js',
       '/dapp/v3-workspace.js', '/dapp/victory-center.js'];
     for (const p of verifyPaths) {
       const digest = state.files[p]; assert.match(digest, /^[a-f0-9]{40}$/);

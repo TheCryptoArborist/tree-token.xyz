@@ -6,19 +6,20 @@ import {
   assembleFiles, compareCompleteBackend, validateReleaseRequest, validateUploadRequirements,
   validateSourceScope, validateBrowserReview, validateCandidateIdentity, validateBehaviorEvidence,
   assertPublicationReady, assertPreparationReady, waitForReleaseBuilds, isIsolatedManualPreview,
-  DELIVERY_SOURCES, ADDED_PATHS, EXISTING_PATHS, ORIGINAL_MAIN_SHA1, REVIEWED_BASELINE,
+  DELIVERY_SOURCES, DELIVERY_PATHS, ADDED_PATHS, EXISTING_PATHS, REVIEWED_PREVIEW_SHA1, ORIGINAL_MAIN_SHA1, REVIEWED_BASELINE,
   BASELINE_STATIC_COUNT, BASELINE_FUNCTION_COUNT, BASELINE_SCHEDULE_COUNT,
   BROWSER_CHECKS, BROWSER_WIDTHS, PREVIEW_PATH, BEHAVIOR_TEST_PATHS,
 } from '../scripts/release-tree-earn-preview.mjs';
 import { SITE_ID, ACCOUNT_ID, functionsConfig, waitForAllBuilds } from '../scripts/release-arcade-cutoff.mjs';
 
 const hash = value => createHash('sha1').update(value).digest('hex');
-const overlays = Object.fromEntries(ADDED_PATHS.map(p => [p, hash('new:' + p)]));
+const overlays = Object.fromEntries(DELIVERY_PATHS.map(p => [p, hash('new:' + p)]));
 const baselineFiles = {
   ...Object.fromEntries(Array.from({ length: 885 }, (_, i) => ['/preserved/' + i, hash('old:' + i)])),
   '/dapp/index.html': ORIGINAL_MAIN_SHA1,
   '/scripts/wallet.js': hash('wallet'),
   '/play/index.html': hash('arcade'),
+  ...REVIEWED_PREVIEW_SHA1,
 };
 const sourceCommit = 'a'.repeat(40), candidateId = 'b'.repeat(24);
 const now = Date.parse('2026-12-07T18:00:00Z');
@@ -30,26 +31,40 @@ function backend() {
     function_schedules: [{ name: 'arcade-monthly', cron: '0 0 1 * *' }] };
 }
 
-test('Earn release adds exactly four paths to all 888 preserved live assets', () => {
-  assert.equal(BASELINE_STATIC_COUNT, 888); assert.equal(BASELINE_FUNCTION_COUNT, 63); assert.equal(BASELINE_SCHEDULE_COUNT, 5);
-  assert.equal(REVIEWED_BASELINE, '6b16ce9f44956f7af5898489');
-  assert.deepEqual(ADDED_PATHS, ['/dapp/earn-preview/index.html', '/dapp/earn-preview/workspace.js',
+test('Earn release updates only four existing review paths and preserves all 888 unrelated assets', () => {
+  assert.equal(BASELINE_STATIC_COUNT, 892); assert.equal(BASELINE_FUNCTION_COUNT, 63); assert.equal(BASELINE_SCHEDULE_COUNT, 5);
+  assert.equal(REVIEWED_BASELINE, '6b16de93eab9426213f27e98');
+  assert.deepEqual(DELIVERY_PATHS, ['/dapp/earn-preview/index.html', '/dapp/earn-preview/workspace.js',
     '/dapp/earn-preview/workspace.css', '/dapp/earn-preview/panel-router.js']);
-  assert.deepEqual(EXISTING_PATHS, []);
+  assert.deepEqual(ADDED_PATHS, []);
+  assert.deepEqual(EXISTING_PATHS, DELIVERY_PATHS);
   const combined = assembleFiles(baselineFiles, overlays);
   assert.equal(Object.keys(combined).length, 892);
-  for (const [path, digest] of Object.entries(baselineFiles)) assert.equal(combined[path], digest);
-  for (const path of ADDED_PATHS) assert.equal(combined[path], overlays[path]);
+  for (const [path, digest] of Object.entries(baselineFiles))
+    if (!EXISTING_PATHS.includes(path)) assert.equal(combined[path], digest);
+  for (const path of DELIVERY_PATHS) assert.equal(combined[path], overlays[path]);
+  assert.equal(Object.keys(baselineFiles).filter(p => combined[p] === baselineFiles[p]).length, 888);
+  // An allowlisted delivery may stay identical without pretending it was changed.
+  const mixed = { ...overlays, [EXISTING_PATHS[3]]: baselineFiles[EXISTING_PATHS[3]] };
+  assert.equal(Object.keys(assembleFiles(baselineFiles, mixed)).length, 892);
 });
 
-test('inventory refuses replacement, collision, missing assets and another current main page', () => {
-  const missing = { ...overlays }; delete missing[ADDED_PATHS[0]];
+test('inventory refuses out-of-scope replacement, missing assets and another current main page', () => {
+  const missing = { ...overlays }; delete missing[DELIVERY_PATHS[0]];
   for (const bad of [missing, { ...overlays, '/dapp/index.html': hash('replacement') },
     { ...overlays, '/scripts/wallet.js': hash('replacement') },
-    { ...overlays, [ADDED_PATHS[0]]: 'invalid' }]) assert.throws(() => assembleFiles(baselineFiles, bad));
-  for (const bad of [{ ...baselineFiles, [ADDED_PATHS[0]]: hash('existing review') },
-    { ...baselineFiles, '/dapp/index.html': hash('other source') },
+    { ...overlays, '/dapp/earn-preview/unreviewed.js': hash('addition') },
+    { ...overlays, [DELIVERY_PATHS[0]]: 'invalid' }]) assert.throws(() => assembleFiles(baselineFiles, bad));
+  for (const bad of [{ ...baselineFiles, '/dapp/index.html': hash('other source') },
     { ...baselineFiles, '/preserved/../escape.js': hash('escape') }]) assert.throws(() => assembleFiles(bad, overlays));
+});
+
+test('every existing preview replacement is bound to its reviewed old digest', () => {
+  for (const path of EXISTING_PATHS) {
+    const missing = { ...baselineFiles }; delete missing[path];
+    assert.throws(() => assembleFiles(missing, overlays), /Existing preview asset differs/);
+    assert.throws(() => assembleFiles({ ...baselineFiles, [path]: hash('another revision') }, overlays), /Existing preview asset differs/);
+  }
 });
 
 test('source allowlist rejects any existing wallet, transaction, backend or configuration change', () => {
@@ -90,8 +105,8 @@ test('candidate creation binds exact static files and every original function/co
   assert.throws(() => validateReleaseRequest({ ...options, endpoint: endpoint + '&other=1' }));
 });
 
-test('only new static bytes can be uploaded and only the bound new candidate can be locked', () => {
-  const pathname = ADDED_PATHS[1], bytes = Buffer.from('new workspace');
+test('only allowlisted preview bytes can be uploaded and only the bound new candidate can be locked', () => {
+  const pathname = DELIVERY_PATHS[1], bytes = Buffer.from('new workspace');
   const options = { stateId: candidateId, overlays: { ...overlays, [pathname]: hash(bytes) } };
   const endpoint = `deploys/${candidateId}/files/${pathname.slice(1)}`;
   validateReleaseRequest({ ...options, mode: 'candidate', endpoint, method: 'PUT', body: bytes, binary: true });
@@ -111,7 +126,7 @@ test('only new static bytes can be uploaded and only the bound new candidate can
 });
 
 test('required uploads reject old files, backend packages and missing upload manifests', () => {
-  const required = { required: [overlays[ADDED_PATHS[0]]], required_functions: [], required_edge_functions: [], required_server: [] };
+  const required = { required: [overlays[DELIVERY_PATHS[0]]], required_functions: [], required_edge_functions: [], required_server: [] };
   validateUploadRequirements(required, overlays);
   for (const patch of [{ required: [hash('preserved')] }, { required: [required.required[0], required.required[0]] },
     { required_functions: ['digest'] }, { required_edge_functions: ['digest'] }, { required_server: ['digest'] },
@@ -260,7 +275,7 @@ test('an isolated preview never hides a later-page queued Git build and waiting 
   assert.equal(pauses, 1); assert.equal(pageTwoReads, 5); assert.equal(previewReads, 10);
 });
 
-test('candidate and verify cannot lock or change an existing asset while another preview is active', async () => {
+test('candidate and verify cannot lock or change an unrelated asset while another preview is active', async () => {
   const baseline = backend(), files = assembleFiles(baselineFiles, overlays);
   const creationEndpoint = `sites/${SITE_ID}/deploys?title=${encodeURIComponent(`TREE Earn preview source ${sourceCommit}`)}`;
   const body = { files, functions: Object.fromEntries(baseline.available_functions.map(f => [f.n, f.d])),
@@ -281,7 +296,7 @@ test('candidate and verify cannot lock or change an existing asset while another
     if (mode === 'candidate') {
       const created = await api(creationEndpoint, 'POST', body);
       assert.equal(created.published_at, null);
-      for (const p of ADDED_PATHS)
+      for (const p of DELIVERY_PATHS)
         await api(`deploys/${candidateId}/files/${p.slice(1)}`, 'PUT', Buffer.from('new:' + p), true);
     } else await assert.rejects(api(creationEndpoint, 'POST', body));
     for (const id of [candidateId, REVIEWED_BASELINE, pendingPreview().id]) {
@@ -292,15 +307,16 @@ test('candidate and verify cannot lock or change an existing asset while another
     for (const p of Object.keys(baselineFiles))
       await assert.rejects(api(`deploys/${candidateId}/files/${p.slice(1)}`, 'PUT', Buffer.from('replacement'), true));
     for (const id of [REVIEWED_BASELINE, pendingPreview().id])
-      await assert.rejects(api(`deploys/${id}/files/${ADDED_PATHS[0].slice(1)}`, 'PUT', Buffer.from('new:' + ADDED_PATHS[0]), true));
-    if (mode === 'verify') for (const p of ADDED_PATHS)
+      await assert.rejects(api(`deploys/${id}/files/${DELIVERY_PATHS[0].slice(1)}`, 'PUT', Buffer.from('new:' + DELIVERY_PATHS[0]), true));
+    if (mode === 'verify') for (const p of DELIVERY_PATHS)
       await assert.rejects(api(`deploys/${candidateId}/files/${p.slice(1)}`, 'PUT', Buffer.from('new:' + p), true));
     const writes = calls.filter(call => call.method !== 'GET');
     assert.deepEqual(writes, mode === 'verify' ? [] : [
       { endpoint: creationEndpoint, method: 'POST' },
-      ...ADDED_PATHS.map(p => ({ endpoint: `deploys/${candidateId}/files/${p.slice(1)}`, method: 'PUT' })),
+      ...DELIVERY_PATHS.map(p => ({ endpoint: `deploys/${candidateId}/files/${p.slice(1)}`, method: 'PUT' })),
     ]);
-    for (const [p, digest] of Object.entries(baselineFiles)) assert.equal(body.files[p], digest);
+    for (const [p, digest] of Object.entries(baselineFiles))
+      assert.equal(body.files[p], EXISTING_PATHS.includes(p) ? overlays[p] : digest);
   }
 });
 

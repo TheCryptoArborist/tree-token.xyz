@@ -89,7 +89,7 @@ jobs:
             ${{ runner.temp }}/tree-earn-preview-behavior.tap
           if-no-files-found: ignore
           retention-days: 30
-      - name: Preserve all 888 live paths and add the four Earn preview files
+      - name: Update only the four Earn preview files and preserve the complete live inventory
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           EXPECTED_DEPLOY: ${{ steps.pin.outputs.expected_deploy }}

@@ -3,17 +3,35 @@
 ## Purpose
 
 Bring the existing SuiDEX V2 farm, SuiDEX V3 positions and VICTORY locks into one
-positions-first workspace. The four stable filters are **All, V2, V3, VICTORY**.
-They work on desktop and mobile without a tab for every individual position.
+positions-first workspace. The four stable filters are **All positions,
+Classic liquidity · V2, Price-range liquidity · V3, VICTORY locks**. They work on
+desktop and mobile without a tab for every individual position. Each selection
+has a short explanation of its purpose; tab counts refer to owned positions.
 
 Canonical review path: `/dapp/earn-preview/#earn`.
 
-The main dApp remains at `/dapp/`. This review adds four static assets and replaces
-no existing published path. The source derives the three native Earn sections from
+The main dApp remains at `/dapp/`. The original review added four static assets;
+the newcomer-guidance revision updates only those review assets. The source derives the three native Earn sections from
 `production/normal-swap-static/index.html`; the current publication retained that
 document and all 17 protected transaction/wallet modules unchanged.
 
-## Published review
+## Newcomer guidance revision
+
+The approved presentation revision adds a closed **New to Earn?** explanation of
+positions, claims and reinvesting. **Explore earning options** opens comparable
+V2, V3 and VICTORY cards covering input tokens, what happens, rewards and the
+management or unlock condition. Wallet VICTORY reinvesting remains separate from
+claiming pending rewards. Its mode labels are **Reinvest only** and **Reinvest +
+lock**, with Complete/Sustainable retained as secondary names.
+
+The reward overview includes V3 fees and incentives by position, without inventing
+a combined amount. Its three reward shortcuts navigate to the existing native
+positions, preserve node identity and do not reload readers or click financial
+actions. Contextual category help follows the selected tab and is hidden while
+exploring or managing a position. Native range status, reward tokens and exact
+unlock dates remain in their original position cards.
+
+## Initial published review
 
 [Open the Earn workspace review](https://tree-token.xyz/dapp/earn-preview/#earn).
 
@@ -41,10 +59,10 @@ workflow/artifact references are recorded in
 - Counts use the completed native readers. Unavailable or uninitialized results
   are unknown rather than zero. A partial total is marked with `+` and explanatory
   text. The V3 count covers recognized SuiDEX SUI/TREE positions only.
-- Reward summaries are explicitly scoped to the V2 farm and VICTORY locks. V3
-  fees and incentives stay with each position; no combined APR or exact portfolio
+- Reward amounts are explicitly scoped to the V2 farm and VICTORY locks. A V3
+  summary links to fees and incentives on each position; no combined APR or exact portfolio
   value is fabricated from rounded display strings.
-- Add position opens three choices. Each choice opens its existing native form.
+- Explore earning options opens three choices. Each choice opens its existing native form.
   Reinvest remains a distinct action; it does not submit a transaction merely by
   opening the view. Back restores the prior filter and position in the page.
 - Range status, holdings, claimable amounts, unlock dates and position actions
@@ -81,7 +99,8 @@ establish that a funded transaction was tested.
   irreversible old-owner blocking.
 - `scripts/validate-tree-earn-preview-browser.mjs` checks the actual candidate at
   375px and 1280px: four visible tabs, default positions, filtering without
-  additional native loads, keyboard behavior, Add and Back navigation, original
+  additional native loads, keyboard behavior, descriptive labels, collapsed help,
+  reward shortcuts, Explore and Back navigation, original
   form visibility and document overflow. Wallet connection, signed-control clicks
   and transaction broadcasts are forbidden during that run.
 - The release/control tests bind source, successful preparation, candidate,
@@ -89,10 +108,12 @@ establish that a funded transaction was tested.
   rechecks the current published deployment and lock immediately before changing
   the lock. No historical root build is used.
 
-Reviewed baseline: `6b16ce9f44956f7af5898489`, with 888 static paths, 63 complete
-backend records and five schedules. The additive candidate must contain 892 paths
-and the identical backend/runtime/settings records. The live baseline is captured
-again in the preparation workflow.
+The newcomer-guidance revision uses reviewed baseline
+`6b16de93eab9426213f27e98`, with 892 static paths, 63 complete backend records and
+five schedules. The candidate must contain the same 892 paths, update only the
+existing Earn review assets and retain identical backend/runtime/settings
+records. Every existing preview SHA-1 is pinned to that baseline. The live
+inventory is captured again in the preparation workflow.
 
 ## Guidance consulted
 
