@@ -1216,3 +1216,17 @@ run also verifies in regression coverage. All 210 tests pass. See
 [controller evidence](recorded-game-controller-20261207.json), and
 [remaining hosted test requirements](NETLIFY-WINNER-CHECK.md). Physical-device
 acceptance remains open. No new hosting, live deployment or database migration.
+
+
+## December 7 — existing Netlify and preview database test passed
+
+An unpublished function on the existing Netlify project submitted compressed run
+evidence to the existing Supabase preview database, recomputed 11,945 points,
+persisted the result, and rejected unauthorized verification/evidence replacement.
+Money actions remain closed; authentication is fixture-only. All 212 local tests
+pass. Live inventory stayed unchanged (892 paths, 63 backend records, five schedules).
+See [hosted evidence](netlify-storage-rehearsal-20261207.json) and
+[details, initial failure and remaining work](NETLIFY-WINNER-CHECK.md).
+No new hosting or environment configuration was added. An initial empty test table
+and helpers remain in the main database because their removal was declined; no
+player data was deleted. The successful rehearsal uses isolated preview storage.

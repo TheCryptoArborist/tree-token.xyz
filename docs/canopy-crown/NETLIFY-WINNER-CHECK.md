@@ -228,3 +228,63 @@ exercise control transport and terminal persistence; the earned mobile-score
 regression covers score recomputation. All 210 tournament tests pass. The mobile
 rehearsal uses an already-dismissed first-time guide; the separate guide evidence
 does not replace physical-device acceptance of the combined page.
+
+## Existing-service stored-attempt rehearsal — December 7
+
+Initially added service-only `private.canopy_rehearsal_state` and two narrowly scoped RPCs
+to existing main Supabase project `lehswszuekjqottolmsf` via migration
+`canopy_isolated_storage_rehearsal`. Beforehand, inspection found no Canopy tables;
+the new rehearsal table does not share the real tournament's state/RPC names.
+Row security is enabled, public/anon/authenticated access is revoked, and the
+server role alone can read/commit. Commits check the state version, restrict actions
+to start/evidence/verify-score, and enforce the fixture organizer for verification.
+Local SQL and adapter tests pass; the complete tournament suite has 212 passes.
+
+The expiring `canopy-storage-rehearsal` function refuses production hostnames,
+requires separate random organizer/player test credentials, and accepts only
+setup/status/evidence/verify-score. It uses existing Netlify database environment
+credentials server-side; secrets are excluded from reports and repository files.
+Only a SHA256 of each test credential is bundled. The fixture capability is bound
+to the stored attempt. The endpoint expires 24 hours after packaging. It has no
+payment/payout/award actions and cannot approve official results.
+
+The workflow creates a draft on the existing Netlify project, captures complete
+current production inventory, uploads only its test function, and checks live
+preservation in a finally block. The draft is not a full-site release candidate.
+A successful test must submit compressed evidence, recompute the stored loss,
+reload the persisted check, reject non-organizer verification and evidence
+replacement, and confirm cached checks and closed money actions. Test sessions
+are fixtures; actual wallet login and final player-facing deployment remain open.
+
+
+Hosted result: **passed** on existing preview database `charuqbsxmrirpxciljn`, using
+its existing `TREE_KNOWLEDGE_TRIAL_SUPABASE_URL/SECRET_KEY` function environment
+variables. No environment variables, hosting plans or projects were added/changed.
+The first draft used unavailable ARCADE_GROWTH variable names and returned 503
+without writing a row. Discovery then confirmed the existing preview configuration.
+The same isolated schema was applied to that preview project. Removal of the empty
+main-database rehearsal table/helpers was declined in Supabase's confirmation UI;
+no deletion occurred and those unused objects remain. Do not retry cleanup without
+new authorization. They contain no player/payment data and have no public access.
+
+The successful draft verified the stored 11,945-point loss at tick 5,043, persisted
+its review across independent requests, cached a repeated check, rejected player
+verification and evidence replacement, and refused money actions. A direct database
+read independently confirmed version 3 and the matched score. Fixture authentication
+was used; real wallet session integration and official score approval remain open.
+The one test record remains in the preview database for evidence. Test credentials
+expire 24 hours after packaging and were not retained in repository/report artifacts.
+
+Evidence: [sanitized report](netlify-storage-rehearsal-20261207.json),
+[successful workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47897923582).
+Live baseline `6b16f442941ca3f392cef5b7` stayed locked and unchanged: **892 static
+paths, 63 backend records, five schedules**, with matching runtime/environment
+configuration. The unpublished draft has only one test function and no schedules;
+it is not a publishable website preview. Package size 526,371 bytes, Node 22,
+1,024 MB default allocation. All 212 local tournament tests pass.
+
+Security advisor review of the initial test schema reported RLS without policies;
+that is intentional for service-only storage with public privileges revoked, not
+an invitation to grant client access. Existing unrelated advisor findings were
+outside this change. The preview schema's RLS and role privileges were independently
+queried and confirmed after applying it.

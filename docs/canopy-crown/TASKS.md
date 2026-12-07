@@ -19,7 +19,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Connect recording to the normal candidate game launch/submission UI with persistent local SQL and retrying the same saved evidence.
 - [x] Browser-emulated mobile and controller flows: controls recorded, save retry, persisted verification and reload; fix initial mobile Auto Fire state.
 - [ ] Perform final physical-device/controller and gameplay acceptance.
-- [ ] Integrate the verifier with the existing Netlify/database adapter and rehearse retrieval on an unpublished deploy.
+- [x] Rehearse stored-attempt receipt, verification and retrieval on an unpublished Netlify deploy with the existing preview database (11,945 points matched).
+- [ ] Connect real wallet sessions/organizer permissions and assemble a complete user-review preview; hosted test currently uses fixture identities.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
 Official scoring remains disabled. The completed local review is a diagnostic;
