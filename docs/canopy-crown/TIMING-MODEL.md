@@ -139,3 +139,18 @@ releases and the resumed game match independently derived replay. See
 `background-browser-analysis-20261206.json` and `BROWSER-BACKGROUND-CHECK.md`.
 This short desktop check does not close mobile suspension, prolonged throttling,
 WebGL context recovery or pointer/controller cancellation gates.
+
+### Canvas touch experiment
+
+Pointer callbacks now have an isolated queue with immutable event snapshots,
+ordered tick application and cancellation releases. A pause hook discards pending
+motion and releases active pointers. Pointer coordinates use the original logical
+canvas space; interactive HUD/pause objects do not start gameplay drags.
+
+The first touch capture uses the recovered device default of Auto Fire enabled
+and a previously seen guide. Replay explicitly mirrors that configuration. This
+is experimental scenario setup, not permission to trust client-selected initial
+state: any accepted tournament protocol must bind or independently derive the
+allowed initial control configuration. DOM touchbar actions, first-time guide,
+multi-touch and controller state still need the same scheduling/cancellation
+boundary and browser comparisons. See `touch-browser-analysis-20261206.json`.

@@ -834,3 +834,26 @@ short desktop background recovery, not mobile OS suspension, long-duration
 throttling, WebGL context restoration or full-game parity. Touch/controller
 integration remains next. Approved preview, production and score acceptance are
 unchanged.
+
+### December 6 — canvas touch scheduling and cancellation
+
+Added an isolated canvas pointer bridge that snapshots gameplay pointer events and
+applies them at simulation boundaries. Interactive HUD/pause targets are excluded
+from gameplay drags. Releases outside the canvas and cancellation normalize to up
+events; pausing drops unapplied movement and queues releases. Invalid positions or
+queue overflow fail before partially applying a batch, and shutdown restores the
+input emitter. The keyboard bridge exposes a pause callback for pointer cleanup.
+
+A Chromium CDP touch capture drags left and right, then cancels the touch and
+asserts that dragging stops. It uses the actual touch-device Auto Fire default and
+a previously seen mobile guide. Derived replay starts with that same explicit
+configuration and matches 1,702 preterminal ticks and the tick-1,703 terminal result
+(2,260 points, five kills, 41 shots, six hits). Maximum position error is 1.73e-13
+pixels; no page or asset errors occurred. The capture used Canvas renderer 1.
+Evidence and immutable trace are `touch-browser-analysis-20261206.json` and
+`fixed-touch.json.gz`. All 154 tests pass.
+
+This covers one emulated touch and automatic firing, not the DOM touchbar's Fire,
+Shield or Auto Fire actions, first-time guide, multi-touch, physical mobile hardware
+or controller input. Those remain open, as do official replay configuration and
+score acceptance. Approved review and production payloads are unchanged.

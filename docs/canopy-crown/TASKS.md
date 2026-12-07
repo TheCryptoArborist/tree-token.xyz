@@ -36,13 +36,16 @@ See [focus-browser-analysis-20261206.json](focus-browser-analysis-20261206.json)
 Native Chromium window minimize/restore now passes trusted visibility-event,
 frozen-tick and replay checks using Canvas; see
 [background-browser-analysis-20261206.json](background-browser-analysis-20261206.json).
-Touch/controller integration is next; mobile suspension, prolonged backgrounding
-and WebGL context recovery remain open under the acceptance gates in
+Canvas touch dragging/cancellation with the existing touch Auto Fire default now
+matches replay; see [touch-browser-analysis-20261206.json](touch-browser-analysis-20261206.json).
+DOM touchbar actions and controller integration are next; first-time touch guide,
+multi-touch, physical mobile suspension, prolonged backgrounding and WebGL context
+recovery remain open under the acceptance gates in
 [TIMING-MODEL.md](TIMING-MODEL.md). These diagnostic captures do not validate scores.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-149 automated tests pass. Trusted score replay, real-wallet staging,
+154 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority

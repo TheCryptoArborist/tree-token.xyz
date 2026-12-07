@@ -1,5 +1,5 @@
 // Experimental keyboard bridge. Pointer/controller gameplay is not covered.
-export function installBrowserKeyboardProbe(scene,scheduler,{target=window,visibilityTarget=target.document,onApplied=()=>{}}={}){
+export function installBrowserKeyboardProbe(scene,scheduler,{target=window,visibilityTarget=target.document,onApplied=()=>{},onPause=()=>{}}={}){
  const map={ArrowLeft:'LEFT',ArrowRight:'RIGHT',KeyA:'A',KeyD:'D',KeyZ:'Z',KeyX:'X',Space:'SPACE',Escape:'ESC'};
  const queue=[],held=new Set(),appliedHeld=new Set(),originalPause=scene.togglePause;
  let closed=false,failed=false;
@@ -8,7 +8,7 @@ export function installBrowserKeyboardProbe(scene,scheduler,{target=window,visib
   const was=!!scene.paused,result=originalPause.apply(scene,args);
   // Register newly created pause buttons while gameplay PRE_UPDATE is frozen.
   if(scene.paused)scene.input.preUpdate?.();
-  if(was!==!!scene.paused){scheduler.setPaused(!!scene.paused);record({type:'pause',paused:!!scene.paused});}
+  if(was!==!!scene.paused){scheduler.setPaused(!!scene.paused);record({type:'pause',paused:!!scene.paused});if(scene.paused)onPause();}
   return result;
  };
  function receive(e){
