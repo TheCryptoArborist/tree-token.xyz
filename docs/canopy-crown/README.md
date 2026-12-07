@@ -1097,3 +1097,19 @@ See [REPLAY-RESOURCE-LIMITS.md](REPLAY-RESOURCE-LIMITS.md) for semantics and lim
 Next is an isolated worker that derives and enforces the first terminal state;
 physical-device acceptance and final protocol approval remain open. Preview,
 production and official scoring availability are unchanged.
+
+### Restricted replay child and terminal enforcement — December 6, 2026
+
+Added a separate Node replay process behind the bounded envelope/sequence validator,
+with content-manifest ticket matching, restricted reads, no filesystem writes,
+stripped environment, heap/output budgets, deadline and cancellation. The worker
+revalidates inputs, derives gameplay results and rejects recordings that end before
+or after the first terminal tick. Three regressions reproduce the captured loss and
+full campaign victory and exercise malformed/binding/cancellation cases. All 194
+Canopy tests pass.
+
+Full OS sandbox setup could not run here: bwrap UID-map setup is read-only. Network,
+CPU and total RSS isolation, immutable packages and queueing remain required before
+production use; Node permissions and a heap cap do not provide those guarantees.
+See [REPLAY-RESOURCE-LIMITS.md](REPLAY-RESOURCE-LIMITS.md). Next is immutable worker
+packaging and a suitable staging sandbox. Preview and official scoring are unchanged.

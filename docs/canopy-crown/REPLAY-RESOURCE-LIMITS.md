@@ -137,3 +137,34 @@ A single device/button per pointer is the candidate ownership model; multi-butto
 mouse behavior still needs device testing. Existing service authentication,
 attempt replay prevention and production replay schema remain untouched. All
 accepted results still carry `trusted:false, reviewOnly:true`.
+
+## Restricted child-process prototype
+
+`replay-worker.mjs` now validates the complete byte envelope and sequence before
+spawning a fresh Node process. A content manifest covers the simulation directory,
+recovered source assets, diagnostic fixture, runtime scripts and package metadata;
+the supplied trusted ticket must match its package SHA-256. The child revalidates
+inputs, starts with three lives and the ticket seed, and derives the first terminal
+state. A short recording, extra declared ticks or trailing inputs are rejected.
+Accepted diagnostic results remain `trusted:false, reviewOnly:true`.
+
+The launcher uses Node permission mode with read access only to the selected
+source directories/files, no filesystem writes, no child-process/worker permissions,
+a stripped environment, 256 MiB V8 old-space, 64 KiB combined output and a 15-second
+wall deadline. Abort or timeout sends SIGKILL. Infrastructure failures are distinct
+from malformed input or terminal mismatches. Tests reproduce both the saved earned
+loss and full campaign victory, and cover premature/trailing claims, binding and
+cancellation. No production route calls this launcher.
+
+This is **process separation, not a complete OS security sandbox**. The host's
+`bwrap --unshare-net --unshare-pid ...` probe failed with `setting up uid map:
+Read-only file system`. Node permissions do not enforce network isolation, total
+RSS or an OS CPU quota. There is no concurrency queue yet. The directory manifest
+is checked at launch, but files are read from the mutable workspace; an immutable
+content-addressed package is required to eliminate the hash/read race. Node
+permissions are defense in depth for trusted code, not a sandbox for hostile code.
+These are launch blockers, not reasons to enable a weaker production executor.
+
+The recovered runtime currently accepts the review event ID and v4 run-ID format.
+Generic envelope acceptance does not expand those runtime constraints; incompatible
+jobs fail closed as worker failures. Final ticket/runtime integration remains open.
