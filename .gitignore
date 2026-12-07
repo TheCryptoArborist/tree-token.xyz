@@ -57,3 +57,5 @@ Thumbs.db
 
 /release/canopy-crown-fixed-probe/
 /release/canopy-fixed-probe/
+
+/release/canopy-worker-image-*/

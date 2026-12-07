@@ -34,8 +34,43 @@ has been deployed by this step.
 5. Measure queue backpressure, real concurrency and host cost using multiple
    seeds and worst-case-duration jobs. Local campaign speed is not a capacity plan.
 
-The current environment cannot provide this evidence: its bwrap UID-map setup
-fails with a read-only-filesystem error. No staging provider, account configuration,
-immutable image digest or production worker integration is verified yet. Those are
+Direct bwrap UID-map setup fails with a read-only-filesystem error. Docker is
+available, and a local digest-pinned image has now been built (details below).
+However, its rootless daemon runs without cgroups, so it cannot satisfy the worker
+resource gate. No qualified staging provider or production integration is verified. Those are
 remaining launch inputs/engineering gates, not a request to enable scoring with
 weaker isolation. Netlify capacity and credits remain a separate unresolved check.
+
+
+## Reproducible local preparation and host qualification
+
+Run `node scripts/canopy-crown/prepare-worker-image.mjs` to create a fresh local
+build context from a verified package. The Dockerfile pins Node 24.22.3's runtime
+image by digest, runs as UID 10001, and starts the worker with Node permission mode.
+No repository-wide Docker context, credentials or workspace mount is included.
+Build the returned context using `docker build --network=none --iidfile <file>
+<context>`, then inspect the image label against the package hash. This does not
+publish an image or deploy a service. The built local image ID and package digest
+are recorded in [worker-image-analysis-20261207.json](worker-image-analysis-20261207.json).
+An image ID is local content identity, not proof of registry publication.
+
+Run `node scripts/canopy-crown/probe-worker-host.mjs` for bounded diagnostic probes.
+It uses the pinned base image with no network, a read-only root, no capabilities,
+no-new-privileges, UID 10001, 512 MiB memory/no swap, one CPU quota, 64 processes
+and a 10-second CPU-time limit. It reads the effective cgroup values inside the
+container, tests a write and outbound connection, and cleans up its named container.
+The helper's `qualified` field is a configuration preflight only: success does not
+replace the workload, exhaustion, queueing or escape tests listed above. The helper
+never runs replay or enables scores. A probe execution error is not a passing result.
+
+Observed here: network `ENETUNREACH`, writes `EROFS`, UID 10001, zero capabilities,
+no-new-privileges and CPU-time limit 10 seconds. But the daemon reports cgroup
+driver `none`; the container sees 16 GiB memory, unlimited swap/processes and a
+four-CPU quota instead of requested limits. Configuration preflight fails closed.
+See [worker-host-analysis-20261207.json](worker-host-analysis-20261207.json).
+Do not run memory/process exhaustion tests on this unqualified shared host.
+
+Next required environment: a dedicated cgroup-v2-enabled staging worker host that
+can enforce the documented quotas. Rebuild/pin the package image there and run the
+full acceptance sequence before integrating authenticated jobs. Netlify credits
+and game-serving capacity are still separate, unverified launch inputs.

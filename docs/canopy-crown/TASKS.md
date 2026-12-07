@@ -70,6 +70,10 @@ first terminal tick. Full Linux sandbox setup is blocked by this host
 OS network/CPU/total-memory isolation on a suitable staging host. Verified private
 worker snapshots now replace mutable workspace reads; see
 [WORKER-STAGING.md](WORKER-STAGING.md) for remaining staging acceptance checks.
+A digest-pinned worker image now builds locally. Container probes confirm network/
+read-only/user restrictions but reject this Docker host because its cgroup driver
+is `none`; requested memory/CPU-quota/process limits are not enforced. Next: run
+qualification and replay/exhaustion tests on a cgroup-enabled staging host.
 Original-r25 feel acceptance, broader seeds/paths, physical controller validation,
 multi-touch, physical mobile suspension, prolonged backgrounding and WebGL context
 recovery remain open under the acceptance gates in
@@ -77,7 +81,7 @@ recovery remain open under the acceptance gates in
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-196 automated tests pass. Trusted score replay, real-wallet staging,
+199 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority

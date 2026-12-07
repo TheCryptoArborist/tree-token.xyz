@@ -1129,3 +1129,21 @@ same-UID changes or missing OS isolation. [WORKER-STAGING.md](WORKER-STAGING.md)
 records the immutable image, network/resource sandbox and staging evidence still
 required. No staging service was deployed; approved preview, production and official
 score acceptance remain unchanged.
+
+### Pinned staging image and host qualification — December 7, 2026
+
+Docker is available on the current host. Added a fresh build-context generator,
+digest-pinned Node base image, container restriction configuration and diagnostic
+host qualification script. The local worker image built successfully; its package
+label, unprivileged user, entrypoint and image ID are recorded. No image was
+published and no staging service was deployed.
+
+Actual container probes confirmed network denial, read-only root, UID 10001,
+zero capabilities, no-new-privileges and a 10-second CPU-time limit. They exposed
+an important blocker: rootless Docker runs without cgroups and silently does not
+enforce the requested 512 MiB memory, swap, CPU-quota or process limits. Host
+qualification rejects those effective values. Three new regressions cover the
+observed rejection, missing enforcement evidence and exact image-context content.
+All 199 Canopy tests pass. See [WORKER-STAGING.md](WORKER-STAGING.md) and the linked
+host/image reports. Next is qualification and full replay/exhaustion evidence on
+a cgroup-enabled staging host. Preview and official scoring remain unchanged.
