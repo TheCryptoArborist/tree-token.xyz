@@ -124,3 +124,37 @@ No deployment or live database migration was performed for this integration.
 The existing Netlify adapter still has official capabilities disabled. Next connect
 actual game recording, then test the full storage-to-Netlify verification path
 before qualifying real player results and organizer approval.
+
+## Fresh browser recording rehearsal — December 7
+
+`attempt-recorder.mjs` captures the applied ordered controls under the issued
+run ID, seed and package identity, then creates bounded gzip/base64 evidence in
+the browser. It refuses backward ticks, oversized records, extra events per tick,
+invalid terminal ranges and reuse after completion/failure. It copies input rows
+so later mutation cannot rewrite prior controls. The server remains responsible
+for validating event shapes, input sequences and recomputing scores.
+
+The optional `CROWN_RECORD_ATTEMPT=1` capture rehearsal obtains a fresh ticket and
+random seed from the service, plays the browser game, compresses the recording,
+submits it with the attempt capability, and requests organizer verification.
+This uses fixture registration/authentication and in-memory service storage;
+it is not a deployed player flow or a substitute for the earlier persistent-SQL
+rehearsal. No real wallet session, payment, approval or award occurs.
+
+Run with `CROWN_RECORD_ATTEMPT=1 PLAYWRIGHT_MODULE=<installed module> node
+scripts/canopy-crown/capture-fixed-browser-probe.mjs earned-run` or `keyboard`.
+The former uses automated ordinary movement/fire controls; the latter uses browser
+keyboard events and pause/resume. Neither skips waves or changes combat state.
+The source-approved playable payload must already exist under `release/`.
+
+The full tournament suite passes 209 tests. Deployment remains disabled. Remaining:
+wire these controls into the normal candidate game launch/submission UI, qualify
+mobile/controller behavior there, and rehearse persistent retrieval through the
+existing Netlify adapter before enabling any official scores.
+
+Results: [movement/fire](recording-rehearsal-earned-run-20261207.json) matched
+10,120 points at tick 5,186 (1,728 compressed bytes), and
+[keyboard pause/resume](recording-rehearsal-keyboard-20261207.json) matched 500
+points at tick 1,516 (276 bytes). Both used newly issued random seeds, completed
+with no browser/asset errors, and left approval pending. These are fresh automated
+browser runs, not reused saved evidence or human-play acceptance.

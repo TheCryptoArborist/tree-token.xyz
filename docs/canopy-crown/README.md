@@ -1179,3 +1179,14 @@ PostgreSQL JSON key ordering. All 207 tournament tests pass. See
 [browser evidence](winner-review-browser-20261207.json). Production and the hosted
 review demo were not updated; actual player recording and Netlify/database adapter
 integration remain open. No new hosting services.
+
+
+## December 7 — fresh browser recording transport
+
+Added bounded browser gzip evidence recording and a local service rehearsal using
+fresh server-issued attempts/random seeds. Automated browser movement/fire scored
+10,120 and keyboard pause/resume scored 500; both submitted recordings matched
+server recomputation and remained pending approval. No browser/asset errors; all
+209 tournament tests pass. See [details and evidence](NETLIFY-WINNER-CHECK.md).
+This is an isolated candidate rehearsal; normal player UI, persistent Netlify
+integration and live enablement remain pending. No hosting or live-site changes.

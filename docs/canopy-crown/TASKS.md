@@ -15,7 +15,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 
 - [x] Local organizer-only Verify score action loads saved attempt evidence, persists the result, and supports retries for unavailable verification.
 - [x] Browser rehearsal against persistent SQL: matched 11,945 points, survived reload, approval remained disabled.
-- [ ] Connect the actual game control recorder and server-issued candidate profile to evidence submission.
+- [x] Rehearse fresh browser control recording, compression, server-issued attempts, submission and organizer verification locally (two fresh runs matched).
+- [ ] Connect the recording flow to the normal candidate game launch/submission UI and qualify mobile/controller behavior.
 - [ ] Integrate the verifier with the existing Netlify/database adapter and rehearse retrieval on an unpublished deploy.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
