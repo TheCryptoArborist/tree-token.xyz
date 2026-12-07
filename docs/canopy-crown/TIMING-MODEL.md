@@ -185,3 +185,19 @@ and game logic. It does not prove native Gamepad API permission/exposure behavio
 or controller compatibility. The next integration gate is one ordered application
 path for mixed keyboard, canvas pointer, DOM action and controller inputs; isolated
 per-device comparisons do not establish cross-device event ordering.
+
+### Mixed input ordering evidence
+
+Replay now consumes the applied-input journal sequentially instead of regrouping
+events by type. This matters for shared fireHeld state: key-down followed by Auto
+Fire toggle has a different result from the reverse order. The current browser
+prototype flushes keyboard, canvas pointer, DOM action and controller queues in
+that fixed sequence; pause transitions are recorded at the preceding boundary.
+That application policy is explicit and matches the saved mixed-input capture.
+It is not a promise to preserve cross-device wall-time arrival order.
+
+The helper remains diagnostic. It is not a complete atomic input validator or
+authenticated journal protocol. Any final protocol must specify event schemas,
+tick/order bounds, queue limits, initial state and malformed-batch rejection before
+promoting this comparison path to official scoring. First-time guide/startup,
+physical devices and full campaign parity remain acceptance gates.

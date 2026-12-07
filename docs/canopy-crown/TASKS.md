@@ -42,14 +42,16 @@ DOM Fire/Shield/Auto Fire actions now match replay with an explicit charged-shie
 test setup; see [touchbar-browser-analysis-20261206.json](touchbar-browser-analysis-20261206.json).
 Simulated controller movement/fire, pause/resume and disconnect/reconnect now
 match replay; see [controller-browser-analysis-20261206.json](controller-browser-analysis-20261206.json).
-Mixed-device event ordering is next; physical controller validation, first-time touch guide,
+Mixed-device recorded application order now matches replay; see
+[mixed-browser-analysis-20261206.json](mixed-browser-analysis-20261206.json).
+First-time touch guide/startup is next; physical controller validation,
 multi-touch, physical mobile suspension, prolonged backgrounding and WebGL context
 recovery remain open under the acceptance gates in
 [TIMING-MODEL.md](TIMING-MODEL.md). These diagnostic captures do not validate scores.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-165 automated tests pass. Trusted score replay, real-wallet staging,
+170 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority

@@ -907,3 +907,28 @@ or native Gamepad API exposure verification. The shield chord is unavailable at
 the initial stage. Next is mixed-device ordering; hardware mappings, charged
 controller shields, first-time guide and full campaign remain open. Approved
 review, production and official score acceptance remain unchanged.
+
+### December 6 — mixed-control application order
+
+Diagnostic replay previously applied touchbar actions before keyboard/pointer
+events regardless of their journal order. Added `ordered-input-probe.mjs` and
+routed comparison input through one sequential application path before PRE_UPDATE.
+Pause transitions, touchbar actions and keyboard/pointer/controller changes retain
+their recorded relative order. Regression tests show that reversing Z-down and
+Auto Fire toggle changes fireHeld, as does reversing key-up and touchbar Fire.
+
+The combined browser candidate activates all four input bridges. Its per-tick
+flush policy is keyboard, canvas pointer, DOM actions, then controller snapshot;
+replay consumes the resulting actual journal order. A capture deliberately queues
+keyboard and DOM events within one task, adds CDP touch dragging/cancellation and
+simulated controller state, then pauses/resumes. It matches 1,588 preterminal ticks
+and the tick-1,589 terminal result (530 points, four kills, 39 shots, five hits).
+Maximum position error is 1.73e-13 pixels; no page/asset errors occurred.
+
+All 170 tests pass, including previous saved browser captures through the ordered
+path. Evidence is `mixed-browser-analysis-20261206.json` and `fixed-mixed.json.gz`.
+The scenario uses Canvas, a previously seen guide and controlled stage/charge.
+Application-order parity does not establish wall-time arrival ordering, hardware
+behavior or an accepted public input protocol. First-time guide/startup is next,
+followed by broader campaign/device acceptance. Approved preview, production and
+official score acceptance remain unchanged.

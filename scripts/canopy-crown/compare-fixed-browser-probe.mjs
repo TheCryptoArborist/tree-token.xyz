@@ -1,12 +1,12 @@
 // Compare actual browser fixed-scheduler ticks to independently derived replay.
 import {gunzipSync} from 'node:zlib';import fs from 'node:fs';import assert from 'node:assert/strict';import crypto from 'node:crypto';
-import {applyTouchbarAction} from '../../treeforce89/frontend/tournament/touchbar-action-probe.mjs';
+import {applyOrderedInputProbe} from '../../treeforce89/frontend/tournament/ordered-input-probe.mjs';
 import {fixture} from '../../tests/helpers/canopy-combat-fixture.mjs';
 import {createR25InputProbe} from '../../treeforce89/frontend/tournament/r25-input-probe.mjs';
 import {bindR25Terminal} from '../../treeforce89/frontend/tournament/r25-terminal.mjs';
 import {createFixedScheduler} from '../../treeforce89/frontend/tournament/fixed-scheduler.mjs';
 import {BASE_ENGINE} from './game-runtime.mjs';
-const mode=process.argv[2]||'fire';assert(['idle','fire','keyboard','focus','background','touch','touchbar','controller'].includes(mode));
+const mode=process.argv[2]||'fire';assert(['idle','fire','keyboard','focus','background','touch','touchbar','controller','mixed'].includes(mode));
 const dir='release/canopy-fixed-probe/',raw=process.argv.includes('--fixture')?gunzipSync(fs.readFileSync('tests/fixtures/canopy-browser/fixed-'+mode+'.json.gz')):fs.readFileSync(dir+mode+'-browser.json'),capture=JSON.parse(raw);
 if(mode==='background'){
  const hidden=capture.lifecycle.findIndex(e=>e.type==='visibilitychange'&&e.trusted&&e.hidden);assert(hidden>=0);
@@ -14,15 +14,14 @@ if(mode==='background'){
  const check=capture.backgroundCheck;assert(check.released&&check.explicitResume);assert.equal(check.hiddenTick,check.afterHidden.tick);assert(check.afterHidden.hidden&&check.afterHidden.paused);
 }
 assert(capture.result);assert.deepEqual(capture.errors,[]);assert.deepEqual(capture.missing,[]);
-const f=fixture({inputHarness:createR25InputProbe()}),terminal=bindR25Terminal(f.p,{runId:'12345678-abcd-4abc-8abc-123456789abc',eventId:'canopy-crown-89-2026-12',build:BASE_ENGINE,seed:123});
-if(['touch','touchbar'].includes(mode))f.s.autoFire=true;
-if(mode==='touchbar'){f.s.stage=2;f.s.pruneCharge=100;f.s.applyStage(false);}
+const baseInput=createR25InputProbe();let f;
+f=fixture({inputHarness:{...baseInput,dispatch:events=>applyOrderedInputProbe(f.s,baseInput.dispatch,events)}});const terminal=bindR25Terminal(f.p,{runId:'12345678-abcd-4abc-8abc-123456789abc',eventId:'canopy-crown-89-2026-12',build:BASE_ENGINE,seed:123});
+if(['touch','touchbar','mixed'].includes(mode))f.s.autoFire=true;
+if(['touchbar','mixed'].includes(mode)){f.s.stage=2;f.s.pruneCharge=100;f.s.applyStage(false);}
 let maxError=0,checked=0;
 const scheduler=createFixedScheduler({step(frame){
  const applied=(capture.appliedInputs||[]).filter(e=>e.tick===frame.tick).map(e=>e.event);
- for(const event of applied.filter(e=>e.type==='pause')){assert.notEqual(!!f.s.paused,event.paused);f.s.togglePause();}
- for(const event of applied.filter(e=>e.type==='touchbar'))applyTouchbarAction(f.s,event.action);
- f.p.stepRecordedFrame(frame,['keyboard','focus','background','touch','touchbar','controller'].includes(mode)?applied.filter(e=>e.type==='key'||e.type==='pointer'||e.type==='pad'):mode==='fire'&&frame.tick===3?[{type:'key',key:'Z',down:true}]:[]);
+ f.p.stepRecordedFrame(frame,['keyboard','focus','background','touch','touchbar','controller','mixed'].includes(mode)?applied:mode==='fire'&&frame.tick===3?[{type:'key',key:'Z',down:true}]:[]);
  const row=capture.trace[frame.tick-1];assert(row,'Browser trace ended early');assert.equal(row.now,frame.now);
  if(!f.p.halted){
   if(row.stage!==undefined){assert.equal(f.s.stage,row.stage);assert.equal(f.s.pruneCharge,row.pruneCharge);assert.equal(f.s.shieldUntil||0,row.shieldUntil);}
@@ -37,6 +36,6 @@ const scheduler=createFixedScheduler({step(frame){
 try{
  while(!scheduler.stopped&&scheduler.tick<capture.trace.length)scheduler.replay();
  assert(scheduler.stopped);assert.equal(scheduler.tick,capture.trace.length);assert.deepEqual(terminal.report.result,capture.result);assert.equal(f.s.time.now,capture.terminalTime);assert(maxError<1e-9);
- const report={mode,checkedPreterminalTicks:checked,terminalTick:scheduler.tick,maxPositionError:maxError,result:capture.result,terminalTime:capture.terminalTime,browser:capture.browser,schedulerVersion:capture.schedulerVersion,engineSha256:capture.engineSha256,traceSha256:crypto.createHash('sha256').update(raw).digest('hex'),verdict:mode==='controller'?'Simulated controller sampling, pause and disconnect match derived replay; not hardware or official acceptance':mode==='touchbar'?'Mobile DOM button actions match derived replay with controlled charged-shield setup; not official acceptance':mode==='touch'?'Canvas touch drag/cancel and automatic firing match derived replay; not official acceptance':['keyboard','focus','background'].includes(mode)?'Browser keyboard and pause experiment matches derived replay; not official acceptance':'Browser scheduler experiment matches derived replay; prescribed input only, not official acceptance'};
+ const report={mode,checkedPreterminalTicks:checked,terminalTick:scheduler.tick,maxPositionError:maxError,result:capture.result,terminalTime:capture.terminalTime,browser:capture.browser,schedulerVersion:capture.schedulerVersion,engineSha256:capture.engineSha256,traceSha256:crypto.createHash('sha256').update(raw).digest('hex'),verdict:mode==='mixed'?'Mixed diagnostic controls match replay in recorded application order; not official acceptance':mode==='controller'?'Simulated controller sampling, pause and disconnect match derived replay; not hardware or official acceptance':mode==='touchbar'?'Mobile DOM button actions match derived replay with controlled charged-shield setup; not official acceptance':mode==='touch'?'Canvas touch drag/cancel and automatic firing match derived replay; not official acceptance':['keyboard','focus','background'].includes(mode)?'Browser keyboard and pause experiment matches derived replay; not official acceptance':'Browser scheduler experiment matches derived replay; prescribed input only, not official acceptance'};
  if(!process.argv.includes('--fixture'))fs.writeFileSync(dir+mode+'-comparison.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));
 }finally{f.p.close();}
