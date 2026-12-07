@@ -60,7 +60,7 @@ async function refresh() {
 async function mutate(action, b) {
   const d = await api(action, b);
   if (d) {
-    view = d.view;
+    view = {...d.view, capabilities: view?.capabilities};
     render();
   }
   return d;
@@ -202,9 +202,24 @@ function render() {
       el("p", r.wallet, "wallet"),
       el(
         "p",
-        `${r.validation?.score ?? "Unverified"} points · ${r.review} · ${r.validation?.valid ? "server fixture validated" : "evidence rejected by validator"}`,
+        `${r.validation?.score ?? "Unverified"} points · ${r.review} · ${r.validation?.valid ? "server fixture validated" : r.validation?.reason === "organizer-verification-pending" ? "awaiting organizer verification and approval" : "evidence rejected by validator"}`,
       ),
     );
+    if (view.capabilities?.winnerVerification) {
+      const check = r.winnerCheck;
+      const label = check?.status === "matched" ? `Score matched: ${check.computedScore.toLocaleString()} points. Approval is separate.` :
+        check?.status === "rejected" ? `Score check did not match (${check.reason}).` :
+        check?.status === "pending" ? "Verification unavailable. Retry; this run remains pending." : "Score has not been checked yet.";
+      box.append(el("p", label));
+      const verify = el("button", check?.status === "pending" ? "Retry score check" : "Verify score");
+      verify.disabled = view.status !== "scheduled" || r.review !== "pending" || ["matched","rejected"].includes(check?.status);
+      verify.onclick = async () => {
+        verify.disabled = true;verify.textContent = "Checking score…";
+        try { await mutate("verify-score", {runId:r.id,expectedVersion:view.version});notice("Score check saved. Approval and payouts are separate."); }
+        catch (error) {notice(error.message);verify.disabled=false;verify.textContent="Retry score check";}
+      };
+      box.append(verify);
+    }
     const reason = el("input");
     reason.placeholder = "Review reason";
     reason.value = "Reviewed controlled fixture evidence";

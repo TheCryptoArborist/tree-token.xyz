@@ -108,11 +108,20 @@ function fixtureTx({ digest: d, sender, recipient, amount, memo, at }) {
     },
   };
 }
+let winnerVerifier = null;
+if (process.env.CROWN_WINNER_REVIEW === "1") {
+  const [{createWinnerVerifier},{replayWorkerProfile},{ENVELOPE_PROTOCOL},{seedWinnerReview}] = await Promise.all([
+    import("./winner-verification.mjs"),import("./replay-worker-package.mjs"),import("./replay-envelope.mjs"),import("./seed-winner-review.mjs")]);
+  const profile = {protocol:ENVELOPE_PROTOCOL,packageSha256:replayWorkerProfile().packageSha256,engineSha256:initialState().build.engine};
+  winnerVerifier = createWinnerVerifier(profile);
+  await seedWinnerReview({store,profile,wallet:wallets.alice,origin,now});
+}
 const service = createService({
   origins,
   clock: () => now,
   preview: true,
-  capabilities: { payments: true, scoring: true, awards: true },
+  capabilities: { payments: !winnerVerifier, scoring: !winnerVerifier, awards: !winnerVerifier, winnerVerification: !!winnerVerifier },
+  winnerVerifier,
   store,
   authenticate: async (req) => {
     const name = req.headers

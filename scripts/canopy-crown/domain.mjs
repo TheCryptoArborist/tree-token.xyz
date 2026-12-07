@@ -173,6 +173,7 @@ export function transition(input, action, b, ctx) {
     { wallet, now, id, organizer = false } = ctx;
   requireThat(walletOK(wallet) && Number.isFinite(now), "invalid-session", 401);
   const admin = [
+    "verify-score",
     "review",
     "disqualify",
     "finalize",
@@ -295,7 +296,7 @@ export function transition(input, action, b, ctx) {
       "invalid-run-capability",
     );
     if (run.replay) requireThat(
-      run.replay.protocol === "canopy-input-replay-v1" &&
+      ["canopy-input-replay-v1", "canopy-ordered-input-candidate-1"].includes(run.replay.protocol) &&
       /^[a-f0-9]{64}$/.test(run.replay.packageSha256 || "") &&
       /^[a-f0-9]{64}$/.test(run.replay.engineSha256 || "") &&
       Number.isSafeInteger(run.replay.seed) && run.replay.seed >= 0 && run.replay.seed <= 0xffffffff,
@@ -342,6 +343,17 @@ export function transition(input, action, b, ctx) {
       },
     });
     result = { run: r };
+  } else if (action === "verify-score") {
+    requireThat(s.status === "scheduled", "event-locked", 409);
+    const r = s.runs.find(r => r.id === b.runId);
+    requireThat(r?.status === "received" && r.review === "pending", "pending-run-required", 409);
+    const v = ctx.winnerCheck;
+    requireThat(v && ["matched","rejected","pending"].includes(v.status) && v.reviewOnly === true &&
+      v.evidenceHash === r.evidenceHash && v.packageSha256 === r.replay?.packageSha256 && typeof v.version === "string", "invalid-winner-check");
+    requireThat(v.status !== "matched" || (Number.isSafeInteger(v.computedScore) && v.computedScore >= 0 &&
+      ["game-over","campaign-complete"].includes(v.terminal) && Number.isSafeInteger(v.terminalTick) && v.terminalTick > 0), "invalid-winner-result");
+    r.winnerCheck = {...v, checkedAt:stamp(now), checkedBy:wallet};
+    result = {run:r};
   } else if (action === "review") {
     requireThat(s.status === "scheduled", "event-locked", 409);
     const r = s.runs.find((r) => r.id === b.runId);
@@ -598,7 +610,7 @@ export function publicView(s, now, wallet = null, admin = false) {
           organizer: {
             entries: s.entries,
             intents: s.intents,
-            runs: s.runs.map(({ capabilityHash, ...r }) => r),
+            runs: s.runs.map(({ capabilityHash, evidence, ...r }) => r),
             grants: s.grants,
             settlements: s.settlements,
           },

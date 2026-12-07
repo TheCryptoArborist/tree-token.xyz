@@ -95,3 +95,32 @@ organizer-only Netlify verification action. Test database retrieval, error/retry
 handling and the accepted game build before treating real player scores as verified.
 This result does not establish worst-case workload capacity, bot resistance,
 remaining account credits or peak tournament traffic costs.
+
+## Saved-attempt organizer review — December 7
+
+The local service now accepts bounded compressed evidence tied to a server-issued
+attempt profile and offers an organizer-only `verify-score` action. The request
+contains only `runId` and `expectedVersion`; the verifier reads the stored controls.
+Results are matched, rejected, or pending/retry on infrastructure failure. A cached
+completed check avoids repeating computation for the same evidence/profile/version.
+Checks are persisted with organizer identity and time. Raw controls are omitted
+from organizer API views. Approval, payouts and rewards remain separate and disabled
+for this diagnostic path; it cannot set authoritative score validation.
+
+The Chromium + persisted PGlite rehearsal matched the saved 11,945-point loss,
+retained the result after reload, hid the action from players, and kept approval
+disabled. It exposed and resolved PostgreSQL JSON key reordering in evidence
+fingerprints. Evidence: [browser report](winner-review-browser-20261207.json).
+The tournament suite passes 207 tests, including malformed evidence, forged scores,
+permissions, stale requests, retry behavior and evidence key-order persistence.
+
+Reproduce the browser rehearsal with `PLAYWRIGHT_MODULE=<installed playwright module>
+node scripts/canopy-crown/check-winner-review-browser.mjs` (Chromium at
+`/usr/bin/chromium`). For interactive local review, use `CROWN_WINNER_REVIEW=1`
+and a fresh `CROWN_DATABASE` path with `scripts/canopy-crown/preview-server.mjs`.
+The seeded attempt and wallet identities are fixtures, not player records.
+
+No deployment or live database migration was performed for this integration.
+The existing Netlify adapter still has official capabilities disabled. Next connect
+actual game recording, then test the full storage-to-Netlify verification path
+before qualifying real player results and organizer approval.

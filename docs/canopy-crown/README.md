@@ -1167,3 +1167,15 @@ The isolated test deploy is not a release candidate. See
 All 203 Canopy tests pass. Next is connecting the actual recorder/stored attempts
 and an organizer-only Verify action on the existing backend; paid launch remains
 closed. Separate-host qualification is paused and is not a launch purchase requirement.
+
+
+## December 7 — saved-attempt winner review
+
+Added the organizer-only Verify score action and bounded stored-evidence verifier
+in the local review setup. Persistent SQL + Chromium matched the saved 11,945-point
+attempt across reload; approval stays disabled. Evidence fingerprints now tolerate
+PostgreSQL JSON key ordering. All 207 tournament tests pass. See
+[implementation and remaining integration](NETLIFY-WINNER-CHECK.md) and
+[browser evidence](winner-review-browser-20261207.json). Production and the hosted
+review demo were not updated; actual player recording and Netlify/database adapter
+integration remain open. No new hosting services.

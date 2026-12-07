@@ -8,6 +8,7 @@ import {
 } from "./domain.mjs";
 const sha = (value) => createHash("sha256").update(value).digest("hex");
 const adminActions = [
+  "verify-score",
   "review",
   "disqualify",
   "finalize",
@@ -18,6 +19,7 @@ const adminActions = [
   "review-notice",
 ];
 const fields = {
+  "verify-score": ["runId", "expectedVersion"],
   intent: [],
   confirm: ["intentId", "digest"],
   start: ["build"],
@@ -74,7 +76,7 @@ export function createService(deps) {
           const { value, done } = await reader.read();
           if (done) break;
           size += value.length;
-          requireThat(size <= 256000, "request-too-large", 413);
+          requireThat(size <= (action === "evidence" && deps.capabilities.winnerVerification ? 1500000 : 256000), "request-too-large", 413);
           chunks.push(value);
         }
         try {
@@ -137,6 +139,7 @@ export function createService(deps) {
         );
       if (action === "retry-awards")
         requireThat(deps.capabilities.awards, "award-delivery-closed", 409);
+      if (action === "verify-score") requireThat(deps.capabilities.winnerVerification && deps.winnerVerifier, "winner-verification-closed", 409);
       const ctx = {
         wallet: auth.wallet,
         now,
@@ -169,7 +172,7 @@ export function createService(deps) {
         );
         ctx.capabilityHash = sha(b.capability);
         requireThat(Object.hasOwn(b, "evidence") && b.evidence !== null, "evidence-required");
-        ctx.evidenceHash = sha(JSON.stringify(b.evidence));
+        ctx.evidenceHash = deps.capabilities.winnerVerification && deps.winnerVerifier ? deps.winnerVerifier.evidenceHash(b.evidence) : sha(JSON.stringify(b.evidence));
         const run = state.runs.find(
           (r) => r.id === b.runId && r.wallet === auth.wallet,
         );
@@ -186,10 +189,26 @@ export function createService(deps) {
         } else {
           requireThat(run.status === "started" && state.status === "scheduled" &&
             now >= Date.parse(run.startedAt) && now < Date.parse(state.endsAt), "evidence-late", 409);
-          ctx.validation = await deps.validateRun(
+          if (deps.capabilities.winnerVerification && deps.winnerVerifier) {
+            const inspected = deps.winnerVerifier.inspect(run, b.evidence, ctx.evidenceHash);
+            requireThat(inspected.valid, inspected.reason || "invalid-evidence");
+            ctx.validation = {valid:false, reason:"organizer-verification-pending"};
+          } else ctx.validation = await deps.validateRun(
             structuredClone(run), structuredClone(b.evidence), ctx.evidenceHash,
           );
         }
+      }
+      if (action === "verify-score") {
+        requireThat(b.expectedVersion === state.version, "version-conflict", 409);
+        requireThat(state.status === "scheduled", "event-locked", 409);
+        const run = state.runs.find(r => r.id === b.runId);
+        requireThat(run?.status === "received", "evidence-required");
+        requireThat(run.review === "pending", "run-already-reviewed", 409);
+        const cached = run.winnerCheck;
+        if (cached && cached.evidenceHash === run.evidenceHash && cached.version === deps.winnerVerifier.version &&
+            cached.packageSha256 === deps.winnerVerifier.profile.packageSha256 && ["matched","rejected"].includes(cached.status))
+          return json({runId:run.id, cached:true, view:publicView(state,now,auth.wallet,organizer),preview:deps.preview===true});
+        ctx.winnerCheck = await deps.winnerVerifier.verify(structuredClone(run));
       }
       if (action === "settle") {
         const p = state.settlements.find((p) => p.id === b.obligationId);

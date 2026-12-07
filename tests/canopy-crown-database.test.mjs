@@ -57,6 +57,7 @@ test("transactional ledger rolls back receipt conflicts, rejects stale versions,
       commit({ ...s, version: 3 }, 2, [], "finalize"),
       /organizer-required/,
     );
+    await assert.rejects(commit({ ...s, version: 3 }, 2, [], "verify-score"), /organizer-required/);
     await db.exec("reset role");
     for (const role of ["anon", "authenticated"]) {
       assert.equal(

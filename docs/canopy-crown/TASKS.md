@@ -13,10 +13,14 @@ See [NETLIFY-WINNER-CHECK.md](NETLIFY-WINNER-CHECK.md).
 Netlify feasibility passed: the complete saved winning run verified in 3.9–4.2
 seconds on the existing site. No new hosting service is needed for that workload.
 
-Immediate next work: connect server-authorized attempts
-and stored controls to an organizer-only Verify action, then rehearse approval,
-manual payouts and rewards. Official scoring remains disabled until integration
-and gameplay checks pass.
+- [x] Local organizer-only Verify score action loads saved attempt evidence, persists the result, and supports retries for unavailable verification.
+- [x] Browser rehearsal against persistent SQL: matched 11,945 points, survived reload, approval remained disabled.
+- [ ] Connect the actual game control recorder and server-issued candidate profile to evidence submission.
+- [ ] Integrate the verifier with the existing Netlify/database adapter and rehearse retrieval on an unpublished deploy.
+- [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
+
+Official scoring remains disabled. The completed local review is a diagnostic;
+it does not yet authorize real player results. No additional hosting is needed.
 
 Review: https://canopy-crown-89-review.arborist63.chatgpt.site/
 Source review: https://github.com/TheCryptoArborist/tree-token.xyz/pull/356
