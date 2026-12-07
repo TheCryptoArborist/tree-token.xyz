@@ -563,7 +563,7 @@
 
 
 /* Advent Grove is a read-only reflection of the existing verified daily attendance. */
-.arcade-attendance-forest[data-advent-visible="true"] .forest-landscape { display: none; }
+.arcade-attendance-forest[data-advent-visible="true"] .forest-landscape { display: block; }
 .arcade-advent-grove { grid-column: 1 / -1; min-width: 0; margin: 8px 0 2px; }
 .arcade-advent-grove[hidden] { display: none; }
 .advent-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap; border-bottom:1px solid #9c7c53; padding:0 0 9px; }
@@ -685,3 +685,35 @@
 .arcade-attendance-forest[data-forest-season="autumn"] .forest-art { background:#302333; border-color:#b9955955; }
 .arcade-attendance-forest[data-forest-season="autumn"] .growth-eyebrow { color:#e0bd83; }
 .arcade-attendance-forest[data-forest-season="autumn"] .forest-caption { color:#d0bc9c; }
+
+
+/* Christmas keeps the accumulated grove visible above the dated calendar. */
+.arcade-attendance-forest[data-forest-season="christmas"] { background: linear-gradient(120deg, #183631, #152d35 60%, #222738); border-color: #a88a54; }
+.arcade-attendance-forest[data-forest-season="christmas"] .forest-art { background: #20313f; border-color: #c0d7df50; }
+.arcade-attendance-forest[data-forest-season="christmas"] .forest-caption { color: #bfd8dc; }
+.arcade-advent-grove .advent-layout { grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); }
+.arcade-advent-grove .advent-feature-art .advent-tree-illustrated { max-height: 380px; padding: 12px; }
+.arcade-advent-grove .advent-calendar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.arcade-advent-grove .advent-tile { flex-direction: column; aspect-ratio: .8; padding: 15px 3px 3px; }
+.arcade-advent-grove .advent-tile > .advent-tree-illustrated { width: 100%; height: auto; min-height: 0; flex: 1; object-fit: contain; }
+.arcade-advent-grove .advent-tile-name { display: flex; flex: 0 0 28px; align-items: center; justify-content: center; width: 100%; padding: 1px 3px; color: #f3e4bf; font-size: 10px; font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.arcade-advent-grove .advent-tile-marker { top: 4px; bottom: auto; }
+.arcade-advent-grove .advent-tile[data-advent-day="25"] { border-color: #dbb761; background: radial-gradient(ellipse at center, #74602e55, #153129 80%); }
+.arcade-advent-grove .advent-bonus { margin-top: 20px; padding-top: 16px; border-top: 1px solid #9d81454f; }
+.arcade-advent-grove .advent-bonus .advent-calendar-heading h5 > span { display: block; margin-top: 3px; color: #b4c7c8; font-size: 10px; font-weight: 400; }
+.arcade-advent-grove [data-advent-bonus-calendar] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 800px) { .arcade-advent-grove .advent-layout { grid-template-columns: 1fr; } }
+@media (max-width: 520px) {
+  .arcade-advent-grove .advent-calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .arcade-advent-grove .advent-overview { padding: 10px; }
+  .arcade-advent-grove .advent-calendar-heading { gap: 8px; }
+  .arcade-advent-grove .advent-calendar-heading h5 { font-size: 12px; }
+  .arcade-advent-grove .advent-calendar-heading > span { font-size: 10px; }
+  .arcade-advent-grove .advent-tile { aspect-ratio: .62; min-height: 112px; padding-top: 17px; }
+  .arcade-advent-grove .advent-tile-name { flex-basis: 28px; padding: 0 1px; font-size: 10px; overflow-wrap: normal; word-break: normal; }
+  .arcade-advent-grove .advent-tile-marker { width: 13px; height: 13px; font-size: 9px; }
+  .arcade-advent-grove .advent-tile-number { min-width: 15px; min-height: 15px; font-size: 10px; padding: 0 2px; }
+  .arcade-advent-grove [data-advent-bonus-calendar] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .arcade-advent-grove [data-advent-bonus-calendar] .advent-tile { aspect-ratio: .95; }
+}
+@media (max-width: 360px) { .arcade-advent-grove .advent-calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

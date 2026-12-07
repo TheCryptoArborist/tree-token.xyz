@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { nextMonthUnlock, mountNextMonthUnlocks } from '../scripts/arcade-next-month-unlocks.js';
-import { ADVENT_MONTH, ADVENT_DAYS, ADVENT_ART_ASSET, ADVENT_ILLUSTRATED_DAYS, adventDayStatus, adventTreeSVG, mountAdventGrove } from '../scripts/arcade-advent-grove.js';
+import { ADVENT_MONTH, ADVENT_DAYS, ADVENT_ILLUSTRATED_DAYS, adventTreeImage, ADVENT_SHORT_NAMES, adventDayStatus, adventTreeSVG, mountAdventGrove } from '../scripts/arcade-advent-grove.js';
 import { createAdventPreviewSnapshot, mountAdventPreview } from '../scripts/arcade-advent-preview.js';
 
 const { JSDOM } = await import(process.env.ARCADE_TEST_JSDOM || new URL('../vendor/arcade-monthly/node_modules/jsdom/lib/api.js', import.meta.url).href);
@@ -22,11 +22,12 @@ test('January rollover never promises a January badge collection that has not be
  assert.equal(t.key,'2027-01');assert.equal(t.remaining,1);
  assert.equal(t.collectionConfigured,false);assert.equal(t.collectionTitle,null);
 });
-test('advent uses 31 named trees with one emblem-shaped SVG and no permanent water drop',()=>{
+test('advent uses 31 named Christmas illustrations and no generic branch placeholders',()=>{
  assert.equal(ADVENT_DAYS.length,31);
  assert.equal(new Set(ADVENT_DAYS).size,31);
  assert.match(adventTreeSVG(25),/Tree Hero Christmas Tree/);
- assert.doesNotMatch(adventTreeSVG(5),/M19-16C19-16/);
+ assert.match(adventTreeSVG(5),/Golden Bells/);
+ assert.equal(adventTreeImage(0),null);assert.equal(adventTreeImage(32),null);assert.equal(adventTreeImage('5'),null);
 });
 test('saved, restored, missed, current, future, and unvisited status derives from wallet attendance',()=>{
  const p=snapshot();
@@ -85,18 +86,22 @@ test('one launch countdown renders on each tab and distinguishes unscheduled bad
  dom.window.close();
 });
 
-test('the four approved dated illustrations use the shared original artwork sheet',()=>{
- assert.deepEqual(ADVENT_ILLUSTRATED_DAYS,[1,3,10,25]);
+test('every dated illustration uses its own finished Christmas asset with an accessible name',()=>{
+ assert.deepEqual(ADVENT_ILLUSTRATED_DAYS,Array.from({length:31},(_,i)=>i+1));
  for(const day of ADVENT_ILLUSTRATED_DAYS){
   const dom=new JSDOM(adventTreeSVG(day,true));
   const svg=dom.window.document.querySelector('svg');
   assert.equal(svg.dataset.adventIllustration,String(day));
-  assert.equal(svg.querySelector('image').getAttribute('href'),ADVENT_ART_ASSET);
+  const imageURL=new URL(svg.querySelector('image').getAttribute('href'),'https://tree-token.xyz');
+  assert.equal(imageURL.pathname,'/.netlify/images');
+  assert.equal(imageURL.searchParams.get('url'),'/assets/arcade-seasonal/christmas-2026/day-'+String(day).padStart(2,'0')+'.png');
+  assert.equal(imageURL.searchParams.get('w'),'768');
+  assert.equal(imageURL.searchParams.get('fit'),'contain');
   assert.equal(svg.getAttribute('aria-label'),ADVENT_DAYS[day-1]);
   assert.ok(svg.getAttribute('viewBox').split(' ').every(value=>Number.isFinite(Number(value))));
   dom.window.close();
  }
- assert.doesNotMatch(adventTreeSVG(2),/data-advent-illustration/);
+ assert.equal(new Set(ADVENT_ILLUSTRATED_DAYS.map(day=>adventTreeImage(day))).size,31);
 });
 
 test('wallet mismatch hides and clears prior earned artwork before showing another account',()=>{
@@ -176,5 +181,26 @@ test('standalone preview reveals, recovers and resets sample progress without an
  assert.equal(doc.querySelector('[data-advent-day="10"]').getAttribute('aria-pressed'),'true');
  assert.equal(doc.querySelector('[data-preview-reveal]').disabled,false);
  assert.equal(requests,0);
+ widget.destroy();dom.window.close();
+});
+
+
+test('the Christmas countdown ends at25; winter bonus preserves26–31 attendance and readable labels',()=>{
+ const dom=new JSDOM('<section class="arcade-attendance-forest"><div class="forest-landscape"></div></section>',{pretendToBeVisual:true});
+ const doc=dom.window.document,widget=mountAdventGrove({card:doc.querySelector('section')});
+ const p={...snapshot(A,['2026-12-01','2026-12-02','2026-12-05','2026-12-25','2026-12-26'],[]),dateKey:'2026-12-27',missedDates:[]};
+ widget.update(p,{wallet:A,fresh:true});
+ assert.equal(doc.querySelectorAll('[data-advent-calendar] [data-advent-day]').length,25);
+ assert.equal(doc.querySelectorAll('[data-advent-bonus-calendar] [data-advent-day]').length,6);
+ assert.equal(doc.querySelector('[data-advent-saved-count]').textContent,'4 / 25 opened');
+ assert.equal(doc.querySelector('[data-advent-bonus-count]').textContent,'1 / 6 opened');
+ for(const day of [1,2,5,25,26]) assert.equal(doc.querySelector('[data-advent-day="'+day+'"] .advent-tile-name').textContent,ADVENT_SHORT_NAMES[day-1]);
+ assert.equal(doc.querySelector('[data-advent-day="27"]').disabled,true);
+ assert.equal(doc.querySelector('[data-advent-day="27"] .advent-tree-illustrated'),null);
+ const bonus=doc.querySelector('[data-advent-day="26"]');bonus.focus();bonus.click();
+ assert.equal(doc.activeElement.dataset.adventDay,'26');
+ assert.match(doc.querySelector('[data-advent-detail]').textContent,/WINTER BONUS/);
+ doc.querySelector('[data-advent-day="25"]').click();
+ assert.match(doc.querySelector('[data-advent-detail]').textContent,/CHRISTMAS DAY/);
  widget.destroy();dom.window.close();
 });

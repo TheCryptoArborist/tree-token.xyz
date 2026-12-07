@@ -113,6 +113,37 @@ test('production build stays byte-exact and STI preview changes only reviewed fi
   const arcadeInventory = JSON.parse(readFileSync(new URL('production/sti-wallet-recovery-release-20261118.json', root)));
   const arcadeOverlays = [
     ...[
+      '/assets/arcade-seasonal/christmas-2026/day-01.png',
+      '/assets/arcade-seasonal/christmas-2026/day-02.png',
+      '/assets/arcade-seasonal/christmas-2026/day-03.png',
+      '/assets/arcade-seasonal/christmas-2026/day-04.png',
+      '/assets/arcade-seasonal/christmas-2026/day-05.png',
+      '/assets/arcade-seasonal/christmas-2026/day-06.png',
+      '/assets/arcade-seasonal/christmas-2026/day-07.png',
+      '/assets/arcade-seasonal/christmas-2026/day-08.png',
+      '/assets/arcade-seasonal/christmas-2026/day-09.png',
+      '/assets/arcade-seasonal/christmas-2026/day-10.png',
+      '/assets/arcade-seasonal/christmas-2026/day-11.png',
+      '/assets/arcade-seasonal/christmas-2026/day-12.png',
+      '/assets/arcade-seasonal/christmas-2026/day-13.png',
+      '/assets/arcade-seasonal/christmas-2026/day-14.png',
+      '/assets/arcade-seasonal/christmas-2026/day-15.png',
+      '/assets/arcade-seasonal/christmas-2026/day-16.png',
+      '/assets/arcade-seasonal/christmas-2026/day-17.png',
+      '/assets/arcade-seasonal/christmas-2026/day-18.png',
+      '/assets/arcade-seasonal/christmas-2026/day-19.png',
+      '/assets/arcade-seasonal/christmas-2026/day-20.png',
+      '/assets/arcade-seasonal/christmas-2026/day-21.png',
+      '/assets/arcade-seasonal/christmas-2026/day-22.png',
+      '/assets/arcade-seasonal/christmas-2026/day-23.png',
+      '/assets/arcade-seasonal/christmas-2026/day-24.png',
+      '/assets/arcade-seasonal/christmas-2026/day-25.png',
+      '/assets/arcade-seasonal/christmas-2026/day-26.png',
+      '/assets/arcade-seasonal/christmas-2026/day-27.png',
+      '/assets/arcade-seasonal/christmas-2026/day-28.png',
+      '/assets/arcade-seasonal/christmas-2026/day-29.png',
+      '/assets/arcade-seasonal/christmas-2026/day-30.png',
+      '/assets/arcade-seasonal/christmas-2026/day-31.png',
       '/play/grove-chess/app.js',
       '/play/grove-chess/online.js',
       '/play/grove-chess/finish-access.js',
@@ -229,3 +260,4 @@ test('production build stays byte-exact and STI preview changes only reviewed fi
   assert.deepEqual(actualPaths.sort(), [...expectedPaths].sort(), 'Preview contains exactly the historical snapshot and explicitly reviewed additions.');
   assert.ok(!files.some(f => /production|recovery|netlify\/functions/.test(f.parentPath.split('dist-preview')[1])));
 });
+

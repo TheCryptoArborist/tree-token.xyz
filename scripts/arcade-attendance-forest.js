@@ -1,4 +1,4 @@
-import { mountAdventGrove } from './arcade-advent-grove.js';
+import { ADVENT_MONTH, adventTreeImage, mountAdventGrove } from './arcade-advent-grove.js';
 // A presentation of verified attendance. This module never signs, pays, or awards credit.
 const DAY = 86400000;
 const mounted = new WeakMap();
@@ -57,18 +57,22 @@ const duration = ms => {
   const n = Math.max(0, Math.ceil(ms / 1000));
   return [Math.floor(n / 3600), Math.floor(n / 60) % 60, n % 60].map(v => String(v).padStart(2, '0')).join(':');
 };
+const forestSeason = snapshot => snapshot?.monthKey === ADVENT_MONTH ? 'christmas'
+  : snapshot?.monthKey.endsWith('-11') ? 'autumn' : 'evergreen';
 
 function position(date) {
   const day = Number(date.slice(-2)) - 1, row = Math.min(2, Math.floor(day / 11)), col = day % 11;
   return { x: 25 + col * 49 + (row === 1 ? 13 : 0), y: 91 + row * 31, scale: .62 + row * .17 };
 }
-function tree(date, { small = false, recovered = false, planted = false, autumn = false } = {}) {
+function tree(date, { small = false, recovered = false, planted = false, autumn = false, christmas = false } = {}) {
   const p = position(date);
-  if (autumn) {
-    const width = small ? 34 : 50, height = small ? 56 : 84;
+  const artwork = christmas ? adventTreeImage(Number(date.slice(-2)), 256)
+    : autumn ? '/assets/arcade-seasonal/november-emblem-tree.png' : null;
+  if (artwork) {
+    const width = christmas ? (small ? 44 : 64) : (small ? 34 : 50), height = small ? 56 : 84;
     return '<g data-forest-tree data-date="' + date + '" data-forest-stage="' + (small ? 'sapling' : 'mature') + '" class="forest-tree' + (planted ? ' is-planted' : '') + '" transform="translate(' + p.x + ' ' + p.y + ') scale(' + p.scale + ')">'
       + '<g class="forest-tree-growth"><ellipse cy="1" rx="' + (small ? 12 : 20) + '" ry="4" fill="#23151e" opacity=".5"/>'
-      + '<image href="/assets/arcade-seasonal/november-emblem-tree.png" x="' + (-width / 2) + '" y="' + (2 - height) + '" width="' + width + '" height="' + height + '" preserveAspectRatio="xMidYMax meet"/>'
+      + '<image href="' + artwork + '" x="' + (-width / 2) + '" y="' + (2 - height) + '" width="' + width + '" height="' + height + '" preserveAspectRatio="xMidYMax meet"/>'
       + (recovered ? '<title>' + dayName(date) + ' check-in restored</title>' : '') + '</g></g>';
   }
   const crown = small
@@ -89,11 +93,13 @@ function embers(date, extinguishing = false) {
     + '<path d="M-9-1C-16-10-3-15-5-23C7-12 4-7 8-5C5 3-2 5-9-1Z" fill="#f5cf68"/></g>';
 }
 function scene(snapshot, { paused, rain, planted, rainWasPaused, rainDate, empty } = {}) {
-  const autumn = Boolean(snapshot?.monthKey.endsWith('-11'));
-  const colors = autumn
+  const season = forestSeason(snapshot), autumn = season === 'autumn', christmas = season === 'christmas';
+  const colors = christmas
+    ? { sky: '#132536', horizon: '#35545b', ground: '#d8e8df', groundShade: '#87aeb0', moon: '#ffedb4', moonShade: '#263d4b', stars: '#f7efd0', hills: '#25434b', middle: '#b9d3ca', front: '#9dbdb9' }
+    : autumn
     ? { sky: '#302133', horizon: '#895738', ground: '#95603e', groundShade: '#44302c', moon: '#f5d7a0', moonShade: '#4a313a', stars: '#efd6ae', hills: '#654141', middle: '#744c35', front: '#49312b' }
     : { sky: '#102e32', horizon: '#1b493d', ground: '#3a6850', groundShade: '#173e32', moon: '#e6d98c', moonShade: '#163738', stars: '#bddebb', hills: '#274b43', middle: '#23503b', front: '#173c2e' };
-  let art = '<svg data-forest-scene data-forest-season="' + (autumn ? 'autumn' : 'evergreen') + '" viewBox="0 0 560 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'
+  let art = '<svg data-forest-scene data-forest-season="' + season + '" viewBox="0 0 560 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'
     + '<defs><linearGradient id="forest-sky" x2="0" y2="1"><stop stop-color="' + colors.sky + '"/><stop offset="1" stop-color="' + colors.horizon + '"/></linearGradient>'
     + '<linearGradient id="forest-ground" x2="0" y2="1"><stop stop-color="' + colors.ground + '"/><stop offset="1" stop-color="' + colors.groundShade + '"/></linearGradient></defs>'
     + '<rect width="560" height="180" rx="14" fill="url(#forest-sky)"/>'
@@ -113,7 +119,7 @@ function scene(snapshot, { paused, rain, planted, rainWasPaused, rainDate, empty
   }
   if (snapshot) for (const date of snapshot.checkedDates) art += tree(date, {
     small: date === snapshot.dateKey || date === rainDate,
-    recovered: snapshot.recoveredDates.includes(date), planted: date === planted, autumn,
+    recovered: snapshot.recoveredDates.includes(date), planted: date === planted, autumn, christmas,
   });
   if (paused) art += embers(snapshot.missedDates.at(-1) || snapshot.dateKey);
   if (rain && rainWasPaused && !paused) art += embers(rainDate || snapshot.dateKey, true);
@@ -193,7 +199,7 @@ export function mountAttendanceForest({ root, now } = {}) {
     const paused = Boolean(snapshot && !stale && snapshot.streak === 0 && (snapshot.checkedInDays > 0 || hadStreak));
     const state = !wallet ? (loading ? 'loading' : 'signed-out') : !snapshot ? (failed ? 'stale' : 'loading') : stale ? 'stale' : paused ? 'paused' : snapshot.checkedInDays || snapshot.streak ? 'growing' : 'empty';
     card.dataset.forestState = state;
-    card.dataset.forestSeason = snapshot?.monthKey.endsWith('-11') ? 'autumn' : 'evergreen';
+    card.dataset.forestSeason = forestSeason(snapshot);
     advent?.update(snapshot, { wallet, fresh: Boolean(fresh && !stale) });
     get('count').textContent = snapshot ? String(snapshot.checkedInDays) : '—';
     get('streak').textContent = snapshot ? snapshot.streak + (snapshot.streak === 1 ? ' day' : ' days') : '—';
@@ -286,3 +292,4 @@ export function mountAttendanceForest({ root, now } = {}) {
   mounted.set(root, controller);
   return controller;
 }
+

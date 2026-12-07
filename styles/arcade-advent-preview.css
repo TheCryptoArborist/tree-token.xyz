@@ -105,3 +105,34 @@
 @keyframes preview-reveal { from { opacity: .55; transform: translateY(8px); box-shadow: 0 0 35px #f4cf8688; } to { opacity: 1; transform: translateY(0); box-shadow: 0 12px 32px #0004; } }
 @media (max-width: 680px) { .preview-topbar > div { padding: 15px 16px; } .preview-main { padding: 22px 16px; } .preview-hero { padding: 21px; gap: 10px; } .preview-hero > img { width: 88px; height: 88px; } .preview-stats { grid-template-columns: repeat(2,minmax(0,1fr)); } .preview-grove-host { padding: 17px; } }
 @media (max-width: 460px) { .preview-main { padding: 18px 12px 25px; } .preview-hero { padding: 20px 16px; grid-template-columns: minmax(0,1fr); } .preview-hero > img { position: absolute; top: 17px; right: 14px; width: 54px; height: 54px; opacity: .85; } .preview-kicker { max-width: calc(100% - 62px); font-size: 9px; } .preview-hero h1 { max-width: 265px; } .preview-hero p { font-size: 12px; } .preview-stats > div { padding: 13px; } .preview-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .preview-controls button { padding: 10px; } .preview-controls button:first-child { grid-column: 1 / -1; } .preview-grove-host { padding: 13px; } .preview-status { line-height: 1.6; } .preview-footnote { gap: 10px; } }
+
+/* Christmas keeps the accumulated grove visible above the dated calendar. */
+.arcade-attendance-forest[data-forest-season="christmas"] { background: linear-gradient(120deg, #183631, #152d35 60%, #222738); border-color: #a88a54; }
+.arcade-attendance-forest[data-forest-season="christmas"] .forest-art { background: #20313f; border-color: #c0d7df50; }
+.arcade-attendance-forest[data-forest-season="christmas"] .forest-caption { color: #bfd8dc; }
+.arcade-advent-grove .advent-layout { grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr); }
+.arcade-advent-grove .advent-feature-art .advent-tree-illustrated { max-height: 380px; padding: 12px; }
+.arcade-advent-grove .advent-calendar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.arcade-advent-grove .advent-tile { flex-direction: column; aspect-ratio: .8; padding: 15px 3px 3px; }
+.arcade-advent-grove .advent-tile > .advent-tree-illustrated { width: 100%; height: auto; min-height: 0; flex: 1; object-fit: contain; }
+.arcade-advent-grove .advent-tile-name { display: flex; flex: 0 0 28px; align-items: center; justify-content: center; width: 100%; padding: 1px 3px; color: #f3e4bf; font-size: 10px; font-weight: 700; line-height: 1.15; text-align: center; overflow-wrap: anywhere; }
+.arcade-advent-grove .advent-tile-marker { top: 4px; bottom: auto; }
+.arcade-advent-grove .advent-tile[data-advent-day="25"] { border-color: #dbb761; background: radial-gradient(ellipse at center, #74602e55, #153129 80%); }
+.arcade-advent-grove .advent-bonus { margin-top: 20px; padding-top: 16px; border-top: 1px solid #9d81454f; }
+.arcade-advent-grove .advent-bonus .advent-calendar-heading h5 > span { display: block; margin-top: 3px; color: #b4c7c8; font-size: 10px; font-weight: 400; }
+.arcade-advent-grove [data-advent-bonus-calendar] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 800px) { .arcade-advent-grove .advent-layout { grid-template-columns: 1fr; } }
+@media (max-width: 520px) {
+  .arcade-advent-grove .advent-calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .arcade-advent-grove .advent-overview { padding: 10px; }
+  .arcade-advent-grove .advent-calendar-heading { gap: 8px; }
+  .arcade-advent-grove .advent-calendar-heading h5 { font-size: 12px; }
+  .arcade-advent-grove .advent-calendar-heading > span { font-size: 10px; }
+  .arcade-advent-grove .advent-tile { aspect-ratio: .62; min-height: 112px; padding-top: 17px; }
+  .arcade-advent-grove .advent-tile-name { flex-basis: 28px; padding: 0 1px; font-size: 10px; overflow-wrap: normal; word-break: normal; }
+  .arcade-advent-grove .advent-tile-marker { width: 13px; height: 13px; font-size: 9px; }
+  .arcade-advent-grove .advent-tile-number { min-width: 15px; min-height: 15px; font-size: 10px; padding: 0 2px; }
+  .arcade-advent-grove [data-advent-bonus-calendar] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .arcade-advent-grove [data-advent-bonus-calendar] .advent-tile { aspect-ratio: .95; }
+}
+@media (max-width: 360px) { .arcade-advent-grove .advent-calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

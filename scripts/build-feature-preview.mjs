@@ -7,6 +7,7 @@ import { ADDED_PATHS as groveChessPolishPaths } from './grove-chess-polish-relea
 const groveChessPaths = [...groveChessOriginalPaths,...groveChessFinishPaths,...groveChessPolishPaths,'/play/grove-chess/online.js'];
 import { PREVIEW_PATHS as treeArmyPaths } from './tree-army-release-plan.mjs';
 import { createHash } from 'node:crypto';
+import { ADVENT_ILLUSTRATED_DAYS, adventTreeImage } from './arcade-advent-grove.js';
 
 const root = resolve(import.meta.dirname, '..');
 // Keep the candidate separate from the byte-exact published snapshot in dist/.
@@ -25,6 +26,7 @@ const arcadeDirectory = 'production/arcade-organization-static';
 const arcadeRuntime = JSON.parse(await readFile(resolve(root, arcadeDirectory, 'runtime-manifest.json'), 'utf8'));
 const arcadeInventory = JSON.parse(await readFile(resolve(root, 'production/sti-wallet-recovery-release-20261118.json'), 'utf8'));
 const arcadeOverlays = [
+  ...ADVENT_ILLUSTRATED_DAYS.map(day => ({ path: adventTreeImage(day), source: adventTreeImage(day).slice(1) })),
   ...groveChessPaths.map(path => ({path, source:path.slice(1)})),
   ...treeArmyPaths.filter(path => path !== '/scripts/arcade-organization.js').map(path => ({path, source:path.slice(1)})),
   { path: '/play/index.html', source: `${arcadeDirectory}/index.html` },
