@@ -21,9 +21,10 @@ const requiredAssets = ['/scripts/arcade-advent-grove.js', '/scripts/arcade-orga
 const replacedLegacyImages = new Set(['/assets/arcade-growth/tree-spark.webp', '/assets/arcade-growth/nftree-scout.webp',
   '/assets/arcade-growth/tree-force-vanguard.webp', '/assets/arcade-growth/thickquidity-legend.webp']);
 const retainedLogo = '/assets/tree-command-logo-v2-512.png';
+const retainedSeasonalRank = '/assets/arcade-seasonal/dec-frost-sprout.webp';
 // A cancelled image is not ignored: only these exact reviewed paths are eligible
 // for independent HTTP/MIME/hash/browser-decode proof before the zero-error gate.
-const verifiableCancellations = new Set([...replacedLegacyImages, retainedLogo, ...ARTWORK_PATHS]);
+const verifiableCancellations = new Set([...replacedLegacyImages, retainedLogo, retainedSeasonalRank, ...ARTWORK_PATHS]);
 const report = {
   schemaVersion: 1, result: 'failed', checkedAt: new Date().toISOString(), viewportWidths: BROWSER_WIDTHS,
   noWalletOrPaymentActions: true, syntheticWalletOnly: true, syntheticDataOnly: true, localAssetOverrides: false,
@@ -47,6 +48,7 @@ const imagePath = day => '/assets/arcade-seasonal/christmas-2026/day-' + String(
 const imageCDN = (pathname, size = 256) => '/.netlify/images?url=' + encodeURIComponent(pathname)
   + '&w=' + size + '&fit=contain&fm=webp&q=85';
 let origin, browser, plan;
+const clockedPages = new WeakSet();
 
 function artworkSpec(value, expectedSize) {
   const url = new URL(value, origin), pathname = url.searchParams.get('url'), size = Number(url.searchParams.get('w'));
@@ -423,10 +425,45 @@ async function screenshot(page, filename, selector = FOREST, motion = false) {
   await bounded(page.evaluate(() => document.fonts.ready.then(() => true)), 'displayed fonts', 30_000);
   const locator = page.locator(selector);
   await locator.scrollIntoViewIfNeeded();
+  const readiness = await bounded(page.evaluate(async selector => {
+    const scope = document.querySelector(selector);
+    if (!scope) throw new Error('Screenshot region is missing');
+    const visible = node => {
+      const rect = node.getBoundingClientRect();
+      if (!rect.width || !rect.height || node.closest('[hidden]')) return false;
+      for (let current = node; current && current.nodeType === 1; current = current.parentElement) {
+        const css = getComputedStyle(current);
+        if (css.display === 'none' || css.visibility === 'hidden' || Number(css.opacity) === 0) return false;
+      }
+      return true;
+    };
+    const htmlImages = await Promise.all([...scope.querySelectorAll('img')].filter(visible).map(async node => {
+      node.loading = 'eager';
+      await node.decode();
+      if (!node.naturalWidth || !node.naturalHeight) throw new Error('Visible HTML image has no decoded pixels');
+      return { url: node.currentSrc || node.src, width: node.naturalWidth, height: node.naturalHeight };
+    }));
+    const svgImages = await Promise.all([...scope.querySelectorAll('image')].filter(visible).map(async node => {
+      const href = node.getAttribute('href') || node.getAttributeNS('http://www.w3.org/1999/xlink', 'href');
+      if (!href) throw new Error('Visible SVG image has no source');
+      const image = new Image();
+      image.src = new URL(href, document.baseURI).href;
+      await image.decode();
+      if (!image.naturalWidth || !image.naturalHeight) throw new Error('Visible SVG image has no decoded pixels');
+      return { url: image.currentSrc || image.src, width: image.naturalWidth, height: image.naturalHeight };
+    }));
+    return { allDecoded: true, htmlImages, svgImages };
+  }, selector), 'native image readiness before screenshot: ' + filename, 45_000);
+  // Playwright Clock pauses requestAnimationFrame too. Start the paint wait,
+  // then explicitly drive two frames on synthetic-clock pages before awaiting it.
+  const painted = page.evaluate(() => new Promise(resolve =>
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve(true)))));
+  if (clockedPages.has(page)) await page.clock.runFor(50);
+  await bounded(painted, 'decoded image paint before screenshot: ' + filename, 10_000);
   await locator.screenshot({ path: path.join(output, filename), animations: motion ? 'allow' : 'disabled', timeout: 30_000 });
   report.screenshots.push(filename);
   const bytes = fs.readFileSync(path.join(output, filename));
-  report.screenshotRecords.push({ filename, bytes: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex') });
+  report.screenshotRecords.push({ filename, bytes: bytes.length, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), readiness });
 }
 function attachEvidence(page, served, cancellations, width, scenario, isClosing) {
   page.on('pageerror', error => report.browserErrors.push({ width, scenario, message: error.message }));
@@ -571,6 +608,7 @@ async function runScenario(viewport, name) {
   let closing = false, setupComplete = false;
   page.setDefaultTimeout(20_000);
   await page.clock.install({ time: initialTime });
+  clockedPages.add(page);
   attachEvidence(page, served, cancellations, width, name, () => closing);
   try {
     const response = await page.goto(origin + '/play/#daily', { waitUntil: 'domcontentloaded', timeout: 45_000 });
