@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "action": "publish-arcade-christmas",
+  "sourceCommit": "5df3f415aabb58bd10339c7ce2aa28385fa9975a",
+  "sourceTree": "f372678055323042f8de85eaf3c8a5a933b84eab",
+  "mainCommit": "9d5850bbf755a01318a72eb598360805f68aed98",
+  "expectedDeploy": "6b1631a2c93863bc27049226",
+  "candidateId": "6b163e5e156cb0b8677ed305",
+  "planSha256": "3f4a66811c25688a6a92015a1a4e95ee8888c42ca2a670291f2b170bcd81085f",
+  "candidateRunId": 47753511819,
+  "candidateArtifactId": 16030164700,
+  "candidateArtifactSHA256": "1168983e21d22c200534794f4d75b05348953076dc10b1e0c8868ba4eb706131",
+  "browserReview": "production/arcade-christmas-browser-review.json"
+}
