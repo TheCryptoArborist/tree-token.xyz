@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import { SUI, TREE, QUOTE_CHECK_LIMITS, checkQuoteWithAvailabilityRefresh,
+  assertFreshBrowserQuote, formattedQuoteOutput } from './tree-swap-browser-quotes.mjs';
 
 const base = new URL(process.env.TREE_NORMAL_SWAP_BASE_URL || '');
 assert.ok(base.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(base.hostname), 'Use the prepared HTTPS candidate.');
@@ -10,21 +12,27 @@ await fs.mkdir(output, { recursive: true });
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROME_PATH || undefined,
   proxy: process.env.TREE_BROWSER_PROXY ? { server: process.env.TREE_BROWSER_PROXY, bypass: 'localhost,127.0.0.1' } : undefined });
-const SUI = '0x2::sui::SUI';
-const TREE = '0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE';
-const requiredPools = [
-  '0x35a1be1f01f9edf7f5221d226f357d194d43c28f2a65cb38640935518d9a5bfc',
-  '0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf',
-  '0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355',
-  '0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee',
-];
 const checks = Object.fromEntries(['pageLoaded', 'canonicalLinks', 'normalBuyQuote', 'normalSellQuote',
   'fourRequiredPools', 'aftermathOptional', 'noRouteSelectors', 'routeDetails', 'gasDisclosure',
   'separateWalletApproval', 'canonicalExecutionGate', 'previewScopeUnchanged', 'otherMainSectionsPreserved', 'mobileLayout'].map(key => [key, false]));
 const report = { sourceCommit: process.env.TREE_NORMAL_SWAP_SOURCE_COMMIT || null, candidate: base.origin,
   testedAt: new Date().toISOString(), widths: [], checks, walletConnected: false, signatureRequested: false,
-  transactionSubmitted: false, errors: [], observations: [], receiptRecovery: { tested: false,
+  transactionSubmitted: false, errors: [], observations: [], quoteAttempts: [], pacing: [], quoteCheckLimits: QUOTE_CHECK_LIMITS,
+  receiptRecovery: { tested: false,
     reason: 'This browser check uses no wallet or receipt fixture. Source-bound read-only acceptance evidence is recorded separately.' } };
+const runDeadline = Date.now() + QUOTE_CHECK_LIMITS.runTimeoutMs;
+let lastQuoteCompletedAt = null;
+const runTimer = setTimeout(() => {
+  report.errors.push({ type: 'timeout', message: 'Actual candidate browser checks exceeded their 15 minute budget.' });
+  void browser.close();
+}, QUOTE_CHECK_LIMITS.runTimeoutMs);
+async function paceQuoteCase(caseName) {
+  const delay = lastQuoteCompletedAt == null ? 0
+    : Math.max(0, lastQuoteCompletedAt + QUOTE_CHECK_LIMITS.independentCaseSpacingMs - Date.now());
+  assert.ok(Date.now() + delay < runDeadline, 'No time remains for another independent quote case.');
+  report.pacing.push({ caseName, waitedMs: delay, startedAt: new Date().toISOString() });
+  if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+}
 
 async function makePage(width) {
   const context = await browser.newContext({ viewport: { width, height: 900 } });
@@ -79,35 +87,66 @@ async function assertNoSwapOverflow(page, width) {
   assert.deepEqual(layout.outside, [], JSON.stringify(layout));
   return layout;
 }
-async function enterQuote(page, { mode, tokenIn, raw, value }) {
-  const responsePromise = page.waitForResponse(response => {
-    const url = new URL(response.url());
-    return url.pathname === '/api/tree-swap-plan' && url.searchParams.get('mode') === mode
-      && url.searchParams.get('tokenIn') === tokenIn && url.searchParams.get('amountIn') === raw;
-  }, { timeout: 65_000 });
-  await page.locator('#amountInput').fill(value);
-  const response = await responsePromise, quote = await response.json();
-  assert.equal(response.status(), 200, JSON.stringify(quote));
-  assert.equal(quote.status, 'ok', JSON.stringify(quote));
-  assert.equal(quote.mode, mode); assert.equal(quote.amountIn, raw);
-  assert.equal(quote.tokenIn, tokenIn); assert.equal(quote.tokenOut, tokenIn === SUI ? TREE : SUI);
-  if (mode === 'wallet-swap') {
-    assert.equal(quote.schemaVersion, 4); assert.equal(quote.execution.amountIn, raw);
-    assert.deepEqual(quote.execution.requiredPoolIds, requiredPools);
-    assert.equal(quote.execution.requiresWalletApproval, true);
-    assert.equal(quote.policy.previewOnly, false);
-  } else { assert.equal(quote.schemaVersion, 2); assert.equal(quote.policy.previewOnly, true); }
-  const ids = new Set(quote.selectedPlan.legs.filter(leg => leg.type === 'direct').map(leg => leg.pairId));
-  for (const pool of requiredPools) assert.ok(ids.has(pool), `Missing core pool ${pool}`);
-  assert.deepEqual(quote.policy.requiredPoolIds, requiredPools);
-  assert.equal(quote.policy.minParallelLegs, 4);
-  await page.waitForFunction(() => document.getElementById('expectedOutput')?.textContent !== '—'
-    && document.getElementById('routeDetails')?.hidden === false, null, { timeout: 10_000 });
+async function enterQuote(page, spec, { caseName, firstTrigger } = {}) {
+  const { mode, tokenIn, raw, value } = spec;
+  const matchRequest = request => {
+    const url = new URL(request.url());
+    return request.method() === 'GET' && url.origin === base.origin && url.pathname === '/api/tree-swap-plan'
+      && url.searchParams.get('mode') === mode && url.searchParams.get('tokenIn') === tokenIn
+      && url.searchParams.get('tokenOut') === (tokenIn === SUI ? TREE : SUI)
+      && url.searchParams.get('amountIn') === raw && url.searchParams.get('slippageBps') === '100';
+  };
+  const result = await checkQuoteWithAvailabilityRefresh({ spec, caseName, attempts: report.quoteAttempts, runDeadline,
+    request: async ({ attempt, timeoutMs }) => {
+      let trackedRequest = null, requestedAt = null;
+      const onRequest = request => {
+        if (!trackedRequest && matchRequest(request)) { trackedRequest = request; requestedAt = Date.now(); }
+      };
+      page.on('request', onRequest);
+      // Bind to the new request object observed after installing this listener.
+      // A prior automatic response cannot satisfy this attempt's checks.
+      const responsePromise = page.waitForResponse(response => response.request() === trackedRequest, { timeout: timeoutMs });
+      responsePromise.catch(() => {}); // A failed trigger still reports its own error without an orphaned timeout.
+      try {
+        if (attempt > 1) await page.locator('#quoteButton').click({ timeout: Math.min(timeoutMs, 10_000) });
+        else if (firstTrigger) await firstTrigger();
+        else await page.locator('#amountInput').fill(value);
+        const response = await responsePromise;
+        assert.ok(trackedRequest && requestedAt != null, 'No new matching quote request was observed.');
+        return { httpStatus: response.status(), requestedAt, json: () => response.json() };
+      } finally { page.off('request', onRequest); }
+    } });
+  const { quote, requestedAt } = result, output = formattedQuoteOutput(quote);
+  await page.waitForFunction(({ output, expiresAt }) => {
+    const freshness = document.getElementById('quoteFreshness');
+    const shownSeconds = Number(/^Quote valid for (\d+)s$/.exec(freshness?.textContent || '')?.[1]);
+    const expectedSeconds = Math.ceil((Date.parse(expiresAt) - Date.now()) / 1000);
+    return document.getElementById('expectedOutput')?.textContent === output
+      && document.getElementById('routeDetails')?.hidden === false
+      && freshness?.dataset.state === 'fresh' && shownSeconds > 0
+      && Math.abs(shownSeconds - expectedSeconds) <= 1;
+  }, { output, expiresAt: quote.expiresAt }, { timeout: Math.min(10_000, Math.max(1, Date.parse(quote.expiresAt) - Date.now())) });
+  assertFreshBrowserQuote(quote, { requestedAt, now: Date.now() });
   if ((await page.locator('#routeDetails').getAttribute('open')) === null) await page.locator('#routeDetails > summary').click();
   for (const label of ['Cetus', 'Turbos', 'SuiDEX V2', 'SuiDEX V3'])
     assert.match(await page.locator('#allocationDetails').innerText(), new RegExp(label, 'i'), `Missing displayed route ${label}`);
+  const numericLayout = await page.locator('#expectedOutput').evaluate(element => {
+    const range = document.createRange(); range.selectNodeContents(element);
+    const lines = [...new Set([...range.getClientRects()].filter(rect => rect.width > 0 && rect.height > 0).map(rect => Math.round(rect.top)))];
+    return { lineCount: lines.length, text: element.textContent, scrollWidth: element.scrollWidth, clientWidth: element.clientWidth };
+  });
+  assert.equal(numericLayout.text, output);
+  if (mode === 'wallet-swap') {
+    assert.equal(numericLayout.lineCount, 1, 'The main quoted numeric output must remain on one readable line.');
+    assert.ok(numericLayout.scrollWidth <= numericLayout.clientWidth + 1, 'The main quoted numeric output must not be clipped.');
+  }
+  assertFreshBrowserQuote(quote, { requestedAt, now: Date.now() });
+  const observedAt = new Date().toISOString();
+  report.quoteAttempts.at(-1).uiObservedAt = observedAt;
+  lastQuoteCompletedAt = Date.now();
   return { amountIn: raw, amountOut: quote.selectedPlan.amountOut, legs: quote.selectedPlan.legs.map(leg => ({ venue: leg.venue, amountIn: leg.amountIn })),
-    generatedAt: quote.generatedAt, expiresAt: quote.expiresAt };
+    generatedAt: quote.generatedAt, expiresAt: quote.expiresAt, requestedAt: new Date(requestedAt).toISOString(),
+    observedAt, attempt: result.attempt, numericLayout };
 }
 
 try {
@@ -120,7 +159,8 @@ try {
       assert.equal(await page.locator('#amountInput').inputValue(), '');
       assert.equal(await page.locator('#buyDirection').getAttribute('aria-pressed'), 'true');
       checks.pageLoaded = true;
-      const buy = await enterQuote(page, { mode: 'wallet-swap', tokenIn: SUI, raw: '1250000000', value: '1.25' });
+      await paceQuoteCase(`main-buy-${width}`);
+      const buy = await enterQuote(page, { mode: 'wallet-swap', tokenIn: SUI, raw: '1250000000', value: '1.25' }, { caseName: `main-buy-${width}` });
       const buyLayout = await assertNoSwapOverflow(page, width);
       await page.screenshot({ path: path.join(output, `main-buy-${width}.png`), fullPage: true });
       checks.normalBuyQuote = checks.fourRequiredPools = checks.routeDetails = true;
@@ -130,6 +170,12 @@ try {
       assert.equal(await page.locator('#treeNormalSwap input[type="radio"],#treeNormalSwap select').count(), 0);
       checks.noRouteSelectors = true;
       assert.match(await page.locator('#previewNote').innerText(), /Aftermath routes are available/);
+      const coverageStyle = await page.locator('#treeNormalSwap .coverage-section .section-note').evaluate(element => {
+        const style = getComputedStyle(element);
+        return { textTransform: style.textTransform, borderWidth: style.borderTopWidth, backgroundColor: style.backgroundColor, padding: style.padding };
+      });
+      assert.equal(coverageStyle.textTransform, 'none'); assert.equal(coverageStyle.borderWidth, '0px');
+      assert.equal(coverageStyle.backgroundColor, 'rgba(0, 0, 0, 0)'); assert.equal(coverageStyle.padding, '0px');
       checks.aftermathOptional = true;
       assert.match(await page.locator('#networkCost').innerText(), /wallet connection|simulation/i);
       assert.match(await page.locator('.swap-facts').innerText(), /Slippage tolerance\s+1%/);
@@ -142,9 +188,10 @@ try {
       for (const section of ['limit', 'earn', 'v3', 'victory', 'stats', 'removed', 'leaderboard', 'documents'])
         assert.equal(await page.locator(`#${section}`).count(), 1, section);
       checks.otherMainSectionsPreserved = true;
+      await paceQuoteCase(`main-sell-${width}`);
       await page.locator('#sellDirection').click();
       assert.equal(await page.locator('#amountInput').inputValue(), '');
-      const sell = await enterQuote(page, { mode: 'wallet-swap', tokenIn: TREE, raw: '12500000000', value: '12500' });
+      const sell = await enterQuote(page, { mode: 'wallet-swap', tokenIn: TREE, raw: '12500000000', value: '12500' }, { caseName: `main-sell-${width}` });
       const sellLayout = await assertNoSwapOverflow(page, width);
       await page.screenshot({ path: path.join(output, `main-sell-${width}.png`), fullPage: true });
       checks.normalSellQuote = true;
@@ -157,7 +204,7 @@ try {
       await page.waitForFunction(() => document.getElementById('treeSwapWorkspace')?.parentElement?.id === 'treeSwapPrimaryHost');
       await auditNoWallet(page);
       report.widths.push(width);
-      report.observations.push({ width, buy, sell, buyLayout, sellLayout, v3Layout, sharedWorkspaceMovedAndReturned: true });
+      report.observations.push({ width, buy, sell, buyLayout, sellLayout, v3Layout, coverageStyle, sharedWorkspaceMovedAndReturned: true });
     } finally { await context.close(); }
   }
   checks.mobileLayout = true;
@@ -165,10 +212,14 @@ try {
   // automatic simulation quote and does not acquire main-page permissions.
   const { context, page } = await makePage(375);
   try {
-    await page.goto(new URL('/dapp/swap-preview/', base).href, { waitUntil: 'domcontentloaded', timeout: 60_000 });
-    await page.locator('#buyDirection').click();
-    await page.locator('#amountInput').fill('');
-    const quote = await enterQuote(page, { mode: 'automatic', tokenIn: SUI, raw: '10000000000', value: '10' });
+    await paceQuoteCase('bounded-preview-375');
+    // On the prepared candidate the standalone page itself starts its 10 SUI
+    // automatic quote. Observe that request; do not race it with another fill.
+    assert.notEqual(base.origin, 'https://tree-token.xyz', 'Run candidate compatibility checks against the prepared candidate.');
+    const quote = await enterQuote(page, { mode: 'automatic', tokenIn: SUI, raw: '10000000000', value: '10' }, {
+      caseName: 'bounded-preview-375', firstTrigger: () => page.goto(new URL('/dapp/swap-preview/', base).href,
+        { waitUntil: 'domcontentloaded', timeout: 60_000 }),
+    });
     assert.equal(await page.locator('#treeNormalSwap').count(), 0);
     assert.match(await page.locator('#simulateButton').innerText(), /simulate/i);
     assert.equal(await page.locator('#testReview').isVisible(), false);
@@ -185,6 +236,7 @@ try {
   report.errors.push({ type: 'assertion', message: error.message, stack: error.stack });
   throw error;
 } finally {
+  clearTimeout(runTimer);
   await fs.writeFile(path.join(output, 'browser-checks.json'), JSON.stringify(report, null, 2) + '\n');
   await browser.close();
   console.log(JSON.stringify({ passed: report.passed, sourceCommit: report.sourceCommit, widths: report.widths,

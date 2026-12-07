@@ -9,6 +9,8 @@ on:
       - 'scripts/tree-normal-swap-evidence.mjs'
       - 'scripts/validate-tree-normal-swap.mjs'
       - 'scripts/validate-tree-main-swap-browser.mjs'
+      - 'scripts/tree-swap-browser-quotes.mjs'
+      - 'tests/tree-swap-browser-quotes.test.mjs'
       - 'tests/tree-normal-swap-release.test.mjs'
       - 'tests/tree-normal-swap-control.test.mjs'
       - 'tests/tree-normal-swap-package.test.mjs'
@@ -40,13 +42,14 @@ jobs:
           node-version: 24
       - name: Validate narrow release, candidate binding and workflow controls
         run: |
-          node --test tests/tree-normal-swap-release.test.mjs tests/tree-normal-swap-control.test.mjs tests/tree-normal-swap-package.test.mjs tests/tree-normal-swap-evidence.test.mjs
+          node --test tests/tree-normal-swap-release.test.mjs tests/tree-normal-swap-control.test.mjs tests/tree-normal-swap-package.test.mjs tests/tree-normal-swap-evidence.test.mjs tests/tree-swap-browser-quotes.test.mjs
           node --check scripts/release-tree-normal-swap.mjs
           node --check scripts/package-tree-normal-swap.mjs
           node --check scripts/tree-normal-swap-control.mjs
           node --check scripts/tree-normal-swap-evidence.mjs
           node --check scripts/validate-tree-normal-swap.mjs
           node --check scripts/validate-tree-main-swap-browser.mjs
+          node --check scripts/tree-swap-browser-quotes.mjs
           git diff --check
 
   prepare:

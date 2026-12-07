@@ -33,3 +33,7 @@
 #treeNormalSwap .amount-entry input{width:100%;max-width:100%}
 #treeNormalSwap .swap-card{width:100%;min-width:0}
 @media(max-width:420px){#treeNormalSwap .main-swap-intro h2{font-size:26px}#treeNormalSwap .main-balance-row{gap:7px}#treeNormalSwap .main-balance-row>span:last-child{font-size:9px}}
+/* Preserve sentence styling when the component is inside the Command Center. */
+#treeNormalSwap .coverage-section .section-note{display:block;border:0;border-radius:0;background:transparent;padding:0;text-transform:none;letter-spacing:normal;font-family:inherit;font-weight:400;white-space:normal}
+#treeNormalSwap .output-value{white-space:nowrap;overflow-wrap:normal;word-break:normal}
+@media(max-width:600px){#treeNormalSwap .output-entry{flex-wrap:wrap;row-gap:6px}#treeNormalSwap .output-entry .output-value{flex:1 0 100%;font-size:clamp(18px,5.6vw,25px)}#treeNormalSwap .output-entry .token-pill{margin-left:auto}}

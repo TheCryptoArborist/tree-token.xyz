@@ -46,7 +46,8 @@ const FEATURE_TESTS = ['tests/tree-broad-aggregation.test.ts', 'tests/tree-autom
   'tests/tree-gas-routing.test.mjs', 'tests/tree-gas-candidates.test.ts', 'tests/sti-preview-build.test.mjs'];
 const TOOLING_SOURCES = ['scripts/package-tree-normal-swap.mjs', 'scripts/release-tree-normal-swap.mjs',
   'scripts/tree-normal-swap-control.mjs', 'scripts/tree-normal-swap-evidence.mjs',
-  'scripts/validate-tree-normal-swap.mjs', 'scripts/validate-tree-main-swap-browser.mjs', 'tests/tree-normal-swap-release.test.mjs',
+  'scripts/validate-tree-normal-swap.mjs', 'scripts/validate-tree-main-swap-browser.mjs',
+  'scripts/tree-swap-browser-quotes.mjs', 'tests/tree-swap-browser-quotes.test.mjs', 'tests/tree-normal-swap-release.test.mjs',
   'tests/tree-normal-swap-package.test.mjs', 'tests/tree-normal-swap-control.test.mjs',
   'tests/tree-normal-swap-evidence.test.mjs', '.github/workflows/tree-normal-swap.yml'];
 export const APPROVED_CHANGE_PATHS = [...new Set([...Object.values(DELIVERY_SOURCES),
