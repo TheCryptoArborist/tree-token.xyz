@@ -247,7 +247,8 @@ export function consumeTreeGasPreparation(comparison, { quote, owner, now = Date
   if (!Number.isFinite(now) || now >= value.expires || now < Date.parse(comparison.summary.comparedAt) - 5000
     || address(owner) !== value.owner || quote?.status !== 'ok'
     || !((quote.schemaVersion === 2 && quote.mode === 'automatic' && quote.policy?.previewOnly === true)
-      || (quote.schemaVersion === 3 && quote.mode === 'wallet-test' && quote.policy?.previewOnly === false))
+      || (quote.schemaVersion === 3 && quote.mode === 'wallet-test' && quote.policy?.previewOnly === false)
+      || (quote.schemaVersion === 4 && quote.mode === 'wallet-swap' && quote.policy?.previewOnly === false))
     || quoteBinding(quote) !== value.binding) fail('The gas comparison no longer matches this wallet, quote, or plan. Compare again.');
   validateSplitPlan(quote.selectedPlan, { owner, now });
   prepared.delete(comparison);

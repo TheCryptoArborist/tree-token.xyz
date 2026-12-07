@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { compareTreeGasPlans, consumeTreeGasPreparation } from '../dapp/tree-gas-routing.js';
 import { SUI_TYPE, TREE_TYPE, TREE_SPLIT_POOLS as P } from '../dapp/tree-split-transaction.js';
+import { createTreeWalletSwapExecution } from '../dapp/tree-swap-test.js';
 
 const OWNER = `0x${'123'.padStart(64, '0')}`;
 const OTHER = `0x${'456'.padStart(64, '0')}`;
@@ -266,6 +267,29 @@ test('buy preparation binds the minimum-route policy without changing its unsign
   const index = h.quote.gasCandidates.findIndex(plan => plan.id === result.plan.id);
   assert.deepEqual(bytes, h.calls.bytes[index]); assert.equal(h.calls.execute, 0);
   assert.throws(() => consumeTreeGasPreparation(result, { quote, owner: OWNER }), /already used/);
+});
+
+test('normal wallet-swap handoffs retain exact owner, amount, four-pool policy, expiry and winning bytes in either direction', async () => {
+  for (const buy of [true, false]) {
+    const h = harness({ buy }), result = await h.run();
+    const quote = { ...copy(h.quote), schemaVersion: 4, mode: 'wallet-swap',
+      policy: { ...h.quote.policy, previewOnly: false }, execution: createTreeWalletSwapExecution(h.quote),
+      selectedPlan: copy(result.plan) };
+    for (const mutate of [
+      q => q.schemaVersion = 3, q => q.mode = 'automatic', q => q.policy.previewOnly = true,
+      q => q.amountIn = (BigInt(q.amountIn) + 1n).toString(), q => q.tokenIn = q.tokenOut,
+      q => q.policy.requiredPoolIds = [P.cetus], q => q.policy.maxOutputLossBps = 100,
+      q => q.expiresAt = new Date(Date.parse(q.expiresAt) + 1000).toISOString(),
+    ]) {
+      const changed = copy(quote); mutate(changed);
+      assert.throws(() => consumeTreeGasPreparation(result, { quote: changed, owner: OWNER }), /no longer matches/);
+    }
+    assert.throws(() => consumeTreeGasPreparation(result, { quote, owner: OTHER }), /no longer matches/);
+    const bytes = consumeTreeGasPreparation(result, { quote, owner: OWNER });
+    const selectedIndex = h.quote.gasCandidates.findIndex(plan => plan.id === result.plan.id);
+    assert.deepEqual(bytes, h.calls.bytes[selectedIndex]); assert.equal(h.calls.execute, 0);
+    assert.throws(() => consumeTreeGasPreparation(result, { quote, owner: OWNER }), /already used/);
+  }
 });
 
 test('cancellation and wallet-context changes discard pending measurements and never return a handle', async () => {

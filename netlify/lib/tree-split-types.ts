@@ -143,3 +143,21 @@ export type TreeWalletTestQuote = Omit<AutomaticTreeQuote, 'schemaVersion' | 'mo
   policy: Omit<AutomaticTreeSellPolicy, 'previewOnly'> & { previewOnly: false };
   execution: TreeWalletTestExecution;
 };
+
+/** Normal swaps bind wallet approval to the exact direction, amount and pool set. */
+export type TreeWalletSwapExecution = Readonly<{
+  id: 'tree-buy-sui-v1' | 'tree-sell-tree-v1';
+  chain: 'sui:mainnet';
+  tokenIn: string;
+  tokenOut: string;
+  amountIn: string;
+  requiredPoolIds: readonly string[];
+  requiresWalletApproval: true;
+}>;
+
+export type TreeWalletSwapQuote = Omit<AutomaticTreeQuote, 'schemaVersion' | 'mode' | 'policy'> & {
+  schemaVersion: 4;
+  mode: 'wallet-swap';
+  policy: Omit<AutomaticTreeSellPolicy, 'previewOnly'> & { previewOnly: false };
+  execution: TreeWalletSwapExecution;
+};

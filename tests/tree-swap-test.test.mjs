@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createTreeSwapTestController, readPending, validateWalletTestQuote, walletTestEligibility,
   TREE_SWAP_TEST_STORAGE_KEY, TREE_WALLET_TEST_POLICY, TREE_WALLET_TEST_EXECUTION,
-  TREE_WALLET_TEST_BUY_EXECUTION } from '../dapp/tree-swap-test.js';
+  TREE_WALLET_TEST_BUY_EXECUTION, validateWalletSwapQuote, createTreeWalletSwapExecution,
+  TREE_WALLET_SWAP_LIMITS } from '../dapp/tree-swap-test.js';
 import { TREE_TYPE, SUI_TYPE, TREE_SPLIT_POOLS as POOLS } from '../dapp/tree-split-transaction.js';
 import { compareTreeGasPlans } from '../dapp/tree-gas-routing.js';
 
@@ -111,6 +112,29 @@ function buyQuote(now = Date.now(), count = 4) {
     baselineAmountOut: '37050000000', execution: { ...TREE_WALLET_TEST_BUY_EXECUTION } };
 }
 
+// Explicit synthetic amount variants exercise the general execution scope;
+// their prices are fixture arithmetic, not live market quotes.
+function walletSwapQuote(now = Date.now(), buy = true, multiplier = 10n, count = 4) {
+  const result = buy ? buyQuote(now, count) : count === 6 ? broadQuote(count, now) : quote(now);
+  const scaleRoute = route => {
+    for (const key of ['amountIn', 'amountOut']) route[key] = (BigInt(route[key]) * multiplier).toString();
+    route.minAmountOut = (BigInt(route.amountOut) - BigInt(route.amountOut) / 100n).toString();
+    route.hops?.forEach(scaleRoute);
+  };
+  result.selectedPlan.legs.forEach(scaleRoute);
+  const plan = result.selectedPlan, sum = key => plan.legs.reduce((total, leg) => total + BigInt(leg[key]), 0n).toString();
+  Object.assign(plan, { id: plan.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+'),
+    amountIn: sum('amountIn'), amountOut: sum('amountOut'), minAmountOut: sum('minAmountOut'),
+    visibleAmountIn: (BigInt(plan.visibleAmountIn) * multiplier).toString() });
+  Object.assign(result, { schemaVersion: 4, mode: 'wallet-swap', amountIn: plan.amountIn,
+    baselineAmountOut: (BigInt(result.baselineAmountOut) * multiplier).toString() });
+  result.execution = copy(createTreeWalletSwapExecution(result));
+  return result;
+}
+
+const normalBuyQuote = now => walletSwapQuote(now, true);
+const normalSellQuote = now => walletSwapQuote(now, false);
+
 function singleQuote(venue = 'cetus', now = Date.now()) {
   const result = quote(now), plan = result.selectedPlan;
   const source = venue === 'cetus' ? plan.legs[1] : venue === 'v3' ? plan.legs[0]
@@ -212,7 +236,7 @@ function harness({ sharedStorage = storage(), sharedLocks = locks(), signer, exe
   let lastBytes, lastDigest, final;
   const client = { core: {
     async getChainIdentifier() { calls.chain++; return { chainIdentifier: GENESIS }; },
-    async listCoins() { return { objects: [{ objectId: '0xabc', balance: '20000000000' }], hasNextPage: false }; },
+    async listCoins() { return { objects: [{ objectId: '0xabc', balance: (BigInt(q.amountIn) * 2n).toString() }], hasNextPage: false }; },
     async simulateTransaction(options) {
       calls.simulate++; assert.equal(options.checksEnabled, true); assert.equal(options.include.transaction, true);
       assert.equal(options.signal instanceof AbortSignal, true);
@@ -287,6 +311,102 @@ test('the buy scope accepts exactly one SUI with its own execution descriptor an
   assert.throws(() => validateWalletTestQuote(sell), /execution scope/);
 });
 
+test('normal execution binds either direction and exact canonical input within the existing quote bounds', () => {
+  for (const buy of [true, false]) {
+    const tokenIn = buy ? SUI_TYPE : TREE_TYPE, tokenOut = buy ? TREE_TYPE : SUI_TYPE;
+    const cap = buy ? TREE_WALLET_SWAP_LIMITS.sui : TREE_WALLET_SWAP_LIMITS.tree;
+    for (const amountIn of ['1', '1000000000', '10000000000', cap]) {
+      const execution = createTreeWalletSwapExecution({ tokenIn, tokenOut, amountIn });
+      assert.equal(execution.id, buy ? 'tree-buy-sui-v1' : 'tree-sell-tree-v1');
+      assert.deepEqual(execution, { id: buy ? 'tree-buy-sui-v1' : 'tree-sell-tree-v1', chain: 'sui:mainnet',
+        tokenIn, tokenOut, amountIn, requiredPoolIds: [POOLS.v2, POOLS.v3, POOLS.cetus, POOLS.turbos], requiresWalletApproval: true });
+      assert(Object.isFrozen(execution)); assert(Object.isFrozen(execution.requiredPoolIds));
+    }
+    for (const amountIn of ['0', '01', '-1', '1.1', '1e9', '', (BigInt(cap) + 1n).toString(), (1n << 64n).toString(), 1])
+      assert.throws(() => createTreeWalletSwapExecution({ tokenIn, tokenOut, amountIn }));
+    for (const count of [4, 6]) for (const multiplier of [1n, 10n, 100n]) {
+      const q = walletSwapQuote(Date.now(), buy, multiplier, count);
+      assert.equal(validateWalletSwapQuote(q), q);
+      assert.throws(() => validateWalletTestQuote(q), /wallet-test/);
+    }
+  }
+  assert.throws(() => createTreeWalletSwapExecution({ tokenIn: SUI_TYPE, tokenOut: SUI_TYPE, amountIn: '1' }), /exact SUI and TREE/);
+  assert.throws(() => createTreeWalletSwapExecution({ tokenIn: TREE_TYPE.replace('TREE', 'tree'), tokenOut: SUI_TYPE, amountIn: '1' }));
+  assert.throws(() => validateWalletSwapQuote(buyQuote()), /wallet-swap/);
+  assert.throws(() => validateWalletSwapQuote(quote()), /wallet-swap/);
+});
+
+test('normal quotes reject amount, direction, scope and policy tampering before network work', async () => {
+  for (const makeQuote of [normalBuyQuote, normalSellQuote]) for (const mutate of [
+    q => q.schemaVersion = 3, q => q.mode = 'wallet-test', q => q.status = 'unavailable',
+    q => q.amountIn = '0', q => q.amountIn = `0${q.amountIn}`, q => q.amountIn = (BigInt(q.amountIn) + 1n).toString(),
+    q => q.amountIn = (BigInt(q.tokenIn === SUI_TYPE ? TREE_WALLET_SWAP_LIMITS.sui : TREE_WALLET_SWAP_LIMITS.tree) + 1n).toString(),
+    q => q.tokenIn = q.tokenOut, q => q.decimalsIn = q.decimalsOut, q => q.slippageBps = 300,
+    q => q.execution.amountIn = (BigInt(q.amountIn) + 1n).toString(),
+    q => q.execution.id = q.tokenIn === SUI_TYPE ? 'tree-sell-tree-v1' : 'tree-buy-sui-v1',
+    q => q.execution.tokenOut = q.tokenIn, q => q.execution.chain = 'sui:testnet',
+    q => q.execution.requiredPoolIds.reverse(), q => q.execution.requiredPoolIds.pop(),
+    q => q.execution.requiresWalletApproval = false, q => q.execution.maxAmountIn = '18446744073709551615',
+    q => q.policy.previewOnly = true, q => q.policy.id = 'tree-visible-5-v1', q => q.policy.requiredPoolIds = [POOLS.cetus],
+    q => q.policy.maxOutputLossBps = 100, q => q.selectedPlan.legs[0].priceImpactPercent = 5.01,
+    q => q.selectedPlan.legs[0].minAmountOut = '1', q => q.baselineAmountOut = (BigInt(q.baselineAmountOut) * 2n).toString(),
+    q => q.selectedPlan.legs.find(leg => leg.venue === 'cetus').pairId = POOLS.cetusBoom,
+    q => q.search.globalOptimumClaimed = true, q => q.selectedPlan.gasEstimate = '1',
+  ]) {
+    const q = makeQuote(); mutate(q); const h = harness({ quoteValue: q });
+    await assert.rejects(() => h.controller.prepare(h.q));
+    assert.equal(h.calls.chain, 0); assert.equal(h.calls.simulate, 0);
+    assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
+  }
+});
+
+test('normal buys and sells prepare four or six routes without signing and preserve separate one-use approval', async () => {
+  for (const buy of [true, false]) for (const count of [4, 6]) {
+    const h = harness({ quoteValue: walletSwapQuote(Date.now(), buy, 10n, count) });
+    const review = await h.controller.prepare(h.q);
+    assert.equal(review.amountIn, buy ? '10000000000' : '100000000000');
+    assert.deepEqual(review.execution, h.q.execution); assert.equal(review.plan.legs.length, count);
+    assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0); assert.equal(h.calls.simulate, 1);
+    assert(Object.isFrozen(review.execution.requiredPoolIds));
+    const state = await h.controller.approve(review);
+    assert.equal(state.phase, 'confirmed'); assert.equal(state.pending.kind, h.q.execution.id);
+    assert.equal(state.receipt.amountIn, h.q.amountIn); assert.equal(state.receipt.amountOut, h.q.selectedPlan.amountOut);
+    assert.equal(state.receipt.poolVerification.pools.length, 4);
+    assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1);
+    await assert.rejects(() => h.controller.approve(review), /fresh swap/);
+    assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1);
+  }
+});
+
+test('normal swaps cannot omit any mandatory direct pool or weaken direct Cetus visibility', async () => {
+  for (const makeQuote of [normalBuyQuote, normalSellQuote]) {
+    for (const pool of [POOLS.v2, POOLS.v3, POOLS.cetus, POOLS.turbos]) {
+      const q = makeQuote(), plan = q.selectedPlan;
+      const removed = plan.legs.find(leg => leg.pairId === pool);
+      plan.legs = plan.legs.filter(leg => leg !== removed);
+      for (const key of ['amountIn', 'amountOut', 'minAmountOut'])
+        plan.legs[0][key] = (BigInt(plan.legs[0][key]) + BigInt(removed[key])).toString();
+      plan.id = plan.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+');
+      plan.visibleAmountIn = plan.legs.filter(leg => ['cetus', 'turbos'].includes(leg.venue))
+        .reduce((sum, leg) => sum + BigInt(leg.amountIn), 0n).toString();
+      const h = harness({ quoteValue: q }); await assert.rejects(() => h.controller.prepare(h.q));
+      assert.equal(h.calls.chain, 0); assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
+    }
+    const q = makeQuote(), plan = q.selectedPlan, cetus = plan.legs.find(leg => leg.venue === 'cetus');
+    cetus.amountIn = (BigInt(cetus.amountIn) - 1n).toString();
+    plan.legs[0].amountIn = (BigInt(plan.legs[0].amountIn) + 1n).toString();
+    plan.visibleAmountIn = (BigInt(plan.visibleAmountIn) - 1n).toString();
+    plan.id = plan.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+');
+    assert.throws(() => validateWalletSwapQuote(q), /5%/);
+  }
+  const tiny = walletSwapQuote(), plan = tiny.selectedPlan;
+  for (const leg of plan.legs) leg.amountIn = (BigInt(leg.amountIn) / 100n).toString();
+  tiny.amountIn = plan.amountIn = '100000000'; plan.visibleAmountIn = '10000000';
+  plan.id = plan.legs.map(leg => `${leg.id}:${leg.amountIn}`).join('+');
+  tiny.execution = createTreeWalletSwapExecution(tiny);
+  assert.throws(() => validateWalletSwapQuote(tiny), /0.01 SUI/);
+});
+
 test('buy reviews retain all four direct pools with optional Aftermath and do not request signing', async () => {
   for (const count of [4, 6]) {
     const h = harness({ quoteValue: buyQuote(Date.now(), count) });
@@ -341,7 +461,7 @@ test('preparation does owner-checked simulation, exposes gas and frozen review, 
   assert.equal(Object.isFrozen(review.plan.legs[0]), true); assert.equal('bytes' in review, false);
   assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0); assert.equal(h.calls.simulate, 1);
   assert.equal(h.controller.getPending(), null);
-  await assert.rejects(() => h.controller.approve(copy(review)), /fresh test/);
+  await assert.rejects(() => h.controller.approve(copy(review)), /fresh swap/);
 });
 
 function automaticGasQuote(walletQuote) {
@@ -384,6 +504,26 @@ test('buy preparation consumes the exact checked gas winner once and preserves t
   assert.equal(h.calls.simulate, 2); assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
   await assert.rejects(() => h.controller.prepare(q, { gasComparison: comparison }), /already used|unknown/);
   assert.equal(h.calls.simulate, 2);
+});
+
+test('normal swaps hand the exact gas-winning bytes into a new checked review with the original amount and expiry', async () => {
+  for (const makeQuote of [normalBuyQuote, normalSellQuote]) {
+    const h = harness({ quoteValue: makeQuote() }), automatic = automaticGasQuote(h.q);
+    const comparison = await compareTreeGasPlans({ Transaction: RecordingTransaction, client: h.client, owner: OWNER, quote: automatic });
+    const bytes = new Uint8Array(h.bytes()), digest = h.digest();
+    const q = { ...automatic, schemaVersion: 4, mode: 'wallet-swap', policy: { ...automatic.policy, previewOnly: false },
+      execution: copy(h.q.execution), selectedPlan: comparison.plan };
+    const wrong = copy(q); wrong.execution.amountIn = (BigInt(wrong.amountIn) + 1n).toString();
+    await assert.rejects(() => h.controller.prepare(wrong, { gasComparison: comparison }), /execution scope/);
+    assert.equal(h.calls.simulate, 1, 'invalid execution metadata must not consume or resimulate a gas preparation');
+    const review = await h.controller.prepare(q, { gasComparison: comparison });
+    assert.deepEqual(h.bytes(), bytes); assert.equal(review.digest, digest);
+    assert.equal(review.amountIn, h.q.amountIn); assert.deepEqual(review.execution, h.q.execution);
+    assert.equal(review.expiresAt, automatic.expiresAt); assert.equal(h.calls.simulate, 2);
+    assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
+    await assert.rejects(() => h.controller.prepare(q, { gasComparison: comparison }), /already used|unknown/);
+    assert.equal(h.calls.simulate, 2);
+  }
 });
 
 test('historical single-Cetus attempts still reconcile, but legacy quotes cannot prepare new transactions', async () => {
@@ -524,7 +664,7 @@ test('broader allocations preserve count, exact sums, pool disjointness and dire
 test('a single explicit approval opens signer synchronously, persists first, and confirms all four required pools', async () => {
   const h = harness(), review = await h.controller.prepare(h.q);
   const completion = h.controller.approve(review); assert.equal(h.calls.sign, 1);
-  await assert.rejects(() => h.controller.approve(review), /fresh test/);
+  await assert.rejects(() => h.controller.approve(review), /fresh swap/);
   const state = await completion;
   assert.equal(state.phase, 'confirmed'); assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1);
   assert.equal(state.receipt.digest, review.digest); assert.equal(state.receipt.checkpoint, '12345');
@@ -534,7 +674,7 @@ test('a single explicit approval opens signer synchronously, persists first, and
   assert.deepEqual(state.receipt.poolVerification.pools.map(pool => pool.venue), ['cetus', 'suidex', 'v3', 'turbos']);
   assert.equal(state.receipt.poolVerification.pools.reduce((sum, pool) => sum + BigInt(pool.amountOut), 0n), 260000000n);
   const saved = JSON.stringify(readPending(h.storage)); assert.equal(saved.includes('signature'), false); assert.equal(saved.includes('AAECAw=='), false);
-  await assert.rejects(() => h.controller.approve(review), /fresh test/);
+  await assert.rejects(() => h.controller.approve(review), /fresh swap/);
   const next = await h.controller.prepare(quote(h.clock())); assert.notEqual(next, review); assert.equal(h.controller.getState().receipt.digest, review.digest);
 });
 
@@ -542,7 +682,7 @@ test('a buy requires a separate one-use approval and confirms only the matching 
   const h = harness({ quoteValue: buyQuote() }), review = await h.controller.prepare(h.q);
   assert.equal(h.calls.sign, 0); assert.equal(h.calls.execute, 0);
   const operation = h.controller.approve(review); assert.equal(h.calls.sign, 1);
-  await assert.rejects(() => h.controller.approve(review), /fresh test/);
+  await assert.rejects(() => h.controller.approve(review), /fresh swap/);
   const result = await operation, saved = readPending(h.storage);
   assert.equal(result.phase, 'confirmed'); assert.equal(h.calls.execute, 1);
   assert.equal(saved.kind, 'tree-buy-1-sui-v1'); assert.equal(saved.execution.id, saved.kind);
@@ -552,7 +692,7 @@ test('a buy requires a separate one-use approval and confirms only the matching 
   assert.equal(result.receipt.poolVerification.pools.reduce((sum, pool) => sum + BigInt(pool.amountOut), 0n), 37000000000n);
   assert.equal(result.receipt.gasCost, '1200000'); assert.equal(saved.plan.tokenIn, SUI_TYPE);
   assert.equal(saved.plan.tokenOut, TREE_TYPE); assert.equal(JSON.stringify(saved).includes('signature'), false);
-  await assert.rejects(() => h.controller.approve(review), /fresh test/);
+  await assert.rejects(() => h.controller.approve(review), /fresh swap/);
   assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1);
 });
 
@@ -664,7 +804,7 @@ test('buy simulation rejects sell-direction Cetus events and incorrect input or 
 });
 
 test('wallet byte changes, expiry during approval, or live account/chain/session changes never submit', async () => {
-  for (const makeQuote of [quote, buyQuote]) for (const change of [
+  for (const makeQuote of [quote, buyQuote, normalBuyQuote, normalSellQuote]) for (const change of [
     (h, result) => result.bytes = toBase64(new Uint8Array([1, 2, 3])),
     h => h.setClock(h.clock() + 30001), h => h.context.version++, h => h.context.chain = 'sui:testnet',
     h => h.context.account = { ...h.context.account }, h => h.context.wallet.accounts = [],
@@ -688,7 +828,7 @@ test('wallet rejection, unsupported tab coordination, and failed storage never b
   await assert.rejects(() => noLocks.controller.approve(noLockReview), /Web Locks/); assert.equal(noLocks.calls.sign, 0);
   const unavailable = harness(), storageReview = await unavailable.controller.prepare(unavailable.q);
   unavailable.storage.setItem = () => { throw new Error('quota'); };
-  await assert.rejects(() => unavailable.controller.approve(storageReview), /save the test digest/); assert.equal(unavailable.calls.execute, 0);
+  await assert.rejects(() => unavailable.controller.approve(storageReview), /save the swap digest/); assert.equal(unavailable.calls.execute, 0);
 });
 
 test('ambiguous submission persists digest and only reconciliation is available, including after reload without a wallet', async () => {
@@ -700,11 +840,11 @@ test('ambiguous submission persists digest and only reconciliation is available,
   const reloaded = createTreeSwapTestController(h.options); assert.equal(reloaded.getPending().digest, review.digest);
   const recovered = await reloaded.reconcile(); assert.equal(recovered.phase, 'confirmed');
   assert.equal(h.calls.execute, 1); assert.equal(h.calls.sign, 1);
-  await assert.rejects(() => reloaded.reconcile('C'.repeat(44)), /saved test digest/);
+  await assert.rejects(() => reloaded.reconcile('C'.repeat(44)), /saved swap digest/);
 });
 
 test('pending buys and sells share a cross-direction lock and recover without a wallet or new submission', async () => {
-  for (const makeQuote of [quote, buyQuote]) {
+  for (const makeQuote of [quote, buyQuote, normalBuyQuote, normalSellQuote]) {
     const h = harness({ quoteValue: makeQuote(), execute: async () => { throw new Error('connection lost after send'); } });
     const review = await h.controller.prepare(h.q), state = await h.controller.approve(review);
     const other = h.q.tokenIn === SUI_TYPE ? quote(h.clock()) : buyQuote(h.clock());
@@ -714,7 +854,7 @@ test('pending buys and sells share a cross-direction lock and recover without a 
     for (const mutate of [
       record => record.kind = other.execution.id,
       record => record.execution = { ...other.execution },
-      record => record.plan.amountIn = other.amountIn,
+      record => record.plan.amountIn = (BigInt(record.plan.amountIn) + 1n).toString(),
       ...(h.q.tokenIn === SUI_TYPE ? [record => record.policy = {
         id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000', maxOutputLossBps: 50,
         gasIncludedInRanking: false, previewOnly: false,
@@ -729,6 +869,37 @@ test('pending buys and sells share a cross-direction lock and recover without a 
     assert.equal(recovered.phase, 'confirmed'); assert.equal(recovered.pending.kind, h.q.execution.id);
     assert.equal(recovered.receipt.digest, review.digest); assert.equal(recovered.receipt.amountOut, h.q.selectedPlan.amountOut);
     assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1);
+  }
+});
+
+test('normal confirmed records require complete matching four-pool proof while fixed legacy records remain recoverable', async () => {
+  for (const makeQuote of [normalBuyQuote, normalSellQuote]) {
+    const h = harness({ quoteValue: makeQuote() });
+    await h.controller.approve(await h.controller.prepare(h.q));
+    const record = readPending(h.storage);
+    for (const mutate of [
+      saved => delete saved.receipt.poolVerification,
+      saved => saved.receipt.poolVerification.pools.pop(),
+      saved => saved.execution.amountIn = (BigInt(saved.execution.amountIn) + 1n).toString(),
+      saved => saved.execution.tokenIn = saved.execution.tokenOut,
+      saved => saved.kind = 'tree-buy-1-sui-v1',
+      saved => saved.policy = { id: 'tree-visible-5-v1', minVisibleBps: 500, minVisibleSui: '10000000',
+        maxOutputLossBps: 50, gasIncludedInRanking: false, previewOnly: false },
+    ]) {
+      const saved = copy(record), corrupt = storage(); mutate(saved);
+      corrupt.setItem(TREE_SWAP_TEST_STORAGE_KEY, JSON.stringify(saved));
+      assert.throws(() => readPending(corrupt));
+    }
+    const offline = createTreeSwapTestController({ storage: h.storage, getContext: () => ({ origin: 'https://tree-token.xyz' }) });
+    assert.equal(offline.getPending().kind, h.q.execution.id);
+    assert.equal(offline.getState().receipt.poolVerification.pools.length, 4);
+    assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 1);
+  }
+  for (const makeQuote of [quote, buyQuote]) {
+    const h = harness({ quoteValue: makeQuote() }); await h.controller.approve(await h.controller.prepare(h.q));
+    const saved = copy(readPending(h.storage)); delete saved.receipt.poolVerification;
+    h.storage.setItem(TREE_SWAP_TEST_STORAGE_KEY, JSON.stringify(saved));
+    assert.equal(readPending(h.storage).status, 'confirmed');
   }
 });
 
@@ -825,8 +996,8 @@ test('invalidating an open signing prompt never enables another preparation or a
   const signing = deferred(), h = harness({ signer: () => signing.promise });
   const review = await h.controller.prepare(h.q), operation = h.controller.approve(review);
   h.controller.invalidate();
-  await assert.rejects(() => h.controller.prepare(h.q), /current test operation/);
-  await assert.rejects(() => h.controller.approve(review), /fresh test/);
+  await assert.rejects(() => h.controller.prepare(h.q), /current swap operation/);
+  await assert.rejects(() => h.controller.approve(review), /fresh swap/);
   signing.resolve({ bytes: toBase64(h.bytes()), signature: 'AAECAw==' });
   await assert.rejects(() => operation, /changed/);
   assert.equal(h.calls.sign, 1); assert.equal(h.calls.execute, 0);

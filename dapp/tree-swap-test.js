@@ -1,7 +1,7 @@
 /**
- * Bounded, explicitly approved TREE wallet test. This module is isolated from
- * the main swapper and its wallet integration. It never chooses a new route,
- * retries a submission, or signs without a separate approve(review) call.
+ * Explicitly approved TREE swaps and the retained bounded wallet tests. This
+ * controller never chooses a new route, retries a submission, or signs without
+ * a separate approve(review) call.
  *
  * The SDK resolves gas during preparation or the preceding route comparison.
  * The wallet must sign those exact, owner-checked simulated bytes. A wallet that
@@ -28,6 +28,10 @@ export const TREE_WALLET_TEST_EXECUTION = Object.freeze({ id: 'tree-sell-10000-v
   amountIn: '10000000000', requiredPool: TREE_SPLIT_POOLS.cetus, requiresWalletApproval: true });
 export const TREE_WALLET_TEST_BUY_EXECUTION = Object.freeze({ id: 'tree-buy-1-sui-v1', chain: 'sui:mainnet',
   amountIn: '1000000000', requiredPool: TREE_SPLIT_POOLS.cetus, requiresWalletApproval: true });
+// Match the quote service's integer safety bounds. Actual executable amounts
+// still depend on live liquidity, impact, visibility, output loss and funding.
+export const TREE_WALLET_SWAP_LIMITS = Object.freeze({ sui: '1000000000000000000', tree: '1000000000000000' });
+const WALLET_SWAP_IDS = Object.freeze(['tree-buy-sui-v1', 'tree-sell-tree-v1']);
 
 function fail(message) { throw new Error(message); }
 function clone(value) { return JSON.parse(JSON.stringify(value)); }
@@ -60,6 +64,15 @@ function exactObject(actual, expected, label) {
       ? !Array.isArray(actual[key]) || actual[key].length !== value.length || value.some((item, index) => actual[key][index] !== item)
       : actual[key] !== value)) fail(`Unexpected ${label}.`);
 }
+export function createTreeWalletSwapExecution({ tokenIn, tokenOut, amountIn } = {}) {
+  const buy = tokenIn === SUI_TYPE && tokenOut === TREE_TYPE;
+  const sell = tokenIn === TREE_TYPE && tokenOut === SUI_TYPE;
+  if (!buy && !sell) fail('Wallet swaps support only the exact SUI and TREE coin types.');
+  if (units(amountIn, 'swap input') > BigInt(buy ? TREE_WALLET_SWAP_LIMITS.sui : TREE_WALLET_SWAP_LIMITS.tree))
+    fail('The swap input exceeds the supported safety bound.');
+  return freeze({ id: buy ? WALLET_SWAP_IDS[0] : WALLET_SWAP_IDS[1], chain: 'sui:mainnet',
+    tokenIn, tokenOut, amountIn, requiredPoolIds: [...TREE_REQUIRED_POOL_IDS], requiresWalletApproval: true });
+}
 function validDigest(value) {
   if (typeof value !== 'string' || !/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value)) fail('Invalid transaction digest.');
   return value;
@@ -78,20 +91,25 @@ function signedGas(core) {
     - signedUnits(core?.effects?.gasUsed?.storageRebate, 'gas storage rebate');
 }
 
-/** Legacy policy is accepted only when recovering a persisted submission. */
-function validateWalletTestQuoteScope(quote, { owner, now = Date.now() } = {}, recoverLegacy = false) {
+/** Legacy policy is accepted only when recovering a persisted fixed-test submission. */
+function validateWalletQuoteScope(quote, { owner, now = Date.now() } = {}, recoverLegacy = false) {
+  const normal = quote?.schemaVersion === 4 && quote?.mode === 'wallet-swap';
+  const test = quote?.schemaVersion === 3 && quote?.mode === 'wallet-test';
   const buy = quote?.tokenIn === SUI_TYPE && quote?.tokenOut === TREE_TYPE
-    && quote?.amountIn === TREE_WALLET_TEST_BUY_EXECUTION.amountIn;
+    && (normal || quote?.amountIn === TREE_WALLET_TEST_BUY_EXECUTION.amountIn);
   const sell = quote?.tokenIn === TREE_TYPE && quote?.tokenOut === SUI_TYPE
-    && quote?.amountIn === TREE_WALLET_TEST_EXECUTION.amountIn;
-  if (!quote || quote.schemaVersion !== 3 || quote.mode !== 'wallet-test' || quote.status !== 'ok'
+    && (normal || quote?.amountIn === TREE_WALLET_TEST_EXECUTION.amountIn);
+  if (!quote || (!normal && !test) || quote.status !== 'ok'
     || (!buy && !sell) || quote.decimalsIn !== (buy ? 9 : 6)
     || quote.decimalsOut !== (buy ? 6 : 9) || quote.slippageBps !== 100) {
-    fail('This test requires a fresh quote for exactly 1 SUI to TREE or 10,000 TREE to SUI with 1% slippage.');
+    fail(normal ? 'This swap requires a fresh SUI/TREE quote with 1% slippage.'
+      : 'This test requires a fresh quote for exactly 1 SUI to TREE or 10,000 TREE to SUI with 1% slippage.');
   }
-  const legacy = recoverLegacy && sell && quote.policy?.id === LEGACY_WALLET_TEST_POLICY.id;
-  exactObject(quote.policy, legacy ? LEGACY_WALLET_TEST_POLICY : TREE_WALLET_TEST_POLICY, 'wallet-test policy');
-  exactObject(quote.execution, buy ? TREE_WALLET_TEST_BUY_EXECUTION : TREE_WALLET_TEST_EXECUTION, 'wallet-test execution scope');
+  const legacy = recoverLegacy && test && sell && quote.policy?.id === LEGACY_WALLET_TEST_POLICY.id;
+  const scope = normal ? 'wallet-swap' : 'wallet-test';
+  exactObject(quote.policy, legacy ? LEGACY_WALLET_TEST_POLICY : TREE_WALLET_TEST_POLICY, `${scope} policy`);
+  exactObject(quote.execution, normal ? createTreeWalletSwapExecution(quote)
+    : buy ? TREE_WALLET_TEST_BUY_EXECUTION : TREE_WALLET_TEST_EXECUTION, `${scope} execution scope`);
   const plan = validateSplitPlan(quote.selectedPlan, { owner, now, requireAllTreePools: !legacy });
   if (plan.legs.length < 1 || plan.legs.length > TREE_SPLIT_MAX_ROUTES
     || plan.type !== (plan.legs.length === 1 ? 'direct' : 'split')
@@ -101,7 +119,7 @@ function validateWalletTestQuoteScope(quote, { owner, now = Date.now() } = {}, r
   const cetus = plan.legs.filter(leg => leg.type === 'direct' && leg.venue === 'cetus'
     && leg.pairId === TREE_SPLIT_POOLS.cetus && leg.tokenIn === quote.tokenIn && leg.tokenOut === quote.tokenOut);
   if (cetus.length !== 1 || units(cetus[0].amountIn) * 10000n < units(plan.amountIn) * 500n
-    || units(buy ? cetus[0].amountIn : cetus[0].amountOut) < 10000000n) fail('The test requires at least 5% through the direct Cetus TREE/SUI pool and at least 0.01 SUI on that route.');
+    || units(buy ? cetus[0].amountIn : cetus[0].amountOut) < 10000000n) fail('The swap requires at least 5% through the direct Cetus TREE/SUI pool and at least 0.01 SUI on that route.');
   const baseline = units(quote.baselineAmountOut, 'baseline output');
   if (units(plan.amountOut) * 10000n < baseline * 9950n) fail('The plan exceeds the 0.5% output-loss limit.');
   if (quote.search?.maxParallelLegs !== TREE_SPLIT_MAX_ROUTES || quote.search?.globalOptimumClaimed !== false
@@ -111,7 +129,16 @@ function validateWalletTestQuoteScope(quote, { owner, now = Date.now() } = {}, r
 
 /** New reviews always require the current four-pool policy. */
 export function validateWalletTestQuote(quote, options = {}) {
-  return validateWalletTestQuoteScope(quote, options);
+  if (quote?.schemaVersion !== 3 || quote?.mode !== 'wallet-test') fail('A bounded wallet-test quote is required.');
+  return validateWalletQuoteScope(quote, options);
+}
+export function validateWalletSwapQuote(quote, options = {}) {
+  if (quote?.schemaVersion !== 4 || quote?.mode !== 'wallet-swap') fail('A wallet-swap quote is required.');
+  return validateWalletQuoteScope(quote, options);
+}
+function validateWalletQuote(quote, options = {}) {
+  return quote?.schemaVersion === 4 && quote?.mode === 'wallet-swap'
+    ? validateWalletSwapQuote(quote, options) : validateWalletTestQuote(quote, options);
 }
 
 function signFeature(wallet) {
@@ -135,8 +162,8 @@ function accountMetadata(account) {
     features: [...account.features].sort(), publicKey: Array.from(account.publicKey) });
 }
 function contextSnapshot(context) {
-  if (context?.origin !== ORIGIN) fail('The real wallet test is available only on https://tree-token.xyz.');
-  if (context.connected !== true || !context.wallet || !context.account) fail('Connect a wallet to prepare this test.');
+  if (context?.origin !== ORIGIN) fail('Wallet swaps are available only on https://tree-token.xyz.');
+  if (context.connected !== true || !context.wallet || !context.account) fail('Connect a wallet to prepare this swap.');
   const owner = address(context.owner);
   if (address(context.account.address) !== owner) fail('The selected wallet account changed.');
   if (context.chain !== 'sui:mainnet' || !context.wallet.chains?.includes('sui:mainnet')
@@ -158,7 +185,8 @@ export function walletTestEligibility(context) {
 
 function pendingQuote(record) {
   const buy = record.plan?.tokenIn === SUI_TYPE;
-  return { schemaVersion: 3, mode: 'wallet-test', status: 'ok', tokenIn: record.plan?.tokenIn, tokenOut: record.plan?.tokenOut,
+  const normal = WALLET_SWAP_IDS.includes(record.kind);
+  return { schemaVersion: normal ? 4 : 3, mode: normal ? 'wallet-swap' : 'wallet-test', status: 'ok', tokenIn: record.plan?.tokenIn, tokenOut: record.plan?.tokenOut,
     amountIn: record.plan?.amountIn, decimalsIn: buy ? 9 : 6, decimalsOut: buy ? 6 : 9, slippageBps: 100,
     generatedAt: record.plan?.generatedAt, expiresAt: record.plan?.expiresAt, selectedPlan: record.plan,
     baselineAmountOut: record.baselineAmountOut, policy: record.policy, execution: record.execution,
@@ -169,22 +197,22 @@ function validateRecord(record) {
     'baselineAmountOut', 'policy', 'execution', 'createdAt', 'submittedAt', 'status', 'receipt'];
   if (!record || typeof record !== 'object' || Array.isArray(record)
     || Object.keys(record).some(key => !keys.includes(key)) || record.schemaVersion !== 1
-    || ![TREE_WALLET_TEST_EXECUTION.id, TREE_WALLET_TEST_BUY_EXECUTION.id].includes(record.kind)
+    || ![TREE_WALLET_TEST_EXECUTION.id, TREE_WALLET_TEST_BUY_EXECUTION.id, ...WALLET_SWAP_IDS].includes(record.kind)
     || record.execution?.id !== record.kind || record.origin !== ORIGIN || record.chain !== 'sui:mainnet'
     || !['pending', 'confirmed', 'failed'].includes(record.status)
     || typeof record.bytesSHA256 !== 'string' || !/^[a-f0-9]{64}$/.test(record.bytesSHA256)
     || !Number.isFinite(Date.parse(record.createdAt)) || !Number.isFinite(Date.parse(record.submittedAt))) {
-    fail('The saved test attempt is invalid. Keep its digest and resolve it before preparing another test.');
+    fail('The saved swap attempt is invalid. Keep its digest and resolve it before preparing another swap.');
   }
   address(record.owner); validDigest(record.digest);
-  validateWalletTestQuoteScope(pendingQuote(record), { owner: record.owner, now: Date.parse(record.plan?.generatedAt) }, true);
+  validateWalletQuoteScope(pendingQuote(record), { owner: record.owner, now: Date.parse(record.plan?.generatedAt) }, true);
   if (record.status === 'pending' && record.receipt != null) fail('An unresolved attempt cannot contain a final receipt.');
   if (record.status !== 'pending') {
     const receipt = record.receipt;
     if (!receipt || receipt.status !== record.status || receipt.digest !== record.digest
       || receipt.owner !== record.owner || receipt.amountIn !== record.plan.amountIn
       || receipt.minAmountOut !== record.plan.minAmountOut
-      || !/^[1-9]\d*$/.test(receipt.checkpoint) || !Number.isFinite(Date.parse(receipt.timestamp))) fail('The saved receipt does not match its test attempt.');
+      || !/^[1-9]\d*$/.test(receipt.checkpoint) || !Number.isFinite(Date.parse(receipt.timestamp))) fail('The saved receipt does not match its swap attempt.');
     signedUnits(receipt.gasCost, 'receipt gas');
     if (record.status === 'confirmed') {
       if (units(receipt.amountOut) < units(record.plan.minAmountOut) || receipt.cetus?.poolId !== TREE_SPLIT_POOLS.cetus
@@ -193,6 +221,8 @@ function validateRecord(record) {
       if (receipt.cetus.amountIn !== cetus.amountIn || units(receipt.cetus.amountOut) < units(cetus.minAmountOut)) fail('The saved Cetus receipt amounts do not match the reviewed route.');
       // Already-confirmed receipts from the earlier UI remain recoverable.
       // Absence means unverified-by-this-version, never all-four success.
+      if (WALLET_SWAP_IDS.includes(record.kind) && !Object.hasOwn(receipt, 'poolVerification'))
+        fail('The saved swap receipt lacks verification of all four required pools.');
       if (Object.hasOwn(receipt, 'poolVerification')) {
         if (record.policy.id !== TREE_WALLET_TEST_POLICY.id) fail('A historical route cannot claim the current four-pool verification.');
         validateTreeReceiptPoolVerification(receipt.poolVerification, { plan: record.plan, amountOut: receipt.amountOut });
@@ -209,11 +239,11 @@ export function readPending(storage) {
   if (!storage || typeof storage.getItem !== 'function') fail('Persistent attempt storage is unavailable.');
   let raw;
   try { raw = storage.getItem(TREE_SWAP_TEST_STORAGE_KEY); }
-  catch { fail('Cannot read the saved test attempt. Resolve storage access before using the real test.'); }
+  catch { fail('Cannot read the saved swap attempt. Resolve storage access before preparing a swap.'); }
   if (raw == null) return null;
-  if (typeof raw !== 'string' || raw.length > 200000) fail('The saved test attempt is invalid.');
+  if (typeof raw !== 'string' || raw.length > 200000) fail('The saved swap attempt is invalid.');
   let record;
-  try { record = JSON.parse(raw); } catch { fail('The saved test attempt is unreadable. Do not resubmit it.'); }
+  try { record = JSON.parse(raw); } catch { fail('The saved swap attempt is unreadable. Do not resubmit it.'); }
   return freeze(validateRecord(record));
 }
 function revision(record) { return record ? `${record.digest}:${record.status}:${record.submittedAt}` : null; }
@@ -229,7 +259,7 @@ function cetusEvent(core, owner, plan) {
 }
 function transactionOwner(core, owner) {
   if (!core?.transaction || address(core.transaction.sender) !== owner
-    || address(core.transaction.gasData?.owner) !== owner) fail('The receipt sender or gas owner does not match the saved test.');
+    || address(core.transaction.gasData?.owner) !== owner) fail('The receipt sender or gas owner does not match the saved swap.');
   const gasOwner = core.effects?.gasObject?.inputOwner;
   if (gasOwner != null && (gasOwner.$kind !== 'AddressOwner' || address(gasOwner.AddressOwner) !== owner)) fail('The receipt gas object belongs to a different owner.');
 }
@@ -264,19 +294,19 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
     } else { pending = stored; }
     return pending;
   }
-  function requireOrigin() { if (getContext()?.origin !== ORIGIN) fail('The real wallet test is available only on https://tree-token.xyz.'); }
+  function requireOrigin() { if (getContext()?.origin !== ORIGIN) fail('Wallet swaps are available only on https://tree-token.xyz.'); }
   function assertContext(snapshot, expectedEpoch) {
-    if (epoch !== expectedEpoch) fail('The reviewed test changed. Prepare it again before approval.');
+    if (epoch !== expectedEpoch) fail('The reviewed swap changed. Prepare it again before approval.');
     const current = contextSnapshot(getContext());
     if (current.owner !== snapshot.owner || current.wallet !== snapshot.wallet || current.account !== snapshot.account
       || current.version !== snapshot.version || current.metadata !== snapshot.metadata || current.walletMetadata !== snapshot.walletMetadata
       || current.feature.name !== snapshot.feature.name || current.feature.version !== snapshot.feature.version
-      || current.feature.method !== snapshot.feature.method) fail('The wallet, account, network, or reviewed request changed. Prepare the test again.');
+      || current.feature.method !== snapshot.feature.method) fail('The wallet, account, network, or reviewed request changed. Prepare the swap again.');
   }
   function checkSaved(expectedRevision) {
     const record = getPending();
-    if (record?.status === 'pending') fail('A submitted test is unresolved. Check its saved digest; do not submit another swap.');
-    if (revision(record) !== expectedRevision) fail('Another test attempt changed in this browser. Review its receipt before preparing a new test.');
+    if (record?.status === 'pending') fail('A submitted swap is unresolved. Check its saved digest; do not submit another swap.');
+    if (revision(record) !== expectedRevision) fail('Another swap attempt changed in this browser. Review its receipt before preparing a new swap.');
   }
   function save(record) {
     validateRecord(record);
@@ -284,7 +314,7 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
     try {
       storage.setItem(TREE_SWAP_TEST_STORAGE_KEY, encoded);
       if (storage.getItem(TREE_SWAP_TEST_STORAGE_KEY) !== encoded) fail('Attempt storage verification failed.');
-    } catch { fail('Cannot safely save the test digest. No new submission is permitted.'); }
+    } catch { fail('Cannot safely save the swap digest. No new submission is permitted.'); }
     pending = readPending(storage);
     update({ pending, receipt: pending.receipt ?? null });
   }
@@ -300,12 +330,12 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
 
   async function prepare(quote, { gasComparison } = {}) {
     requireOrigin();
-    if (['preparing', 'signing', 'submitting'].includes(state.phase) || reconciling || approvalInFlight) fail('Wait for the current test operation to finish.');
+    if (['preparing', 'signing', 'submitting'].includes(state.phase) || reconciling || approvalInFlight) fail('Wait for the current swap operation to finish.');
     const snapshot = contextSnapshot(getContext());
     if (typeof Transaction !== 'function' || typeof Transaction.from !== 'function'
       || typeof signTransaction !== 'function' || typeof fromBase64 !== 'function' || typeof toBase64 !== 'function') fail('The pinned transaction and sign-only runtime is not available.');
     const savedRevision = revision(getPending()); checkSaved(savedRevision);
-    const reviewedQuote = clone(validateWalletTestQuote(quote, { owner: snapshot.owner, now: now() }));
+    const reviewedQuote = clone(validateWalletQuote(quote, { owner: snapshot.owner, now: now() }));
     const myEpoch = ++epoch; prepared = null;
     update({ phase: 'preparing', review: null, error: null });
     try {
@@ -317,7 +347,7 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
         built = consumeTreeGasPreparation(gasComparison, { quote: reviewedQuote, owner: snapshot.owner, now: now() });
       } else {
         const tx = await buildSplitTransaction({ Transaction, client, owner: snapshot.owner, plan: reviewedQuote.selectedPlan, requireAllTreePools: true });
-        assertContext(snapshot, myEpoch); validateWalletTestQuote(reviewedQuote, { owner: snapshot.owner, now: now() });
+        assertContext(snapshot, myEpoch); validateWalletQuote(reviewedQuote, { owner: snapshot.owner, now: now() });
         built = await tx.build({ client });
       }
       if (!(built instanceof Uint8Array) || !built.length) fail('The transaction did not produce reviewed bytes.');
@@ -326,7 +356,7 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
       const gasBudget = units(data.gasData.budget, 'gas budget').toString();
       const digest = validDigest(await signingTransaction.getDigest());
       const bytesSHA256 = await sha256(bytes);
-      assertContext(snapshot, myEpoch); validateWalletTestQuote(reviewedQuote, { owner: snapshot.owner, now: now() });
+      assertContext(snapshot, myEpoch); validateWalletQuote(reviewedQuote, { owner: snapshot.owner, now: now() });
       const result = await client.core.simulateTransaction({ transaction: new Uint8Array(bytes), checksEnabled: true,
         include: INCLUDE, signal: AbortSignal.timeout(15000) });
       const core = result?.$kind === 'Transaction' ? result.Transaction : null;
@@ -335,7 +365,7 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
       const inspection = inspectSplitSimulation({ result, owner: snapshot.owner, plan: reviewedQuote.selectedPlan });
       verifyTreeSwapReceiptPools({ core, owner: snapshot.owner, plan: reviewedQuote.selectedPlan });
       assertContext(snapshot, myEpoch); checkSaved(savedRevision);
-      validateWalletTestQuote(reviewedQuote, { owner: snapshot.owner, now: now() });
+      validateWalletQuote(reviewedQuote, { owner: snapshot.owner, now: now() });
       const review = freeze({ id: `${digest}:${myEpoch}`, owner: snapshot.owner, chain: 'sui:mainnet',
         amountIn: reviewedQuote.amountIn, expectedAmountOut: inspection.amountOut, minAmountOut: reviewedQuote.selectedPlan.minAmountOut,
         expiresAt: reviewedQuote.expiresAt, digest, gasBudget, gasEstimate: inspection.gasCost,
@@ -352,9 +382,9 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
   async function reconcile(digest) {
     requireOrigin();
     const record = getPending();
-    if (!record) fail('There is no saved test digest to check.');
-    if (digest != null && digest !== record.digest) fail('Only the saved test digest can be reconciled.');
-    if (reconciling || state.phase === 'signing') fail('A test check is already in progress.');
+    if (!record) fail('There is no saved swap digest to check.');
+    if (digest != null && digest !== record.digest) fail('Only the saved swap digest can be reconciled.');
+    if (reconciling || state.phase === 'signing') fail('A swap check is already in progress.');
     reconciling = true;
     update({ phase: record.status, pending: record, error: null, review: null });
     try {
@@ -363,7 +393,7 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
         timeout: 12000, signal: AbortSignal.timeout(15000) });
       const core = result?.$kind === 'Transaction' ? result.Transaction
         : result?.$kind === 'FailedTransaction' ? result.FailedTransaction : null;
-      if (!core || core.digest !== record.digest || (core.effects?.transactionDigest != null && core.effects.transactionDigest !== record.digest)) fail('The receipt digest does not match the saved test.');
+      if (!core || core.digest !== record.digest || (core.effects?.transactionDigest != null && core.effects.transactionDigest !== record.digest)) fail('The receipt digest does not match the saved swap.');
       const success = result.$kind === 'Transaction';
       if (core.status?.success !== success || core.effects?.status?.success !== success) fail('The transaction effects are incomplete or inconsistent.');
       transactionOwner(core, address(record.owner));
@@ -397,7 +427,7 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
       }
       requireOrigin();
       const current = getPending();
-      if (revision(current) !== revision(record)) fail('The saved test changed while its receipt was being checked.');
+      if (revision(current) !== revision(record)) fail('The saved swap changed while its receipt was being checked.');
       save({ ...record, status: receipt.status, receipt });
       prepared = null; update({ phase: receipt.status, review: null, receipt: pending.receipt, error: null });
       return getState();
@@ -414,9 +444,9 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
 
   async function approve(review) {
     const attempt = prepared;
-    if (!attempt || attempt.review !== review || attempt.consumed || state.phase !== 'prepared' || approvalInFlight) fail('Prepare and review a fresh test before approving it.');
+    if (!attempt || attempt.review !== review || attempt.consumed || state.phase !== 'prepared' || approvalInFlight) fail('Prepare and review a fresh swap before approving it.');
     assertContext(attempt.snapshot, attempt.myEpoch); checkSaved(attempt.savedRevision);
-    validateWalletTestQuote(attempt.quote, { owner: attempt.snapshot.owner, now: now() });
+    validateWalletQuote(attempt.quote, { owner: attempt.snapshot.owner, now: now() });
     if (typeof locks?.request !== 'function') fail('This browser cannot safely coordinate a real swap across tabs. Use a browser with Web Locks support.');
     attempt.consumed = true; approvalInFlight = true;
     update({ phase: 'signing', error: null });
@@ -432,14 +462,14 @@ export function createTreeSwapTestController({ client, Transaction, signTransact
     }
     try {
       assertContext(attempt.snapshot, attempt.myEpoch);
-      validateWalletTestQuote(attempt.quote, { owner: attempt.snapshot.owner, now: now() });
+      validateWalletQuote(attempt.quote, { owner: attempt.snapshot.owner, now: now() });
       if (typeof signed?.bytes !== 'string' || !sameBytes(fromBase64(signed.bytes), attempt.bytes)) fail('The wallet changed the simulated transaction bytes. Nothing was submitted; prepare a new review.');
       if (typeof signed.signature !== 'string' || signed.signature.length > 16000
         || !fromBase64(signed.signature).length || toBase64(fromBase64(signed.signature)) !== signed.signature) fail('The wallet did not return a valid transaction signature.');
       return await locks.request(LOCK_NAME, { mode: 'exclusive' }, async () => {
         assertContext(attempt.snapshot, attempt.myEpoch); checkSaved(attempt.savedRevision);
-        validateWalletTestQuote(attempt.quote, { owner: attempt.snapshot.owner, now: now() });
-        if (prepared !== attempt) fail('The reviewed test was invalidated before submission.');
+        validateWalletQuote(attempt.quote, { owner: attempt.snapshot.owner, now: now() });
+        if (prepared !== attempt) fail('The reviewed swap was invalidated before submission.');
         const timestamp = new Date(now()).toISOString();
         const record = { schemaVersion: 1, kind: review.execution.id, origin: ORIGIN, chain: 'sui:mainnet',
           owner: attempt.snapshot.owner, digest: review.digest, bytesSHA256: attempt.bytesSHA256,

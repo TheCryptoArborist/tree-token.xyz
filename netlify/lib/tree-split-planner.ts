@@ -1,6 +1,6 @@
 import { SUI_TYPE, TREE_TYPE, SUIDEX_V2_TREE_POOL, SUIDEX_V3_TREE_POOL, TURBOS_SUI_TREE_POOL, normalizeMoveType, validateSwapRequest } from './tree-swap-route.ts';
 import { normalizeStructTag } from '@mysten/sui/utils';
-import type { AutomaticTreeBuyPolicy, AutomaticTreeSellPolicy, AutomaticTreeQuote, AutomaticTreeQuoteRequest, Coverage, PreviewRoute, QuoteProvider, SplitPlan, SplitQuoteRequest, QuoteSet, TreeGasSearch, TreeWalletTestExecution, TreeWalletTestQuote } from './tree-split-types.ts';
+import type { AutomaticTreeBuyPolicy, AutomaticTreeSellPolicy, AutomaticTreeQuote, AutomaticTreeQuoteRequest, Coverage, PreviewRoute, QuoteProvider, SplitPlan, SplitQuoteRequest, QuoteSet, TreeGasSearch, TreeWalletTestExecution, TreeWalletTestQuote, TreeWalletSwapQuote } from './tree-split-types.ts';
 
 export const CETUS_TREE_POOL = '0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355';
 // Preview experiment values. They are not production routing defaults.
@@ -435,6 +435,49 @@ function qualifiesWalletTestPlan(plan: SplitPlan, request: AutomaticTreeQuoteReq
     && plan.type === 'split' && hasRequiredDirectTreePools(plan.legs)
     && cetusInput * 10_000n >= BigInt(request.amountIn) * 500n
     && cetusSui >= BigInt(AUTOMATIC_TREE_POLICY.minVisibleSui);
+}
+
+/** The normal wallet path preserves the existing quote bounds and fixed policy.
+ * Amounts are canonical base-unit strings, never floating point or caller limits.
+ * Actual executable amounts additionally depend on all four pools, impact,
+ * visibility, output loss, fresh full-check simulation and the owner's funds.
+ */
+export function validateTreeWalletSwapRequest(input: AutomaticTreeQuoteRequest): AutomaticTreeQuoteRequest {
+  const allowed = new Set(['tokenIn', 'tokenOut', 'amountIn', 'slippageBps']);
+  if (!input || typeof input !== 'object' || Array.isArray(input) || Object.keys(input).some(key => !allowed.has(key)))
+    throw new Error('Wallet swaps accept only the exact trade request; routing and execution overrides are not supported.');
+  if (typeof input.amountIn !== 'string' || input.amountIn.length > 19 || !/^[1-9]\d*$/.test(input.amountIn))
+    throw new Error('The swap amount must be a canonical positive integer in base units.');
+  const request = validateSplitQuoteRequest(input);
+  if (request.slippageBps !== 100)
+    throw new Error('Wallet swaps use 1% slippage. Refresh the quote before reviewing the transaction.');
+  return request;
+}
+
+export async function quoteTreeWalletSwapPlan(input: AutomaticTreeQuoteRequest, provider: QuoteProvider,
+  now = Date.now): Promise<TreeWalletSwapQuote> {
+  const request = validateTreeWalletSwapRequest(input);
+  const quote = await quoteAutomaticTreePlan(request, provider, now);
+  let selectedPlan = quote.selectedPlan;
+  let reason = quote.reason;
+  if (selectedPlan) {
+    if (!qualifiesWalletTestPlan(selectedPlan, request)) {
+      selectedPlan = null;
+      reason = `The selected allocation does not meet the four-pool swap requirements, including at least 5% input and 0.01 SUI ${request.tokenIn === SUI_TYPE ? 'input' : 'output'} through direct Cetus TREE/SUI. Try a different amount or refresh the quote.`;
+    } else if (Date.parse(quote.expiresAt) <= now()) {
+      selectedPlan = null;
+      reason = 'The wallet-swap quote expired. Refresh before preparing the transaction.';
+    }
+  }
+  // Never unlock a weaker fallback when the displayed gross selection fails.
+  // Each owner-specific gas candidate must meet the same execution constraints.
+  const gasCandidates = selectedPlan ? quote.gasCandidates.filter(plan => qualifiesWalletTestPlan(plan, request)) : [];
+  return { ...quote, schemaVersion: 4, mode: 'wallet-swap', status: selectedPlan ? 'ok' : 'unavailable', selectedPlan,
+    gasCandidates, gasSearch: { ...quote.gasSearch, candidateCount: gasCandidates.length },
+    ...(reason ? { reason } : {}), policy: { ...quote.policy, previewOnly: false },
+    execution: { id: request.tokenIn === SUI_TYPE ? 'tree-buy-sui-v1' : 'tree-sell-tree-v1', chain: 'sui:mainnet',
+      tokenIn: request.tokenIn, tokenOut: request.tokenOut, amountIn: request.amountIn,
+      requiredPoolIds: [...TREE_REQUIRED_DIRECT_POOLS], requiresWalletApproval: true } };
 }
 
 export async function quoteTreeWalletTestPlan(input: AutomaticTreeQuoteRequest, provider: QuoteProvider,
