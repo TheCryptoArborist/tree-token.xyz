@@ -60,19 +60,56 @@ const duration = ms => {
 const forestSeason = snapshot => snapshot?.monthKey === ADVENT_MONTH ? 'christmas'
   : snapshot?.monthKey.endsWith('-11') ? 'autumn' : 'evergreen';
 
-function position(date) {
+// The same curves draw the terrain and locate winter roots on its surface.
+// Each successive snowbank is closer to the viewer, so its trees are larger.
+const groundProfiles = [
+  [[0, 112], [93, 69, 178, 105], [276, 73, 374, 110], [472, 75, 560, 103]],
+  [[0, 151], [90, 113, 180, 145], [280, 112, 376, 146], [477, 121, 560, 142]],
+  [[0, 171], [134, 142, 248, 169], [383, 144, 560, 164]],
+];
+const groundPath = profile => 'M' + profile[0].join(' ') + profile.slice(1).map(curve => 'Q' + curve.join(' ')).join('') + 'V180H0Z';
+function groundHeight(profile, x) {
+  let [startX, startY] = profile[0];
+  for (const [controlX, controlY, endX, endY] of profile.slice(1)) {
+    if (x <= endX) {
+      // These curves advance monotonically in x; solve their actual surface,
+      // rather than linearly interpolating between the ends of a snowbank.
+      let low = 0, high = 1;
+      for (let i = 0; i < 16; i++) {
+        const t = (low + high) / 2, inverse = 1 - t;
+        if (inverse * inverse * startX + 2 * inverse * t * controlX + t * t * endX < x) low = t;
+        else high = t;
+      }
+      const t = (low + high) / 2, inverse = 1 - t;
+      return inverse * inverse * startY + 2 * inverse * t * controlY + t * t * endY;
+    }
+    startX = endX; startY = endY;
+  }
+  return startY;
+}
+function position(date, christmas = false) {
   const day = Number(date.slice(-2)) - 1, row = Math.min(2, Math.floor(day / 11)), col = day % 11;
+  if (christmas) {
+    const x = 31 + col * 48 + (row === 1 ? 12 : 0) + [-2, 1, 0, 3, -1, 2][col % 6];
+    // Put roots inside the visible snow, with room for the entire contact shadow.
+    // Date-based slots keep existing trees still when another check-in is saved.
+    const y = groundHeight(groundProfiles[row], x) + [12, 11, 9][row];
+    return { x, y: Number(y.toFixed(2)), scale: .62 + row * .17 };
+  }
   return { x: 25 + col * 49 + (row === 1 ? 13 : 0), y: 91 + row * 31, scale: .62 + row * .17 };
 }
 function tree(date, { small = false, recovered = false, planted = false, autumn = false, christmas = false } = {}) {
-  const p = position(date);
+  const p = position(date, christmas);
   const artwork = christmas ? adventTreeImage(Number(date.slice(-2)), 256)
     : autumn ? '/assets/arcade-seasonal/november-emblem-tree.png' : null;
   if (artwork) {
     const width = christmas ? (small ? 44 : 64) : (small ? 34 : 50), height = small ? 56 : 84;
     return '<g data-forest-tree data-date="' + date + '" data-forest-stage="' + (small ? 'sapling' : 'mature') + '" class="forest-tree' + (planted ? ' is-planted' : '') + '" transform="translate(' + p.x + ' ' + p.y + ') scale(' + p.scale + ')">'
-      + '<g class="forest-tree-growth"><ellipse cy="1" rx="' + (small ? 12 : 20) + '" ry="4" fill="#23151e" opacity=".5"/>'
+      + '<g class="forest-tree-growth">'
+      + (christmas ? '<ellipse data-forest-shadow cy="2" rx="' + (small ? 16 : 24) + '" ry="4" fill="url(#forest-snow-shadow)"/>'
+        : '<ellipse cy="1" rx="' + (small ? 12 : 20) + '" ry="4" fill="#23151e" opacity=".5"/>')
       + '<image href="' + artwork + '" x="' + (-width / 2) + '" y="' + (2 - height) + '" width="' + width + '" height="' + height + '" preserveAspectRatio="xMidYMax meet"/>'
+      + (christmas ? '<path data-forest-snow d="M-18 1Q-10-1-2 1Q8 3 18 1Q13 4 1 3Q-12 4-18 1Z" fill="#d8e8df" opacity=".8"' + (small ? ' transform="scale(.6875)"' : '') + '/>' : '')
       + (recovered ? '<title>' + dayName(date) + ' check-in restored</title>' : '') + '</g></g>';
   }
   const crown = small
@@ -85,8 +122,8 @@ function tree(date, { small = false, recovered = false, planted = false, autumn 
     + crown + '<path d="M-9 2L-4-4M9 2L12-3" stroke="#7ba85c" stroke-width="2"/>'
     + (recovered ? '<title>' + dayName(date) + ' check-in restored</title>' : '') + '</g></g>';
 }
-function embers(date, extinguishing = false) {
-  const p = position(date);
+function embers(date, extinguishing = false, christmas = false) {
+  const p = position(date, christmas);
   return '<g data-forest-embers class="forest-embers' + (extinguishing ? ' is-extinguishing' : '') + '" transform="translate(' + p.x + ' ' + p.y + ')">'
     + '<ellipse rx="28" ry="8" fill="#a4522f" opacity=".35"/><path d="M-11 1L-8-19L-4-20L-3-5L8-17L11-14L4-2Z" fill="#504136"/>'
     + '<path d="M-17-2C-28-15-7-23-12-35C5-24-3-18 6-25C18-9 10 2-1 2Z" fill="#e78b3e"/>'
@@ -101,14 +138,15 @@ function scene(snapshot, { paused, rain, planted, rainWasPaused, rainDate, empty
     : { sky: '#102e32', horizon: '#1b493d', ground: '#3a6850', groundShade: '#173e32', moon: '#e6d98c', moonShade: '#163738', stars: '#bddebb', hills: '#274b43', middle: '#23503b', front: '#173c2e' };
   let art = '<svg data-forest-scene data-forest-season="' + season + '" viewBox="0 0 560 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">'
     + '<defs><linearGradient id="forest-sky" x2="0" y2="1"><stop stop-color="' + colors.sky + '"/><stop offset="1" stop-color="' + colors.horizon + '"/></linearGradient>'
-    + '<linearGradient id="forest-ground" x2="0" y2="1"><stop stop-color="' + colors.ground + '"/><stop offset="1" stop-color="' + colors.groundShade + '"/></linearGradient></defs>'
+    + '<linearGradient id="forest-ground" x2="0" y2="1"><stop stop-color="' + colors.ground + '"/><stop offset="1" stop-color="' + colors.groundShade + '"/></linearGradient>'
+    + (christmas ? '<radialGradient id="forest-snow-shadow"><stop stop-color="#294b59" stop-opacity=".32"/><stop offset=".55" stop-color="#416975" stop-opacity=".16"/><stop offset="1" stop-color="#416975" stop-opacity="0"/></radialGradient>' : '') + '</defs>'
     + '<rect width="560" height="180" rx="14" fill="url(#forest-sky)"/>'
     + '<circle cx="473" cy="37" r="18" fill="' + colors.moon + '" opacity=".75"/><circle cx="466" cy="31" r="17" fill="' + colors.moonShade + '"/>'
     + '<g fill="' + colors.stars + '" opacity=".55"><circle cx="49" cy="25" r="1.4"/><circle cx="155" cy="15" r="1"/><circle cx="268" cy="32" r="1.3"/><circle cx="383" cy="17" r="1"/><circle cx="530" cy="49" r="1.4"/></g>'
     + '<path d="M0 89Q65 31 126 76Q193 29 273 72Q350 35 409 76Q494 35 560 82V180H0Z" fill="' + colors.hills + '"/>'
-    + '<path d="M0 112Q93 69 178 105Q276 73 374 110Q472 75 560 103V180H0Z" fill="url(#forest-ground)"/>'
-    + '<path d="M0 151Q90 113 180 145Q280 112 376 146Q477 121 560 142V180H0Z" fill="' + colors.middle + '"/>'
-    + '<path d="M0 171Q134 142 248 169Q383 144 560 164V180H0Z" fill="' + colors.front + '"/>';
+    + '<path d="' + groundPath(groundProfiles[0]) + '" fill="url(#forest-ground)"/>'
+    + '<path d="' + groundPath(groundProfiles[1]) + '" fill="' + colors.middle + '"/>'
+    + '<path d="' + groundPath(groundProfiles[2]) + '" fill="' + colors.front + '"/>';
   if (autumn) {
     art += '<g data-forest-leaf-litter opacity=".65">';
     for (let i = 0; i < 20; i++) {
@@ -121,8 +159,8 @@ function scene(snapshot, { paused, rain, planted, rainWasPaused, rainDate, empty
     small: date === snapshot.dateKey || date === rainDate,
     recovered: snapshot.recoveredDates.includes(date), planted: date === planted, autumn, christmas,
   });
-  if (paused) art += embers(snapshot.missedDates.at(-1) || snapshot.dateKey);
-  if (rain && rainWasPaused && !paused) art += embers(rainDate || snapshot.dateKey, true);
+  if (paused) art += embers(snapshot.missedDates.at(-1) || snapshot.dateKey, false, christmas);
+  if (rain && rainWasPaused && !paused) art += embers(rainDate || snapshot.dateKey, true, christmas);
   if (empty) art += '<g opacity=".65"><path d="M265 142Q280 126 295 142" fill="#8b7754"/><path d="M280 136V121M280 126Q265 111 268 123Q271 130 280 128M280 123Q295 105 294 119Q290 126 280 125" fill="#9dc880" stroke="#9dc880" stroke-width="2"/></g>';
   if (rain) {
     art += '<g class="forest-rain"><path d="M34 29Q42 12 59 18Q71 1 89 19Q110 14 119 33H34Z" fill="#92b8bc" opacity=".55"/>';
@@ -292,4 +330,5 @@ export function mountAttendanceForest({ root, now } = {}) {
   mounted.set(root, controller);
   return controller;
 }
+
 
