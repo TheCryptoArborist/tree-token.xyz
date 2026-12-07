@@ -1,3 +1,13 @@
+# Expanded BNB contract reader — December 6, 2026
+
+Added actual contract-state reads for expanded ownership/provenance, deployment
+identity/code and block consistency. Local deployed-contract tests compose the
+reader with the authenticated review boundary; Sui remains synthetic in that test.
+See `docs/multichain/generation-milestone/pass-expansion/access-boundary/BNB-READER.md`.
+No live changes or gameplay activation.
+
+---
+
 # Expanded-pass review boundary — December 6, 2026
 
 Added a separate exact-original/token/generation eligibility boundary with session

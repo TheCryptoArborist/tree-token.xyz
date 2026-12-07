@@ -1,0 +1,53 @@
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+✔ reader derives actual ownership/provenance and observes transfer, lock and burn (3290.963884ms)
+✔ wrong code, deployment binding, token identity and absent mint fail closed (2053.908893ms)
+✔ RPC chain, stale head, changed block hash, failure and timeout cannot produce evidence (1849.412919ms)
+✔ real contract reader composes with authenticated review and denies after transfer (1978.87463ms)
+✔ authenticated exact allocation is review-only and bound to all identities (5.067799ms)
+✔ BNB phase 0 denied (legacy active=2 is not expanded Active=3) (0.561128ms)
+✔ BNB phase 1 denied (legacy active=2 is not expanded Active=3) (0.317139ms)
+✔ BNB phase 2 denied (legacy active=2 is not expanded Active=3) (0.381377ms)
+✔ BNB phase 4 denied (legacy active=2 is not expanded Active=3) (0.440075ms)
+✔ BNB phase 5 denied (legacy active=2 is not expanded Active=3) (0.382718ms)
+✔ substituted pass denied on either chain (0.784766ms)
+✔ substituted adapter denied on either chain (0.662772ms)
+✔ substituted registry denied on either chain (0.507127ms)
+✔ substituted collectionHash denied on either chain (0.464562ms)
+✔ substituted original denied on either chain (0.365002ms)
+✔ substituted route denied on either chain (0.308837ms)
+✔ substituted mediaHash denied on either chain (0.327325ms)
+✔ substituted imageHash denied on either chain (0.318392ms)
+✔ substituted generation denied on either chain (0.46989ms)
+✔ substituted tokenId denied on either chain (0.327204ms)
+✔ Sui custody denial {"phase":2} (0.23772ms)
+✔ Sui custody denial {"nftHeld":false} (0.176347ms)
+✔ Sui custody denial {"paused":true} (0.220373ms)
+✔ Sui custody denial {"announced":false} (0.267004ms)
+✔ Sui custody denial {"ackSent":true} (0.233974ms)
+✔ Sui custody denial {"request":"0x1111111111111111111111111111111111111111111111111111111111111111"} (0.161173ms)
+✔ Sui custody denial {"recipient":"0x1111111111111111111111111111111111111111111111111111111111111111"} (0.224549ms)
+✔ Sui custody denial {"chain":"sui:testnet"} (0.146872ms)
+✔ Sui custody denial {"destinationEid":1} (0.13231ms)
+✔ Sui custody denial {"peer":"0x1111111111111111111111111111111111111111111111111111111111111111"} (0.172671ms)
+✔ owner transfer between reads denies without a cached grant (0.466906ms)
+✔ BNB pause, pending redemption and reorg deny (0.5954ms)
+✔ session revocation or account switch during assessment denies (0.690383ms)
+✔ stale/future observations and chain heads deny (1.033812ms)
+✔ reader failure and uncooperative timeout deny and abort (13.268853ms)
+✔ invalid origin never reads a session (0.48958ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14329.587325
