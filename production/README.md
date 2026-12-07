@@ -1,3 +1,13 @@
+# Expanded-pass review boundary — December 6, 2026
+
+Added a separate exact-original/token/generation eligibility boundary with session
+revalidation, bracketed chain reads and bounded freshness/timeout denial. It is
+review-only and has no production reader or gameplay grant. All 85 focused/legacy
+regression tests passed. Details: `docs/multichain/generation-milestone/pass-expansion/access-boundary/README.md`.
+Live Sui access and old-generation coordinators remain unchanged.
+
+---
+
 # Purchase/transport composition — December 6, 2026
 
 Added production-sale lifecycle scenarios covering transfer, failed/retried sends,
