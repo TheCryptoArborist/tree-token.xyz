@@ -49,7 +49,7 @@ function updateNav(panelId) {
   navLinks.forEach((link, index) => {
     const targetId = link.getAttribute('href')?.slice(1);
     const selected = targetId === activeShortcut;
-    link.classList.toggle('active', selected);
+    if (link.classList.contains('active') !== selected) link.classList.toggle('active', selected);
     link.setAttribute('aria-selected', String(selected));
     link.setAttribute('tabindex', selected ? '0' : '-1');
     link.setAttribute('role', 'tab');
@@ -148,6 +148,20 @@ window.addEventListener('tree:earn-category-selected', event => {
   activeEarnCategory = event.detail.category;
   updateNav('earn');
 });
+
+// The preserved dashboard also highlights native sections with its legacy
+// scroll observers and startup hash handling. Those sections now live inside
+// Earn, so the canonical router remains the owner of the top navigation state.
+// Observe only link classes and write only actual mismatches to avoid loops.
+const navHighlightObserver = new window.MutationObserver(() => {
+  if (!activePanelId) return;
+  const shortcut = activePanelId === 'earn' && ['v3', 'victory'].includes(activeEarnCategory)
+    ? activeEarnCategory : activePanelId;
+  if (navLinks.some(link => link.classList.contains('active') !== (link.getAttribute('href') === `#${shortcut}`))) {
+    updateNav(activePanelId);
+  }
+});
+for (const link of navLinks) navHighlightObserver.observe(link, { attributes: true, attributeFilter: ['class'] });
 
 const documentGrid = document.querySelector('#documents .document-grid');
 if (documentGrid && !documentGrid.querySelector('[data-profile-studio-card]')) {

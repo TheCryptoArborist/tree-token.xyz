@@ -418,3 +418,56 @@ test('delayed native readiness and account changes retain the existing safety bo
   assert.deepEqual(f.forbiddenClicks, []);
 });
 
+function installOriginalDashboardNavigation(f) {
+  const source = read('dapp/app.js');
+  const start = source.indexOf('function initCommandNavigation() {');
+  const end = source.indexOf('\nfunction initDocumentActions()', start);
+  assert(start >= 0 && end > start);
+  const intersectionCallbacks = [];
+  class DashboardIntersectionObserver {
+    constructor(callback) { intersectionCallbacks.push(callback); }
+    observe() {}
+  }
+  f.win.IntersectionObserver = DashboardIntersectionObserver;
+  runInNewContext(source.slice(start, end) + '\ninitCommandNavigation();', {
+    window: f.win, document: f.doc, location: f.win.location, IntersectionObserver: DashboardIntersectionObserver,
+  });
+  return intersectionCallbacks;
+}
+
+test('later original dashboard startup cannot leave an Earn alias visually highlighted as Swap', () => {
+  const f = mountFixture({ hash: '#earn-v3' });
+  installOriginalDashboardNavigation(f);
+  // Reproduces the actual preserved initializer: it knows #v3, not #earn-v3.
+  assert.equal(f.navLinks.swap.classList.contains('active'), true);
+  assert.equal(f.navLinks.v3.getAttribute('aria-selected'), 'true');
+  f.mutate();
+  assert.equal(f.navLinks.swap.classList.contains('active'), false);
+  assert.equal(f.navLinks.v3.classList.contains('active'), true);
+  assert.equal(f.win.TREE_PANEL_ROUTER.activePanelId, 'earn');
+  assert.equal(f.doc.body.dataset.earnCategory, 'v3');
+  assert.deepEqual(f.forbiddenClicks, []);
+});
+
+test('original dashboard scroll observers cannot change the selected top tab or trigger a reconciliation loop', () => {
+  const f = mountFixture();
+  const callbacks = installOriginalDashboardNavigation(f);
+  assert.equal(callbacks.length, 1);
+  callbacks[0]([{ isIntersecting: true, intersectionRatio: 1, target: f.sections.victory }]);
+  assert.equal(f.navLinks.victory.classList.contains('active'), true);
+  const toggles = [];
+  for (const [id, link] of Object.entries(f.navLinks)) {
+    const toggle = link.classList.toggle;
+    link.classList.toggle = (...args) => { toggles.push(id); return toggle(...args); };
+  }
+  f.mutate();
+  assert.equal(f.navLinks.earn.classList.contains('active'), true);
+  assert.equal(f.navLinks.victory.classList.contains('active'), false);
+  assert.equal(f.doc.body.dataset.earnCategory, 'all');
+  assert.deepEqual(toggles.sort(), ['earn', 'victory']);
+  toggles.length = 0;
+  f.mutate(); f.mutate();
+  assert.deepEqual(toggles, [], 'An already correct navigation state must cause no further class writes.');
+  assert.deepEqual(f.forbiddenClicks, []);
+});
+

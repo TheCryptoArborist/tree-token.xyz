@@ -3,6 +3,48 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { BROWSER_CHECKS, BROWSER_WIDTHS, MAIN_PATH } from './release-tree-earn-main.mjs';
+import { ARBORETUM_SNIPPET } from './stats-market-delivery.mjs';
+
+// The unchanged production HTML stores this exact /play-only script, and
+// Netlify inserts one additional identical copy at delivery. Validate both
+// copies before excluding only that inherited ID from application uniqueness.
+async function inspectDOMIdentity(page) {
+  const identity = await page.evaluate(expectedSnippet => {
+    const nodes = [...document.querySelectorAll('[id]')];
+    const inheritedId = 'tree-arcade-arboretum-link';
+    const copies = nodes.filter(node => node.id === inheritedId);
+    const inheritedSnippet = {
+      id: inheritedId,
+      copies: copies.length,
+      matchingCopies: copies.filter(node => node.tagName === 'SCRIPT' && node.parentElement === document.body && node.outerHTML === expectedSnippet).length,
+    };
+    inheritedSnippet.verified = inheritedSnippet.copies === 2 && inheritedSnippet.matchingCopies === 2;
+    const appNodes = inheritedSnippet.verified ? nodes.filter(node => node.id !== inheritedId) : nodes;
+    const ids = appNodes.map(node => node.id);
+    const duplicateIds = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))].map(id => ({
+      id,
+      nodes: appNodes.filter(node => node.id === id).map(node => ({
+        tag: node.tagName,
+        parentId: node.parentElement?.id || null,
+        panelId: node.closest('.app-panel')?.id || null,
+        html: node.outerHTML.slice(0, 700),
+      })),
+    }));
+    return { unique: new Set(ids).size === ids.length, duplicateIds, inheritedSnippet };
+  }, ARBORETUM_SNIPPET);
+  assert.equal(identity.inheritedSnippet.verified, true, `Inherited delivery snippet changed: ${JSON.stringify(identity.inheritedSnippet)}`);
+  return identity;
+}
+
+async function assertTopNav(page, href) {
+  // The preserved app also has an old scroll observer. Wait for a complete
+  // render frame and verify that it cannot overwrite the router's highlight.
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  const selected = await page.locator('.app-nav a[aria-selected="true"]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+  const highlighted = await page.locator('.app-nav a.active').evaluateAll(nodes => nodes.map(node => node.getAttribute('href')));
+  assert.deepEqual(selected, [href], `${href} is the one accessible top-level selection.`);
+  assert.deepEqual(highlighted, [href], `${href} is also the one visually highlighted top-level selection.`);
+}
 
 const base = new URL(process.env.TREE_EARN_MAIN_BASE_URL || '');
 assert.ok(base.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(base.hostname));
@@ -62,12 +104,13 @@ try {
       await page.locator('#earnWorkspace[data-native-ready="true"]').waitFor({ timeout: 45000 });
       await page.locator('[data-v3-tab="positions"][aria-selected="true"]').waitFor({ state: 'attached', timeout: 45000 });
       const original = await page.evaluate(() => {
-        const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
         window.__earnNativeNodes = Object.fromEntries(['earnWorkspace', 'earn', 'v3', 'victory', 'victoryLockList', 'v3PositionList', 'treeSwapWorkspace', 'dappWallet'].map((id) => [id, document.getElementById(id)]));
-        return { unique: new Set(ids).size === ids.length, nativeClicks: window.__earnTestObservation.positionViewClicks,
+        return { nativeClicks: window.__earnTestObservation.positionViewClicks,
           category: document.body.dataset.earnCategory, view: document.body.dataset.earnView };
       });
-      assert.ok(original.unique, 'IDs remain unique.');
+      Object.assign(original, await inspectDOMIdentity(page));
+      row.initialDom = original;
+      assert.ok(original.unique, `IDs remain unique: ${JSON.stringify(original.duplicateIds)}`);
       assert.equal(await page.locator('.earn-category-tabs [role="tab"]').count(), 4);
       const tabLabels = await page.locator('[data-earn-tab]').evaluateAll((nodes) => nodes.map((node) => node.dataset.earnTab));
       assert.deepEqual(tabLabels, ['all', 'v2', 'v3', 'victory']);
@@ -144,6 +187,7 @@ try {
         await page.locator(`[data-earn-tab="${category}"]`).click();
         const shown = await page.locator('.earn-category-group:visible').evaluateAll((nodes) => nodes.map((node) => node.dataset.earnCategory));
         assert.deepEqual(shown, category === 'all' ? ['v2', 'v3', 'victory'] : [category]);
+        await assertTopNav(page, ['all', 'v2'].includes(category) ? '#earn' : `#${category}`);
       }
       const retained = await page.evaluate(() => ({
         identity: Object.entries(window.__earnNativeNodes).every(([id, node]) => document.getElementById(id) === node),
@@ -219,14 +263,10 @@ try {
         assert.ok(row.scrollWidth <= row.viewport + 1, `No document overflow on ${panelId}: ${JSON.stringify(row)}`);
         navRows.push(row);
       };
-      const selectedNav = async href => {
-        assert.equal(await page.locator(`.app-nav a[href="${href}"]`).getAttribute('aria-selected'), 'true', `${href} is the active top link.`);
-        assert.equal(await page.locator('.app-nav a[aria-selected="true"]').count(), 1, 'One top navigation link is selected.');
-      };
       for (const href of ['#swap', '#limit', '#stats', '#removed', '#leaderboard', '#documents']) {
         await page.locator(`.app-nav a[href="${href}"]`).click();
         await recordPanel(href.slice(1));
-        await selectedNav(href);
+        await assertTopNav(page, href);
         if (href === '#swap') {
           assert.ok(await page.locator('#treeSwapWorkspace').isVisible());
           assert.equal(await page.locator('#treeSwapWorkspace').evaluate(node => node.parentElement.id), 'treeSwapPrimaryHost');
@@ -249,7 +289,7 @@ try {
       for (const [href, category] of [['#earn', 'all'], ['#v3', 'v3'], ['#victory', 'victory']]) {
         await page.locator(`.app-nav a[href="${href}"]`).click();
         await recordPanel('earn', category);
-        await selectedNav(href);
+        await assertTopNav(page, href);
         assert.deepEqual(await page.locator('.earn-category-group:visible').evaluateAll(nodes => nodes.map(node => node.dataset.earnCategory)),
           category === 'all' ? ['v2', 'v3', 'victory'] : [category]);
       }
@@ -270,13 +310,16 @@ try {
           await direct.locator('#earnWorkspace[data-native-ready="true"]').waitFor({ timeout: 45000 });
           await direct.waitForFunction(category => document.body.dataset.activePanel === 'earn' && document.body.dataset.earnCategory === category, category);
           assert.deepEqual(await direct.locator('.earn-category-group:visible').evaluateAll(nodes => nodes.map(node => node.dataset.earnCategory)), [category]);
+          await assertTopNav(direct, `#${category}`);
           assert.equal(new URL(direct.url()).pathname, '/dapp/');
+          const identity = await inspectDOMIdentity(direct);
+          assert.ok(identity.unique, `Direct-link IDs remain unique: ${JSON.stringify(identity.duplicateIds)}`);
           const observed = await direct.evaluate(() => ({ ...window.__earnTestObservation, connected: Boolean(window.playerAddress || window.currentAccount) }));
           report.walletConnected ||= observed.connected || observed.walletCalls > 0;
           report.signatureRequested ||= observed.signatureCalls > 0 || observed.signedControlClicks > 0;
           assert.equal(report.walletConnected, false);
           assert.equal(report.signatureRequested, false);
-          startupAliases.push({ hash, category, ok: true });
+          startupAliases.push({ hash, category, ok: true, inheritedSnippet: identity.inheritedSnippet });
         } finally { await direct.close(); }
       }
       row.startupAliases = startupAliases;
@@ -307,6 +350,10 @@ try {
       row.checks.preservedSwap = true;
       await page.locator('.app-nav a[href="#earn"]').click();
       await recordPanel('earn', 'all');
+      for (const category of ['v2', 'v3', 'victory']) {
+        await page.locator(`.earn-category-group[data-earn-category="${category}"]`).scrollIntoViewIfNeeded();
+        await assertTopNav(page, '#earn');
+      }
       assert.equal(await page.evaluate(() => Object.entries(window.__earnNativeNodes).every(([id, node]) => document.getElementById(id) === node)), true,
         'All native node identities survive full dApp navigation.');
       const approvedNativeScripts = await page.locator('script[src]').evaluateAll(nodes => nodes.map(node => node.getAttribute('src')));
@@ -322,14 +369,14 @@ try {
       const observations = await page.evaluate(() => ({ ...window.__earnTestObservation,
         connected: Boolean(window.playerAddress || window.currentAccount),
         walletDialog: Boolean(document.querySelector('#treeWalletDialog[open]')),
-        idsUnique: (() => { const ids = [...document.querySelectorAll('[id]')].map((node) => node.id); return ids.length === new Set(ids).size; })(),
       }));
+      Object.assign(observations, await inspectDOMIdentity(page));
       report.walletConnected ||= observations.connected || observations.walletCalls > 0 || observations.walletDialog;
       report.signatureRequested ||= observations.signatureCalls > 0 || observations.signedControlClicks > 0;
       assert.equal(report.walletConnected, false);
       assert.equal(report.signatureRequested, false);
       assert.equal(report.transactionSubmitted, false);
-      assert.ok(observations.idsUnique);
+      assert.ok(observations.unique, `IDs remain unique after navigation: ${JSON.stringify(observations.duplicateIds)}`);
       row.checks.noTransactionRequests = true;
       row.observations = observations;
       row.ok = Object.values(row.checks).every(Boolean);
