@@ -40,14 +40,16 @@ Canvas touch dragging/cancellation with the existing touch Auto Fire default now
 matches replay; see [touch-browser-analysis-20261206.json](touch-browser-analysis-20261206.json).
 DOM Fire/Shield/Auto Fire actions now match replay with an explicit charged-shield
 test setup; see [touchbar-browser-analysis-20261206.json](touchbar-browser-analysis-20261206.json).
-Controller integration is next; first-time touch guide,
+Simulated controller movement/fire, pause/resume and disconnect/reconnect now
+match replay; see [controller-browser-analysis-20261206.json](controller-browser-analysis-20261206.json).
+Mixed-device event ordering is next; physical controller validation, first-time touch guide,
 multi-touch, physical mobile suspension, prolonged backgrounding and WebGL context
 recovery remain open under the acceptance gates in
 [TIMING-MODEL.md](TIMING-MODEL.md). These diagnostic captures do not validate scores.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-160 automated tests pass. Trusted score replay, real-wallet staging,
+165 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority

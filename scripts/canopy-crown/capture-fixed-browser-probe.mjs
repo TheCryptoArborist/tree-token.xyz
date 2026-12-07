@@ -4,16 +4,21 @@ const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 import http from 'node:http';import fs from 'node:fs';import path from 'node:path';
 const root=path.resolve('release/canopy-crown-fixed-probe'),out=path.resolve('release/canopy-fixed-probe');
 fs.cpSync('release/canopy-crown-playable',root,{recursive:true});
-const mode=process.argv[2]||'idle';if(mode==='background'&&(process.env.CANOPY_HEADED!=='1'||process.env.CANOPY_NATIVE_FOCUS!=='1'))throw Error('Use capture-background-probe.mjs with an isolated X display for native focus');if(!['idle','fire','keyboard','focus','background','touch','touchbar'].includes(mode))throw Error('Expected idle, fire, keyboard, focus, background or touch');
+const mode=process.argv[2]||'idle';if(mode==='background'&&(process.env.CANOPY_HEADED!=='1'||process.env.CANOPY_NATIVE_FOCUS!=='1'))throw Error('Use capture-background-probe.mjs with an isolated X display for native focus');if(!['idle','fire','keyboard','focus','background','touch','touchbar','controller'].includes(mode))throw Error('Expected idle, fire, keyboard, focus, background or touch');
 fs.mkdirSync(out,{recursive:true});
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const manifest=JSON.parse(fs.readFileSync('docs/canopy-crown/playable-candidate.json'));
 for(const [file,record] of Object.entries(manifest.payload))if(sha(fs.readFileSync(root+file))!==record.sha256)throw Error('Review payload hash mismatch: '+file);
 const asset=root+'/play/treeforce89/assets/';
-for(const name of ['touchbar-action-probe.mjs','browser-pointer-probe.mjs','browser-keyboard-probe.mjs','browser-fixed-probe.mjs','fixed-scheduler.mjs','phaser-motion.mjs'])fs.copyFileSync('treeforce89/frontend/tournament/'+name,asset+name);
+for(const name of ['browser-controller-probe.mjs','touchbar-action-probe.mjs','browser-pointer-probe.mjs','browser-keyboard-probe.mjs','browser-fixed-probe.mjs','fixed-scheduler.mjs','phaser-motion.mjs'])fs.copyFileSync('treeforce89/frontend/tournament/'+name,asset+name);
 const engineFile=asset+'arcade-review-r25.js';let engine=fs.readFileSync(engineFile,'utf8');
 const before='init(e){initTournamentScene(this,e)}';if(engine.split(before).length!==2)throw Error('Fixed probe patch anchor mismatch');
-engine='import {createTouchbarActionProbe} from "./touchbar-action-probe.mjs";\nimport {installBrowserPointerProbe} from "./browser-pointer-probe.mjs";\nimport {installBrowserKeyboardProbe} from "./browser-keyboard-probe.mjs";\nimport {installBrowserFixedProbe} from "./browser-fixed-probe.mjs";\n'+engine.replace(before,'init(e){initTournamentScene(this,e);this.sys.events.once("create",()=>{window.scheduler=installBrowserFixedProbe(this,{beforeTick:frame=>{window.keyboardBridge?.flush(frame.tick);window.pointerBridge?.flush(frame.tick);this.mobileActionProbe?.flush(frame.tick);if(window.probeMode==="fire"&&frame.tick===3){this.input.keyboard.addKey("Z").isDown=true;this.input.keyboard.addKey("Z").emit("down");}},afterTick:frame=>window.captureTick(this,frame),isTerminal:()=>!!window.result});if(["keyboard","focus","background","touch","touchbar"].includes(window.probeMode))window.keyboardBridge=installBrowserKeyboardProbe(this,window.scheduler,{onPause:()=>{window.pointerBridge?.cancel();this.mobileActionProbe?.cancel();},onApplied:e=>window.appliedInputs.push(e)});if(window.probeMode==="touchbar"){this.stage=2;this.pruneCharge=100;this.applyStage(false);this.mobileActionProbe=createTouchbarActionProbe(this,{onApplied:e=>window.appliedInputs.push(e)});}if(window.probeMode==="touch")window.pointerBridge=installBrowserPointerProbe(this,window.scheduler,{onApplied:e=>window.appliedInputs.push(e)});})}');
+engine='import {createBrowserControllerProbe} from "./browser-controller-probe.mjs";\nimport {createTouchbarActionProbe} from "./touchbar-action-probe.mjs";\nimport {installBrowserPointerProbe} from "./browser-pointer-probe.mjs";\nimport {installBrowserKeyboardProbe} from "./browser-keyboard-probe.mjs";\nimport {installBrowserFixedProbe} from "./browser-fixed-probe.mjs";\n'+engine.replace(before,'init(e){initTournamentScene(this,e);this.sys.events.once("create",()=>{window.scheduler=installBrowserFixedProbe(this,{beforeRender:()=>this.controllerProbe?.poll(),beforeTick:frame=>{window.keyboardBridge?.flush(frame.tick);window.pointerBridge?.flush(frame.tick);this.mobileActionProbe?.flush(frame.tick);this.controllerProbe?.flush(frame.tick);if(window.probeMode==="fire"&&frame.tick===3){this.input.keyboard.addKey("Z").isDown=true;this.input.keyboard.addKey("Z").emit("down");}},afterTick:frame=>window.captureTick(this,frame),isTerminal:()=>!!window.result});if(["keyboard","focus","background","touch","touchbar","controller"].includes(window.probeMode))window.keyboardBridge=installBrowserKeyboardProbe(this,window.scheduler,{onPause:()=>{window.pointerBridge?.cancel();this.mobileActionProbe?.cancel();this.controllerProbe?.cancel();},onApplied:e=>window.appliedInputs.push(e)});if(window.probeMode==="controller")this.controllerProbe=createBrowserControllerProbe(this,{readGamepads:()=>window.padSource?[window.padSource]:[],onApplied:e=>window.appliedInputs.push(e)});if(window.probeMode==="touchbar"){this.stage=2;this.pruneCharge=100;this.applyStage(false);this.mobileActionProbe=createTouchbarActionProbe(this,{onApplied:e=>window.appliedInputs.push(e)});}if(window.probeMode==="touch")window.pointerBridge=installBrowserPointerProbe(this,window.scheduler,{onApplied:e=>window.appliedInputs.push(e)});})}');
+if(mode==='controller'){
+ const before='update(e,t){let r=typeof navigator<`u`?Array.from(navigator.getGamepads?.()||[]).find(e=>!!e):void 0';
+ if(engine.split(before).length!==2)throw Error('Controller patch anchor mismatch');
+ engine=engine.replace(before,'update(e,t){let r=(this.controllerProbe?.getGamepads()||[]).find(e=>!!e)');
+}
 if(mode==='touchbar'){
  const replacements=[
   ['s.firePointerId=-2;s.fireHeld=true;s.fire(true)','s.mobileActionProbe?.enqueue("down")'],
@@ -38,6 +43,19 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.
 const launchOptions={executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:process.env.CANOPY_HEADED!=='1',env:{...process.env,DISPLAY:process.env.DISPLAY||':0'},ignoreDefaultArgs:mode==='background'?['--disable-background-timer-throttling','--disable-renderer-backgrounding','--disable-backgrounding-occluded-windows']:[],args:['--no-sandbox']};
 const browser=mode==='background'?await chromium.launchPersistentContext(fs.mkdtempSync('/tmp/canopy-background-'),{...launchOptions,viewport:{width:480,height:720}}):await chromium.launch(launchOptions);try{
 const context=mode==='background'?browser:await browser.newContext({viewport:{width:480,height:720},hasTouch:['touch','touchbar'].includes(mode)});const page=mode==='background'?context.pages()[0]:await context.newPage();if(mode==='background'){const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setFocusEmulationEnabled',{enabled:false});}page.on('pageerror',e=>{errors.push(e.message);console.error(e.message);});await page.route('**/*',route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());if(['touch','touchbar'].includes(mode))await page.addInitScript(()=>localStorage.setItem('treeforce89_mobile_visual_guide_v2','1'));await page.goto(origin+'/crown/game.html');
+if(mode==='controller'){
+ const pad=async(axis,buttons)=>page.evaluate(({axis,buttons})=>{window.padSource={connected:true,axes:[axis,0,0,0],buttons:Array.from({length:16},(_,i)=>({pressed:buttons.includes(i)}))};},{axis,buttons});
+ await page.waitForFunction(()=>window.scheduler?.tick>=3);await pad(-1,[0]);
+ await page.waitForFunction(()=>scheduler.tick>=45);await pad(1,[0,1]);
+ await page.waitForFunction(()=>scheduler.tick>=90);await pad(0,[9]);await page.waitForFunction(()=>scheduler.paused);
+ const tick=await page.evaluate(()=>scheduler.tick);await pad(0,[]);await page.waitForTimeout(500);
+ if(await page.evaluate(()=>scheduler.tick)!==tick)throw Error('Controller pause advanced gameplay');
+ await pad(0,[9]);await page.waitForFunction(()=>!scheduler.paused);await pad(0,[]);
+ await page.waitForFunction(t=>scheduler.tick>t+3,tick);await pad(0,[0]);
+ await page.waitForFunction(()=>scheduler.tick>=160);await page.evaluate(()=>{window.padSource=null;});
+ await page.waitForFunction(()=>scheduler.tick>=170);if(await page.evaluate(()=>game.scene.getScene('game').controllerFireHeld))throw Error('Disconnected controller kept firing');
+ await pad(0,[0]);
+}
 if(mode==='touchbar'){
  await page.waitForFunction(()=>window.scheduler?.tick>=3);
  await page.getByRole('button',{name:'Auto Fire',exact:true}).tap();

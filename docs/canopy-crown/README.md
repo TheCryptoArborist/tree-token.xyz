@@ -883,3 +883,27 @@ All 160 tests pass. Evidence and immutable capture are in
 integration is next; physical-device testing, first-time guide, multi-touch and
 mixed input ordering remain open. Approved review, production and official score
 acceptance remain unchanged.
+
+### December 6 — controller sampling and lifecycle
+
+Added a controller bridge that samples before render scheduling and publishes
+changed snapshots at simulation ticks. It preserves the recovered gameplay
+controller mapping. Start-button pause edges run outside gameplay updates and
+are removed from the gameplay snapshot so they cannot toggle pause twice. Polling
+continues while paused, enabling controller resume. Held gameplay controls must
+return to neutral after a pause; disconnect publishes neutral input and reconnect
+starts a fresh sample. Shutdown clears the bridge.
+
+An isolated Chromium Canvas capture injects Gamepad-shaped snapshots for movement,
+firing, a shield chord, Start pause/resume and disconnect/reconnect. It verifies
+a frozen tick during a 500 ms pause and cleared controller firing after disconnect.
+Replay matches 1,443 preterminal ticks and the tick-1,444 result (700 points, four
+kills, 36 shots, five hits). Page/asset errors are empty; maximum position error
+is 1.73e-13 pixels. Evidence is `controller-browser-analysis-20261206.json` with
+immutable fixture `fixed-controller.json.gz`.
+
+All 165 tests pass. This is a simulated controller source, not physical hardware
+or native Gamepad API exposure verification. The shield chord is unavailable at
+the initial stage. Next is mixed-device ordering; hardware mappings, charged
+controller shields, first-time guide and full campaign remain open. Approved
+review, production and official score acceptance remain unchanged.

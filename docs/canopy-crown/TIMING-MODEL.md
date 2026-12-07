@@ -169,3 +169,19 @@ The capture-phase blur listener now filters by the event target; actual window
 blur and document hiding still pause. The new action vocabulary is diagnostic, not
 an accepted public score protocol. Cross-device event ordering and ticket-bound
 initial configuration remain acceptance requirements.
+
+### Controller experiment
+
+Controller state is sampled before rendering-host advancement and copied into the
+next simulation tick. The original game sees only that published snapshot, not a
+second independent navigator poll. Start-button edges are separate pause controls;
+bit 9 is cleared from gameplay snapshots. The bridge continues polling while
+paused, and suppresses held gameplay controls until neutral after resuming.
+Disconnect clears the input; reconnect starts a new sample. These are prototype
+semantics and still need physical-device/experience review.
+
+The browser regression uses an injected Gamepad-shaped source with real rendering
+and game logic. It does not prove native Gamepad API permission/exposure behavior
+or controller compatibility. The next integration gate is one ordered application
+path for mixed keyboard, canvas pointer, DOM action and controller inputs; isolated
+per-device comparisons do not establish cross-device event ordering.

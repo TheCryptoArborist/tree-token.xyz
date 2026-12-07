@@ -1,7 +1,7 @@
 // Isolated experiment only: not imported by the approved review payload.
 import {createFixedScheduler} from './fixed-scheduler.mjs';
 import {createMotionRuntime} from './phaser-motion.mjs';
-export function installBrowserFixedProbe(scene,{beforeTick=()=>{},afterTick=()=>{},isTerminal=()=>false}={}){
+export function installBrowserFixedProbe(scene,{beforeRender=()=>{},beforeTick=()=>{},afterTick=()=>{},isTerminal=()=>false}={}){
  const original=scene.sys.step;
  let wallTime=0,warmupFrames=0;
  const runtime=createMotionRuntime(()=>wallTime);
@@ -16,7 +16,7 @@ export function installBrowserFixedProbe(scene,{beforeTick=()=>{},afterTick=()=>
   afterTick(frame);return !isTerminal();
  }});
  // Freeze gameplay during 30 startup rendering frames; active backlog limits remain.
- scene.sys.step=function(time){if(++warmupFrames<=30)return;if(!scheduler.stopped)scheduler.render(Math.round(time*1000));};
+ scene.sys.step=function(time){if(++warmupFrames<=30)return;beforeRender();if(!scheduler.stopped)scheduler.render(Math.round(time*1000));};
  scene.sys.events.once('shutdown',()=>{scene.sys.step=original;manager.getDelta=priorDelta;});
  return scheduler;
 }
