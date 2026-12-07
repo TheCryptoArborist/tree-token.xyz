@@ -1147,3 +1147,23 @@ observed rejection, missing enforcement evidence and exact image-context content
 All 199 Canopy tests pass. See [WORKER-STAGING.md](WORKER-STAGING.md) and the linked
 host/image reports. Next is qualification and full replay/exhaustion evidence on
 a cgroup-enabled staging host. Preview and official scoring remain unchanged.
+
+### Existing Netlify winner-verification feasibility — December 7, 2026
+
+Following the user's decision to keep this a website tournament without new
+hosting services, tested the saved winning run directly in a Netlify function on
+the existing `tree-token` project. The unpublished, key-protected fixture endpoint
+uses no Docker or child process and accepts no arbitrary player input. Both full
+campaign checks returned 110,696 points at tick 18,418 in 3.86–4.24 seconds. Loss
+matched, and forged score, premature completion and extra ending ticks were rejected.
+Unauthorized invocation returned 401. The existing default 1024 MB allocation was
+sufficient (about 220–224 MiB observed process high-water RSS).
+
+The successful workflow preserved all 888 live static paths, 63 backend records,
+five schedules, production configuration and the locked published ID. No new site,
+plan upgrade, memory increase, hosting service, payment or live scoring was enabled.
+The isolated test deploy is not a release candidate. See
+[NETLIFY-WINNER-CHECK.md](NETLIFY-WINNER-CHECK.md) and its actual Netlify evidence.
+All 203 Canopy tests pass. Next is connecting the actual recorder/stored attempts
+and an organizer-only Verify action on the existing backend; paid launch remains
+closed. Separate-host qualification is paused and is not a launch purchase requirement.

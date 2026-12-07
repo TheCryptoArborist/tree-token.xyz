@@ -1,0 +1,97 @@
+# Winner verification using the existing website
+
+Direction agreed December 7, 2026: keep the tournament on the existing Netlify
+website and database. Do not add hosting services. Separate container/server
+prototypes are retained as historical engineering work, not launch requirements
+for this approach.
+
+## Simple intended flow
+
+1. The existing backend checks registration and authorizes a fresh attempt.
+2. The game saves its control record with that server-issued attempt; its displayed
+   score is provisional until reviewed.
+3. An authenticated organizer requests verification for a prospective winner.
+   A Netlify function loads the saved attempt and control record, recomputes the
+   result, and reports whether the claimed score and first terminal state match.
+4. The organizer approves the results; manual payouts and reward delivery remain
+   separate actions. A function error must leave a run pending, not reject a player.
+
+The verification request should contain an attempt ID, not an entire run or a
+client-supplied seed/package identity. This avoids large request bodies and keeps
+the trusted ticket in the existing backend. The full campaign's input JSON is
+about 6.3 MiB, so it must not simply be posted uncompressed to a synchronous
+function. Stored records need bounded compression and retrieval.
+
+## Feasibility experiment
+
+The isolated function `canopy-score-feasibility` runs the existing diagnostic
+simulation directly within Netlify, without Docker, process spawning or a new
+hosting service. It contains fixed saved campaign/loss inputs and accepts only a
+small scenario selector protected by a random test key. No player data, database
+writes, payouts or rewards are involved. The key is not included in reports or
+artifacts. Unauthorized requests are rejected before gameplay work.
+
+The test creates an unpublished deploy on the existing `tree-token` project.
+Only the probe function is installed there, with no schedules. It is not a
+full-site review or production release candidate. Complete live static/function/
+schedule/configuration inventories are captured before and checked after the
+experiment; the live release remains locked and unchanged.
+
+The saved scenarios are: a full campaign victory (twice), a loss, a forged score,
+a run cut short and a run claiming extra ticks. The experiment measures runtime,
+CPU and process memory, not account credit balance or peak game-serving capacity.
+The exact function package is built with the repository's existing pinned Netlify
+bundler and Node 22 runtime; no site-wide runtime/memory/region setting is changed.
+
+## Remaining integration
+
+Passing fixed fixtures establishes platform feasibility, not launch readiness.
+The actual tournament game still needs the agreed timing/input format connected
+to server-authorized attempts and stored control records. Browser capture and
+human gameplay acceptance must use that same build. Add an organizer-only Verify
+control, idempotent saved verification results, input budgets, request limits and
+real session/database tests. Never accept a score because its format looks valid,
+and never turn a test-fixture result into an official player result.
+
+No additional hosting purchase is required to perform this experiment. Future
+changes should be evaluated against this existing-platform approach first.
+
+## Observed Netlify result — December 7, 2026
+
+**Feasibility passed on the existing project.** Unpublished deploy
+`6b16d2d862cd9467ad9dc663` ran the function under Node 22.23.5, using the default
+1024 MB allocation in us-east-2. No memory, region, plan or hosting service was
+added. The function package was 934,570 bytes.
+
+| Saved case | Outcome | Handler time |
+| --- | --- | --- |
+| Full campaign, 110,696 points | Matched, tick 18,418 | 4.24 seconds |
+| Repeat campaign | Matched | 3.86 seconds |
+| Loss, 11,945 points | Matched, tick 5,043 | 1.94 seconds |
+| Same campaign claiming 999,999 | Rejected: score mismatch | 5.13 seconds |
+| Truncated run | Rejected: no terminal result | 0.07 seconds |
+| Extra declared ending tick | Rejected: first-terminal mismatch | 5.73 seconds |
+
+Unauthorized requests returned 401. Process high-water RSS was approximately
+220–224 MiB across the sequence; it is process memory, not per-request allocated
+memory or a billed-memory metric. Handler timings exclude cold module loading,
+HTTP transport and future database retrieval. The first authorized run followed
+an authorization check, so this is not a measured cold-start latency claim.
+
+Complete before/after live inventories match: 888 static paths, 63 function records,
+five schedules, production runtime/environment/configuration and locked published
+deploy `6b16ce9f44956f7af5898489`. The test deploy contains just the probe and no
+scheduled jobs; it must not be promoted to production. Official scoring is disabled.
+
+Evidence: [sanitized report](netlify-feasibility-analysis-20261207.json) and
+[successful workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47856322325).
+The first two setup attempts stopped safely on a historical inventory-count guard
+and a draft requesting unrelated function uploads; neither changed production.
+The successful approach used a dedicated test function within the existing site.
+
+Conclusion: a separate replay hosting service is unnecessary for this demonstrated
+workload. Next connect the actual game recorder and stored attempt evidence to an
+organizer-only Netlify verification action. Test database retrieval, error/retry
+handling and the accepted game build before treating real player scores as verified.
+This result does not establish worst-case workload capacity, bot resistance,
+remaining account credits or peak tournament traffic costs.

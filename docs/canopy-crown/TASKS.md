@@ -4,11 +4,25 @@ Updated December 7, 2026 (Central Time). This is the working checklist; update
 statuses and attach verification evidence as tasks finish. An unchecked task is
 not complete even when supporting code or fixture tests exist.
 
+**Current direction (December 7):** keep the tournament on the existing Netlify
+website/database, with organizer-requested checks of prospective winning scores.
+No new hosting services. The separate-host/container qualification track below is
+historical and is paused; it is not a required purchase or launch architecture.
+See [NETLIFY-WINNER-CHECK.md](NETLIFY-WINNER-CHECK.md).
+
+Netlify feasibility passed: the complete saved winning run verified in 3.9–4.2
+seconds on the existing site. No new hosting service is needed for that workload.
+
+Immediate next work: connect server-authorized attempts
+and stored controls to an organizer-only Verify action, then rehearse approval,
+manual payouts and rewards. Official scoring remains disabled until integration
+and gameplay checks pass.
+
 Review: https://canopy-crown-89-review.arborist63.chatgpt.site/
 Source review: https://github.com/TheCryptoArborist/tree-token.xyz/pull/356
 Implementation notes and verification history: [README.md](README.md).
 
-**Current focus:** S1 — source consolidation and simulation separation.
+**Historical engineering evidence:** S1 — source consolidation and simulation separation.
 Peter approved the rebalanced review layout. Mobile/browser verification remains
 part of U3. The recovered r25 baseline and shared rules module pass source-parity
 checks; clock, tween and physics references now have tested simulation boundaries.
@@ -81,7 +95,7 @@ recovery remain open under the acceptance gates in
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-199 automated tests pass. Trusted score replay, real-wallet staging,
+203 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority
@@ -168,9 +182,11 @@ Owner: Codex. Required before official scoring can open.
   ownership/cadence, pause/resume, controller chords, rejection and complete
   input-driven attempts. This is not an approved replay schema or browser recorder;
   HUD routing, device normalization and subframe timing still need browser evidence.
-- [ ] **S3 — Implement the isolated server replay executor.** Recompute the first
-  legitimate terminal state and score from the server-bound seed, pinned game
-  package and inputs. Enforce CPU/memory limits and prevent network access.
+- [ ] **S3 — Connect winner verification on existing Netlify.** Recompute the
+  first terminal state from server-stored attempt identity and controls. Fixed
+  campaign/loss/forgery cases now pass on the actual Netlify project. Connect the
+  organizer-only action and database retrieval, retain byte/tick/runtime budgets,
+  and test errors/retries. The separate Docker/server track is paused.
 - [ ] **S4 — Prove gameplay/replay parity.** The original native-clock browser
   does not match a naive fixed-step replay. The isolated shared-scheduler browser
   prototype now matches saved diagnostic runs; original-r25 game-feel acceptance

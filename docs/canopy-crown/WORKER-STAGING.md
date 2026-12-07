@@ -1,4 +1,9 @@
-# Worker staging acceptance — December 7, 2026
+# Worker staging acceptance — historical prototype
+
+**Paused by user direction December 7, 2026.** No new hosting services. Actual
+Netlify function feasibility has now passed; follow
+[NETLIFY-WINNER-CHECK.md](NETLIFY-WINNER-CHECK.md) instead. The requirements below
+apply to the custom container prototype, not a mandate to purchase a staging host.
 
 Current status: verified private package snapshots and restricted Node child
 processes pass local tests. Official scoring remains disabled. No staging service
