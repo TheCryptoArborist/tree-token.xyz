@@ -560,7 +560,14 @@ async function runScenario(viewport, name) {
       await page.evaluate(({ A }) => document.getElementById('arcade-daily-growth').dispatchEvent(
         new CustomEvent('arcade-attendance-recovered', { detail: { wallet: A } })), { A });
       const pending = await forestSnapshot(page);
-      assert.equal(pending.count, '5'); assert.equal(pending.rain, false); assert.equal(pending.embers, true);
+      item.receiptFreeProbeImmediate = pending;
+      assert.equal(pending.count, '5'); assert.equal(pending.rain, false);
+      // Daily Growth also hears this event and refreshes its saved snapshot.
+      // Observe its completed fresh state before requiring paused-state art.
+      item.receiptFreeProbeSettled = await expectForest(page,
+        { state: 'paused', count: 5, streak: 0, dates: dates(1, 2, 3, 4, 5) }, 'Unchanged fresh attendance after receipt-free probe');
+      assert.equal(item.receiptFreeProbeSettled.embers, true);
+      assert.equal(item.receiptFreeProbeSettled.rain, false);
       await screenshot(page, 'december-paused-embers-' + width + '.png');
       api.recover(A, dates(6)[0]);
       const updated = api.monthly(A);

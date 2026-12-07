@@ -123,16 +123,16 @@
 .arcade-advent-grove [data-advent-bonus-calendar] { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 @media (max-width: 800px) { .arcade-advent-grove .advent-layout { grid-template-columns: 1fr; } }
 @media (max-width: 520px) {
-  .arcade-advent-grove .advent-calendar { gap: 6px; }
+  .arcade-advent-grove .advent-calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .arcade-advent-grove .advent-overview { padding: 10px; }
   .arcade-advent-grove .advent-calendar-heading { gap: 8px; }
   .arcade-advent-grove .advent-calendar-heading h5 { font-size: 12px; }
   .arcade-advent-grove .advent-calendar-heading > span { font-size: 10px; }
-  .arcade-advent-grove .advent-tile { aspect-ratio: .69; min-height: 76px; padding-top: 17px; }
-  .arcade-advent-grove .advent-tile-name { flex-basis: 26px; padding: 0 1px; font-size: 9px; }
+  .arcade-advent-grove .advent-tile { aspect-ratio: .62; min-height: 112px; padding-top: 17px; }
+  .arcade-advent-grove .advent-tile-name { flex-basis: 28px; padding: 0 1px; font-size: 10px; overflow-wrap: normal; word-break: normal; }
   .arcade-advent-grove .advent-tile-marker { width: 13px; height: 13px; font-size: 9px; }
   .arcade-advent-grove .advent-tile-number { min-width: 15px; min-height: 15px; font-size: 10px; padding: 0 2px; }
   .arcade-advent-grove [data-advent-bonus-calendar] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .arcade-advent-grove [data-advent-bonus-calendar] .advent-tile { aspect-ratio: .95; }
 }
-@media (max-width: 360px) { .arcade-advent-grove .advent-calendar { grid-template-columns: repeat(4, minmax(0, 1fr)); } .arcade-advent-grove [data-advent-bonus-calendar] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 360px) { .arcade-advent-grove .advent-calendar { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
