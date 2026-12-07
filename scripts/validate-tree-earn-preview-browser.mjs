@@ -75,6 +75,8 @@ try {
       assert.equal(original.category, 'all');
       assert.equal(original.view, 'positions');
       assert.equal(await page.locator('.earn-category-group:visible').count(), 3);
+      assert.equal(await page.locator('#earnPositionsTab').getAttribute('aria-selected'), 'true', 'V2 opens on existing positions.');
+      assert.equal(await page.locator('#victoryLocksTab').getAttribute('aria-selected'), 'true', 'VICTORY opens on existing locks.');
       assert.equal(await page.locator('#earnExplore').isVisible(), false);
       assert.equal(await page.locator('#earnManageBar').isVisible(), false);
       row.checks.positionsDefault = true;
