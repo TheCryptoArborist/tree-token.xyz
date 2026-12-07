@@ -1,5 +1,21 @@
 # Normal TREE swaps on the main page
 
+## Published result — December 6, 2026
+
+The [main TREE swapper](https://tree-token.xyz/dapp/#swap) now supports ordinary buy and sell amounts with all four required direct pools. The exact prepared candidate `6b1622de30b73fecc51ad747` was published at `2026-12-07T03:18:33.259Z` (**9:18 p.m. America/Chicago on December 6**) and is ready and locked. Implementation source: `8035d27fb847c3cbd521cb8a35769ac0aff9c348`. Publication control: `92f95111964b1e1551aee062e7f40af6723dd873`.
+
+[Preparation run 47739766764](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47739766764) and [publication run 47740999985](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47740999985) passed. The exact source passed **299 implementation tests and 36 release/control tests**, followed by the source-bound unsigned and actual-browser acceptance below. Publication consumed the same immutable candidate; it did not rebuild the function package.
+
+The final canonical audit passed at `2026-12-07T03:20:01.332Z`. It verified delivered bytes, malformed-request rejection, normal buy/sell quotes, and preserved legacy test scope. All five canonical GET quote cases succeeded on their first attempts. Independent authenticated Netlify reads then confirmed the current published candidate, ready/locked state, all 63 function identities, all 62 complete unrelated function records, the exact prepared quote-function record, deployment runtime and all five schedules.
+
+The published inventory is **856 static paths, 63 functions and five schedules**. This release changes four existing static paths, adds the scoped main stylesheet and replaces only `tree-swap-plan`. It preserves 851 unrelated static paths, 62 unrelated complete backend records, the quote function's runtime configuration and protected configuration. The existing standalone preview retains its fixed-test permissions.
+
+An actual canonical browser review opened Buy TREE with an empty amount and **Automatic routing**. Entering 1.25 SUI produced a fresh five-route quote: Cetus 5%, direct SuiDEX V2 5%, SuiDEX V3 75%, Turbos 5%, and optional Aftermath via SHOCK 10%. The action was **Connect wallet to review**. On expiry the UI cleared the output and selected route, required a fresh quote and kept approval unavailable. No wallet was connected, signature requested or transaction submitted. The recorded browser console errors were from an unrelated extension; no TREE application error was observed in that capture.
+
+These are software, simulation and quote checks. They do not claim a newly executed normal-amount trade, a live sell, user-browser cache access or new DEX Screener indexing. The user's prior live buys remain separate historical execution evidence. No further live buy or sell is required for this release record.
+
+Release evidence: [complete publication record](../production/tree-normal-swap-release-20261206.json), [candidate review control](tree-normal-swap-browser-review.json), [canonical browser observations](tree-normal-swap-canonical-validation.json), and [independent backend comparison](tree-normal-swap-canonical-backend-audit.json).
+
 ## Purpose and scope
 
 The main Command Center swap panel previously used the older single-route swapper. The verified four-pool flow was isolated in `/dapp/swap-preview/`, where wallet approval was limited to a 1 SUI buy or a 10,000 TREE sell. This change integrates that flow into `/dapp/#swap` for ordinary input amounts in both directions.
@@ -82,3 +98,60 @@ The live `MystenLabs/skills` README was checked for this request on December 6, 
 - Relevant data-access guidance and the installed 2.23.1 SDK documentation for balances, full-check simulation and transaction APIs.
 
 The guidance informed exact integer amounts, atomic transaction composition, checked simulation, finality and version-matched SDK use. The repository's instructions preserve the proven, owner-bound exact-byte wallet flow and pinned dependencies; generic recommendations were not treated as authorization for a wallet rewrite or SDK migration.
+
+## Prepared candidate validation: source 8035d27
+
+Preparation run `47739766764` validated source `8035d27fb847c3cbd521cb8a35769ac0aff9c348`. The following records are exact copies of that run's unsigned acceptance and actual candidate browser reports:
+
+- [Unsigned acceptance](tree-normal-swap-unsigned-acceptance.json).
+- [Candidate browser validation](tree-normal-swap-candidate-browser-validation.json).
+
+These are preparation records. They establish the observed candidate behavior and source checks described below; they do not establish publication or canonical-domain verification. All evidence timestamps are recorded in UTC.
+
+### Funded unsigned acceptance
+
+The actual production planner, checked gas comparison, controller preparation and pool verification passed for five funded cases. Together these cases performed 24 checked unsigned simulations, including candidate measurements and the exact winning-byte preparation checks. The owner was the established public fixture identified in the report, with genuine owned input coins. No user wallet was connected, and no trade was signed or submitted.
+
+| Case | Preparation result | Checked unsigned simulations | Required direct pools verified |
+|---|---|---:|---:|
+| Buy with 0.2 SUI | Passed | 4 | 4 of 4 |
+| Buy with 1.234567891 SUI | Passed | 5 | 4 of 4 |
+| Buy with 10 SUI | Passed | 5 | 4 of 4 |
+| Buy with 100 SUI | Insufficient fixture funds; not prepared | 0 | Not checked |
+| Sell 10,000 TREE | Passed, unsigned only | 5 | 4 of 4 |
+| Sell 12,345.678901 TREE | Passed, unsigned only | 5 | 4 of 4 |
+| Sell 1,000,000 TREE | Insufficient fixture funds; not prepared | 0 | Not checked |
+
+Every passed preparation preserved the original quote expiry, consumed its preparation handle once and used exactly the winning transaction bytes from gas comparison. The report records full-check simulations with complete four-pool verification. The two larger cases are funding limitations of this fixture, not passed preparations or evidence of unavailable liquidity. The forbidden-call counters are `sign: 0`, `execute: 0` and `locks: 0`.
+
+These observations do not establish funding or execution for a future wallet. The unchanged bounded gas comparison also does not establish a global optimum, and pool activity does not establish DEX Screener indexing.
+
+### Actual candidate browser checks
+
+All 14 reported browser checks passed. They cover page loading, canonical links, ordinary buy and sell quotes, all four required pools, optional Aftermath routing, the absence of participation controls, expanded route details, gas disclosure, separate wallet approval, the canonical execution gate, unchanged preview scope, preservation of other main sections and mobile layout.
+
+Five quote cases ran against the candidate's own endpoint. Each succeeded on its first observed request; no availability retry was needed in this successful run:
+
+| Browser case | Viewport width | Input | Mode | Attempt |
+|---|---:|---|---|---:|
+| Main buy | 375 px | 1.25 SUI | `wallet-swap` | 1 |
+| Main sell quote | 375 px | 12,500 TREE | `wallet-swap` | 1 |
+| Main buy | 1,280 px | 1.25 SUI | `wallet-swap` | 1 |
+| Main sell quote | 1,280 px | 12,500 TREE | `wallet-swap` | 1 |
+| Standalone preview buy quote | 375 px | 10 SUI | `automatic` | 1 |
+
+The checks bound each response to a newly observed request on the exact candidate origin, verified the expected schema, direction, amount and policy, and checked fresh timestamps and exact displayed output after rendering. Every successful quote contained all four required direct pools. The 10 SUI standalone preview remained simulation-only. No wallet was connected, no signature was requested, no transaction was submitted and the browser error list was empty.
+
+The helper deliberately validates this fixed browser matrix, whose raw-unit amounts are divisible by 20. That assumption is not a production input restriction or a claim that these browser cases cover fractional remainder allocation. The separate unsigned production acceptance above covers exact non-divisible raw amounts with the 1.234567891 SUI buy and 12,345.678901 TREE sell.
+
+Both viewport sizes passed the main component overflow checks, including the shared workspace when moved into V3 and returned. The earlier 375 px numeric-wrap issue was fixed: the main buy output `46,357.099501` and main sell output `0.336133928` each rendered on one unclipped line. The coverage note rendered without the inherited uppercase, border, background or padding. These typography assertions apply to the new main component; the protected standalone preview retains its existing visual scope.
+
+### Initial availability failure and bounded follow-up
+
+Earlier preparation run `47737587086` was not published. Its four main-page browser cases passed, but the final standalone preview request returned a valid HTTP 200 `unavailable` response: the required SuiDEX V2 and V3 quotes were unavailable across the sampled allocations. The application correctly returned no selected plan instead of a partial route. A later read-only request against that same candidate returned an available four-pool plan. This establishes that availability recovered; it does not establish the underlying cause or a rate-limit response.
+
+The browser runner now spaces independent quote cases by 30 seconds and tracks the preview's initial navigation request rather than issuing a competing manual request. A narrowly bounded retry is allowed only for a fresh, structurally valid unavailable response identifying missing required pool quotes. It is capped at three attempts and 180 seconds per case, with a 30-second availability cooldown, a 65-second response limit and a 15-minute overall run limit. HTTP failures, transport or JSON errors, schema or permission mismatches, and other refusal reasons are not retried. The report records each attempt and the observation times. None of the successful run's five cases consumed a retry.
+
+### Receipt evidence attribution
+
+The unsigned source acceptance separately re-read the existing finalized buy `MGXtSd6gQhXCSGGjnuSk8EYpQBzGrzmd7nNo17cMWfM`. It verified all four pools, the same digest, the same plan and the same transaction bytes. This is read-only recovery of an existing receipt, not a new buy and not an observation of the user's browser cache. The actual candidate browser report explicitly marks receipt recovery as untested because it used neither a wallet nor a receipt fixture.

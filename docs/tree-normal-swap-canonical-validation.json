@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "classification": "ACTUAL_CANONICAL_BROWSER_REVIEW",
+  "canonicalUrl": "https://tree-token.xyz/dapp/#swap",
+  "deployId": "6b1622de30b73fecc51ad747",
+  "sourceCommit": "8035d27fb847c3cbd521cb8a35769ac0aff9c348",
+  "checkedAt": "2026-12-07T03:22:06.273Z",
+  "browser": "Cloud Chrome",
+  "viewport": {
+    "width": 1363,
+    "height": 936
+  },
+  "initialState": {
+    "buySelected": true,
+    "amountEmpty": true,
+    "modeBadge": "Automatic routing",
+    "mainMode": "live",
+    "action": "Enter an amount",
+    "wallet": "Connect wallet"
+  },
+  "observedBuyQuote": {
+    "input": "1.25 SUI",
+    "output": "46,357.099501 TREE",
+    "minimum": "45,893.528508 TREE",
+    "freshnessAtExpandedAccessibilitySnapshot": "Quote valid for 10s",
+    "primaryAction": "Connect wallet to review",
+    "routeSummary": "5 selected · 8 pools checked",
+    "source": "Visible accessibility snapshots after typing and expanding route details",
+    "allocations": [
+      {
+        "route": "SuiDex V2 + Aftermath via SHOCK",
+        "sharePercent": 10,
+        "inputSui": "0.125",
+        "outputTree": "4651.904022",
+        "optional": true
+      },
+      {
+        "route": "Cetus",
+        "sharePercent": 5,
+        "inputSui": "0.0625",
+        "outputTree": "2311.631217",
+        "required": true
+      },
+      {
+        "route": "SuiDEX V2 direct TREE/SUI",
+        "sharePercent": 5,
+        "inputSui": "0.0625",
+        "outputTree": "2309.129248",
+        "required": true
+      },
+      {
+        "route": "SuiDEX V3",
+        "sharePercent": 75,
+        "inputSui": "0.9375",
+        "outputTree": "34796.842641",
+        "required": true
+      },
+      {
+        "route": "Turbos",
+        "sharePercent": 5,
+        "inputSui": "0.0625",
+        "outputTree": "2287.592373",
+        "required": true
+      }
+    ]
+  },
+  "expiryObservation": {
+    "observedAt": "2026-12-07T03:22:06.273Z",
+    "freshness": "Quote expired",
+    "output": "—",
+    "minimum": "—",
+    "primaryAction": "Refresh quote",
+    "routeSummary": "Availability",
+    "routeText": "A fresh route is required.",
+    "approvalVisible": false,
+    "approvalDisabled": true
+  },
+  "checks": {
+    "canonicalUrlVerified": true,
+    "mainNormalMode": true,
+    "blankBuyInitialState": true,
+    "normalAmountQuote": true,
+    "allFourRequiredPoolLabelsPresent": true,
+    "optionalAftermathSelected": true,
+    "noParticipationSelectors": true,
+    "gasDisclosure": true,
+    "separateWalletApproval": true,
+    "expiredQuoteClearsDisplayedSelection": true
+  },
+  "participationSelectorCount": 0,
+  "gasDisclosure": "Compare after wallet connection",
+  "walletConnected": false,
+  "signatureRequested": false,
+  "swapSubmitted": false,
+  "transactionActionsClicked": false,
+  "tabMarkedDeliverable": true,
+  "console": {
+    "applicationErrorsObserved": [],
+    "unrelatedExtensionErrors": {
+      "count": 8,
+      "source": "chrome-extension://kcdongibgcplmaagnmgpjhpjgmmaaaaa/content-script.bundle.js",
+      "message": "Error sending browser metadata to extension: Object",
+      "firstAt": "2026-12-07T03:20:51.401Z",
+      "lastAt": "2026-12-07T03:21:42.051Z"
+    }
+  },
+  "limitations": [
+    "This canonical browser review used quotes only. It did not connect a wallet, measure a connected wallet gas cost, sign or submit a transaction.",
+    "Exact pool IDs, delivered asset bytes and backend scope were independently checked by the source-bound publication workflow and backend audit.",
+    "The observed output and allocation are timestamped quote observations, not promises for a later trade.",
+    "Receipt recovery was validated separately through read-only source acceptance. DEX Screener transaction indexing was not newly checked."
+  ]
+}
