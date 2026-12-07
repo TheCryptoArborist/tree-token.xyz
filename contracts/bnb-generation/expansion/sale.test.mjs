@@ -87,3 +87,64 @@ test('insufficient balance cannot consume another original; independent backing 
  await send(adapter.purchase(n,1,deadline));assert.equal(await token.balanceOf(treasury),price*2n);
  assert.notEqual(await p.tokenId(other,1),await p.tokenId(n,1));
 }));
+test('production sale composes return/completion retries and second-generation purchase without resurrection',()=>setup(async({a,b,p,adapter,ep,w,token,treasury,price,deadline,open,deliver,n,m,send})=>{
+ await deliver();await open();await send(adapter.purchase(n,1,deadline));
+ const first=await p.tokenId(n,1),buyer=await a.getAddress(),successor=await b.getAddress();
+ await send(p.transferFrom(buyer,successor,first));
+ await reject(()=>p.requestReturn(first,id('former-owner')));
+ await send(p.connect(b).requestReturn(first,id('return-to-sui')));
+ const locked=await p.allocation(n),payload=await adapter.outboundPayload(n,2);
+ const decoded=await w.decode(payload);
+ assert.equal(decoded.request,locked.request);assert.equal(decoded.recipient,locked.recipient);
+ assert.equal(decoded.original,n);assert.equal(decoded.generation,1n);
+ // No charge/refund on transport failure: original purchase is permanent revenue.
+ for(const mode of [3,4]){
+  await send(ep.setMode(mode));await reject(()=>adapter.send(n,2,{value:100,gasLimit:700000}));
+  assert.equal(await ep.sends(),0n);assert.equal((await p.allocation(n)).phase,4n);
+  assert.equal(await token.balanceOf(treasury),price);assert.equal(await p.ownerOf(first),successor);
+ }
+ await send(ep.setMode(0));
+ await send(adapter.send(n,2,{value:100}));await send(adapter.connect(b).send(n,2,{value:100}));
+ assert.equal(await ep.lastMessage(),payload);assert.equal(await ep.lastRefund(),successor);
+ assert.equal(await ep.sends(),2n);
+ // Successful sending is not an acknowledgment; delayed delivery keeps access locked.
+ await deliver();await reject(()=>adapter.purchase(n,1,deadline));
+ await reject(()=>p.connect(b).transferFrom(successor,buyer,first));
+ await reject(()=>adapter.send(n,4,{value:100}));assert.equal((await p.allocation(n)).phase,4n);
+ const ack={...m,kind:3,request:locked.request,recipient:locked.recipient};
+ await deliver(ack,id('lifecycle-ack'));await deliver(ack,id('lifecycle-ack'));
+ await reject(()=>p.ownerOf(first));await reject(()=>adapter.send(n,2,{value:100}));
+ const completion=await adapter.outboundPayload(n,4);
+ await send(ep.setMode(3));await reject(()=>adapter.send(n,4,{value:100,gasLimit:700000}));
+ assert.equal(await ep.sends(),2n);assert.equal((await p.allocation(n)).phase,5n);
+ await send(ep.setMode(0));await send(adapter.send(n,4,{value:100}));await send(adapter.connect(b).send(n,4,{value:100}));
+ assert.equal(await ep.lastMessage(),completion);assert.equal(await ep.sends(),4n);
+ assert.equal(await token.balanceOf(treasury),price);
+ // The synthetic endpoint now delivers a separately authorized generation-2 reserve.
+ await deliver({...m,generation:2},id('lifecycle-reserve-2'));
+ await reject(()=>adapter.purchase(n,1,deadline));
+ await reject(()=>deliver(ack,id('lifecycle-ack')));await reject(()=>deliver());
+ await send(adapter.connect(b).purchase(n,2,deadline));
+ const second=await p.tokenId(n,2);assert.notEqual(first,second);
+ assert.equal(await p.ownerOf(second),successor);await reject(()=>p.ownerOf(first));
+ assert.equal(await token.balanceOf(treasury),price*2n);
+ const metadata=JSON.parse(Buffer.from((await p.tokenURI(second)).split(',')[1],'base64').toString());
+ assert.equal(metadata.original_object,n);assert.equal(metadata.generation,2);assert.equal(metadata.image,'ipfs://fixture');
+ await reject(()=>deliver(ack,id('late-ack-new-guid')));
+ assert.equal((await p.allocation(n)).phase,3n);assert.equal(await p.ownerOf(second),successor);
+}));
+test('sale pause does not strand paid redemption; wrong acknowledgment cannot burn or unlock',()=>setup(async({a,p,adapter,ep,token,treasury,price,deadline,open,deliver,n,m,send})=>{
+ await deliver();await open();await send(adapter.purchase(n,1,deadline));
+ const tokenId=await p.tokenId(n,1);await send(adapter.setPurchasesPaused(true));
+ await send(p.setPaused(true)); // Even the pass transfer pause must permit return.
+ await send(p.requestReturn(tokenId,id('paused-return')));
+ const locked=await p.allocation(n);await send(adapter.send(n,2,{value:100}));
+ for(const field of ['request','recipient']){
+  await reject(()=>deliver({...m,kind:3,request:locked.request,recipient:locked.recipient,[field]:id('substitute')},id(field)));
+  assert.equal((await p.allocation(n)).phase,4n);assert.equal(await p.ownerOf(tokenId),await a.getAddress());
+ }
+ await deliver({...m,kind:3,request:locked.request,recipient:locked.recipient},id('paused-ack'));
+ await send(adapter.send(n,4,{value:100}));await reject(()=>p.ownerOf(tokenId));
+ assert.equal(await token.balanceOf(treasury),price);assert.equal(await ep.sends(),2n);
+ assert.equal(await adapter.purchasesPaused(),true);assert.equal(await p.paused(),true);
+}));

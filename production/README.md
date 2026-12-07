@@ -1,3 +1,13 @@
+# Purchase/transport composition — December 6, 2026
+
+Added production-sale lifecycle scenarios covering transfer, failed/retried sends,
+delayed acknowledgment, burn, completion, second generation and paused redemption.
+This is BNB-side composition with a synthetic endpoint, not paired EVM/Move or
+live delivery evidence. See `docs/multichain/generation-milestone/pass-expansion/purchase-transport.md`.
+No production contract or live setting changed.
+
+---
+
 # Fixed Sui receiver metadata — December 4, 2026
 
 Registration now derives the exact generic custody receiver metadata on-chain,
