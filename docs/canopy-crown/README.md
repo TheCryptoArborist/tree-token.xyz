@@ -976,3 +976,32 @@ are separate controlled starts and losses, not consecutive campaign progress.
 Wave-clear cards, bonus transitions, boss defeat and victory remain next browser
 acceptance work. Approved preview, production and official score acceptance are
 unchanged.
+
+### December 6 — wave-clear, bonus and final-report transitions
+
+Added controlled cleared-wave captures using the original roundSequence method,
+without disabling subsequent combat. The explicit setup selects waves 1, 2, 4 or
+10, marks scheduled spawns complete with no remaining enemies, and opens the clear
+card. This isolates transition behavior; it does not simulate earning those clears.
+
+All four paths match derived replay through their terminal result:
+
+- Ordinary clear enters wave 2 at tick 144, then reaches game-over at tick 765.
+- Challenge intro starts at tick 108; active play starts at 354. All 40 targets
+  escape with lives preserved, wave 3 starts at 1,829, and loss occurs at 2,454.
+- Windfall intro starts at tick 108; active play starts at 354. All 16 rows finish
+  with lives preserved; wave 5 starts at 1,579 and loss occurs at 1,903. Score 800
+  and moving bonus-object positions/counters agree throughout.
+- The prepared final clear produces campaign-complete at tick 217, matching the
+  original delayed report. This is not evidence of defeating the boss.
+
+Phase, wave, clear counters, primitive bonus state, moving bonus objects and
+existing combat state are compared each preterminal tick. Intro elapsed/phase
+state is also compared where captured. All runs use Chromium Canvas, have no
+page/asset errors and match terminal time/results; position errors stay below
+1.3e-13 pixels. All 179 tests pass. Evidence and immutable captures are documented
+in `transition-browser-analysis-20261206.json`.
+
+Next is consecutive play with earned clears and complete-run parity, plus the
+remaining device/protocol gates. Approved review, production and official scoring
+remain unchanged.

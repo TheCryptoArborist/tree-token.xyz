@@ -222,3 +222,13 @@ start directly at the selected wave; they do not cover accumulated upgrades, RNG
 state or timers carried through prior waves. Consecutive clears, bonus rounds and
 full victory/loss paths must still be compared before claiming full-run parity.
 See `later-wave-browser-analysis-20261206.json`.
+
+### Controlled transition evidence
+
+The captured browser and replay now agree on ordinary clear-card timing, full
+Challenge and Windfall rounds, subsequent combat, and the delayed final-clear
+report. Bonus states, object positions, scores and protected lives are included
+in the comparison. These scenarios prepare a cleared-wave state before tick one;
+they do not validate state carried through earning earlier clears. Consecutive
+combat, accumulated upgrades/RNG state, earned boss defeat and complete campaign
+acceptance remain required. See `transition-browser-analysis-20261206.json`.
