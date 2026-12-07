@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "sourceCommit": "fed5d7bcd13b9a50083bd9ec182196ac964e9581",
+  "candidateId": "6b16de93eab9426213f27e98",
+  "baseUrl": "https://6b16de93eab9426213f27e98--tree-token.netlify.app",
+  "pagePath": "/dapp/earn-preview/#earn",
+  "checkedAt": "2026-12-07T16:29:04.117Z",
+  "ok": true,
+  "results": [
+    {
+      "width": 375,
+      "ok": true,
+      "checks": {
+        "fourTabs": true,
+        "positionsDefault": true,
+        "keyboard": true,
+        "filters": true,
+        "explore": true,
+        "backToPositions": true,
+        "noOverflow": true,
+        "noTransactionRequests": true
+      },
+      "observations": {
+        "walletCalls": 0,
+        "signatureCalls": 0,
+        "positionViewClicks": 7,
+        "signedControlClicks": 0,
+        "connected": false,
+        "walletDialog": false,
+        "idsUnique": true
+      }
+    },
+    {
+      "width": 1280,
+      "ok": true,
+      "checks": {
+        "fourTabs": true,
+        "positionsDefault": true,
+        "keyboard": true,
+        "filters": true,
+        "explore": true,
+        "backToPositions": true,
+        "noOverflow": true,
+        "noTransactionRequests": true
+      },
+      "observations": {
+        "walletCalls": 0,
+        "signatureCalls": 0,
+        "positionViewClicks": 7,
+        "signedControlClicks": 0,
+        "connected": false,
+        "walletDialog": false,
+        "idsUnique": true
+      }
+    }
+  ],
+  "walletConnected": false,
+  "signatureRequested": false,
+  "transactionSubmitted": false,
+  "errors": []
+}
