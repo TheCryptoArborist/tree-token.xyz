@@ -1,0 +1,262 @@
+{
+  "month": "2026-12",
+  "adventEndDay": 25,
+  "winterBonusDays": [
+    26,
+    27,
+    28,
+    29,
+    30,
+    31
+  ],
+  "days": [
+    {
+      "day": 1,
+      "name": "Christmas Lights",
+      "description": "Warm Christmas lights, red-and-gold baubles and a shining star dress the Tree Hero tree.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-01.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-01.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-01.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 2,
+      "name": "Christmas Wreath",
+      "description": "An evergreen wreath and a bright red bow welcome Christmas to the grove.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-02.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-02.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-02.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 3,
+      "name": "Gingerbread Grove",
+      "description": "Iced gingerbread people and cookies bring a familiar Christmas favorite to the branches.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-03.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-03.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-03.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 4,
+      "name": "Christmas Stockings",
+      "description": "Red Christmas stockings with snowy white cuffs hang ready for Christmas morning.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-04.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-04.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-04.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 5,
+      "name": "Golden Bells",
+      "description": "Golden Christmas bells tied with red ribbon ring in the festive season.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-05.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-05.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-05.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 6,
+      "name": "Snowman’s Rest",
+      "description": "A snowman in a top hat and scarf keeps watch beside the snowy tree.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-06.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-06.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-06.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 7,
+      "name": "Reindeer Grove",
+      "description": "An antlered reindeer visits the grove, ready for Christmas Eve.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-07.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-07.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-07.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 8,
+      "name": "Candy Cane Crossing",
+      "description": "Red-and-white striped candy canes bring a sweet Christmas flourish.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-08.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-08.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-08.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 9,
+      "name": "Holly & Berries",
+      "description": "Glossy holly leaves and bright red berries decorate the branches.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-09.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-09.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-09.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 10,
+      "name": "Nutcracker Sentinel",
+      "description": "A traditional nutcracker soldier stands guard beside the Christmas tree.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-10.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-10.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-10.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 11,
+      "name": "Snowflake Wishes",
+      "description": "White snowflake ornaments sparkle among the winter branches.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-11.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-11.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-11.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 12,
+      "name": "Christmas Bows",
+      "description": "Large red velvet bows dress the tree for Christmas.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-12.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-12.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-12.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 13,
+      "name": "Giftwood",
+      "description": "Ribbon-wrapped presents gather beneath the decorated branches.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-13.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-13.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-13.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 14,
+      "name": "Winter Lantern",
+      "description": "A warm candle glows inside a traditional Christmas lantern.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-14.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-14.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-14.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 15,
+      "name": "Drummer’s Branch",
+      "description": "A festive toy drum and drumsticks bring music to the grove.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-15.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-15.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-15.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 16,
+      "name": "Mistletoe Magic",
+      "description": "Mistletoe and its white berries add a familiar Christmas decoration.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-16.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-16.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-16.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 17,
+      "name": "Turtle Doves",
+      "description": "Two turtle doves nestle among the branches as a peaceful holiday ornament.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-17.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-17.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-17.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 18,
+      "name": "Christmas Angel",
+      "description": "A winged Christmas angel watches over the glowing tree.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-18.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-18.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-18.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 19,
+      "name": "Cocoa Hearth",
+      "description": "Hot cocoa and a candy cane make a cozy stop beside the Christmas hearth.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-19.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-19.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-19.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 20,
+      "name": "Garden Bot’s Workshop",
+      "description": "Garden Bot wears an elf hat while preparing Christmas toys.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-20.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-20.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-20.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 21,
+      "name": "Caroling Grove",
+      "description": "Christmas carolers gather around their songbook beside the tree.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-21.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-21.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-21.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 22,
+      "name": "Poinsettia Protector",
+      "description": "Bright red poinsettias add their familiar Christmas color.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-22.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-22.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-22.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 23,
+      "name": "North Star",
+      "description": "A brilliant golden star lights the way to Christmas.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-23.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-23.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-23.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 24,
+      "name": "Christmas Eve Sleigh",
+      "description": "A present-filled sleigh gets ready for its Christmas Eve journey.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-24.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-24.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-24.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 25,
+      "name": "Tree Hero Christmas Tree",
+      "description": "Tree Hero joins the glowing Christmas tree for the December 25 celebration.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-25.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-25.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-25.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 26,
+      "name": "Boxing Day Glow",
+      "description": "Gift boxes and ribbons keep the grove festive after Christmas Day.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-26.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-26.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-26.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 27,
+      "name": "Moonlit Frost",
+      "description": "Silvery frost and a crescent moon settle over the winter branches.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-27.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-27.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-27.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 28,
+      "name": "Winter Wishes",
+      "description": "A glowing lantern and snowy branches carry warm wishes through winter.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-28.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-28.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-28.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 29,
+      "name": "Evergreen Resolve",
+      "description": "Evergreen branches, pinecones and fresh snow celebrate the close of December.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-29.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-29.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-29.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 30,
+      "name": "Golden Countdown",
+      "description": "A golden clock counts down toward a new year.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-30.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-30.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-30.png&w=768&fit=contain&fm=webp&q=85"
+    },
+    {
+      "day": 31,
+      "name": "Midnight Celebration",
+      "description": "Golden starbursts welcome New Year’s Eve in the winter grove.",
+      "source": "/assets/arcade-seasonal/christmas-2026/day-31.png",
+      "thumbnail": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-31.png&w=256&fit=contain&fm=webp&q=85",
+      "feature": "/.netlify/images?url=%2Fassets%2Farcade-seasonal%2Fchristmas-2026%2Fday-31.png&w=768&fit=contain&fm=webp&q=85"
+    }
+  ]
+}

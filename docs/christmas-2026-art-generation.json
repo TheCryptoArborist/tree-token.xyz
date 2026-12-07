@@ -1,0 +1,1572 @@
+{
+  "schemaVersion": 1,
+  "title": "Tree Arcade Christmas 2026 illustrated daily trees",
+  "status": "complete",
+  "createdAtUtc": "2026-12-07T04:55:34.520579+00:00",
+  "repository": "TheCryptoArborist/tree-token.xyz",
+  "mode": "built-in image_gen; one image tool call per requested final asset; true transparent backgrounds; original generated PNG bytes preserved",
+  "schedule": {
+    "advent": "2026-12-01 through 2026-12-24",
+    "christmasDay": "2026-12-25",
+    "winterBonus": "2026-12-26 through 2026-12-31",
+    "note": "Daily themes form an Advent calendar and winter bonus collection, not the numbered Twelve Days of Christmas carol."
+  },
+  "artDirection": "A coherent collection of leafy purple-and-green emblem trees with the same green branching Tree Hero crest on a purple-and-gold trunk medallion. Traditional recognizable holiday props. Actual branded Garden Bot on day 20, actual Tree Hero on days 25 and 31. No dates, captions, backgrounds or water droplets.",
+  "assetCount": 31,
+  "totalBytes": 64772494,
+  "validation": {
+    "all31NamedPngsExist": true,
+    "all31VisuallyReviewed": true,
+    "all31HaveActualAlphaTransparency": true,
+    "all31Rgba1254Square": true,
+    "all31ContentHashesDistinct": true,
+    "all31GithubBlobHashesMatchLocalGitObjectHashes": true,
+    "githubMutationsPerformed": "Content-addressed blob creation only; no commit, tree, branch, ref, PR or deployment mutations performed by the art task."
+  },
+  "referenceSources": [
+    {
+      "id": "generated-emblem-tree-template",
+      "role": "Common shape, tree anatomy, purple/gold medallion and green branching crest",
+      "localReferencePath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+      "releaseStatus": "Unassigned reference-only preview; not one of the numbered daily assets",
+      "sourceSha256": "511f4129eea4d74a6d6d3cbeec58083ed01eacc30acca0089dd810d3fdcb7736"
+    },
+    {
+      "id": "approved-holiday-style-board",
+      "role": "Previously approved illustrated holiday style",
+      "repositoryPath": "assets/arcade-seasonal/advent-art-preview.png",
+      "localReferencePath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+      "sourceSha256": "151e62e341f367a8ad84f4497c45b8be2bb02f6586f32e8c0f8b3d0fa21770c2"
+    },
+    {
+      "id": "original-tree-hero",
+      "role": "Original Tree Hero appearance and branching chest emblem; actual character appears on days 25 and 31",
+      "providedSourceFilename": "02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg",
+      "localReferencePath": "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg",
+      "sourceType": "Provided project source image",
+      "brandingCrossCheckUrl": "https://tree-token.xyz/assets/arcade/tree-arcade-social.jpg",
+      "sourceSha256": "8fe5fa03c752f7c53d67ac60b58d332c39c51f1cbe3a673b29092237a164c809"
+    },
+    {
+      "id": "current-garden-bot-poster",
+      "role": "Actual Garden Bot character, used on day 20",
+      "sourceUrl": "https://tree-token.xyz/assets/arcade/garden-bot-poster.webp",
+      "localReferencePath": "/workspace/scratch/f05bccb03162/december-restore/.netlify/art-references/garden-bot-poster.webp",
+      "sourceSha256": "e97e173fbe87ceeec3d46689a954f9d35ffbee481e5b99b0a6533c60133663fc"
+    },
+    {
+      "id": "current-tree-arcade-banner",
+      "role": "Actual current site branding and Garden Bot reference, used on day 20; separately inspected to confirm Tree Hero continuity",
+      "sourceUrl": "https://tree-token.xyz/assets/arcade/tree-arcade-social.jpg",
+      "localReferencePath": "/workspace/scratch/f05bccb03162/december-restore/.netlify/art-references/tree-arcade-social.jpg",
+      "sourceSha256": "f417e9abd5cf210f9a32c12b8b28b21591ef2accf5072b71f7202a16148f3b18"
+    }
+  ],
+  "styleTemplateProvenance": {
+    "name": "Golden Rings",
+    "role": "Unassigned reference-only style template; its five-ring theme is not used as a numbered Advent day",
+    "prompt": "Use case: stylized-concept. Asset type: a single full-body transparent PNG game sprite for Tree Arcade's December 2026 check-in grove. Use reference 1 ONLY for the approved painted holiday tree style and reference 2 ONLY for Tree Hero's green branching-leaf chest emblem and purple/green/gold identity. Make ONE richly illustrated living Christmas tree, in the same upright front-facing proportions as the reference trees, with sculpted individual green almond-shaped leaves on symmetrical upward branches, a substantial twisted purple-and-green bark trunk, snow resting naturally on leaves, and warm traditional festive lighting. Put the SAME clearly readable small round purple medallion with gold rim and GREEN BRANCHING TREE CHEST EMBLEM on the lower trunk, unobscured. This crest is a solid medallion, not an empty ring. Bold silhouette, dimensional painted fantasy-arcade quality, crisp clean edge, rich evergreen, red, gold and purple palette. Seasonal decorations must be large and immediately recognizable even when the tree is displayed about 100 pixels tall. One dominant holiday motif, intentional uncluttered composition. Approximate 1024x1024 square canvas; tree and its props fill about 90% of the canvas height, fully inside frame with small even transparent margins. Transparent background with actual alpha everywhere around the tree and through open gaps; no forest backdrop, no panels, no badges outside the tree, no dates, no text, no captions, no watermark, no water droplets, no token/coin symbols, no floating UI. A small patch of snow at its roots is fine; no broad platform or floor.\nSpecific theme: GOLDEN RINGS: Clearly show exactly FIVE LARGE SEPARATE SHINY GOLD RINGS hanging on the branches, each ring with an obvious open center, countable at a glance: TWO across the upper tier and THREE across the lower tier. Keep the five rings separated with generous gaps. A restrained rich red ribbon wraps the trunk beneath the rings; snow on large green leaves. No additional ring ornaments, no gold baubles. The five golden rings are the unmistakable main Christmas-song theme.",
+    "source": "/workspace/scratch/f05bccb03162/generated_images/exec-88aadf4d-b538-4011-ab11-678510455758.png",
+    "references": [
+      "assets/arcade-seasonal/advent-art-preview.png",
+      "project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+    ]
+  },
+  "assets": [
+    {
+      "day": 1,
+      "name": "Christmas Lights",
+      "path": "assets/arcade-seasonal/christmas-2026/day-01.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-2040dc13-5750-4d94-b07d-a45aefcc72e7.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: Classic Christmas: a large golden five-point star topper, several prominent red and gold glass baubles, warm glowing string lights clearly following the branches, and red ribbon. The star and colorful baubles must make this instantly read as a traditional decorated Christmas tree.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        6,
+        1230,
+        1254
+      ],
+      "bytes": 1723572,
+      "localGitBlobSha": "182e24bd64cc68c046539bb1da8d9690ff5a72ab",
+      "githubBlobSha": "182e24bd64cc68c046539bb1da8d9690ff5a72ab",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-01.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-01.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-01.png",
+      "calendarDate": "2026-12-01",
+      "phase": "advent",
+      "sha256": "19ed562f7b5071bbf46edd67bee9679b650e029d2b80d50be451edc16b2161e6",
+      "fullyTransparentPixelCount": 848641,
+      "fullyOpaquePixelCount": 472,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 2,
+      "name": "Christmas Wreath",
+      "path": "assets/arcade-seasonal/christmas-2026/day-02.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-4100ce40-c1e1-43d6-a5eb-0a5cc954eb39.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: An unmistakable LARGE ROUND EVERGREEN CHRISTMAS WREATH with dense green needles, bright red berries and one generous red velvet bow hanging prominently on the upper canopy. The wreath is the main motif and must have a clear round open center. Keep the separate solid Tree Hero medallion on the lower trunk visible. A few warm string lights.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1250,
+        1254
+      ],
+      "bytes": 1935570,
+      "localGitBlobSha": "82c1132d135d5aa496bceb849efe38a9f2486320",
+      "githubBlobSha": "82c1132d135d5aa496bceb849efe38a9f2486320",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-02.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-02.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-02.png",
+      "calendarDate": "2026-12-02",
+      "phase": "advent",
+      "sha256": "fad9a21474f47a2c3e285c763e50e92c7b1a93376077291e5e86c547c5699c5c",
+      "fullyTransparentPixelCount": 763540,
+      "fullyOpaquePixelCount": 308,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 3,
+      "name": "Gingerbread Grove",
+      "path": "assets/arcade-seasonal/christmas-2026/day-03.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-19eb7267-c9c0-499f-af03-197afd779de5.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: Large traditional GINGERBREAD PEOPLE ornaments with white icing faces/buttons, gingerbread star cookies and red-white striped candy canes. Warm baked brown cookie texture, bold white icing. Recognizable gingerbread figures dominate the tree decorations.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1222,
+        1254
+      ],
+      "bytes": 2028394,
+      "localGitBlobSha": "153fb58e0f3aa191ab383dc26934825e94290794",
+      "githubBlobSha": "153fb58e0f3aa191ab383dc26934825e94290794",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-03.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-03.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-03.png",
+      "calendarDate": "2026-12-03",
+      "phase": "advent",
+      "sha256": "fdc66ca5aeb1f25ad6c9fd784bea06435e26cc01e1a59d3d6b1a712ef4571bc4",
+      "fullyTransparentPixelCount": 730356,
+      "fullyOpaquePixelCount": 520,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 4,
+      "name": "Christmas Stockings",
+      "path": "assets/arcade-seasonal/christmas-2026/day-04.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-55d22a68-5868-4629-a122-f739be06a9f0.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: THREE large traditional RED CHRISTMAS STOCKINGS with fluffy white cuffs hanging separately from the branches, visibly shaped like socks with heel and toe; a candy cane peeks from one. The stockings must be large enough to identify at thumbnail size. Classic gold lights and light snow.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1226,
+        1254
+      ],
+      "bytes": 1908718,
+      "localGitBlobSha": "a774766bbc2fa4d33634c5d3af87a9beee058e54",
+      "githubBlobSha": "a774766bbc2fa4d33634c5d3af87a9beee058e54",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-04.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-04.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-04.png",
+      "calendarDate": "2026-12-04",
+      "phase": "advent",
+      "sha256": "a6d8e84dba67f3c8eda16da6f9b8dc7ae5efdaca1aa80c60387f15d8a7501297",
+      "fullyTransparentPixelCount": 770837,
+      "fullyOpaquePixelCount": 361,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 5,
+      "name": "Golden Bells",
+      "path": "assets/arcade-seasonal/christmas-2026/day-05.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-f6e4cfa7-fef2-40ab-86c7-3cf685605319.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A LARGE PAIR OF TRADITIONAL GOLD CHRISTMAS BELLS with visible bell mouths and clappers, tied together by an elegant big red velvet bow, hangs prominently among snowy green branches. The pair of bells is the dominant unmistakable motif. Add a little holly and warm lights. No ring ornaments.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1190,
+        1254
+      ],
+      "bytes": 1998783,
+      "localGitBlobSha": "f5badc2ea6995764899874e9de2010ed582b33cc",
+      "githubBlobSha": "f5badc2ea6995764899874e9de2010ed582b33cc",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-05.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-05.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-05.png",
+      "calendarDate": "2026-12-05",
+      "phase": "advent",
+      "sha256": "adcd080bc5951c436ae79836be1cfc017ab83a4e6b41c1c2c97faff62623502d",
+      "fullyTransparentPixelCount": 736148,
+      "fullyOpaquePixelCount": 493,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 6,
+      "name": "Snowman’s Rest",
+      "path": "assets/arcade-seasonal/christmas-2026/day-06.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-323358a7-4843-4629-953a-e75531d1cf59.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A clearly recognizable friendly SNOWMAN with three white snowballs, a BLACK TOP HAT, carrot nose, coal buttons, twig arms and a RED SCARF stands beside the lower tree, integrated at the roots. It occupies about one-third of the whole sprite height and is clearly visible at small size. Snowy tree leaves, a few red baubles and warm Christmas lights. Keep the tree dominant and medallion unobscured.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1214,
+        1254
+      ],
+      "bytes": 2161331,
+      "localGitBlobSha": "150ccd37528f21606b39ea5b553389c49c04467c",
+      "githubBlobSha": "150ccd37528f21606b39ea5b553389c49c04467c",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-06.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-06.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-06.png",
+      "calendarDate": "2026-12-06",
+      "phase": "advent",
+      "sha256": "9ad8fd72bad8d9a41e2135da576507724230e03a865589fb5b7746d05fa66edb",
+      "fullyTransparentPixelCount": 691577,
+      "fullyOpaquePixelCount": 885,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 7,
+      "name": "Reindeer Grove",
+      "path": "assets/arcade-seasonal/christmas-2026/day-07.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-7a9825e7-0632-45cb-ab45-90f12f8be970.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A charming clearly recognizable REINDEER with substantial branching ANTLERS, brown fur, a red nose and a simple red-and-gold harness stands beside the lower tree, about one-third of the full sprite height. It must look like a reindeer, not a generic deer silhouette. Keep the whole reindeer visible. Snowy leaves, traditional red baubles and warm lights on the tree; trunk crest unobscured.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1218,
+        1254
+      ],
+      "bytes": 2263513,
+      "localGitBlobSha": "f359f0c6c69599f1b9501ff986c60f0abb3a2e93",
+      "githubBlobSha": "f359f0c6c69599f1b9501ff986c60f0abb3a2e93",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-07.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-07.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-07.png",
+      "calendarDate": "2026-12-07",
+      "phase": "advent",
+      "sha256": "f2c8b53056cf4afd81696c8a3c32593adbcc59550785ff69a2dcf51e0da0462a",
+      "fullyTransparentPixelCount": 666830,
+      "fullyOpaquePixelCount": 899,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 8,
+      "name": "Candy Cane Crossing",
+      "path": "assets/arcade-seasonal/christmas-2026/day-08.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-ad74eac3-5e74-4e1a-ac81-933f06a97947.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: Two enormous traditional RED-AND-WHITE STRIPED CANDY CANES crossed in an X prominently in the upper tree, plus a few smaller cane ornaments. Clearly hooked tops, crisp diagonal stripes, large red bow at crossing. Snow, warm golden lights.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1192,
+        1254
+      ],
+      "bytes": 1996821,
+      "localGitBlobSha": "baa7f64651651c812db94dce248b1558f7a4480a",
+      "githubBlobSha": "baa7f64651651c812db94dce248b1558f7a4480a",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-08.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-08.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-08.png",
+      "calendarDate": "2026-12-08",
+      "phase": "advent",
+      "sha256": "de40a9cdad5aed0e4b1d48d434e068e161baa7763b4b1283103cd6939341910a",
+      "fullyTransparentPixelCount": 748118,
+      "fullyOpaquePixelCount": 586,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 9,
+      "name": "Holly & Berries",
+      "path": "assets/arcade-seasonal/christmas-2026/day-09.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-bd303667-a63d-47d0-902c-7ad61d8b7346.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: Lush, unmistakable pointed HOLLY LEAVES with LARGE CLUSTERS OF SHINY RED BERRIES decorating the upper and side branches, with a simple red ribbon. Let the green holly leaves and bright red berry clusters be the dominant traditional Christmas motif. Snow and restrained lights.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1240,
+        1254
+      ],
+      "bytes": 1978720,
+      "localGitBlobSha": "20c42ace5e6f67dfc0e305aaeb15b35f0ce97a6f",
+      "githubBlobSha": "20c42ace5e6f67dfc0e305aaeb15b35f0ce97a6f",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-09.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-09.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-09.png",
+      "calendarDate": "2026-12-09",
+      "phase": "advent",
+      "sha256": "fe66e8b6d455a824871b9f9f9ff739808b6826bc88e228b42a3e8742417edc76",
+      "fullyTransparentPixelCount": 742729,
+      "fullyOpaquePixelCount": 530,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 10,
+      "name": "Nutcracker Sentinel",
+      "path": "assets/arcade-seasonal/christmas-2026/day-10.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-4ace3e7f-8488-425d-8756-879cd3fbfdaa.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: An ACTUAL traditional wooden NUTCRACKER TOY SOLDIER standing beside the roots, fully visible, about one-third of the sprite height: tall black-and-red hat, red military jacket with gold trim, white hair and beard, painted toy face, black boots. Also a few red-and-gold draped ribbons on the tree. Do not depict only a hat; the entire recognizable nutcracker soldier is required. Keep the tree and crest dominant.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1234,
+        1254
+      ],
+      "bytes": 2127914,
+      "localGitBlobSha": "99920ac7d6eb291afad67f3948578ce2cd09bf5e",
+      "githubBlobSha": "99920ac7d6eb291afad67f3948578ce2cd09bf5e",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-10.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-10.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-10.png",
+      "calendarDate": "2026-12-10",
+      "phase": "advent",
+      "sha256": "b9f6c364f747b698028ade829c99c485f3432aa71b3f8d2d02044b531a1f89e2",
+      "fullyTransparentPixelCount": 715449,
+      "fullyOpaquePixelCount": 977,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 11,
+      "name": "Snowflake Wishes",
+      "path": "assets/arcade-seasonal/christmas-2026/day-11.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-a00f85a5-c97c-4fc4-9cb9-26a6a94ea3d1.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: Several LARGE WHITE SIX-BRANCHED SNOWFLAKE ORNAMENTS hanging distinctly from green branches, each with clear crystalline geometry. A prominent large snowflake topper, silver ribbon and light frosty snow. Cool white-blue accents with purple trunk and gold-edged medallion. Holiday ornaments, not abstract dots.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1240,
+        1254
+      ],
+      "bytes": 2098123,
+      "localGitBlobSha": "7dcbb8d92b38307d487f155e26cb491fd7e4aa35",
+      "githubBlobSha": "7dcbb8d92b38307d487f155e26cb491fd7e4aa35",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-11.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-11.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-11.png",
+      "calendarDate": "2026-12-11",
+      "phase": "advent",
+      "sha256": "402f23f1c51d52b56fd4f8d0e79f854456790177209b352f6c4a230287e110e6",
+      "fullyTransparentPixelCount": 739142,
+      "fullyOpaquePixelCount": 249,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 12,
+      "name": "Christmas Bows",
+      "path": "assets/arcade-seasonal/christmas-2026/day-12.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-43a30aed-be97-4b36-9110-da40bb53931a.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: Several LARGE RICH RED VELVET CHRISTMAS BOWS with distinct folded loops and long trailing ribbon tails, placed clearly across the snowy branches. One grand red bow at the top, small warm lights and restrained gold details. Bows are the unmistakable dominant decoration.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1236,
+        1254
+      ],
+      "bytes": 1999322,
+      "localGitBlobSha": "40b7e29f0957b35d392063e4794a7193a66c3ee8",
+      "githubBlobSha": "40b7e29f0957b35d392063e4794a7193a66c3ee8",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-12.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-12.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-12.png",
+      "calendarDate": "2026-12-12",
+      "phase": "advent",
+      "sha256": "8ae195d3a2776f06bd0491b1cf8817aeaab86ecbd35a4c10fe19c5ff9f33a18a",
+      "fullyTransparentPixelCount": 746814,
+      "fullyOpaquePixelCount": 785,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 13,
+      "name": "Giftwood",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A festive pile of clearly WRAPPED CHRISTMAS PRESENTS at the roots and hanging gift-box ornaments: purple, red and green boxes wrapped with large GOLD RIBBON BOWS, distinct square and rectangular parcels. Keep the tree trunk crest visible above them. Snowy branches and warm lights.",
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "path": "assets/arcade-seasonal/christmas-2026/day-13.png",
+      "transparentBackground": true,
+      "mode": "built-in image_gen",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-b74c679a-5f87-4bb0-8a02-3f7fc82e3314.png",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "recoveryNote": "Generated output recovered after code execution runtime reset; exact submitted prompt reconstructed from persisted shared prompt and retained theme text.",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1236,
+        1254
+      ],
+      "bytes": 2238300,
+      "localGitBlobSha": "caef80eeb8e6ccd15a393a3a6f5275c1f3a7ccd8",
+      "githubBlobSha": "caef80eeb8e6ccd15a393a3a6f5275c1f3a7ccd8",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-13.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-13.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-13.png",
+      "calendarDate": "2026-12-13",
+      "phase": "advent",
+      "sha256": "969a9502879f0fe4c4ba51b9c99de3dba9b44ddbfca99fae956060fb1782d7b2",
+      "fullyTransparentPixelCount": 638420,
+      "fullyOpaquePixelCount": 763,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 14,
+      "name": "Winter Lantern",
+      "path": "assets/arcade-seasonal/christmas-2026/day-14.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-02e14c88-b97e-49ba-891a-37a3b6dadff2.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A LARGE ANTIQUE BRASS CHRISTMAS LANTERN with glass windows, a visible warm glowing CANDLE inside and a red ribbon/holly at its handle hangs from a strong branch. Lantern is the dominant recognizable prop. One smaller matching lantern near the roots, snow and warm lights.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1230,
+        1254
+      ],
+      "bytes": 2019395,
+      "localGitBlobSha": "b1ca8fb71847e62076e16bbaf446f4a388bf849e",
+      "githubBlobSha": "b1ca8fb71847e62076e16bbaf446f4a388bf849e",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-14.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-14.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-14.png",
+      "calendarDate": "2026-12-14",
+      "phase": "advent",
+      "sha256": "f264fae5234a7a933623e7e4c2663d486dbaf7f7fc2fa83ca250a0b30930cdb1",
+      "fullyTransparentPixelCount": 747563,
+      "fullyOpaquePixelCount": 491,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 15,
+      "name": "Drummer’s Branch",
+      "path": "assets/arcade-seasonal/christmas-2026/day-15.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-2d5a7529-35ae-40ad-8b34-d32fd5bae614.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A traditional RED-AND-GOLD TOY SNARE DRUM with WHITE DRUMHEAD, decorative crisscross gold cords and TWO WOODEN DRUMSTICKS resting across it sits prominently at the roots. A smaller toy drum ornament hangs on a branch. Red ribbon, snow and warm lights. Readable actual drums, not a generic cylinder.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1220,
+        1254
+      ],
+      "bytes": 2067040,
+      "localGitBlobSha": "c4206568f6a7c4c4483d2bea0f8be2fdb933b47c",
+      "githubBlobSha": "c4206568f6a7c4c4483d2bea0f8be2fdb933b47c",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-15.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-15.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-15.png",
+      "calendarDate": "2026-12-15",
+      "phase": "advent",
+      "sha256": "4ad41b4ac576487a553783f488a7d3880d1a4fcc0c82a31a2ae632f264d568c7",
+      "fullyTransparentPixelCount": 736051,
+      "fullyOpaquePixelCount": 705,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 16,
+      "name": "Mistletoe Magic",
+      "path": "assets/arcade-seasonal/christmas-2026/day-16.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-39f4a4b6-f1bd-477b-ba18-9ba652dfd02d.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A large hanging bunch of recognizable MISTLETOE with smooth oval leaves, pearly WHITE BERRIES and a rich red bow is prominently suspended from the upper branch. Repeat a few white-berry mistletoe clusters among snowy leaves. Warm golden lights. White berries must distinguish it from red-berry holly.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1226,
+        1254
+      ],
+      "bytes": 2026277,
+      "localGitBlobSha": "024ff3ae19040684663d5ae2e1f2b40302804eab",
+      "githubBlobSha": "024ff3ae19040684663d5ae2e1f2b40302804eab",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-16.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-16.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-16.png",
+      "calendarDate": "2026-12-16",
+      "phase": "advent",
+      "sha256": "4a6c59c0f431aca406b729c4956d7058d26f22dcf6496e7a2b0a0bd76692f4ae",
+      "fullyTransparentPixelCount": 738904,
+      "fullyOpaquePixelCount": 752,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 17,
+      "name": "Turtle Doves",
+      "path": "assets/arcade-seasonal/christmas-2026/day-17.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-ac0e0b70-9b39-437d-9bd3-79554b240e14.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: Exactly TWO clearly visible WHITE TURTLE DOVE ornaments perched on opposite upper branches, facing toward one another, with distinct plump bird bodies, wings, small beaks and long tails. The pair of doves is the dominant motif. A red ribbon joins their perches, with snow and soft golden lights. No additional birds.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1248,
+        1254
+      ],
+      "bytes": 1921670,
+      "localGitBlobSha": "7318a167c9193cd26e94400b1d663fc59c90533a",
+      "githubBlobSha": "7318a167c9193cd26e94400b1d663fc59c90533a",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-17.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-17.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-17.png",
+      "calendarDate": "2026-12-17",
+      "phase": "advent",
+      "sha256": "17ae690e6ce3e05d5af5087b474fe59236645f9146a93799c1ee1688ffbeb099",
+      "fullyTransparentPixelCount": 761912,
+      "fullyOpaquePixelCount": 170,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 18,
+      "name": "Christmas Angel",
+      "path": "assets/arcade-seasonal/christmas-2026/day-18.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-f2d9a292-2343-4387-9c93-1be5321416b7.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A large traditional CHRISTMAS ANGEL ornament at the top: graceful figure in an ivory gown, visible feathered WINGS and a gold HALO, holding a small gold star. Angel must read clearly at thumbnail size. A few gold baubles and red ribbons on snowy green tree branches.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        9,
+        1238,
+        1254
+      ],
+      "bytes": 2000072,
+      "localGitBlobSha": "f37b4e52aed3f628b6dbc66f7ad80748e2e3a507",
+      "githubBlobSha": "f37b4e52aed3f628b6dbc66f7ad80748e2e3a507",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-18.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-18.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-18.png",
+      "calendarDate": "2026-12-18",
+      "phase": "advent",
+      "sha256": "aab39c91ec903768794c70fde157cf4dbd3392fb89e4a42f0587d78e5e457b36",
+      "fullyTransparentPixelCount": 761511,
+      "fullyOpaquePixelCount": 331,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 19,
+      "name": "Cocoa Hearth",
+      "path": "assets/arcade-seasonal/christmas-2026/day-19.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-d2502d9e-9981-470f-afa9-da743eb30b94.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A generous RED MUG of HOT COCOA with visible white MARSHMALLOWS, a red-white CANDY CANE and curl of warm steam sits at the roots beside a small cozy brick FIREPLACE with golden fire. These props are compact and clearly visible, not a full room or background. Warm lights and snow on the green emblem-tree; crest above the mug remains visible.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1234,
+        1254
+      ],
+      "bytes": 2352940,
+      "localGitBlobSha": "0966aea65f52752990cc3815261b0c8002ec59a7",
+      "githubBlobSha": "0966aea65f52752990cc3815261b0c8002ec59a7",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-19.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-19.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-19.png",
+      "calendarDate": "2026-12-19",
+      "phase": "advent",
+      "sha256": "7dd0acfdcd9d8f3b9d7565c8cdf0bdfe465434e2535d83c740e0a67a9f16ffcb",
+      "fullyTransparentPixelCount": 621109,
+      "fullyOpaquePixelCount": 492,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 20,
+      "name": "Garden Bot’s Workshop",
+      "path": "assets/arcade-seasonal/christmas-2026/day-20.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-3b02e540-2482-4c27-a50f-840462a38b50.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A cute small GOLD GARDEN ROBOT with round dark face screen, two luminous cyan eyes, little sprout leaves on its head and a RED-AND-GREEN ELF HAT stands beside the roots, wrapping a purple gift at a tiny wooden toy workbench. Robot and little present are clearly visible but tree remains dominant. A few toy ornaments, red ribbon, snowy leaves and gold lights. No text or numbers on robot.\nReference 4 is the EXACT established Garden Bot character. Match this cute gold/orange metallic body, broad rounded-square dark screen face, two glowing cyan round eyes, compact articulated limbs, small green leaf badge, and two sprout leaves on its head. Reference 5 confirms the same Garden Bot in Tree Arcade branding; use only character appearance and colors, NEVER copy banner, background, logos, or text. Add the small festive elf hat without hiding its sprout or eyes. Keep Tree Hero medallion on the tree fully visible. Garden Bot must be recognizable from reference 4.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg",
+        "/workspace/scratch/f05bccb03162/december-restore/.netlify/art-references/garden-bot-poster.webp",
+        "/workspace/scratch/f05bccb03162/december-restore/.netlify/art-references/tree-arcade-social.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1200,
+        1254
+      ],
+      "bytes": 2261419,
+      "localGitBlobSha": "7634a50928a471ae4afd713227c466237eeec940",
+      "githubBlobSha": "7634a50928a471ae4afd713227c466237eeec940",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-20.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-20.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-20.png",
+      "calendarDate": "2026-12-20",
+      "phase": "advent",
+      "sha256": "03b778a0ee565f80f25f8f36ba57262cfc9d4a81aaae75249b0f5fb1ee603bc1",
+      "fullyTransparentPixelCount": 642589,
+      "fullyOpaquePixelCount": 486,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero",
+        "current-garden-bot-poster",
+        "current-tree-arcade-banner"
+      ]
+    },
+    {
+      "day": 21,
+      "name": "Caroling Grove",
+      "path": "assets/arcade-seasonal/christmas-2026/day-21.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-f0351893-74ed-41cf-98c8-1d8bfb954416.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A small pair of traditional CHRISTMAS CAROLERS beside the roots in Victorian winter coats, top hat/bonnet and scarves, clearly holding an open SONGBOOK together and singing. They are charming painted figurines about one-third the whole sprite height, fully visible. A few gold bell ornaments and red ribbon on the snowy tree. No readable text on songbook.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1234,
+        1254
+      ],
+      "bytes": 2235575,
+      "localGitBlobSha": "14fd9c39f2e030d2184b1fe31e18624f08feb100",
+      "githubBlobSha": "14fd9c39f2e030d2184b1fe31e18624f08feb100",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-21.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-21.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-21.png",
+      "calendarDate": "2026-12-21",
+      "phase": "advent",
+      "sha256": "4a95f44b5778b945f9655159973461317c88672622d19cf66088b93b2e86e3f0",
+      "fullyTransparentPixelCount": 658362,
+      "fullyOpaquePixelCount": 854,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 22,
+      "name": "Poinsettia Protector",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: LARGE vivid RED POINSETTIA FLOWERS with layered pointed red bracts and small golden-yellow centers placed prominently across the green tree branches. One grand poinsettia near the crown, red-gold ribbon and a little snow. Clearly recognizable poinsettia flowers, not generic red blobs.",
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "path": "assets/arcade-seasonal/christmas-2026/day-22.png",
+      "transparentBackground": true,
+      "mode": "built-in image_gen",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-4a48d505-9ce1-412f-8994-e2f275c2041c.png",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "recoveryNote": "Retried after runtime reset discarded pending generation; no prior output found in generated files.",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1234,
+        1254
+      ],
+      "bytes": 2069623,
+      "localGitBlobSha": "bfade2c0ad9a2f32d3de76c408a7d0378b15715e",
+      "githubBlobSha": "bfade2c0ad9a2f32d3de76c408a7d0378b15715e",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-22.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-22.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-22.png",
+      "calendarDate": "2026-12-22",
+      "phase": "advent",
+      "sha256": "8d0ed8b3a0f760f7e9f8bb1f9a9005681ef3cff8446ab7414042688606fcda1a",
+      "fullyTransparentPixelCount": 720091,
+      "fullyOpaquePixelCount": 457,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 23,
+      "name": "North Star",
+      "path": "assets/arcade-seasonal/christmas-2026/day-23.png",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-8972fce1-5351-4cc1-af14-3952f2f2a957.png",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: One magnificent LARGE GOLD FIVE-POINT CHRISTMAS STAR above the tree crown, with restrained golden glow and a few smaller star ornaments hanging below. The great star is unmistakably the theme. Warm string lights, restrained red ribbon and snow on green leaves; maintain the common trunk crest.",
+      "transparentBackground": true,
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "mode": "built-in image_gen",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1228,
+        1254
+      ],
+      "bytes": 1774324,
+      "localGitBlobSha": "2d18aaad010ac6dd8b18691ecfc7001cf06039cc",
+      "githubBlobSha": "2d18aaad010ac6dd8b18691ecfc7001cf06039cc",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-23.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-23.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-23.png",
+      "calendarDate": "2026-12-23",
+      "phase": "advent",
+      "sha256": "0e84c98dc78de9abc2de3a1e30675e0dbb24a15f4451f592504f633a0931d95a",
+      "fullyTransparentPixelCount": 834637,
+      "fullyOpaquePixelCount": 439,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 24,
+      "name": "Christmas Eve Sleigh",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A clearly recognizable small traditional SANTA SLEIGH with curled GOLD RUNNERS, red painted body and a sack of colorful WRAPPED CHRISTMAS PRESENTS rests beside the roots. The sleigh is prominently visible about one-third the whole sprite height; no full backdrop. Red ribbon, gold bells, snowy leaves and warm lights on the tree.",
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "path": "assets/arcade-seasonal/christmas-2026/day-24.png",
+      "transparentBackground": true,
+      "mode": "built-in image_gen",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-1c2f6461-bf59-4bbb-973b-594e692d0bdd.png",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1226,
+        1254
+      ],
+      "bytes": 2278259,
+      "localGitBlobSha": "5a050c2b823af51105722f5c445373ae994b3924",
+      "githubBlobSha": "5a050c2b823af51105722f5c445373ae994b3924",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-24.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-24.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-24.png",
+      "calendarDate": "2026-12-24",
+      "phase": "advent",
+      "sha256": "bb3f0649c5ef5450623e456dd1d039a8ea94f90b61612cfe194140a4669c222a",
+      "fullyTransparentPixelCount": 652438,
+      "fullyOpaquePixelCount": 525,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 25,
+      "name": "Tree Hero Christmas Tree",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: The grand CHRISTMAS DAY tree: bright golden STAR topper, rich red-and-gold baubles, snowy green branches, warm lights, purple-and-gold presents at roots. The recognizable TREE HERO from reference 3 stands beside the tree, fully visible as a small guardian about two-fifths tree height: purple suit/cape, green living vine details, gold accents, same green branching chest emblem. Keep the tree dominant and its trunk crest visible. This is the most festive celebration asset.",
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "path": "assets/arcade-seasonal/christmas-2026/day-25.png",
+      "transparentBackground": true,
+      "mode": "built-in image_gen",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-29068b7d-4912-4226-a53c-f1ea8ff7a5cc.png",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1214,
+        1254
+      ],
+      "bytes": 2107327,
+      "localGitBlobSha": "221dc6d9698c5d579b592fd5a34147b86b59aefe",
+      "githubBlobSha": "221dc6d9698c5d579b592fd5a34147b86b59aefe",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-25.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-25.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-25.png",
+      "calendarDate": "2026-12-25",
+      "phase": "christmas-day",
+      "sha256": "3df215d2926f2333700e4cc038ba55b136c7406ffca0e17d8e3760934ff318aa",
+      "fullyTransparentPixelCount": 716744,
+      "fullyOpaquePixelCount": 647,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 26,
+      "name": "Boxing Day Glow",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: An abundant welcoming arrangement of elegant OPEN AND CLOSED GIFT BOXES with loose curling red-and-gold ribbons at the roots; one open purple box emits a gentle warm glow. Gift boxes are clearly visible and substantial. The festive tree retains snowy leaves, warm lights and a few gold baubles.",
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "path": "assets/arcade-seasonal/christmas-2026/day-26.png",
+      "transparentBackground": true,
+      "mode": "built-in image_gen",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-c7d16785-aec3-4590-ae11-b144acd31b77.png",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "recoveryNote": "Completed image file inspected and copied while generator response was delayed.",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1210,
+        1254
+      ],
+      "bytes": 2264877,
+      "localGitBlobSha": "b24bd7671d057cd12c15451f62d150dccf4e74eb",
+      "githubBlobSha": "b24bd7671d057cd12c15451f62d150dccf4e74eb",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-26.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-26.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-26.png",
+      "calendarDate": "2026-12-26",
+      "phase": "winter-bonus",
+      "sha256": "74c6283035ed4746bfbd912a25e6d49407cf2b152d0d8e283e78b381cbc95ddb",
+      "fullyTransparentPixelCount": 622861,
+      "fullyOpaquePixelCount": 733,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 27,
+      "name": "Moonlit Frost",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: Silvery frost coats the snowy green leaves. A large SILVER CRESCENT MOON ornament rests above the crown, with several clear icy star ornaments below. Gentle cool blue-silver highlights, purple bark and gold-edged Tree Hero medallion. Moon and frost make the theme obvious; no background sky.",
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "path": "assets/arcade-seasonal/christmas-2026/day-27.png",
+      "transparentBackground": true,
+      "mode": "built-in image_gen",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-1c465261-c387-4bd6-a39f-9b4205f9c734.png",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1222,
+        1254
+      ],
+      "bytes": 2063303,
+      "localGitBlobSha": "562fb2ad9c60eba7c02da2ca5e18e8217afacdc2",
+      "githubBlobSha": "562fb2ad9c60eba7c02da2ca5e18e8217afacdc2",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-27.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-27.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-27.png",
+      "calendarDate": "2026-12-27",
+      "phase": "winter-bonus",
+      "sha256": "b32b31a37298e122aacbd730541a480483c8a6d913166fd4fd41529a116ed8f5",
+      "fullyTransparentPixelCount": 808594,
+      "fullyOpaquePixelCount": 214,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 28,
+      "name": "Winter Wishes",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A beautiful antique WHITE-AND-GOLD LANTERN with a glowing candle and a generous BLUE RIBBON sits beside the roots, with two large white snowflake ornaments hanging from the tree. A cozy winter combination of lantern, snowy green leaves and silver-gold glow. No holiday text.",
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "path": "assets/arcade-seasonal/christmas-2026/day-28.png",
+      "transparentBackground": true,
+      "mode": "built-in image_gen",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-5c31bcc1-b2fe-4e56-826a-3bc3cc3db124.png",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1252,
+        1254
+      ],
+      "bytes": 2222323,
+      "localGitBlobSha": "ca9c0a642d2006746c2b0f36761707177d5940af",
+      "githubBlobSha": "ca9c0a642d2006746c2b0f36761707177d5940af",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-28.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-28.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-28.png",
+      "calendarDate": "2026-12-28",
+      "phase": "winter-bonus",
+      "sha256": "4672c9cef2c36976438b8ac0e795daabe638ef143a1a6787c0210254005a49e3",
+      "fullyTransparentPixelCount": 669209,
+      "fullyOpaquePixelCount": 510,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 29,
+      "name": "Evergreen Resolve",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: Prominent realistic stylized BROWN PINECONES and deep green evergreen sprigs tied with a red ribbon decorate the lower and upper branches. Heavy fresh snow on the large green leaves, a few warm lights. Pinecones must be large and clearly recognizable, with distinct layered scales.",
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "path": "assets/arcade-seasonal/christmas-2026/day-29.png",
+      "transparentBackground": true,
+      "mode": "built-in image_gen",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-d28d0507-f926-4da9-935b-479485d2dc92.png",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1210,
+        1254
+      ],
+      "bytes": 2095692,
+      "localGitBlobSha": "0af481df87a20c491f5f018c0cac9eb320cb9902",
+      "githubBlobSha": "0af481df87a20c491f5f018c0cac9eb320cb9902",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-29.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-29.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-29.png",
+      "calendarDate": "2026-12-29",
+      "phase": "winter-bonus",
+      "sha256": "309040b8ccbe140d6037574a261f693f620df0894293e79c2248c09935516365",
+      "fullyTransparentPixelCount": 728363,
+      "fullyOpaquePixelCount": 333,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 30,
+      "name": "Golden Countdown",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A LARGE ornate GOLD CLOCK ornament hangs prominently in the upper tree, with its two hands approaching twelve o'clock. A simple clock face with small tick marks but NO letters or numerals. Gold ribbons, warm lights and a few bright star ornaments. Clearly a traditional clock, not a coin, with the separate Tree Hero crest still visible on trunk.",
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "path": "assets/arcade-seasonal/christmas-2026/day-30.png",
+      "transparentBackground": true,
+      "mode": "built-in image_gen",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-86ba0102-7813-4756-b1c4-e2d9338e7e3d.png",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1218,
+        1254
+      ],
+      "bytes": 1935664,
+      "localGitBlobSha": "7a64fda641a5cf0ef791fe8e95939e2105be61f2",
+      "githubBlobSha": "7a64fda641a5cf0ef791fe8e95939e2105be61f2",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-30.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-30.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-30.png",
+      "calendarDate": "2026-12-30",
+      "phase": "winter-bonus",
+      "sha256": "19981d0073246bf3c75d5e313e8308e98e72e736fcd2699e50f9877519532c19",
+      "fullyTransparentPixelCount": 748642,
+      "fullyOpaquePixelCount": 533,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    },
+    {
+      "day": 31,
+      "name": "Midnight Celebration",
+      "prompt": "Use case: stylized-concept. Asset type: one isolated transparent PNG Christmas game sprite for the Tree Arcade check-in grove. REFERENCE 1 is the base tree template: preserve its same upright front-facing leafy tree anatomy, overall silhouette, dimensional painted quality, twisted purple-and-green trunk, and the SAME GREEN BRANCHING TREE EMBLEM on the solid round purple-and-gold medallion at the lower trunk. REPLACE ALL FIVE GOLD RING ORNAMENTS from reference 1 with the specific motif below; no old rings may remain. Reference 2 supplies the established holiday art style, and reference 3 supplies Tree Hero's character appearance only when requested. One tree only, full roots-to-top view, approximately square 1024px PNG. Rich traditional Christmas palette: evergreen green, red, gold, warm lights, snowy leaf edges and tasteful purple shadows. The individual sculpted leaves and ascending branch pattern must still resemble Tree Hero's chest emblem. The crest remains clearly visible and identical in position and design across the collection. Main decorations are large, unmistakable, generously spaced and readable at 100px display size; crisp edges, strong silhouette, premium detailed but uncluttered fantasy-arcade illustration. Show entire tree and all requested props within the canvas, with approximately 5% TRANSPARENT MARGIN all around, no clipping. Actual alpha transparency around the subject and in all open spaces; no background, no backdrop, no panel/frame, no ground platform, no cast shadows outside the small snowy roots, no captions, no words, no dates, no year numbers, no watermark, no floating interface, no crypto coins, no water droplets. The tree with any requested props should fill about 90% of canvas height.\nSpecific requested theme: A festive NEW YEAR'S CELEBRATION tree with large gold and purple STARBURST FIREWORK ORNAMENTS above and beside the crown, a few curling gold ribbons, star confetti, and bright golden lights. The starbursts are compact cutout elements attached visually to the main tree composition, not a background. Purple-and-gold parcels at the roots, snow, distinct central green emblem crest. No year numbers or text. Include the actual Tree Hero from reference 3 alongside the roots: recognizable purple-and-gold armored guardian with green botanical details, exact branching green chest emblem, full figure about two fifths of the tree's height, warmly celebrating beside the tree. Match the provided hero, do not invent a substitute character.",
+      "references": [
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/golden-rings-preview.png",
+        "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/advent-art-preview.png",
+        "/workspace/scratch/f05bccb03162/project_sources/02-Default_A_detailed_comicbook_style_superhero_made_of_purple_an_0-100-.jpg"
+      ],
+      "path": "assets/arcade-seasonal/christmas-2026/day-31.png",
+      "transparentBackground": true,
+      "mode": "built-in image_gen",
+      "source": "/workspace/scratch/f05bccb03162/generated_images/exec-0593be64-fa7a-47d7-8399-e21c96c01ca2.png",
+      "visualReview": "approved: visually checked recognizable named Christmas motif, visible shared Tree Hero branching crest, coherent painted style, no text/date/background/water droplets",
+      "size": [
+        1254,
+        1254
+      ],
+      "imageMode": "RGBA",
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "alphaBounds": [
+        0,
+        0,
+        1240,
+        1254
+      ],
+      "bytes": 2617633,
+      "localGitBlobSha": "66cc903226a2f3a7bc5e8a8fabc1efee59fa710c",
+      "githubBlobSha": "66cc903226a2f3a7bc5e8a8fabc1efee59fa710c",
+      "githubRepository": "TheCryptoArborist/tree-token.xyz",
+      "blobHashVerified": true,
+      "repositoryPath": "assets/arcade-seasonal/christmas-2026/day-31.png",
+      "publicPath": "/assets/arcade-seasonal/christmas-2026/day-31.png",
+      "localPath": "/workspace/scratch/f05bccb03162/december-restore/assets/arcade-seasonal/christmas-2026/day-31.png",
+      "calendarDate": "2026-12-31",
+      "phase": "winter-bonus",
+      "sha256": "4a03d94dc248e72c9bb6ab2f7373f8902f63568ff8aeaf99e1b8f122e796c569",
+      "fullyTransparentPixelCount": 532851,
+      "fullyOpaquePixelCount": 349,
+      "referenceIds": [
+        "generated-emblem-tree-template",
+        "approved-holiday-style-board",
+        "original-tree-hero"
+      ]
+    }
+  ]
+}

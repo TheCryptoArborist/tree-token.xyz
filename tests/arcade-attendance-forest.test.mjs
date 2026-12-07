@@ -82,7 +82,7 @@ test('November uses emblem artwork only for confirmed trees, with a smaller newl
     assert.equal(x.root.querySelectorAll('.forest-rain').length, 0);
   } finally { x.close(); }
 });
-test('the accepted attendance month controls autumn through refresh and clears it at December rollover or sign-out', () => {
+test('the accepted month controls autumn, Christmas and evergreen through refresh, rollover and sign-out', () => {
   const x = fixture(); try {
     x.setServer(Date.parse('2026-11-30T12:00:00Z'));
     x.state(progress({ date: '2026-11-30', saved: [29, 30], streak: 2 }));
@@ -94,16 +94,90 @@ test('the accepted attendance month controls autumn through refresh and clears i
     assert.equal(x.root.querySelectorAll('[data-forest-tree] image').length, 2);
     x.setServer(Date.parse('2026-12-01T12:00:00Z'));
     x.state(progress({ date: '2026-12-01', saved: [], streak: 2 }));
-    assert.equal(x.card().dataset.forestSeason, 'evergreen');
-    assert.equal(x.el('scene').dataset.forestSeason, 'evergreen');
+    assert.equal(x.card().dataset.forestSeason, 'christmas');
+    assert.equal(x.el('scene').dataset.forestSeason, 'christmas');
     assert.equal(x.root.querySelectorAll('[data-forest-tree] image, [data-forest-leaf-litter]').length, 0);
     assert.equal(x.el('streak').textContent, '2 days');
+    x.setServer(Date.parse('2027-01-01T12:00:00Z'));
+    x.state(progress({ date: '2027-01-01', saved: [1], streak: 1 }));
+    assert.equal(x.card().dataset.forestSeason, 'evergreen');
+    assert.equal(x.el('scene').dataset.forestSeason, 'evergreen');
+    assert.equal(x.root.querySelectorAll('[data-forest-tree]').length, 1);
+    assert.equal(x.root.querySelectorAll('[data-forest-tree] image').length, 0);
+    x.setServer(Date.parse('2027-12-07T12:00:00Z'));
+    x.state(progress({ date: '2027-12-07', saved: [7], streak: 1 }));
+    assert.equal(x.card().dataset.forestSeason, 'evergreen', 'The illustrated Christmas collection is December 2026 only');
     x.setServer(Date.parse('2026-11-22T12:00:00Z'));
     x.state(progress({ wallet: B, saved: [21], streak: 1 }));
     assert.equal(x.card().dataset.forestSeason, 'autumn');
     x.send('arcade-progress', { sessionActive: false });
     assert.equal(x.card().dataset.forestSeason, 'evergreen');
     assert.equal(x.root.querySelectorAll('[data-forest-tree] image, [data-forest-leaf-litter]').length, 0);
+  } finally { x.close(); }
+});
+test('seven saved December dates grow seven matching Christmas trees with a smaller tree for today', () => {
+  const x = fixture(); try {
+    x.setServer(Date.parse('2026-12-07T12:00:00Z'));
+    x.state(progress({ date: '2026-12-07', saved: range(1, 7), streak: 7 }));
+    assert.equal(x.card().dataset.forestSeason, 'christmas');
+    assert.equal(x.el('scene').dataset.forestSeason, 'christmas');
+    assert.equal(x.el('count').textContent, '7');
+    assert.equal(x.el('streak').textContent, '7 days');
+    const trees = [...x.root.querySelectorAll('[data-forest-tree]')];
+    assert.deepEqual(trees.map(tree => tree.dataset.date), range(1, 7).map(day => '2026-12-' + String(day).padStart(2, '0')));
+    for (const tree of trees) {
+      const day = tree.dataset.date.slice(-2), image = tree.querySelector('image');
+      assert.equal(new URL(image.getAttribute('href'), 'https://tree-token.xyz').searchParams.get('url'), '/assets/arcade-seasonal/christmas-2026/day-' + day + '.png');
+      assert.equal(image.getAttribute('preserveAspectRatio'), 'xMidYMax meet');
+    }
+    assert.equal(trees.filter(tree => tree.dataset.forestStage === 'sapling').length, 1);
+    assert.equal(trees.at(-1).dataset.forestStage, 'sapling');
+    assert.ok(Number(trees.at(-1).querySelector('image').getAttribute('height')) < Number(trees[0].querySelector('image').getAttribute('height')));
+    assert.equal(x.root.querySelectorAll('[data-forest-embers], .forest-rain, [data-forest-leaf-litter]').length, 0);
+  } finally { x.close(); }
+});
+test('a December lapse keeps saved Christmas trees and verified recovery restores its exact image with rain', () => {
+  const x = fixture(); try {
+    x.setServer(Date.parse('2026-12-07T12:00:00Z'));
+    x.state(progress({ date: '2026-12-07', saved: range(1, 5), streak: 0 }));
+    assert.equal(x.card().dataset.forestState, 'paused');
+    assert.equal(x.root.querySelectorAll('[data-forest-tree]').length, 5);
+    assert.equal(x.root.querySelectorAll('[data-forest-embers]').length, 1);
+    assert.equal(x.root.querySelector('[data-forest-tree][data-date="2026-12-06"]'), null);
+    const recovered = progress({ date: '2026-12-07', saved: range(1, 6), recovered: [6], streak: 6 });
+    x.recover(recovered, '2026-12-06');
+    assert.equal(x.el('count').textContent, '6');
+    assert.equal(x.el('streak').textContent, '6 days');
+    assert.equal(x.card().dataset.forestAnimation, 'rain');
+    assert.equal(x.root.querySelectorAll('.forest-rain').length, 1);
+    assert.equal(x.root.querySelectorAll('[data-forest-embers].is-extinguishing').length, 1);
+    const tree = x.root.querySelector('[data-forest-tree][data-date="2026-12-06"]');
+    assert.equal(new URL(tree.querySelector('image').getAttribute('href'), 'https://tree-token.xyz').searchParams.get('url'), '/assets/arcade-seasonal/christmas-2026/day-06.png');
+    assert.match(tree.querySelector('title').textContent, /December 6 check-in restored/);
+    assert.equal(x.root.querySelector('[data-forest-tree][data-date="2026-12-07"]'), null, 'Today is not saved by a recovery');
+    x.recover(recovered, '2026-12-06');
+    assert.equal(x.root.querySelectorAll('[data-forest-tree]').length, 6, 'Repeating the receipt cannot add a second tree');
+  } finally { x.close(); }
+});
+test('stale December attendance keeps its Christmas grove and switching wallets or signing out clears prior trees', () => {
+  const x = fixture(); try {
+    x.setServer(Date.parse('2026-12-07T12:00:00Z'));
+    x.state(progress({ date: '2026-12-07', saved: range(1, 7), streak: 7 }));
+    x.advance(DAY);
+    x.view.dispatchEvent(new x.view.Event('focus'));
+    assert.equal(x.card().dataset.forestState, 'stale');
+    assert.equal(x.card().dataset.forestSeason, 'christmas');
+    assert.equal(x.root.querySelectorAll('[data-forest-tree] image').length, 7);
+    assert.equal(x.root.querySelectorAll('[data-forest-embers], .forest-rain').length, 0);
+    x.state(progress({ wallet: B, date: '2026-12-07', saved: [7], streak: 1 }));
+    const trees = [...x.root.querySelectorAll('[data-forest-tree]')];
+    assert.deepEqual(trees.map(tree => tree.dataset.date), ['2026-12-07']);
+    assert.equal(new URL(trees[0].querySelector('image').getAttribute('href'), 'https://tree-token.xyz').searchParams.get('url'), '/assets/arcade-seasonal/christmas-2026/day-07.png');
+    assert.equal(x.card().dataset.forestAnimation, undefined);
+    x.send('arcade-progress', { sessionActive: false });
+    assert.equal(x.card().dataset.forestSeason, 'evergreen');
+    assert.equal(x.root.querySelectorAll('[data-forest-tree] image').length, 0);
+    assert.equal(x.el('count').textContent, '—');
   } finally { x.close(); }
 });
 test('a confirmed lapse preserves all saved trees and shows an ember patch', () => {
@@ -207,3 +281,4 @@ test('opening recovery only requests the existing controls and destroy removes p
     x.state(progress({ saved: [21], streak: 1 })); assert.equal(x.card(), null);
   } finally { x.view.close(); }
 });
+
