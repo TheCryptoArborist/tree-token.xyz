@@ -75,3 +75,8 @@ test('moving focus between DOM controls does not count as window focus loss',()=
  const bridge=installBrowserKeyboardProbe(f.scene,f.scheduler,{target});listeners.get('blur')({type:'blur',target:{}});assert.equal(f.scene.paused,false);
  listeners.get('blur')({type:'blur',target});assert.equal(f.scene.paused,true);bridge.close();
 });
+test('bridge records a pre-existing guide pause before recording its resume',()=>{
+ const f=setup();f.bridge.close();f.scene.paused=true;f.scheduler.tick=0;
+ const records=[],bridge=installBrowserKeyboardProbe(f.scene,f.scheduler,{target:f.target,onApplied:e=>records.push(e)});
+ assert.deepEqual(records,[{tick:1,event:{type:'pause',paused:true}}]);f.scene.togglePause();assert.deepEqual(records[1],{tick:1,event:{type:'pause',paused:false}});bridge.close();
+});

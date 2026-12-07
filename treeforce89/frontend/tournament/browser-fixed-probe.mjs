@@ -15,6 +15,8 @@ export function installBrowserFixedProbe(scene,{beforeRender=()=>{},beforeTick=(
   original.call(scene.sys,frame.now,frame.delta);
   afterTick(frame);return !isTerminal();
  }});
+ // A first-time mobile guide may already have paused the scene in create().
+ if(scene.paused){scheduler.setPaused(true);scene.input.preUpdate();}
  // Freeze gameplay during 30 startup rendering frames; active backlog limits remain.
  scene.sys.step=function(time){if(++warmupFrames<=30)return;beforeRender();if(!scheduler.stopped)scheduler.render(Math.round(time*1000));};
  scene.sys.events.once('shutdown',()=>{scene.sys.step=original;manager.getDelta=priorDelta;});

@@ -44,14 +44,16 @@ Simulated controller movement/fire, pause/resume and disconnect/reconnect now
 match replay; see [controller-browser-analysis-20261206.json](controller-browser-analysis-20261206.json).
 Mixed-device recorded application order now matches replay; see
 [mixed-browser-analysis-20261206.json](mixed-browser-analysis-20261206.json).
-First-time touch guide/startup is next; physical controller validation,
+First-time touch guide/startup now stays at tick zero until Start Mission and
+then matches replay; see [guide-browser-analysis-20261206.json](guide-browser-analysis-20261206.json).
+Broader wave/full-run browser parity is next; physical controller validation,
 multi-touch, physical mobile suspension, prolonged backgrounding and WebGL context
 recovery remain open under the acceptance gates in
 [TIMING-MODEL.md](TIMING-MODEL.md). These diagnostic captures do not validate scores.
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-170 automated tests pass. Trusted score replay, real-wallet staging,
+173 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority

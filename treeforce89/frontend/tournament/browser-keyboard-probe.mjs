@@ -33,6 +33,8 @@ export function installBrowserKeyboardProbe(scene,scheduler,{target=window,visib
  target.addEventListener('keydown',receive,true);target.addEventListener('keyup',receive,true);
  function close(){if(closed)return;closed=true;target.removeEventListener('keydown',receive,true);target.removeEventListener('keyup',receive,true);target.removeEventListener('blur',loseFocus,true);visibilityTarget?.removeEventListener('visibilitychange',visibility);scene.togglePause=originalPause;queue.length=0;}
  scene.sys.events.once('shutdown',close);
+ // Initial guide pause happened before this bridge subscribed.
+ if(scene.paused)record({type:'pause',paused:true});
  return {flush(tick){
   if(failed)throw Error('Keyboard queue limit exceeded');
   const batch=queue.splice(0);

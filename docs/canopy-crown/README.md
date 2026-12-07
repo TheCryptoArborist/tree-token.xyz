@@ -932,3 +932,25 @@ Application-order parity does not establish wall-time arrival ordering, hardware
 behavior or an accepted public input protocol. First-time guide/startup is next,
 followed by broader campaign/device acceptance. Approved preview, production and
 official score acceptance remain unchanged.
+
+### December 6 — first-time mobile guide startup
+
+The browser scheduler now inherits an already-paused scene when installed after
+create(). It registers pending guide input without advancing gameplay. The input
+bridge records that initial pause so replay can apply the guide's resume at the
+same tick-zero boundary. Previously the scene was paused while the scheduler
+continued advancing diagnostic ticks.
+
+A fresh touch context with no guide-completion storage now waits on the original
+guide for 1.5 seconds. Tick, scene time, shots and spawned enemies remain unchanged
+at zero. A browser touch taps Start Mission, storage becomes `1`, and gameplay
+starts with the original touch Auto Fire default. Replay matches 1,635 preterminal
+ticks and the tick-1,636 result (1,000 points, five kills, 41 shots, six hits).
+The Chromium capture used Canvas and reported no page/asset errors.
+
+All 173 tests pass. Evidence and immutable trace are
+`guide-browser-analysis-20261206.json` and `fixed-guide.json.gz`. This covers one
+fresh-guide startup and first-wave loss, not complete campaign/browser parity,
+physical hardware, storage failure or all help/pause paths. Broader wave/full-run
+comparisons are next. Approved preview, production and score acceptance remain
+unchanged.

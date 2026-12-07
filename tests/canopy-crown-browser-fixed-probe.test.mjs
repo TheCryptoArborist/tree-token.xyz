@@ -19,3 +19,9 @@ test('saved real-browser fixed-clock attempt matches independently derived repla
  assert.equal(report.traceSha256,evidence.traceSha256);assert.equal(report.engineSha256,evidence.engineSha256);
  assert.equal(report.terminalTick,1443);assert.equal(report.checkedPreterminalTicks,1442);assert(report.maxPositionError<1e-9);
 });
+test('an already-paused startup guide freezes tick zero and registers its input',()=>{
+ let steps=0,registered=0;const scene={paused:true,input:{preUpdate(){registered++;}},sys:{events:new EventEmitter(),step(){steps++;}},tweens:{getDelta(){},gap:1000/240,maxLag:500,lagSkip:33}};
+ const scheduler=installBrowserFixedProbe(scene);assert(scheduler.paused);assert.equal(registered,1);
+ for(let i=0;i<100;i++)scene.sys.step(i*20,20);assert.equal(scheduler.tick,0);assert.equal(steps,0);
+ scene.paused=false;scheduler.setPaused(false);scene.sys.step(5000,20);scene.sys.step(5017,20);assert.equal(scheduler.tick,1);assert.equal(steps,1);
+});

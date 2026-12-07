@@ -1,0 +1,77 @@
+{
+  "mode": "guide",
+  "checkedPreterminalTicks": 1635,
+  "terminalTick": 1636,
+  "maxPositionError": 1.7288250917028502e-13,
+  "result": {
+    "eventId": "canopy-crown-89-2026-12",
+    "runId": "12345678-abcd-4abc-8abc-123456789abc",
+    "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+    "seed": 123,
+    "score": 1000,
+    "wave": 0,
+    "kills": 5,
+    "shotsFired": 41,
+    "shotsHit": 6,
+    "startingLives": 3,
+    "continues": 0,
+    "terminal": "game-over",
+    "trusted": false,
+    "reviewOnly": true
+  },
+  "terminalTime": 27266.666666666668,
+  "browser": "156.0.8078.79",
+  "schedulerVersion": "canopy-fixed60-prototype-1",
+  "engineSha256": "22727c3d50cdce76399c605090e6ff7f0a14c1e72d5ed8028c9834dccd1f5a6e",
+  "traceSha256": "a91ae7ad1e9df64456cc76024ba299ca1d5adfa17509555cb103aca3dee1de6b",
+  "verdict": "First-time touch guide freezes startup and resumed gameplay matches replay; not official acceptance",
+  "fixtureSha256": "9203d6371ca1b8bc12d4f9bc2631aa4b20f68d16ffbdf7f234cac60d40fc6634",
+  "renderer": 1,
+  "appliedInputs": [
+    {
+      "tick": 1,
+      "event": {
+        "type": "pause",
+        "paused": true
+      }
+    },
+    {
+      "tick": 1,
+      "event": {
+        "type": "pause",
+        "paused": false
+      }
+    }
+  ],
+  "guideCheck": {
+    "before": {
+      "tick": 0,
+      "paused": true,
+      "now": 0,
+      "spawned": 0,
+      "shots": 0
+    },
+    "after": {
+      "tick": 0,
+      "paused": true,
+      "now": 0,
+      "spawned": 0,
+      "shots": 0
+    },
+    "waitMs": 1500,
+    "startMissionTapped": true,
+    "seen": "1"
+  },
+  "initialConfiguration": {
+    "touch": true,
+    "autoFire": true,
+    "guidePreviouslySeen": false,
+    "stage": 0
+  },
+  "limitations": [
+    "Chromium Canvas with emulated touch; not physical mobile hardware",
+    "One first-wave loss after original guide start; not complete campaign parity",
+    "Storage-unavailable behavior and other guide/pause paths remain open",
+    "Official replay acceptance remains incomplete"
+  ]
+}

@@ -201,3 +201,14 @@ authenticated journal protocol. Any final protocol must specify event schemas,
 tick/order bounds, queue limits, initial state and malformed-batch rejection before
 promoting this comparison path to official scoring. First-time guide/startup,
 physical devices and full campaign parity remain acceptance gates.
+
+### Initially paused scenes
+
+Scene creation can show the first-time touch guide before scheduler installation.
+The scheduler must inherit that pause, register the guide's interactive objects,
+and remain at tick zero. The initial pause and explicit Start Mission resume are
+recorded at the same next-tick boundary. No wall-time spent in the guide becomes
+gameplay time or catch-up work. The fresh-context capture verifies this behavior
+and guide completion storage. See `guide-browser-analysis-20261206.json`.
+Broader wave and full-campaign comparisons remain required; this startup check
+does not close the native-r25 behavior approval or official replay protocol gates.
