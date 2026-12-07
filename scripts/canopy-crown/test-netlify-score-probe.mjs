@@ -1,7 +1,6 @@
 // Creates one unpublished deploy on the EXISTING project. No publish/settings API.
 import fs from 'node:fs';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
-import {SITE_ID,readToken,readOnlyApi,captureCurrent,assertPreserved} from '../treeforce-local/capture-production-inventory.mjs';
-import {configurations} from '../treeforce-local/host-preserved-preview.mjs';
+import {SITE_ID,readToken,readOnlyApi,captureCurrent,assertPreserved,configurations} from './netlify-probe-preservation.mjs';
 const root='.netlify/canopy-netlify-score-probe',pkg=JSON.parse(fs.readFileSync(root+'/package.json'));
 const token=readToken(),get=readOnlyApi(token),site=await get('sites/'+SITE_ID);
 const baseline=await captureCurrent(get,site.published_deploy.id);
@@ -15,7 +14,7 @@ async function write(endpoint,method,body){
  const r=await fetch('https://api.netlify.com/api/v1/'+endpoint,{method,redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':method==='POST'?'application/json':'application/octet-stream'},body:method==='POST'?JSON.stringify(body):body,signal:AbortSignal.timeout(60000)});
  assert(r.ok,'Draft operation HTTP '+r.status);return r.json();
 }
-const report={date:'2026-12-07',siteId:SITE_ID,baselineId:baseline.deployId,sourceCommit:process.env.GITHUB_SHA??null,packageSha256:pkg.sha256,packageBytes:pkg.bytes,productionChanged:false,tests:[]};
+const report={date:'2026-12-07',siteId:SITE_ID,baselineId:baseline.deployId,sourceCommit:process.env.GITHUB_SHA??null,packageSha256:pkg.sha256,packageBytes:pkg.bytes,productionChanged:false,baselineStaticPaths:Object.keys(baseline.files).length,baselineFunctions:baseline.functions.length,baselineSchedules:baseline.schedules.length,tests:[]};
 function save(){fs.writeFileSync(root+'/report.json',JSON.stringify(report,null,2)+'\n');}
 try{
  let d=await write(`sites/${SITE_ID}/deploys?title=Canopy-score-feasibility-unpublished`,'POST',{draft:true,async:false,branch:'canopy-score-feasibility',files:baseline.files,functions:{...Object.fromEntries(baseline.functions.map(f=>[f.n,f.d])),[pkg.name]:pkg.sha256},functions_config:{...configurations(baseline),[pkg.name]:{build_data:pkg.buildData}},function_schedules:baseline.schedules});
