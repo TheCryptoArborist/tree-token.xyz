@@ -1,6 +1,6 @@
 // Additive presentation adapter: no SDK imports, signing, transaction construction,
 // token balance reads, or route/quote requests. Original native nodes and listeners
-// remain in place; summaries read the same rendered results as the position cards.
+// remain in place. VICTORY summaries consume the native owner's read-only snapshot.
 export const CATEGORIES = Object.freeze(['all', 'v2', 'v3', 'victory']);
 const CATEGORY_COPY = Object.freeze({
   all: ['All positions', 'Your supported liquidity positions and VICTORY locks. Tab counts show positions you own.'],
@@ -29,6 +29,62 @@ export function countSummary(counts) {
   return { total: known.length === 3 ? String(total) : known.length ? `${total}+` : '—', complete: known.length === 3 };
 }
 
+function atomicValue(value) {
+  if (typeof value !== 'string' || !/^(0|[1-9]\d*)$/.test(value)) throw new Error('An exact atomic amount is required.');
+  return BigInt(value);
+}
+
+export function formatEarnAtomicAmount(value, decimals) {
+  const raw = atomicValue(value);
+  if (![6, 9].includes(decimals)) throw new Error('Unsupported token precision.');
+  const scale = 10n ** BigInt(decimals);
+  const whole = (raw / scale).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const fraction = (raw % scale).toString().padStart(decimals, '0').replace(/0+$/, '');
+  return `${whole}${fraction ? `.${fraction}` : ''}`;
+}
+
+export function deriveVictorySummary(snapshot, owner) {
+  const normalizedOwner = String(owner || '').toLowerCase();
+  const connected = /^0x[0-9a-f]{64}$/.test(normalizedOwner);
+  const status = connected ? 'loading' : 'disconnected';
+  const emptyReward = () => ({ status, amountRaw: null, display: '—' });
+  const result = { owner: normalizedOwner, locksStatus: status, count: null, principalRaw: null,
+    principalDisplay: '—', victory: emptyReward(), sui: emptyReward() };
+  if (!connected || !snapshot || String(snapshot.owner || '').toLowerCase() !== normalizedOwner) return result;
+  if (snapshot.version !== 1 || snapshot.chain !== 'sui:mainnet' || !Number.isSafeInteger(snapshot.revision) || snapshot.revision < 0) {
+    result.locksStatus = result.victory.status = result.sui.status = 'error';
+    return result;
+  }
+  const readStatus = (value) => ['ready', 'loading', 'error'].includes(value) ? value : 'error';
+  result.locksStatus = readStatus(snapshot.locks?.status);
+  if (result.locksStatus === 'ready') {
+    try {
+      if (!Array.isArray(snapshot.locks.records)) throw new Error('Missing lock records.');
+      const ids = new Set(); let principal = 0n;
+      for (const lock of snapshot.locks.records) {
+        const id = atomicValue(lock.id), amount = atomicValue(lock.amountRaw);
+        if (id > 18_446_744_073_709_551_615n || amount <= 0n || amount > 18_446_744_073_709_551_615n
+          || ![7, 90, 365, 1095].includes(lock.lockPeriod) || ids.has(id.toString())) throw new Error('Invalid or duplicate lock.');
+        ids.add(id.toString()); principal += amount;
+      }
+      result.count = ids.size; result.principalRaw = principal.toString();
+      result.principalDisplay = formatEarnAtomicAmount(result.principalRaw, 6);
+    } catch { result.locksStatus = 'error'; }
+  }
+  for (const [key, decimals] of [['victory', 6], ['sui', 9]]) {
+    const reward = snapshot.rewards?.[key];
+    result[key].status = result.locksStatus === 'ready' ? readStatus(reward?.status) : result.locksStatus;
+    if (result[key].status === 'ready') {
+      try {
+        atomicValue(reward.amountRaw);
+        result[key].amountRaw = reward.amountRaw;
+        result[key].display = formatEarnAtomicAmount(reward.amountRaw, decimals);
+      } catch { result[key].status = 'error'; }
+    }
+  }
+  return result;
+}
+
 export function createOwnerBoundary(initialOwner = '') {
   let previous = String(initialOwner || '').toLowerCase();
   let reloadPending = false;
@@ -55,12 +111,15 @@ export function mountEarnWorkspace(doc = document, win = window) {
   const body = doc.body;
   let category = categoryFromHash(win.location.hash);
   let mode = 'positions';
+  let manageKind = null;
   let returnCategory = category;
   let returnFocus = null;
   let nativeCompoundOrigin = null;
   let nativeReady = false;
   let scheduled = false;
   let reloadScheduled = false;
+  let victorySnapshot = null;
+  let pendingLockFocus = null;
   const scrollPositions = new Map();
   const detailsState = new Map();
   const ownerBoundary = createOwnerBoundary(win.playerAddress);
@@ -77,7 +136,7 @@ export function mountEarnWorkspace(doc = document, win = window) {
   function showNativePositions() {
     clickView('#earnPositionsTab');
     clickView('[data-v3-tab="positions"]');
-    clickView('#victoryLocksTab');
+    if (win.TREE_VICTORY_WORKSPACE_READY === true) clickView('#victoryLocksTab');
   }
 
   function updateVisibility() {
@@ -109,6 +168,7 @@ export function mountEarnWorkspace(doc = document, win = window) {
     const wasManage = mode === 'manage';
     category = next;
     mode = 'positions';
+    manageKind = null;
     if (wasManage) showNativePositions();
     updateVisibility();
     text('earnViewStatus', `Showing ${CATEGORY_COPY[next][0].toLowerCase()}.`);
@@ -124,6 +184,7 @@ export function mountEarnWorkspace(doc = document, win = window) {
     returnCategory = category;
     returnFocus = doc.activeElement;
     mode = 'explore';
+    manageKind = null;
     updateVisibility();
     byId('earnExploreTitle').setAttribute('tabindex', '-1');
     byId('earnExploreTitle').focus({ preventScroll: true });
@@ -135,6 +196,7 @@ export function mountEarnWorkspace(doc = document, win = window) {
     category = kind === 'reinvest' ? 'victory' : kind;
     if (!CATEGORIES.includes(category) || category === 'all') return;
     mode = 'manage';
+    manageKind = kind;
     const copy = {
       v2: ['Add classic liquidity · V2', 'Choose SUI or TREE to create SUI/TREE pool shares, then stake those shares for farm rewards.'],
       v3: ['Add price-range liquidity · V3', 'Choose a price range for a new SUI/TREE position, or add liquidity to one you already hold.'],
@@ -149,7 +211,7 @@ export function mountEarnWorkspace(doc = document, win = window) {
         const button = byId('earnV2ZapOpen');
         if (button?.getAttribute('aria-expanded') !== 'true') button?.click();
       } else if (kind === 'v3') clickView('[data-v3-tab="zap"]');
-      else clickView(kind === 'reinvest' ? '#victoryReinvestTab' : '#victoryLockerTab');
+      else if (win.TREE_VICTORY_WORKSPACE_READY === true) clickView(kind === 'reinvest' ? '#victoryReinvestTab' : '#victoryLockerTab');
     }
     updateVisibility();
     byId('earnBackToPositions').focus({ preventScroll: true });
@@ -185,6 +247,56 @@ export function mountEarnWorkspace(doc = document, win = window) {
       const extras = grid ? [...grid.children].slice(5) : [];
       wrapDetails(extras, card, `lock-${card.querySelector('strong')?.textContent}`, 'Claim history and epochs');
     }
+    if (pendingLockFocus) {
+      const saved = pendingLockFocus; pendingLockFocus = null;
+      if (!ownerBoundary.pending && (!doc.activeElement || doc.activeElement === doc.body || doc.activeElement === saved.node)) {
+        const card = [...root.querySelectorAll('[data-victory-lock-id]')].find((node) => node.dataset.victoryLockId === saved.lockId);
+        const target = saved.detailsKey
+          ? [...(card?.querySelectorAll('[data-earn-details]') || [])].find((node) => node.dataset.earnDetails === saved.detailsKey)?.querySelector('summary')
+          : card?.querySelector('.victory-unlock-action');
+        if (target && !target.disabled) target.focus({ preventScroll: true });
+        else byId('earnVictoryLocksDisclosure')?.querySelector('summary')?.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function renderVictorySummary(connected) {
+    const model = deriveVictorySummary(victorySnapshot, connected ? win.playerAddress : '');
+    const count = model.locksStatus === 'ready' ? model.count.toLocaleString() : '—';
+    text('victoryMyLockCount', count);
+    text('earnVictoryPrincipal', model.locksStatus === 'ready' ? `${model.principalDisplay} VICTORY` : '—');
+    text('earnVictoryListLabel', model.locksStatus === 'ready' ? `View ${count} lock${model.count === 1 ? '' : 's'}` : 'View locks');
+    text('earnVictoryLocksStatus', model.locksStatus === 'ready'
+      ? model.count === 0 ? 'No current VICTORY locks were found for this wallet.' : 'Principal excludes unclaimed rewards and includes positions that are ready to unlock.'
+      : model.locksStatus === 'loading' ? 'Loading your VICTORY locks…'
+        : model.locksStatus === 'error' ? 'Your lock summary is unavailable. Refresh to try again.' : 'Connect your wallet to see your locks.');
+    const list = byId('victoryLockList');
+    if (list && list.hidden !== (model.locksStatus !== 'ready')) list.hidden = model.locksStatus !== 'ready';
+    const disclosure = byId('earnVictoryLocksDisclosure');
+    if (disclosure) disclosure.dataset.status = model.locksStatus;
+    for (const [key, symbol, amountId, statusId] of [
+      ['victory', 'VICTORY', 'victoryClaimableTotal', 'earnVictoryRewardStatus'],
+      ['sui', 'SUI', 'victorySuiClaimableTotal', 'earnVictorySuiStatus'],
+    ]) {
+      const reward = model[key];
+      text(amountId, reward.status === 'ready' ? `${reward.display} ${symbol}` : reward.status === 'loading' ? 'Checking…' : '—');
+      const subject = key === 'sui' ? 'weekly SUI' : 'VICTORY rewards';
+      const message = reward.status === 'disconnected' ? `Connect your wallet to check ${subject}.`
+        : reward.status === 'loading' ? `Checking ${subject}…`
+          : reward.status === 'error' ? `${key === 'sui' ? 'Weekly SUI' : 'VICTORY rewards'} unavailable. Refresh to try again.`
+            : key === 'sui' ? reward.amountRaw === '0' ? 'No SUI is currently claimable from completed weekly allocations.' : 'Available from completed, finalized weekly allocations.'
+              : reward.amountRaw === '0' ? 'No VICTORY rewards are currently claimable.' : 'VICTORY emissions from your current locks.';
+      text(statusId, message);
+      const statusNode = byId(statusId);
+      if (statusNode) statusNode.dataset.status = reward.status;
+    }
+    text('earnLockRewards', model.victory.status === 'ready' ? `${model.victory.display} VICTORY` : '—');
+    text('earnLockSuiRewards', model.sui.status === 'ready' ? `Claimable weekly SUI: ${model.sui.display} SUI`
+      : model.sui.status === 'error' ? 'Weekly SUI unavailable' : model.sui.status === 'loading' ? 'Checking weekly SUI…' : 'VICTORY and weekly SUI');
+    const refresh = byId('earnVictoryRefresh');
+    const refreshing = !connected || Boolean(byId('victoryRefresh')?.disabled);
+    if (refresh && refresh.disabled !== refreshing) refresh.disabled = refreshing;
+    return model;
   }
 
   function renderSummary() {
@@ -200,11 +312,10 @@ export function mountEarnWorkspace(doc = document, win = window) {
       && /^https:\/\/suiscan\.xyz\/mainnet\/object\/0x[0-9a-f]+$/i.test(byId('earnV2PositionLink')?.href || '');
     const v2Ready = v2Empty || v2Owned;
     const v3Ok = byId('v3PositionStatus')?.classList.contains('ok');
-    const victoryError = byId('victoryStatus')?.classList.contains('error');
     const v2 = connected && !loadingV2 && !v2Error && v2Ready ? (v2Owned ? 1 : 0) : null;
     const v3 = connected && v3Ok ? root.querySelectorAll('#v3PositionList > .v3-position-card').length : null;
-    const rawLocks = value('victoryMyLockCount').replace(/,/g, '');
-    const victory = connected && !loadingVictory && !victoryError && /^\d+$/.test(rawLocks) ? Number(rawLocks) : null;
+    const victoryModel = renderVictorySummary(connected);
+    const victory = victoryModel.locksStatus === 'ready' ? victoryModel.count : null;
     const counts = { v2, v3, victory };
     const summary = countSummary(counts);
     for (const node of root.querySelectorAll('[data-earn-count]')) {
@@ -214,8 +325,6 @@ export function mountEarnWorkspace(doc = document, win = window) {
     text('earnTotalPositions', summary.total);
     text('earnTotalDetail', !connected ? 'Connect to see your positions' : summary.complete ? 'Your liquidity positions and locks' : 'Some positions are still unavailable');
     text('earnFarmRewards', connected && !loadingV2 && !v2Error && v2Ready ? value('earnV2ClaimableVictory').replace(/\s*VICTORY$/i, '') : '—');
-    text('earnLockRewards', connected && !loadingVictory && !victoryError ? value('victoryClaimableTotal') : '—');
-    text('earnLockSuiRewards', connected && !loadingVictory && !victoryError ? `${value('victorySuiClaimableTotal')} weekly rewards` : 'VICTORY and weekly SUI');
     byId('earnWalletNote').hidden = connected;
     byId('earnRefreshAll').disabled = !connected || Boolean(loadingV2 || loadingVictory);
     for (const node of root.querySelectorAll('.earn-category-placeholder')) node.hidden = connected;
@@ -234,6 +343,22 @@ export function mountEarnWorkspace(doc = document, win = window) {
     scheduled = true;
     win.requestAnimationFrame(() => { decoratePositions(); renderSummary(); });
   }
+
+  function acceptVictorySnapshot(snapshot) {
+    if (ownerBoundary.pending || !snapshot || String(snapshot.owner || '').toLowerCase() !== String(win.playerAddress || '').toLowerCase()) return;
+    if (victorySnapshot?.owner === snapshot.owner && Number.isSafeInteger(snapshot.revision) && snapshot.revision < victorySnapshot.revision) return;
+    victorySnapshot = snapshot;
+    scheduleSummary();
+  }
+  win.addEventListener('tree:victory-read-state', (event) => acceptVictorySnapshot(event.detail));
+  win.addEventListener('tree:victory-locks-rendering', () => {
+    const focused = doc.activeElement;
+    const card = focused?.closest('[data-victory-lock-id]');
+    if (!ownerBoundary.pending && card?.closest('#victoryLockList')) {
+      pendingLockFocus = { node: focused, lockId: card.dataset.victoryLockId, detailsKey: focused.closest('[data-earn-details]')?.dataset.earnDetails || null };
+    }
+  });
+  if (typeof win.TREE_VICTORY_READ_STATE === 'function') acceptVictorySnapshot(win.TREE_VICTORY_READ_STATE());
 
   // The preserved V3 renderer has no response owner marker. A new account gets a
   // fresh document, rather than accepting any late result from the old account.
@@ -278,6 +403,12 @@ export function mountEarnWorkspace(doc = document, win = window) {
     }
   }, true);
   root.addEventListener('click', (event) => {
+    const refreshLink = event.target.closest('[data-earn-refresh]');
+    if (refreshLink?.dataset.earnRefresh === 'victory' && win.playerAddress && !ownerBoundary.pending) {
+      const refresh = byId('victoryRefresh');
+      if (refresh && !refresh.disabled) refresh.click();
+      return;
+    }
     const positionLink = event.target.closest('[data-earn-show]');
     if (positionLink && CATEGORIES.includes(positionLink.dataset.earnShow) && !ownerBoundary.pending) {
       selectCategory(positionLink.dataset.earnShow, { restore: false });
@@ -309,21 +440,30 @@ export function mountEarnWorkspace(doc = document, win = window) {
   win.addEventListener('popstate', fromLocation);
 
   function initializeNativeViews() {
-    if (nativeReady || !doc.querySelector('[data-v3-tab="positions"]')) return;
+    if (nativeReady || ownerBoundary.pending || !doc.querySelector('[data-v3-tab="positions"]') || win.TREE_VICTORY_WORKSPACE_READY !== true) return;
     nativeReady = true;
-    showNativePositions();
-    mode = 'positions';
+    if (mode === 'manage') openManage(manageKind);
+    else showNativePositions();
     updateVisibility();
     decoratePositions();
     renderSummary();
+    root.dataset.nativeReady = 'true';
+  }
+  function victoryReady() {
+    if (win.TREE_VICTORY_WORKSPACE_READY !== true || ownerBoundary.pending) return;
+    const selectedView = mode === 'manage' && category === 'victory'
+      ? manageKind === 'reinvest' ? '#victoryReinvestTab' : '#victoryLockerTab' : '#victoryLocksTab';
+    clickView(selectedView);
+    initializeNativeViews();
   }
   doc.addEventListener('tree:v3-workspace-ready', initializeNativeViews);
+  doc.addEventListener('tree:victory-workspace-ready', victoryReady);
   const observer = new win.MutationObserver(scheduleSummary);
   for (const id of ['earn', 'v3', 'victory']) {
     const node = byId(id);
     if (node) observer.observe(node, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class', 'disabled', 'hidden'] });
   }
-  initializeNativeViews();
+  victoryReady();
   updateVisibility();
   renderSummary();
   root.dataset.ready = 'true';

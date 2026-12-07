@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { parsePreparationPin, parseReleaseControl, validateControlChanges, validatePrepareArtifact,
   EXPECTED_PREFIX, RELEASE_PREFIX, PREPARE_BRANCH, WORKFLOW_PATH, ARTIFACT_PREFIX } from '../scripts/tree-earn-preview-control.mjs';
 
-const baseline = '6b16f442941ca3f392cef5b7';
+const baseline = '6b170447778654a411377079';
 const control = { expectedDeploy: baseline, candidateId: 'a'.repeat(24), sourceCommit: 'b'.repeat(40),
   candidateRunId: '47444014482', candidateArtifactId: '15040563694', candidateArtifactSHA256: 'c'.repeat(64) };
 const message = (value = control, action = 'publish') => `[${action} tree earn preview] [skip netlify]\n\n${RELEASE_PREFIX}${JSON.stringify(value)}`;
@@ -77,7 +77,11 @@ test('workflow gates a scoped preview update on exact-source behavior and both a
   assert(workflow.includes('group: tree-production-preservation-release'));
   assert(!workflow.includes('workflow_dispatch:'));
   assert(publish.includes("'report.json','report.json.sha256'"));
-  assert(!/package-tree-|tree-swap-plan\.zip|npm run build|netlify deploy|verify:backend-source|@mysten\/sui@/.test(workflow), 'No backend rebuild or new funded acceptance is authorized.');
+  assert(!/package-tree-|tree-swap-plan\.zip|npm run build|netlify deploy|verify:backend-source/.test(workflow), 'No backend rebuild or funded acceptance is authorized.');
+  assert(prepare.includes("'@mysten/sui@2.23.1'"), 'Unsigned simulations use the existing pinned SDK.');
+  assert(prepare.includes('scripts/validate-tree-earn-v2-exit.mjs') && prepare.includes('scripts/validate-tree-earn-v3-exit.mjs'));
+  assert(prepare.includes('validateUnsignedExitEvidence(bundle,await behaviorSourceBinding(process.cwd(),process.env.SOURCE_COMMIT),{fresh:true})'));
+  assert(publish.includes("'exits.json','exits.json.sha256'"), 'Published evidence retains the original source-bound unsigned checks.');
   assert(!/\bnpm\s|release-tree-earn-preview\.mjs behavior/.test(publish), 'Publish cannot recreate candidate evidence.');
   assert(publish.includes('validateControlChanges(changed,REVIEW_PATH)'));
   assert(publish.includes('validatePrepareArtifact(c,run,artifact'));

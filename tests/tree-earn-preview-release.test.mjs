@@ -4,11 +4,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import {
   assembleFiles, compareCompleteBackend, validateReleaseRequest, validateUploadRequirements,
-  validateSourceScope, validateBrowserReview, validateCandidateIdentity, validateBehaviorEvidence,
+  validateSourceScope, validateBrowserReview, validateCandidateIdentity, validateBehaviorEvidence, validateUnsignedExitEvidence,
   assertPublicationReady, assertPreparationReady, waitForReleaseBuilds, isIsolatedManualPreview,
   DELIVERY_SOURCES, DELIVERY_PATHS, ADDED_PATHS, EXISTING_PATHS, REVIEWED_PREVIEW_SHA1, ORIGINAL_MAIN_SHA1, REVIEWED_BASELINE,
   BASELINE_STATIC_COUNT, BASELINE_FUNCTION_COUNT, BASELINE_SCHEDULE_COUNT,
-  BROWSER_CHECKS, BROWSER_WIDTHS, PREVIEW_PATH, BEHAVIOR_TEST_PATHS,
+  BROWSER_CHECKS, BROWSER_WIDTHS, PREVIEW_PATH, BEHAVIOR_TEST_PATHS, UNSIGNED_EXIT_SOURCES, UNSIGNED_EXIT_SCRIPTS,
 } from '../scripts/release-tree-earn-preview.mjs';
 import { SITE_ID, ACCOUNT_ID, functionsConfig, waitForAllBuilds } from '../scripts/release-arcade-cutoff.mjs';
 
@@ -31,22 +31,23 @@ function backend() {
     function_schedules: [{ name: 'arcade-monthly', cron: '0 0 1 * *' }] };
 }
 
-test('Earn release updates only four existing review paths and preserves all 888 unrelated assets', () => {
+test('Earn release adds isolated native flows while preserving all 888 unrelated published assets', () => {
   assert.equal(BASELINE_STATIC_COUNT, 892); assert.equal(BASELINE_FUNCTION_COUNT, 63); assert.equal(BASELINE_SCHEDULE_COUNT, 5);
-  assert.equal(REVIEWED_BASELINE, '6b16f442941ca3f392cef5b7');
-  assert.deepEqual(DELIVERY_PATHS, ['/dapp/earn-preview/index.html', '/dapp/earn-preview/workspace.js',
+  assert.equal(REVIEWED_BASELINE, '6b170447778654a411377079');
+  assert.deepEqual(EXISTING_PATHS, ['/dapp/earn-preview/index.html', '/dapp/earn-preview/workspace.js',
     '/dapp/earn-preview/workspace.css', '/dapp/earn-preview/panel-router.js']);
-  assert.deepEqual(ADDED_PATHS, []);
-  assert.deepEqual(EXISTING_PATHS, DELIVERY_PATHS);
+  assert.deepEqual(ADDED_PATHS, ['victory-center.js', 'v3-workspace.js', 'v3-transactions.js',
+    'earn-v2-exit-core.js', 'earn-v2-exit.js'].map(name => '/dapp/earn-preview/native/' + name));
+  assert.deepEqual(DELIVERY_PATHS, [...EXISTING_PATHS, ...ADDED_PATHS]);
   const combined = assembleFiles(baselineFiles, overlays);
-  assert.equal(Object.keys(combined).length, 892);
+  assert.equal(Object.keys(combined).length, 897);
   for (const [path, digest] of Object.entries(baselineFiles))
     if (!EXISTING_PATHS.includes(path)) assert.equal(combined[path], digest);
   for (const path of DELIVERY_PATHS) assert.equal(combined[path], overlays[path]);
   assert.equal(Object.keys(baselineFiles).filter(p => combined[p] === baselineFiles[p]).length, 888);
   // An allowlisted delivery may stay identical without pretending it was changed.
   const mixed = { ...overlays, [EXISTING_PATHS[3]]: baselineFiles[EXISTING_PATHS[3]] };
-  assert.equal(Object.keys(assembleFiles(baselineFiles, mixed)).length, 892);
+  assert.equal(Object.keys(assembleFiles(baselineFiles, mixed)).length, 897);
 });
 
 test('inventory refuses out-of-scope replacement, missing assets and another current main page', () => {
@@ -57,6 +58,8 @@ test('inventory refuses out-of-scope replacement, missing assets and another cur
     { ...overlays, [DELIVERY_PATHS[0]]: 'invalid' }]) assert.throws(() => assembleFiles(baselineFiles, bad));
   for (const bad of [{ ...baselineFiles, '/dapp/index.html': hash('other source') },
     { ...baselineFiles, '/preserved/../escape.js': hash('escape') }]) assert.throws(() => assembleFiles(bad, overlays));
+  for (const added of ADDED_PATHS)
+    assert.throws(() => assembleFiles({ ...baselineFiles, [added]: hash('another in-progress feature') }, overlays), /already exists/);
 });
 
 test('every existing preview replacement is bound to its reviewed old digest', () => {
@@ -148,6 +151,42 @@ test('behavior evidence binds fresh source bytes and a complete passing offline 
     { totals: { ...evidence().totals, skipped: 1 } }, { testNames: [] },
     { testNames: ['duplicate', 'duplicate'] }, { completedAt: new Date(now - 31 * 60000).toISOString() }])
     assert.throws(() => validateBehaviorEvidence({ ...evidence(), ...patch }, binding, { now, fresh: true }));
+});
+
+const exitBinding = { sourceCommit, sourceFiles: Object.fromEntries(
+  [...Object.values(UNSIGNED_EXIT_SOURCES).flat(), ...Object.values(UNSIGNED_EXIT_SCRIPTS)]
+    .map(path => [path, createHash('sha256').update(path).digest('hex')])) };
+const exitEvidence = () => ({ schemaVersion: 1, sourceCommit,
+  reports: Object.fromEntries(Object.entries({
+    v2: ['deployed-interfaces', 'partial-unstake', 'full-unstake', 'wallet-lp-removal'],
+    v3: ['partial-removal', 'full-withdraw-and-close'],
+  }).map(([kind, names]) => [kind, { schemaVersion: 1, ok: true, sourceCommit,
+    sourceFiles: Object.fromEntries([...UNSIGNED_EXIT_SOURCES[kind], UNSIGNED_EXIT_SCRIPTS[kind]]
+      .map(file => [file, exitBinding.sourceFiles[file]])), network: 'mainnet',
+    startedAt: new Date(now - 10000).toISOString(), completedAt: new Date(now - 1000).toISOString(),
+    walletConnected: false, signatureRequested: false, transactionSubmitted: false,
+    checks: names.map(name => ({ name, ok: true })),
+  }])) });
+
+test('unsigned exit evidence requires both current source-bound Mainnet reports with no signing', () => {
+  validateUnsignedExitEvidence(exitEvidence(), exitBinding, { now, fresh: true });
+  for (const kind of ['v2', 'v3']) {
+    for (const patch of [{ ok: false }, { sourceCommit: 'd'.repeat(40) }, { network: 'testnet' },
+      { walletConnected: true }, { signatureRequested: true }, { transactionSubmitted: true },
+      { sourceFiles: {} }, { checks: [] },
+      { completedAt: new Date(now - 31 * 60000).toISOString(), startedAt: new Date(now - 32 * 60000).toISOString() }]) {
+      const changed = exitEvidence(); Object.assign(changed.reports[kind], patch);
+      assert.throws(() => validateUnsignedExitEvidence(changed, exitBinding, { now, fresh: true }));
+    }
+    for (const file of [...UNSIGNED_EXIT_SOURCES[kind], UNSIGNED_EXIT_SCRIPTS[kind]]) {
+      const changed = exitEvidence(); changed.reports[kind].sourceFiles[file] = 'f'.repeat(64);
+      assert.throws(() => validateUnsignedExitEvidence(changed, exitBinding, { now, fresh: true }));
+    }
+    const missing = exitEvidence(); delete missing.reports[kind];
+    assert.throws(() => validateUnsignedExitEvidence(missing, exitBinding, { now, fresh: true }));
+    const duplicate = exitEvidence(); duplicate.reports[kind].checks.push(duplicate.reports[kind].checks[0]);
+    assert.throws(() => validateUnsignedExitEvidence(duplicate, exitBinding, { now, fresh: true }));
+  }
 });
 
 const state = () => ({ id: candidateId, sourceCommit, createdAt: new Date(now - 60000).toISOString(),

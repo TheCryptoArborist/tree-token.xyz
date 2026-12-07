@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/dapp/v3-workspace.css?v=20260830-2">
 
 <link rel="stylesheet" href="/styles/profile-site-navigation.css">
-<link rel="stylesheet" href="/dapp/earn-preview/workspace.css?v=20261207-guidance">
+<link rel="stylesheet" href="/dapp/earn-preview/workspace.css?v=20261207-positions">
 <script src="/dapp/earn-preview/panel-router.js" defer></script>
 <script src="/dapp/interaction-bootstrap.js?v=20260922-wallet2" defer></script>
 <script type="module" src="/scripts/wallet.js?v=20261118-wallet1"></script>
@@ -103,8 +103,9 @@
           </div>
           <div class="earn-v2-reward-strip"><span>Claimable V2 farm rewards</span><strong id="earnV2ClaimableVictory">— VICTORY</strong><small id="earnV2RewardDetail">Connect your wallet to check live rewards.</small></div>
           <div class="earn-v2-position-object"><span>Farm position</span><a id="earnV2PositionLink" href="#" target="_blank" rel="noopener noreferrer" hidden>View on Suiscan ↗</a><strong id="earnV2PositionId">—</strong></div>
-          <div class="earn-v2-position-actions"><button class="button secondary" id="earnStakeExisting" type="button">Stake Existing V2 LP</button><button class="button gold" id="earnClaimVictory" type="button">Claim VICTORY Rewards</button></div>
+          <div class="earn-v2-position-actions"><button class="button secondary" id="earnStakeExisting" type="button">Stake Existing V2 LP</button><button class="button gold" id="earnClaimVictory" type="button">Claim VICTORY Rewards</button><button class="button secondary" id="earnV2ManageLiquidity" type="button" aria-expanded="false" aria-controls="earnV2ExitPanel">Manage liquidity</button></div>
           <p class="status" id="earnV2PositionStatus" role="status" aria-live="polite">Connect your wallet to load your V2 position.</p><p class="status" id="earnStakeStatus" role="status" aria-live="polite"></p><p class="status" id="earnClaimStatus" role="status" aria-live="polite"></p><div class="swap-success" id="earnClaimSuccess" hidden></div>
+          <section id="earnV2ExitPanel" hidden aria-label="Manage V2 liquidity"></section>
         </article>
       </div>
       
@@ -134,13 +135,27 @@
 <div class="victory-lock-box"><h4>Create an xVICTORY lock</h4><p>Choose one of the four terms accepted by the published locker contract. Locked VICTORY cannot be withdrawn before its on-chain unlock time.</p><label class="victory-lock-label" for="victoryLockAmount"><span>Amount</span><span id="victoryLockBalance">Available —</span></label><div class="victory-lock-input"><input id="victoryLockAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"><button id="victoryLockMax" type="button">MAX</button><span>VICTORY</span></div><label class="victory-lock-label" for="victoryLockTerm"><span>Lock term</span></label><select id="victoryLockTerm"><option value="7" data-victory-term-option="7">7 days</option><option value="90" data-victory-term-option="90" selected>90 days</option><option value="365" data-victory-term-option="365">1 year · 365 days</option><option value="1095" data-victory-term-option="1095">3 years · 1,095 days</option></select><div class="victory-unlock-row"><span id="victoryUnlockLabel">Unlock date</span><strong id="victoryUnlockDate">—</strong></div><p id="victoryLockTermNote">The exact contract unlock date will be verified before wallet approval.</p><button class="button gold" id="victoryLockAction" type="button">Connect Wallet</button></div>
 </div>
               <div class="victory-inner-view" id="victoryLocksView" role="tabpanel" aria-labelledby="victoryLocksTab" hidden>
-<div class="victory-position-heading"><h4>Your xVICTORY locks</h4><span><strong id="victoryMyLockCount">—</strong> locks</span></div>
-
-
-
-            <div class="victory-lock-list" id="victoryLockList"><p class="muted">Connect your wallet to load its current VICTORY locks and rewards.</p></div>
-            <button class="victory-back-to-top" id="victoryBackToTop" type="button" aria-label="Back to the top of My Locks and Claims" hidden><span aria-hidden="true">↑</span> Back to Top</button>
-
+                <div class="victory-position-heading"><h4>Your VICTORY locks</h4><button class="button secondary" id="earnVictoryRefresh" type="button" data-earn-refresh="victory" disabled>Refresh</button></div>
+                <dl class="earn-victory-summary" aria-label="Your lock summary"><div><dt>Current locks</dt><dd id="victoryMyLockCount">—</dd></div><div><dt>Total VICTORY principal</dt><dd id="earnVictoryPrincipal">—</dd></div></dl>
+                <p id="earnVictoryLocksStatus" class="earn-victory-read-status" role="status" aria-live="polite">Connect your wallet to see your locks.</p>
+                <div id="earnVictoryRewardCards" class="earn-victory-rewards">
+                  <article class="victory-info-card victory-reward-card" aria-label="Claimable VICTORY">
+                    <div class="victory-reward-header"><h4>Claimable VICTORY</h4><button class="button gold" id="victoryClaimRewards" type="button">Claim VICTORY Rewards</button></div>
+                    <strong id="victoryClaimableTotal">—</strong>
+                    <p id="earnVictoryRewardStatus" class="earn-victory-read-status" role="status" aria-live="polite">Connect your wallet to check VICTORY rewards.</p>
+                  </article>
+                  <article class="victory-info-card victory-reward-card victory-sui-card" aria-label="Claimable weekly SUI">
+                    <div class="victory-reward-header"><h4>Claimable weekly SUI</h4><button class="button secondary" id="victoryClaimSui" type="button">Claim Weekly SUI</button></div>
+                    <strong id="victorySuiClaimableTotal">—</strong>
+                    <p id="earnVictorySuiStatus" class="earn-victory-read-status" role="status" aria-live="polite">Connect your wallet to check weekly SUI.</p>
+                    <details class="earn-reward-help"><summary>How weekly SUI works</summary><p class="victory-claim-note">SUI revenue becomes claimable after each completed weekly allocation is finalized on-chain. It does not accrue continuously like VICTORY emissions.</p></details>
+                  </article>
+                </div>
+                <details id="earnVictoryLocksDisclosure" class="earn-victory-locks">
+                  <summary><span id="earnVictoryListLabel">View locks</span><small>Amounts, unlock dates and history</small></summary>
+                  <div class="victory-lock-list" id="victoryLockList"><p class="muted">Connect your wallet to load its current VICTORY locks and rewards.</p></div>
+                  <button class="victory-back-to-top" id="victoryBackToTop" type="button" aria-label="Back to the top of My Locks and Claims" hidden><span aria-hidden="true">↑</span> Back to Top</button>
+                </details>
 </div>
               <div class="victory-inner-view" id="victoryReinvestView" role="tabpanel" aria-labelledby="victoryReinvestTab" hidden>
 
@@ -169,16 +184,6 @@
 </div>
             </div>
             <aside class="victory-rewards-column" aria-label="Rewards and VICTORY information">
-              <article class="victory-info-card victory-reward-card" aria-label="Claimable VICTORY">
-                <div class="victory-reward-header"><h4>Claimable VICTORY</h4><button class="button gold" id="victoryClaimRewards" type="button">Claim VICTORY Rewards</button></div>
-                <strong id="victoryClaimableTotal">—</strong>
-                <p>VICTORY emissions from your xVICTORY locks.</p>
-              </article>
-              <article class="victory-info-card victory-reward-card victory-sui-card" aria-label="Claimable weekly SUI">
-                <div class="victory-reward-header"><h4>Claimable weekly SUI</h4><button class="button secondary" id="victoryClaimSui" type="button">Claim Weekly SUI</button></div>
-                <strong id="victorySuiClaimableTotal">—</strong>
-                <p class="victory-claim-note">VICTORY emissions accrue continuously. SUI revenue is allocated in completed weekly epochs and becomes claimable only after that epoch is finalized on-chain.</p>
-              </article>
               <article class="victory-info-card victory-overview-aprs" aria-label="Current lock APRs">
                 <div class="victory-apr-heading"><div><h4>Current lock APRs</h4><p>Live VICTORY emissions only · variable rates</p></div><span id="victoryEmissionRate">—</span></div>
 <div class="victory-apr-grid" aria-live="polite"><button type="button" data-victory-term="7"><span>7 days</span><strong data-victory-apr="7">—</strong></button><button type="button" data-victory-term="90"><span>90 days</span><strong data-victory-apr="90">—</strong></button><button type="button" data-victory-term="365"><span>1 year</span><strong data-victory-apr="365">—</strong></button><button type="button" data-victory-term="1095"><span>3 years</span><strong data-victory-apr="1095">—</strong></button></div>
@@ -205,10 +210,11 @@
 </section></main>
 <footer>TREE · Rooted in liquidity <a href="/dapp/#earn">Back to the current dApp ↗</a></footer>
 <script type="module" src="/dapp/earn-transactions.js"></script>
-<script type="module" src="/dapp/victory-center.js?v=20260828-1"></script>
+<script type="module" src="/dapp/earn-preview/native/victory-center.js"></script>
 <script type="module" src="/dapp/earn-v3-zap.js?v=20260830-1"></script>
-<script type="module" src="/dapp/v3-workspace.js?v=20260913-zap1"></script>
-<script type="module" src="/dapp/v3-transactions.js?v=20260913-paired1"></script>
+<script type="module" src="/dapp/earn-preview/native/v3-workspace.js"></script>
+<script type="module" src="/dapp/earn-preview/native/v3-transactions.js"></script>
 <script type="module" src="/dapp/v3-rebalance-test.js?v=20260830-1"></script>
-<script type="module" src="/dapp/earn-preview/workspace.js?v=20261207-guidance"></script>
+<script type="module" src="/dapp/earn-preview/native/earn-v2-exit.js"></script>
+<script type="module" src="/dapp/earn-preview/workspace.js?v=20261207-positions"></script>
 </body></html>

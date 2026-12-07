@@ -9,26 +9,30 @@ import { canonical, fingerprint, environmentFor } from './release-preserved-prod
 import { SITE_ID, ACCOUNT_ID, validateBackend, compareBackend, functionsConfig,
   activeDeploys, storedPlayHTML } from './release-arcade-cutoff.mjs';
 
-export const REVIEWED_BASELINE = '6b16f442941ca3f392cef5b7';
-export const PROTECTED_SOURCE_COMMIT = 'f769fb7290fbb0f57bf406cc9f4964d552b15a0b';
+export const REVIEWED_BASELINE = '6b170447778654a411377079';
+export const PROTECTED_SOURCE_COMMIT = 'e4939953b66f654ff07debf1aa6e3854dc9d0d0c';
 export const BASELINE_STATIC_COUNT = 892;
 export const BASELINE_FUNCTION_COUNT = 63;
 export const BASELINE_SCHEDULE_COUNT = 5;
 export const ORIGINAL_MAIN_SHA1 = 'dbdc1aec259778af3d99657857b439871aef148e';
 export const MAIN_SOURCE = 'production/normal-swap-static/index.html';
 export const CURRENT_QUOTE_DIGEST = '1dc9aec656f34d777f8f53aa8e3a202b52cb9d92d052f053c6a63578e12cfc0f';
-export const DELIVERY_SOURCES = Object.freeze(Object.fromEntries(
-  ['index.html', 'workspace.js', 'workspace.css', 'panel-router.js']
-    .map(name => ['/dapp/earn-preview/' + name, 'dapp/earn-preview/' + name])));
+export const PREVIEW_ASSET_NAMES = Object.freeze(['index.html', 'workspace.js', 'workspace.css', 'panel-router.js']);
+export const PREVIEW_NATIVE_NAMES = Object.freeze(['victory-center.js', 'v3-workspace.js', 'v3-transactions.js',
+  'earn-v2-exit-core.js', 'earn-v2-exit.js']);
+export const DELIVERY_SOURCES = Object.freeze(Object.fromEntries([
+  ...PREVIEW_ASSET_NAMES.map(name => ['/dapp/earn-preview/' + name, 'dapp/earn-preview/' + name]),
+  ...PREVIEW_NATIVE_NAMES.map(name => ['/dapp/earn-preview/native/' + name, 'dapp/earn-preview/native/' + name]),
+]));
 export const REVIEW_PATH = 'docs/tree-earn-preview-browser-review.json';
 export const PREVIEW_PATH = '/dapp/earn-preview/#earn';
 export const DELIVERY_PATHS = Object.freeze(Object.keys(DELIVERY_SOURCES));
-export const ADDED_PATHS = Object.freeze([]);
-export const EXISTING_PATHS = DELIVERY_PATHS;
+export const ADDED_PATHS = Object.freeze(PREVIEW_NATIVE_NAMES.map(name => '/dapp/earn-preview/native/' + name));
+export const EXISTING_PATHS = Object.freeze(PREVIEW_ASSET_NAMES.map(name => '/dapp/earn-preview/' + name));
 // Bind replacements to the exact existing review assets, not merely their names.
 // The complete current live inventory is captured again before candidate creation.
 export const REVIEWED_PREVIEW_SHA1 = Object.freeze({
-  '/dapp/earn-preview/index.html': '1eb21bd1b1491f3e152dc668bdc79c91cc4b9081',
+  '/dapp/earn-preview/index.html': 'fe8923edbfc37abb7954f9a6b241b39e8ef595cb',
   '/dapp/earn-preview/workspace.js': '5d8723e80b834a0b36069a5140672cd360d07127',
   '/dapp/earn-preview/workspace.css': '7d3015df8974975ffdc3905bd05d662e763e28ac',
   '/dapp/earn-preview/panel-router.js': '7a2ea2ece6ad9abc83e90aa68c6d4d2998a20bbc',
@@ -38,17 +42,30 @@ export const PROTECTED_STATIC_PATHS = ['scripts/wallet.js', 'dapp/tree-split-tra
   'dapp/swap-preview/index.html', 'dapp/swap-preview/styles.css', 'dapp/swap-preview/app.js',
   'dapp/tree-swap-comparison.js', 'dapp/swap-main.css', 'dapp/panel-router.js',
   'dapp/v3-workspace.js', 'dapp/v3-transactions.js', 'dapp/v3-transaction-core.js',
-  'dapp/victory-center.js', 'dapp/victory-transaction-core.js', 'dapp/victory-v3-reinvest-core.js'];
-export const BEHAVIOR_TEST_PATHS = ['tests/tree-earn-preview.test.mjs'];
+  'dapp/victory-center.js', 'dapp/victory-transaction-core.js', 'dapp/victory-v3-reinvest-core.js',
+  'dapp/earn-transactions.js', 'dapp/earn-transactions-core.js', 'dapp/transaction-review.js'];
+export const BEHAVIOR_TEST_PATHS = ['tests/tree-earn-preview.test.mjs',
+  'tests/tree-earn-preview-victory-summary.test.mjs', 'tests/tree-earn-preview-v3-remove.test.mjs',
+  'tests/earn-v2-exit.test.mjs'];
+export const UNSIGNED_EXIT_SCRIPTS = Object.freeze({
+  v2: 'scripts/validate-tree-earn-v2-exit.mjs',
+  v3: 'scripts/validate-tree-earn-v3-exit.mjs',
+});
+export const UNSIGNED_EXIT_SOURCES = Object.freeze({
+  v2: ['dapp/earn-preview/native/earn-v2-exit-core.js', 'dapp/earn-preview/native/earn-v2-exit.js',
+    'dapp/earn-transactions-core.js'],
+  v3: ['dapp/earn-preview/native/v3-workspace.js', 'dapp/earn-preview/native/v3-transactions.js',
+    'dapp/v3-transaction-core.js'],
+});
 export const BROWSER_SCRIPT = 'scripts/validate-tree-earn-preview-browser.mjs';
 export const BEHAVIOR_SOURCE_PATHS = [...BEHAVIOR_TEST_PATHS, ...Object.values(DELIVERY_SOURCES),
-  ...PROTECTED_STATIC_PATHS, MAIN_SOURCE, 'package.json', 'package-lock.json'];
+  ...PROTECTED_STATIC_PATHS, ...Object.values(UNSIGNED_EXIT_SCRIPTS), MAIN_SOURCE, 'package.json', 'package-lock.json'];
 const TOOLING_PATHS = ['scripts/release-tree-earn-preview.mjs', 'scripts/tree-earn-preview-control.mjs',
   BROWSER_SCRIPT,
   'tests/tree-earn-preview-release.test.mjs', 'tests/tree-earn-preview-control.test.mjs',
   '.github/workflows/tree-earn-preview.yml'];
 export const APPROVED_CHANGE_PATHS = [...new Set([...Object.values(DELIVERY_SOURCES), ...BEHAVIOR_TEST_PATHS,
-  ...TOOLING_PATHS, 'docs/tree-earn-preview.md'])];
+  ...TOOLING_PATHS, ...Object.values(UNSIGNED_EXIT_SCRIPTS), 'docs/tree-earn-preview.md'])];
 export const SOURCE_PATHS = [...new Set([...Object.values(DELIVERY_SOURCES), ...PROTECTED_STATIC_PATHS,
   ...BEHAVIOR_SOURCE_PATHS, ...TOOLING_PATHS, 'scripts/release-arcade-cutoff.mjs',
   'scripts/release-preserved-production.mjs', 'scripts/release-stats-market.mjs',
@@ -75,6 +92,8 @@ export function assembleFiles(baseline, overlays) {
   same(Object.keys(REVIEWED_PREVIEW_SHA1).sort(), EXISTING_PATHS.toSorted(), 'Reviewed existing preview paths');
   for (const p of EXISTING_PATHS)
     assert.equal(baseline[p], REVIEWED_PREVIEW_SHA1[p], 'Existing preview asset differs from the reviewed live baseline: ' + p);
+  for (const p of ADDED_PATHS)
+    assert(!Object.hasOwn(baseline, p), 'A new preview path already exists in the live baseline: ' + p);
   for (const digest of Object.values(overlays)) assert(/^[a-f0-9]{40}$/.test(digest), 'Invalid overlay digest.');
   const files = { ...baseline, ...overlays };
   for (const p of Object.keys(baseline)) if (!EXISTING_PATHS.includes(p))
@@ -123,7 +142,7 @@ export function validateReleaseRequest({ mode, endpoint, method = 'GET', body, b
 }
 
 export const BROWSER_CHECKS = ['fourTabs', 'positionsDefault', 'keyboard', 'filters', 'explore',
-  'backToPositions', 'noOverflow', 'noTransactionRequests'];
+  'backToPositions', 'victoryOverview', 'rewardShortcuts', 'v2Management', 'noOverflow', 'noTransactionRequests'];
 export const BROWSER_WIDTHS = [375, 1280];
 export function validateBrowserReview(review, state, now = Date.now()) {
   assert.equal(review.schemaVersion, 1);
@@ -252,6 +271,34 @@ export function validateBehaviorEvidence(report, binding, { now = Date.now(), fr
   assert.match(report.tapSHA256, /^[a-f0-9]{64}$/);
 }
 
+export function validateUnsignedExitEvidence(bundle, binding, { now = Date.now(), fresh = false } = {}) {
+  assert.equal(bundle?.schemaVersion, 1);
+  assert.equal(bundle.sourceCommit, binding.sourceCommit);
+  same(Object.keys(bundle.reports || {}).sort(), ['v2', 'v3'], 'Both native exit reports');
+  const required = { v2: ['deployed-interfaces', 'partial-unstake', 'full-unstake', 'wallet-lp-removal'],
+    v3: ['partial-removal', 'full-withdraw-and-close'] };
+  for (const kind of ['v2', 'v3']) {
+    const report = bundle.reports[kind];
+    assert.equal(report?.schemaVersion, 1); assert.equal(report.ok, true);
+    assert.equal(report.sourceCommit, binding.sourceCommit); assert.equal(report.network, 'mainnet');
+    for (const key of ['walletConnected', 'signatureRequested', 'transactionSubmitted'])
+      assert.equal(report[key], false, 'Unsigned validation crossed its account boundary: ' + kind + ' ' + key);
+    for (const source of [...UNSIGNED_EXIT_SOURCES[kind], UNSIGNED_EXIT_SCRIPTS[kind]]) {
+      assert.match(report.sourceFiles?.[source] || '', /^[a-f0-9]{64}$/);
+      assert.equal(report.sourceFiles[source], binding.sourceFiles[source], 'Unsigned check used different source: ' + source);
+    }
+    const began = Date.parse(report.startedAt), ended = Date.parse(report.completedAt);
+    assert(Number.isFinite(began) && Number.isFinite(ended) && ended >= began && ended <= now + 300000);
+    assert(ended - began <= 15 * 60000, 'Unsigned exit validation exceeded its bounded budget.');
+    if (fresh) assert(now - ended <= 30 * 60000, 'Rerun unsigned exit checks before candidate preparation.');
+    assert(Array.isArray(report.checks));
+    const names = report.checks.map(check => check.name);
+    assert.equal(new Set(names).size, names.length, 'Duplicate unsigned exit check.');
+    assert(report.checks.every(check => typeof check.name === 'string' && check.name && check.ok === true));
+    for (const name of required[kind]) assert(names.includes(name), 'Missing successful unsigned exit check: ' + name);
+  }
+}
+
 export async function collectBehaviorEvidence({ output = process.env.TREE_EARN_PREVIEW_BEHAVIOR_FILE,
   sourceCommit = process.env.SOURCE_COMMIT } = {}) {
   assert(output, 'Set TREE_EARN_PREVIEW_BEHAVIOR_FILE for the isolated evidence output.');
@@ -339,15 +386,20 @@ export async function main(mode = process.argv[2]) {
     .map(async ([p, source]) => [p, await fs.readFile(path.join(ROOT, source))])));
   const overlays = Object.fromEntries(Object.entries(changes).map(([p, bytes]) => [p, sha(bytes)]));
   const behaviorBinding = await behaviorSourceBinding(ROOT, sourceCommit);
-  let behavior;
+  let behavior, unsignedExits;
   if (mode === 'candidate') {
     assert(!await fs.stat(path.join(DIRECTORY, 'state.json')).catch(() => null), 'Candidate state exists; inspect it instead.');
     assert(process.env.TREE_EARN_PREVIEW_BEHAVIOR_FILE, 'Supply the source-bound isolated behavior result.');
     behavior = JSON.parse(await fs.readFile(process.env.TREE_EARN_PREVIEW_BEHAVIOR_FILE, 'utf8'));
     validateBehaviorEvidence(behavior, behaviorBinding, { fresh: true });
     await writeRecord('behavior', behavior);
+    assert(process.env.TREE_EARN_PREVIEW_EXITS_FILE, 'Supply the source-bound unsigned V2/V3 exit results.');
+    unsignedExits = JSON.parse(await fs.readFile(process.env.TREE_EARN_PREVIEW_EXITS_FILE, 'utf8'));
+    validateUnsignedExitEvidence(unsignedExits, behaviorBinding, { fresh: true });
+    await writeRecord('exits', unsignedExits);
   } else {
     behavior = await readRecord('behavior'); validateBehaviorEvidence(behavior, behaviorBinding);
+    unsignedExits = await readRecord('exits'); validateUnsignedExitEvidence(unsignedExits, behaviorBinding, { fresh: mode === 'publish' });
   }
   let state;
   async function api(endpoint, method = 'GET', body, binary = false) {
@@ -460,10 +512,12 @@ export async function main(mode = process.argv[2]) {
     }
     const files = assembleFiles(originalFiles, overlays);
     state = { schemaVersion: 1, sourceCommit, sourceSHA256, overlays, files, behaviorSHA256: fingerprint(behavior),
+      unsignedExitsSHA256: fingerprint(unsignedExits),
       baseline: { deploy: snapshotDeploy(baseline), files: originalFiles, environment: await protectedEnvironment(site) } };
     await assertBaseline();
     await assertPreparationReady(api);
     validateBehaviorEvidence(behavior, behaviorBinding, { fresh: true });
+    validateUnsignedExitEvidence(unsignedExits, behaviorBinding, { fresh: true });
     const requestStartedAt = new Date().toISOString();
     const d = await api(`sites/${SITE_ID}/deploys?title=${encodeURIComponent(candidateTitle)}`, 'POST', {
       files, functions: Object.fromEntries(baseline.available_functions.map(f => [f.n, f.d])),
@@ -485,6 +539,7 @@ export async function main(mode = process.argv[2]) {
   assert.equal(state.schemaVersion, 1); assert.equal(state.sourceCommit, sourceCommit);
   assert.equal(state.sourceSHA256, sourceSHA256, 'Candidate source bytes changed.');
   assert.equal(state.behaviorSHA256, fingerprint(behavior), 'Behavior artifact changed.');
+  assert.equal(state.unsignedExitsSHA256, fingerprint(unsignedExits), 'Unsigned exit evidence changed.');
   assert.equal(state.baseline.deploy.id, expected); assert(safeId(state.id) && state.id !== expected);
   if (mode === 'publish' || mode === 'audit') assert(safeId(process.env.EXPECTED_CANDIDATE), 'Pin the exact reviewed candidate.');
   if (process.env.EXPECTED_CANDIDATE) assert.equal(state.id, process.env.EXPECTED_CANDIDATE);
@@ -517,6 +572,7 @@ export async function main(mode = process.argv[2]) {
       await verifyDelivery(originFor(state.id)); await assertBaseline();
       d = await preserveCandidate(); assert(!d.published_at, 'Candidate changed while checking delivery.');
       await assertPublicationReady(api, state.id);
+      validateUnsignedExitEvidence(unsignedExits, behaviorBinding, { fresh: true });
       state.publicationRequestedAt = new Date().toISOString(); await writeRecord('state', state);
       // This is the sole publication operation. Never unlock or restore a prior deploy.
       await api(`deploys/${state.id}/lock`, 'POST');
@@ -537,10 +593,14 @@ export async function main(mode = process.argv[2]) {
     changedExistingPaths: Object.keys(state.baseline.files).filter(p => state.files[p] !== state.baseline.files[p]), addedPaths: ADDED_PATHS,
     functionsPreserved: d.available_functions.length, schedulesPreserved: d.function_schedules.length,
     completeBackendRecordsPreserved: true, protectedConfigurationPreserved: true,
-    sourceFiles: DELIVERY_SOURCES, behaviorSHA256: state.behaviorSHA256, files: state.files, technicalVerifiedAt: state.technicalVerifiedAt || null,
+    sourceFiles: DELIVERY_SOURCES, behaviorSHA256: state.behaviorSHA256,
+    unsignedExitsSHA256: state.unsignedExitsSHA256,
+    unsignedExitChecks: Object.fromEntries(Object.entries(unsignedExits.reports).map(([kind, report]) => [kind, report.checks.length])),
+    files: state.files, technicalVerifiedAt: state.technicalVerifiedAt || null,
     browserReviewSHA256: state.browserReviewSHA256 || null, productionChanged: mode === 'publish',
     publishedCandidateVerified: mode === 'publish' || mode === 'audit',
-    liveScopeUnchanged: true, backendRebuilt: false, agentSigned: false, agentSubmitted: false,
+    liveScopeUnchanged: false, mainDappUnchanged: true, previewPositionManagementUpdated: true,
+    backendRebuilt: false, agentSigned: false, agentSubmitted: false,
     limitations: ['Environment comparisons cover API-visible records and value IDs; masked secret bytes are not readable.'] };
   await writeRecord('report', report); console.log(JSON.stringify({ ...report, files: undefined }, null, 2));
   return report;

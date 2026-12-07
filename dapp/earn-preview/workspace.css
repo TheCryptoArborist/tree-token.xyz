@@ -656,6 +656,194 @@ body.earn-preview #earnWorkspace #victory .victory-layout-grid {
   gap: 14px;
 }
 
+body.earn-preview[data-earn-view="positions"] #earnWorkspace #victory .victory-layout-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+body.earn-preview #earnWorkspace #victoryLocksView { display: grid; gap: 14px; }
+body.earn-preview #earnWorkspace #victoryLocksView > .victory-position-heading { margin: 0; }
+
+body.earn-preview #earnWorkspace .earn-victory-summary {
+  display: grid;
+  grid-template-columns: minmax(90px, .5fr) minmax(0, 1.5fr);
+  gap: 12px;
+  margin: 0;
+}
+
+body.earn-preview #earnWorkspace .earn-victory-summary > div {
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid var(--line, rgba(112, 179, 220, .16));
+  border-radius: 10px;
+  background: var(--panel, #08111b);
+}
+
+body.earn-preview #earnWorkspace .earn-victory-summary dt {
+  margin: 0 0 5px;
+  color: var(--muted, #9aa9b8);
+  font-size: 12px;
+}
+
+body.earn-preview #earnWorkspace .earn-victory-summary dd {
+  margin: 0;
+  color: var(--text, #f5fbff);
+  font-size: clamp(17px, 2.2vw, 24px);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+body.earn-preview #earnWorkspace #victory .earn-victory-read-status {
+  margin: 0;
+  color: var(--muted, #9aa9b8);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+body.earn-preview #earnWorkspace #victory .earn-victory-read-status[data-status="error"] {
+  color: var(--amber, #ffb326);
+}
+
+body.earn-preview #earnWorkspace .earn-victory-rewards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+
+body.earn-preview #earnWorkspace #victory .earn-victory-rewards .victory-reward-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  background: var(--panel, #08111b);
+}
+
+body.earn-preview #earnWorkspace .earn-reward-help { margin: 0; border: 0; background: transparent; }
+body.earn-preview #earnWorkspace .earn-reward-help > summary {
+  min-height: 40px;
+  padding: 9px 0;
+  color: var(--cyan, #35c8ff);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+body.earn-preview #earnWorkspace .earn-victory-locks {
+  margin: 0;
+  border: 1px solid var(--line, rgba(112, 179, 220, .16));
+  border-radius: 11px;
+  background: var(--panel, #08111b);
+}
+
+body.earn-preview #earnWorkspace .earn-victory-locks > summary {
+  min-height: 52px;
+  padding: 14px;
+  color: var(--text, #f5fbff);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+body.earn-preview #earnWorkspace .earn-victory-locks > summary::marker {
+  color: var(--cyan, #35c8ff);
+}
+
+body.earn-preview #earnWorkspace .earn-victory-locks > summary small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted, #9aa9b8);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+body.earn-preview #earnWorkspace .earn-victory-locks[open] > summary {
+  border-bottom: 1px solid var(--line, rgba(112, 179, 220, .16));
+}
+
+body.earn-preview #earnWorkspace .earn-victory-locks > .victory-lock-list {
+  margin: 12px;
+}
+
+body.earn-preview #earnWorkspace :is(.earn-v2-exit-panel, .earn-v2-exit-receipt) {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line, rgba(112, 179, 220, .16));
+  border-radius: 12px;
+  background: var(--panel, #08111b);
+}
+
+body.earn-preview #earnWorkspace .earn-v2-exit-panel :is(h4, p) { margin: 0; }
+body.earn-preview #earnWorkspace .earn-v2-exit-panel h4 { font-size: 16px; }
+body.earn-preview #earnWorkspace .earn-v2-exit-panel :is(p, label) {
+  color: var(--muted, #9aa9b8);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+body.earn-preview #earnWorkspace .earn-v2-exit-choices,
+body.earn-preview #earnWorkspace #earnV2ExitRecovery { display: grid; gap: 9px; min-width: 0; }
+
+body.earn-preview #earnWorkspace .earn-v2-exit-panel :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, rgba(112, 179, 220, .16));
+  border-radius: 9px;
+  background: var(--panel-soft, #0b1722);
+  color: var(--text, #f5fbff);
+  font-size: 16px;
+}
+
+body.earn-preview #earnWorkspace .earn-v2-exit-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+body.earn-preview #earnWorkspace .earn-v2-exit-actions > button { flex: 1; }
+body.earn-preview #earnWorkspace .earn-v2-exit-summary { display: grid; gap: 10px; margin: 0; }
+body.earn-preview #earnWorkspace .earn-v2-exit-summary > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 14px; }
+
+body.earn-preview #earnWorkspace .v3-removal-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 10px 14px;
+  margin: 0;
+}
+
+body.earn-preview #earnWorkspace :is(.earn-v2-exit-summary, .v3-removal-summary) dt {
+  color: var(--muted, #9aa9b8);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+body.earn-preview #earnWorkspace :is(.earn-v2-exit-summary, .v3-removal-summary) dd {
+  min-width: 0;
+  margin: 0;
+  color: var(--text, #f5fbff);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+body.earn-preview #earnWorkspace .v3-removal-intent {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(255, 225, 79, .24);
+  border-radius: 9px;
+  color: var(--gold, #ffe14f);
+  background: rgba(255, 225, 79, .045);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+body.earn-preview #earnWorkspace .v3-removal-meta { color: var(--muted, #9aa9b8); font-size: 13px; line-height: 1.6; }
+body.earn-preview #earnWorkspace .earn-v2-exit-receipt a { color: var(--cyan, #35c8ff); overflow-wrap: anywhere; }
+
 body.earn-preview #earnWorkspace #victory :is(.victory-main-column, .victory-rewards-column) {
   gap: 12px;
 }
@@ -1114,6 +1302,11 @@ body.earn-preview[data-earn-view="manage"] #earnWorkspace :is(input, select) {
   body.earn-preview #earnWorkspace #victory .victory-reward-header .button {
     width: 100%;
   }
+
+  body.earn-preview #earnWorkspace .earn-victory-rewards { grid-template-columns: minmax(0, 1fr); }
+  body.earn-preview #earnWorkspace .earn-victory-summary { gap: 8px; grid-template-columns: minmax(65px, .45fr) minmax(0, 1.55fr); }
+  body.earn-preview #earnWorkspace .earn-victory-summary > div { padding: 11px; }
+  body.earn-preview #earnWorkspace .earn-v2-exit-panel { padding: 12px; }
 }
 
 @media (max-width: 440px) {

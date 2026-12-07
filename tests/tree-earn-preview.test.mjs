@@ -146,7 +146,7 @@ class FixtureElement extends FixtureEventTarget {
   set href(value) { this.attrs.href = value; }
   get title() { return this.attrs.title || ''; }
   get textContent() { return this._text + this.children.map((child) => child.textContent).join(''); }
-  set textContent(value) { this._text = String(value); this.children = []; }
+  set textContent(value) { this._text = String(value); for (const child of this.children) child.parentElement = null; this.children = []; }
   get isConnected() { return this === this.doc.body || Boolean(this.parentElement?.isConnected); }
   append(...nodes) {
     for (const node of nodes) {
@@ -165,7 +165,7 @@ class FixtureElement extends FixtureEventTarget {
   }
 }
 
-function fixture({ owner = '', v3Ready = true } = {}) {
+function fixture({ owner = '', v3Ready = true, victoryReady = true } = {}) {
   const doc = new FixtureEventTarget();
   doc.clicks = []; doc.createElement = (tag) => new FixtureElement(doc, tag);
   doc.body = new FixtureElement(doc, 'body');
@@ -199,10 +199,15 @@ function fixture({ owner = '', v3Ready = true } = {}) {
     ['earnPositionsPanel', sections.earn], ['earnV2PositionRefresh', sections.earn], ['earnV2PositionStatus', sections.earn],
     ['earnV2PositionLink', sections.earn], ['earnV2ClaimableVictory', sections.earn], ['earnV2ZapOpen', sections.earn],
     ['v3PositionList', sections.v3], ['v3PositionStatus', sections.v3], ['v3ZapExistingList', sections.v3],
-    ['v3RefreshPositions', sections.v3], ['victoryLockList', sections.victory], ['victoryMyLockCount', sections.victory],
+    ['v3RefreshPositions', sections.v3], ['victoryMyLockCount', sections.victory],
     ['victoryClaimableTotal', sections.victory], ['victorySuiClaimableTotal', sections.victory],
     ['victoryStatus', sections.victory], ['victoryRefresh', sections.victory],
   ]) add(id, parent);
+  const locksDisclosure = add('earnVictoryLocksDisclosure', sections.victory, {}, 'details'); locksDisclosure.open = false;
+  const locksSummary = add('', locksDisclosure, {}, 'summary'); add('earnVictoryListLabel', locksSummary);
+  add('victoryLockList', locksDisclosure);
+  for (const id of ['earnVictoryPrincipal', 'earnVictoryLocksStatus', 'earnVictoryRewardStatus', 'earnVictorySuiStatus']) add(id, sections.victory);
+  add('earnVictoryRefresh', sections.victory, { 'data-earn-refresh': 'victory' }, 'button');
   const nativeTabs = (parent, specs) => {
     const nodes = specs.map(([id, attrs]) => add(id, parent, attrs, 'button'));
     for (const node of nodes) node.addEventListener('click', () => nodes.forEach((other) => other.setAttribute('aria-selected', String(other === node))));
@@ -225,6 +230,7 @@ function fixture({ owner = '', v3Ready = true } = {}) {
   const frames = [], observers = [], reloads = [];
   const win = new FixtureEventTarget();
   win.playerAddress = owner; win.scrollY = 300;
+  win.TREE_VICTORY_WORKSPACE_READY = victoryReady;
   win.location = { pathname: '/dapp/earn-preview/', hash: '#earn', reload: () => reloads.push(win.location.pathname + win.location.hash), assign: (url) => { win.assigned = url; } };
   doc.baseURI = 'https://tree-token.xyz/dapp/';
   const applyHistory = (method, state, url) => {
@@ -243,6 +249,13 @@ function fixture({ owner = '', v3Ready = true } = {}) {
   const flush = () => { while (frames.length) frames.shift()(); };
   const mutate = () => { for (const callback of observers) callback(); flush(); };
   const wallet = (next) => { win.playerAddress = next; win.dispatchEvent({ type: 'tree:wallet-changed' }); flush(); };
+  let victorySnapshot;
+  const emitVictory = (next) => {
+    victorySnapshot = next;
+    win.TREE_VICTORY_READ_STATE = () => victorySnapshot;
+    win.dispatchEvent({ type: 'tree:victory-read-state', detail: next });
+    flush();
+  };
   const ready = () => {
     const id = (name) => doc.getElementById(name);
     id('earnV2PositionRefresh').disabled = false; id('earnV2PositionStatus').className = 'status success';
@@ -257,14 +270,19 @@ function fixture({ owner = '', v3Ready = true } = {}) {
     id('victoryRefresh').disabled = false; id('victoryStatus').className = 'status success';
     id('victoryMyLockCount').textContent = '3'; id('victoryClaimableTotal').textContent = '7.5 VICTORY';
     id('victorySuiClaimableTotal').textContent = '0.002 SUI';
+    emitVictory({ version: 1, chain: 'sui:mainnet', owner: win.playerAddress, revision: 1,
+      locks: { status: 'ready', records: [1, 2, 3].map((value) => ({ id: String(value), amountRaw: String(value * 1_000_000), lockPeriod: 90 })) },
+      rewards: { victory: { status: 'ready', amountRaw: '7500000' }, sui: { status: 'ready', amountRaw: '2000000' } },
+    });
     mutate();
   };
   runInNewContext(routerSource, { window: win, document: doc, location: win.location, history: win.history,
     CustomEvent: class { constructor(type, { detail }) { this.type = type; this.detail = detail; } } });
-  return { doc, win, root, sections, add, addV3Tabs, forbiddenClicks, reloads, flush, mutate, wallet, ready };
+  return { doc, win, root, sections, add, addV3Tabs, forbiddenClicks, reloads, flush, mutate, wallet, ready, emitVictory,
+    get victorySnapshot() { return victorySnapshot; } };
 }
 
-const INITIAL_VIEWS = ['earnPositionsTab', '[data-v3-tab="positions"]', 'victoryLocksTab'];
+const INITIAL_VIEWS = ['victoryLocksTab', 'earnPositionsTab', '[data-v3-tab="positions"]'];
 test('mount and category navigation select native views once without wallet, MAX or signed-action clicks', () => {
   const f = fixture();
   const original = { ...f.sections };
@@ -282,12 +300,42 @@ test('mount and category navigation select native views once without wallet, MAX
 test('V3 readiness initializes views once even if the readiness event repeats', () => {
   const f = fixture({ v3Ready: false });
   mountEarnWorkspace(f.doc, f.win);
-  assert.deepEqual(f.doc.clicks, []);
+  assert.deepEqual(f.doc.clicks, ['victoryLocksTab']);
   f.addV3Tabs();
   f.doc.dispatchEvent({ type: 'tree:v3-workspace-ready' });
   f.doc.dispatchEvent({ type: 'tree:v3-workspace-ready' });
-  assert.deepEqual(f.doc.clicks, INITIAL_VIEWS);
+  assert.deepEqual(f.doc.clicks, ['victoryLocksTab', 'earnPositionsTab', '[data-v3-tab="positions"]']);
+  assert.equal(f.root.dataset.nativeReady, 'true');
   assert.deepEqual(f.forbiddenClicks, []);
+});
+
+test('late VICTORY initialization cannot reset the positions view or click unbound native tabs', () => {
+  const f = fixture({ victoryReady: false });
+  mountEarnWorkspace(f.doc, f.win);
+  assert.deepEqual(f.doc.clicks, []);
+  assert.notEqual(f.root.dataset.nativeReady, 'true');
+  f.win.TREE_VICTORY_WORKSPACE_READY = true;
+  f.doc.dispatchEvent({ type: 'tree:victory-workspace-ready' });
+  f.doc.dispatchEvent({ type: 'tree:victory-workspace-ready' });
+  f.doc.dispatchEvent({ type: 'tree:v3-workspace-ready' });
+  assert.equal(f.doc.getElementById('victoryLocksTab').getAttribute('aria-selected'), 'true');
+  assert.deepEqual(f.doc.clicks, ['victoryLocksTab', 'earnPositionsTab', '[data-v3-tab="positions"]']);
+  assert.equal(f.root.dataset.nativeReady, 'true');
+  assert.equal(f.doc.body.dataset.earnView, 'positions');
+  assert.deepEqual(f.forbiddenClicks, []);
+});
+
+test('native readiness preserves an Explore or management choice made while modules were loading', () => {
+  for (const kind of ['explore', 'victory', 'reinvest']) {
+    const f = fixture({ victoryReady: false }); const api = mountEarnWorkspace(f.doc, f.win);
+    if (kind === 'explore') api.openExplore(); else api.openManage(kind);
+    assert.deepEqual(f.doc.clicks, []);
+    f.win.TREE_VICTORY_WORKSPACE_READY = true;
+    f.doc.dispatchEvent({ type: 'tree:victory-workspace-ready' });
+    assert.equal(f.doc.body.dataset.earnView, kind === 'explore' ? 'explore' : 'manage');
+    if (kind !== 'explore') assert.equal(f.doc.getElementById(kind === 'reinvest' ? 'victoryReinvestTab' : 'victoryLockerTab').getAttribute('aria-selected'), 'true');
+    assert.deepEqual(f.forbiddenClicks, []);
+  }
 });
 
 test('reward shortcuts focus their positions without reloading readers or opening financial actions', () => {
@@ -333,7 +381,7 @@ test('explicit Add actions open native forms and Back restores positions without
 
 test('native route aliases filter the existing groups and keep unrelated destinations on the canonical dApp', () => {
   const f = fixture(); mountEarnWorkspace(f.doc, f.win); f.doc.clicks.length = 0;
-  for (const [alias, category] of [['v3', 'v3'], ['victory', 'victory'], ['earn', 'all']]) {
+  for (const [alias, category] of [['v3', 'v3'], ['victory', 'victory'], ['v2', 'v2'], ['earn', 'all']]) {
     f.win.TREE_PANEL_ROUTER.showPanel(alias);
     assert.equal(f.doc.body.dataset.earnCategory, category);
     assert.equal(f.doc.body.dataset.activePanel, 'earn');
@@ -402,13 +450,15 @@ test('DOM summaries count actual positions once and retain separate token reward
   assert.equal(f.doc.getElementById('earnTotalPositions').textContent, '6');
   assert.equal(f.doc.getElementById('earnFarmRewards').textContent, '12.345');
   assert.equal(f.doc.getElementById('earnLockRewards').textContent, '7.5 VICTORY');
-  assert.equal(f.doc.getElementById('earnLockSuiRewards').textContent, '0.002 SUI weekly rewards');
+  assert.equal(f.doc.getElementById('earnLockSuiRewards').textContent, 'Claimable weekly SUI: 0.002 SUI');
+  assert.equal(f.doc.getElementById('earnVictoryPrincipal').textContent, '6 VICTORY');
   f.doc.getElementById('earnV2PositionRefresh').disabled = true; f.mutate();
   assert.equal(f.doc.getElementById('earnTotalPositions').textContent, '5+');
   assert.equal(f.doc.getElementById('earnFarmRewards').textContent, '—');
   f.doc.getElementById('v3PositionStatus').className = 'v3-status error'; f.mutate();
   assert.equal(f.doc.getElementById('earnTotalPositions').textContent, '3+');
-  f.doc.getElementById('victoryStatus').className = 'status error'; f.mutate();
+  f.doc.getElementById('victoryStatus').className = 'status error';
+  f.emitVictory({ ...f.victorySnapshot, revision: 2, locks: { status: 'error', records: null } });
   assert.equal(f.doc.getElementById('earnTotalPositions').textContent, '—');
   assert.equal(f.doc.getElementById('earnLockRewards').textContent, '—');
 });
@@ -466,22 +516,93 @@ test('refresh and connect require their explicit controls and refresh only the s
   assert.deepEqual(f.forbiddenClicks, []);
 });
 
-test('preview references existing canonical wallet and Earn modules without a second app bootstrap', () => {
+test('lock disclosure and claim controls persist across loading, zero, error and tiny-positive read updates', () => {
+  const f = fixture({ owner: OWNER_A }); mountEarnWorkspace(f.doc, f.win); f.ready();
+  const id = (name) => f.doc.getElementById(name);
+  const disclosure = id('earnVictoryLocksDisclosure');
+  assert.equal(disclosure.open, false);
+  const claimVictory = id('victoryClaimRewards'), claimSui = id('victoryClaimSui');
+  disclosure.open = true; disclosure.querySelector('summary').focus();
+  const initial = f.victorySnapshot;
+  f.emitVictory({ ...initial, revision: 2, locks: { status: 'loading', records: null } });
+  assert.equal(id('earnVictoryPrincipal').textContent, '—');
+  assert.equal(id('victorySuiClaimableTotal').textContent, 'Checking…');
+  assert.equal(id('victoryLockList').hidden, true);
+  assert.equal(disclosure.open, true); assert.equal(f.doc.activeElement, disclosure.querySelector('summary'));
+  f.emitVictory(initial);
+  assert.equal(id('earnVictoryPrincipal').textContent, '—', 'an older revision cannot replace the current loading state');
+  f.emitVictory({ ...initial, revision: 2, rewards: { ...initial.rewards, sui: { status: 'error', amountRaw: null } } });
+  assert.equal(id('victorySuiClaimableTotal').textContent, '—');
+  assert.match(id('earnVictorySuiStatus').textContent, /unavailable/);
+  assert.equal(id('earnVictoryPrincipal').textContent, '6 VICTORY');
+  f.emitVictory({ ...initial, revision: 3, rewards: { ...initial.rewards, sui: { status: 'ready', amountRaw: '0' } } });
+  assert.equal(id('victorySuiClaimableTotal').textContent, '0 SUI');
+  assert.match(id('earnVictorySuiStatus').textContent, /No SUI is currently claimable/);
+  f.emitVictory({ ...initial, revision: 4, rewards: { ...initial.rewards, sui: { status: 'ready', amountRaw: '1' } } });
+  assert.equal(id('victorySuiClaimableTotal').textContent, '0.000000001 SUI');
+  assert.equal(disclosure.open, true);
+  assert.equal(id('victoryClaimRewards'), claimVictory); assert.equal(id('victoryClaimSui'), claimSui);
+  assert.deepEqual(f.forbiddenClicks, []);
+});
+
+test('native lock rerender restores matching history disclosure and focus without stealing a later focus choice', () => {
+  const f = fixture({ owner: OWNER_A }); mountEarnWorkspace(f.doc, f.win); f.ready();
+  const list = f.doc.getElementById('victoryLockList');
+  const addCard = () => {
+    const card = f.add('', list, { class: 'victory-user-lock', 'data-victory-lock-id': '1' }, 'article');
+    const heading = f.add('', card, {}, 'strong'); heading.textContent = 'Lock #1';
+    const grid = f.add('', card, { class: 'victory-user-lock-grid' });
+    for (let i = 0; i < 8; i++) f.add('', grid).textContent = String(i);
+    return card;
+  };
+  let card = addCard(); f.mutate();
+  let history = card.querySelector('details'); history.open = true;
+  history.dispatchEvent({ type: 'toggle' }); history.querySelector('summary').focus();
+  f.win.dispatchEvent({ type: 'tree:victory-locks-rendering' });
+  list.textContent = ''; f.doc.activeElement = f.doc.body; card = addCard(); f.mutate();
+  history = card.querySelector('details');
+  assert.equal(history.open, true); assert.equal(f.doc.activeElement, history.querySelector('summary'));
+  f.win.dispatchEvent({ type: 'tree:victory-locks-rendering' });
+  list.textContent = ''; f.doc.getElementById('earnVictoryRefresh').focus(); card = addCard(); f.mutate();
+  assert.equal(card.querySelector('details').open, true);
+  assert.equal(f.doc.activeElement, f.doc.getElementById('earnVictoryRefresh'));
+  assert.deepEqual(f.forbiddenClicks, []);
+});
+
+test('compact VICTORY refresh delegates only to its existing read control and rejects another owner snapshot', () => {
+  const f = fixture({ owner: OWNER_A }); mountEarnWorkspace(f.doc, f.win); f.ready(); f.doc.clicks.length = 0;
+  f.doc.getElementById('earnVictoryRefresh').click();
+  assert.deepEqual(f.doc.clicks, ['earnVictoryRefresh', 'victoryRefresh']);
+  f.emitVictory({ ...f.victorySnapshot, owner: OWNER_B, revision: 10, locks: { status: 'ready', records: [] } });
+  assert.equal(f.doc.getElementById('earnVictoryPrincipal').textContent, '6 VICTORY');
+  f.doc.getElementById('victoryRefresh').disabled = true; f.mutate(); f.doc.clicks.length = 0;
+  f.doc.getElementById('earnVictoryRefresh').click();
+  assert.deepEqual(f.doc.clicks, []);
+  assert.deepEqual(f.forbiddenClicks, []);
+});
+
+test('preview preserves canonical wallet and farm modules and isolates native presentation/exit modules', () => {
   const scripts = [...markup.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)].map((match) => match[1]);
   const paths = scripts.map((src) => new URL(src, 'https://tree-token.xyz').pathname);
   const nativePaths = [
     '/dapp/interaction-bootstrap.js', '/scripts/wallet.js', '/dapp/earn-transactions.js',
-    '/dapp/victory-center.js', '/dapp/earn-v3-zap.js', '/dapp/v3-workspace.js',
-    '/dapp/v3-transactions.js', '/dapp/v3-rebalance-test.js',
+    '/dapp/earn-preview/native/victory-center.js', '/dapp/earn-v3-zap.js', '/dapp/earn-preview/native/v3-workspace.js',
+    '/dapp/earn-preview/native/v3-transactions.js', '/dapp/v3-rebalance-test.js', '/dapp/earn-preview/native/earn-v2-exit.js',
   ];
   assert.deepEqual([...paths].sort(), [...nativePaths, '/dapp/earn-preview/workspace.js', '/dapp/earn-preview/panel-router.js'].sort());
   assert.equal(new Set(paths).size, paths.length);
   for (const src of scripts) assert.equal(new URL(src, 'https://tree-token.xyz').origin, 'https://tree-token.xyz');
   assert.doesNotMatch(markup, /<script\b[^>]*\bonload\s*=|<script\b(?![^>]*\bsrc=)[^>]*>\s*\S/i);
-  for (const id of ['earnWorkspace', 'earn', 'v3', 'victory', 'earnV2PositionLink', 'victoryLockList', 'dappWallet']) {
+  for (const id of ['earnWorkspace', 'earn', 'v3', 'victory', 'earnV2PositionLink', 'victoryLockList', 'dappWallet',
+    'victoryClaimRewards', 'victoryClaimSui', 'victoryMyLockCount', 'earnVictoryPrincipal', 'earnV2ManageLiquidity', 'earnV2ExitPanel']) {
     assert.equal([...markup.matchAll(new RegExp(`\\bid="${id}"`, 'g'))].length, 1, `${id} must retain one original native identity`);
   }
   assert.match(markup, /<base href="\/dapp\/">/);
+  assert.match(markup, /<details id="earnVictoryLocksDisclosure" class="earn-victory-locks">/);
+  assert.ok(markup.indexOf('id="victoryClaimRewards"') < markup.indexOf('id="earnVictoryLocksDisclosure"'));
+  assert.ok(markup.indexOf('id="victoryClaimSui"') < markup.indexOf('id="earnVictoryLocksDisclosure"'));
+  assert.match(markup, /id="earnV2ManageLiquidity"[^>]*aria-expanded="false"[^>]*aria-controls="earnV2ExitPanel"/);
+  assert.match(markup, /<section id="earnV2ExitPanel" hidden/);
 });
 
 test('new adapter and router cannot construct, sign, submit or independently fetch wallet data', () => {

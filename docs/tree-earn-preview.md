@@ -10,10 +10,66 @@ has a short explanation of its purpose; tab counts refer to owned positions.
 
 Canonical review path: `/dapp/earn-preview/#earn`.
 
-The main dApp remains at `/dapp/`. The original review added four static assets;
-the newcomer-guidance revision updates only those review assets. The source derives the three native Earn sections from
-`production/normal-swap-static/index.html`; the current publication retained that
-document and all 17 protected transaction/wallet modules unchanged.
+The main dApp remains at `/dapp/`. The original review added four static assets.
+This position-management batch updates those review assets and adds five isolated
+native preview modules. The source derives the three native Earn sections from
+`production/normal-swap-static/index.html`; that document, canonical transaction
+modules and shared wallet integration remain unchanged.
+
+## Position management batch
+
+The user authorized one coordinated batch covering VICTORY summary, reward
+navigation, V2 exits and a simpler V3 removal flow. The review stays attached to
+`https://tree-token.xyz/dapp/earn-preview/#earn`.
+
+- VICTORY displays the current owner's lock count and exact principal sum from
+  unique raw lock records, including principal ready to unlock. Unclaimed rewards
+  are separate. Claim VICTORY and Claim Weekly SUI are above the initially closed
+  lock list on mobile and desktop. Expanding the list and its history details is
+  optional; refresh preserves disclosure state and keyboard focus when possible.
+- Weekly SUI distinguishes loading, unavailable and a successfully read zero.
+  Positive amounts retain all nine SUI decimals instead of rounding to zero.
+  This fixes presentation/read-state ambiguity; it cannot create a weekly
+  allocation or change protocol claim eligibility.
+- The native VICTORY V2 rewards shortcut opens Classic liquidity V2. It does not
+  return to All positions or reload an already selected native positions view.
+- V3 removal loads current outputs, protected minimums, gas and receiving wallet
+  inline. The action automatically rechecks the exact displayed minimums and
+  then requests the shared wallet once. It omits the additional TREE review modal
+  for removal only. The 100% action says **Withdraw all & close position** and
+  verifies fee claims, all configured reward events and position deletion.
+- V2 **Manage liquidity** supports partial/full unstaking and withdrawal of
+  SUI + TREE. Staked LP needs two explicit wallet approvals because the deployed
+  unstake function transfers LP to the wallet and has no returned PTB coin value.
+  Wallet LP needs one approval. The current farm withdrawal fee is read live;
+  initial Mainnet checks found 200 basis points (2%), charged in LP. The view
+  shows selected LP, fee, LP after fee, output amounts and minimums before signing.
+  Removing liquidity returns both tokens and does not swap or sell TREE.
+- V2 recovery records the pending digest, verifies its exact receipt before
+  continuing, and restricts the next removal to LP actually created by that
+  unstake. Unknown wallet results do not automatically repeat financial requests.
+
+The new code is confined to `/dapp/earn-preview/native/`. Dependencies remain
+pinned to the existing SDK 2.23.1. No Move contract, main dApp, shared wallet,
+backend function, schedule or deployment configuration is rebuilt by this batch.
+
+### Transaction validation
+
+Focused tests cover owner changes, minimum-output protection, cancellation,
+duplicate requests, finality, V2 fee/eligibility and recovery, and collapsed lock
+rendering. The release runs source-bound unsigned Mainnet checks for V2 deployed
+interfaces, partial/full unstake and wallet-LP removal, plus V3 partial removal
+and full withdrawal/closure. The wallet-LP removal check uses a separately
+identified public holder when the user's LP wallet balance is zero. These checks
+never connect a wallet, request a signature or broadcast a transaction. They are
+not funded withdrawal acceptance tests.
+
+The candidate must preserve the reviewed baseline's 892 static paths, 63 complete
+function records and five schedules. It may replace only the four existing
+Earn-preview assets and add the five specified preview-native assets, for 897
+paths total. Candidate and publication checks bind exact source and artifact
+hashes; publication also requires fresh unsigned evidence and repeats the live
+inventory and lock checks. Actual candidate browser tests cover 375px and 1280px.
 
 ## Newcomer guidance revision
 
@@ -138,10 +194,11 @@ summaries, hides and makes the native area inert, and reloads the same review UR
 The old document cannot re-enable its views while navigation is pending. First
 connection and repeated events for the same owner do not reload the page.
 
-The wallet and transaction modules, pinned dependency files, backends, schedules
-and current main dApp are preserved byte-for-byte. Existing native approval flows
-remain applicable, including V2 zap followed by stake. Layout validation does not
-establish that a funded transaction was tested.
+Canonical wallet and transaction modules, pinned dependency files, backends,
+schedules and the current main dApp are preserved byte-for-byte. The isolated
+preview modules implement only the changes described above. Other native flows
+remain applicable, including V2 zap followed by stake. Layout and unsigned
+validation do not establish that a funded transaction was tested.
 
 ## Validation and release
 
@@ -160,14 +217,20 @@ establish that a funded transaction was tested.
   rechecks the current published deployment and lock immediately before changing
   the lock. No historical root build is used.
 
-The newcomer-guidance revision uses reviewed baseline
-`6b16de93eab9426213f27e98`, with 892 static paths, 63 complete backend records and
-five schedules. The candidate must contain the same 892 paths, update only the
-existing Earn review assets and retain identical backend/runtime/settings
-records. Every existing preview SHA-1 is pinned to that baseline. The live
-inventory is captured again in the preparation workflow.
+This management batch uses reviewed baseline `6b170447778654a411377079`, with
+892 static paths, 63 complete backend records and five schedules. Every existing
+preview SHA-1 is pinned to that baseline. The live inventory is captured again
+in the preparation workflow and all unrelated paths and backend/runtime/settings
+records must remain identical.
 
 ## Guidance consulted
+
+For this management batch the current MystenLabs README was checked again, with
+`frontend-apps/SKILL.md`, `frontend-apps/transactions.md`,
+`frontend-apps/non-react.md`, `frontend-apps/queries.md`, `sui-sdks/SKILL.md`,
+`ptbs/SKILL.md`, `ptbs/fundamentals.md`, `ptbs/building.md` and `ptbs/commands.md`.
+The implementation keeps explicit wallet authorization, protects displayed
+minimums, checks actual on-chain effects and retains the current pinned SDK.
 
 For the V2 share-label revision, the current MystenLabs README and
 `accessing-data/SKILL.md` were checked again alongside the frontend guidance

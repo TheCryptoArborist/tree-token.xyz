@@ -7,6 +7,11 @@ on:
       - 'scripts/tree-earn-preview-control.mjs'
       - 'dapp/earn-preview/**'
       - 'tests/tree-earn-preview.test.mjs'
+      - 'tests/tree-earn-preview-victory-summary.test.mjs'
+      - 'tests/tree-earn-preview-v3-remove.test.mjs'
+      - 'tests/earn-v2-exit.test.mjs'
+      - 'scripts/validate-tree-earn-v2-exit.mjs'
+      - 'scripts/validate-tree-earn-v3-exit.mjs'
       - 'scripts/validate-tree-earn-preview-browser.mjs'
       - 'tests/tree-earn-preview-release.test.mjs'
       - 'tests/tree-earn-preview-control.test.mjs'
@@ -44,6 +49,11 @@ jobs:
           node --check scripts/validate-tree-earn-preview-browser.mjs
           node --check dapp/earn-preview/workspace.js
           node --check dapp/earn-preview/panel-router.js
+          node --check dapp/earn-preview/native/victory-center.js
+          node --check dapp/earn-preview/native/v3-workspace.js
+          node --check dapp/earn-preview/native/v3-transactions.js
+          node --check dapp/earn-preview/native/earn-v2-exit-core.js
+          node --check dapp/earn-preview/native/earn-v2-exit.js
           git diff --check
 
   prepare:
@@ -74,9 +84,12 @@ jobs:
           const id=parsePreparationPin(process.env.RELEASE_MESSAGE,REVIEWED_BASELINE);
           fs.appendFileSync(process.env.GITHUB_OUTPUT,`expected_deploy=${id}\n`);
           JS
+      - name: Install the pinned SDK for unsigned transaction validation
+        run: npm install --prefix "$RUNNER_TEMP/tree-earn-sdk" --no-package-lock --ignore-scripts --no-audit --no-fund '@mysten/sui@2.23.1'
       - name: Run exact-source isolated Earn UI tests without external network access
         env:
           SOURCE_COMMIT: ${{ github.sha }}
+          SUI_SDK_ROOT: ${{ runner.temp }}/tree-earn-sdk/node_modules/@mysten/sui
           TREE_EARN_PREVIEW_BEHAVIOR_FILE: ${{ runner.temp }}/tree-earn-preview-behavior.json
         run: |
           node scripts/release-tree-earn-preview.mjs behavior
@@ -89,12 +102,36 @@ jobs:
             ${{ runner.temp }}/tree-earn-preview-behavior.tap
           if-no-files-found: ignore
           retention-days: 30
-      - name: Update only the four Earn preview files and preserve the complete live inventory
+      - name: Verify deployed exit interfaces and unsigned V2/V3 Mainnet outcomes
+        env:
+          SOURCE_COMMIT: ${{ github.sha }}
+          SUI_SDK_ROOT: ${{ runner.temp }}/tree-earn-sdk/node_modules/@mysten/sui
+        run: |
+          EVIDENCE_FILE="$RUNNER_TEMP/tree-earn-exits-v2.json" node scripts/validate-tree-earn-v2-exit.mjs
+          EVIDENCE_FILE="$RUNNER_TEMP/tree-earn-exits-v3.json" node scripts/validate-tree-earn-v3-exit.mjs
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import {behaviorSourceBinding,validateUnsignedExitEvidence} from './scripts/release-tree-earn-preview.mjs';
+          const reports=Object.fromEntries(['v2','v3'].map(kind=>[kind,JSON.parse(fs.readFileSync(path.join(process.env.RUNNER_TEMP,`tree-earn-exits-${kind}.json`)))]));
+          const bundle={schemaVersion:1,sourceCommit:process.env.SOURCE_COMMIT,reports};
+          validateUnsignedExitEvidence(bundle,await behaviorSourceBinding(process.cwd(),process.env.SOURCE_COMMIT),{fresh:true});
+          fs.writeFileSync(path.join(process.env.RUNNER_TEMP,'tree-earn-exits.json'),JSON.stringify(bundle,null,2)+'\n');
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tree-earn-preview-unsigned-exits-${{ github.run_id }}
+          path: ${{ runner.temp }}/tree-earn-exits*.json
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Update the isolated Earn preview assets and preserve the complete live inventory
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           EXPECTED_DEPLOY: ${{ steps.pin.outputs.expected_deploy }}
           SOURCE_COMMIT: ${{ github.sha }}
           TREE_EARN_PREVIEW_BEHAVIOR_FILE: ${{ runner.temp }}/tree-earn-preview-behavior.json
+          TREE_EARN_PREVIEW_EXITS_FILE: ${{ runner.temp }}/tree-earn-exits.json
         run: |
           node scripts/release-tree-earn-preview.mjs candidate
           node scripts/release-tree-earn-preview.mjs verify
@@ -140,6 +177,8 @@ jobs:
             .netlify/tree-earn-preview/report.json.sha256
             .netlify/tree-earn-preview/behavior.json
             .netlify/tree-earn-preview/behavior.json.sha256
+            .netlify/tree-earn-preview/exits.json
+            .netlify/tree-earn-preview/exits.json.sha256
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 30
@@ -224,7 +263,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, pathlib, stat, zipfile
-          expected={'state.json','state.json.sha256','report.json','report.json.sha256','behavior.json','behavior.json.sha256'}
+          expected={'state.json','state.json.sha256','report.json','report.json.sha256','behavior.json','behavior.json.sha256','exits.json','exits.json.sha256'}
           with zipfile.ZipFile(pathlib.Path(os.environ['RUNNER_TEMP'])/'tree-earn-preview-candidate.zip') as archive:
               entries=[entry for entry in archive.infolist() if not entry.is_dir()]
               assert len(entries)==len(expected) and {entry.filename for entry in entries}==expected, 'Unexpected archive contents'
@@ -266,6 +305,8 @@ jobs:
             .netlify/tree-earn-preview/report.json.sha256
             .netlify/tree-earn-preview/behavior.json
             .netlify/tree-earn-preview/behavior.json.sha256
+            .netlify/tree-earn-preview/exits.json
+            .netlify/tree-earn-preview/exits.json.sha256
           include-hidden-files: true
           if-no-files-found: ignore
           retention-days: 30

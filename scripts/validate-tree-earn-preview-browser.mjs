@@ -49,13 +49,14 @@ try {
       }
       document.addEventListener('click', (event) => {
         if (event.target.closest('#earnPositionsTab,[data-v3-tab="positions"],#victoryLocksTab')) window.__earnTestObservation.positionViewClicks++;
-        if (event.target.closest('#earnZapAction,#earnStakeExisting,#earnClaimVictory,#victoryLockAction,#victoryClaimRewards,#victoryClaimSui,#victoryReinvestAction,#earnV3ZapAction,[data-victory-unlock],[data-v3-remove-submit],[data-v3-claim-all-submit]')) window.__earnTestObservation.signedControlClicks++;
+        if (event.target.closest('#earnZapAction,#earnStakeExisting,#earnClaimVictory,#victoryLockAction,#victoryClaimRewards,#victoryClaimSui,#victoryReinvestAction,#earnV3ZapAction,#earnV2ExitSubmit,[data-victory-unlock],[data-v3-remove-submit],[data-v3-claim-all-submit]')) window.__earnTestObservation.signedControlClicks++;
       }, true);
     });
     try {
       const response = await page.goto(new URL(PREVIEW_PATH, base).href, { waitUntil: 'domcontentloaded', timeout: 90000 });
       assert.equal(response.status(), 200, 'Review page must be delivered successfully.');
       await page.locator('#earnWorkspace[data-ready="true"]').waitFor({ timeout: 45000 });
+      await page.locator('#earnWorkspace[data-native-ready="true"]').waitFor({ timeout: 45000 });
       await page.locator('[data-v3-tab="positions"][aria-selected="true"]').waitFor({ state: 'attached', timeout: 45000 });
       const original = await page.evaluate(() => {
         const ids = [...document.querySelectorAll('[id]')].map((el) => el.id);
@@ -92,6 +93,49 @@ try {
       assert.match(await page.locator('#earnWorkspaceGuide').innerText(), /reinvest/i);
       await page.locator('#earnWorkspaceGuide > summary').click();
       row.checks.positionsDefault = true;
+
+      await page.locator('[data-earn-tab="victory"]').click();
+      const lockList = page.locator('#earnVictoryLocksDisclosure');
+      assert.equal(await lockList.evaluate(node => node.open), false, 'The full lock list starts collapsed.');
+      assert.match(await page.locator('#earnVictoryPrincipal').innerText(), /—/, 'Disconnected principal is unknown, not a zero or an invented balance.');
+      // Disconnected position cards stay concealed behind the connection prompt.
+      // Inspect structure and invoke only the audited nonfinancial controls here;
+      // connected geometry is covered separately by the inert 58-lock fixture.
+      row.connectedLayoutExercised = false;
+      assert.equal(await page.locator('#victoryMyLockCount').count(), 1);
+      for (const id of ['victoryClaimRewards', 'victoryClaimSui']) {
+        assert.equal(await page.locator('#' + id).count(), 1);
+        assert.equal(await page.locator('#' + id).evaluate(node => Boolean(node.closest('#earnVictoryLocksDisclosure'))), false);
+      }
+      assert.equal(await page.evaluate(() => Boolean(document.getElementById('earnVictoryRewardCards')
+        .compareDocumentPosition(document.getElementById('earnVictoryLocksDisclosure')) & Node.DOCUMENT_POSITION_FOLLOWING)), true, 'Claim cards precede the expandable list.');
+      await lockList.locator(':scope > summary').evaluate(node => node.click());
+      assert.equal(await lockList.evaluate(node => node.open), true);
+      await page.locator('[data-earn-tab="v2"]').click();
+      await page.locator('[data-earn-tab="victory"]').click();
+      assert.equal(await lockList.evaluate(node => node.open), true, 'Navigation preserves the chosen disclosure state.');
+      await lockList.locator(':scope > summary').evaluate(node => node.click());
+      row.checks.victoryOverview = true;
+
+      for (const category of ['v2', 'v3']) {
+        await page.locator('[data-earn-tab="victory"]').click();
+        await page.locator(`[data-victory-source="${category}"]`).evaluate(node => node.click());
+        assert.equal(await page.locator('body').getAttribute('data-earn-category'), category, 'Native rewards shortcut selects the specific liquidity tab.');
+        assert.equal(await page.locator('body').getAttribute('data-earn-view'), 'positions');
+      }
+      assert.equal(await page.evaluate(() => window.__earnTestObservation.positionViewClicks), original.nativeClicks, 'Native reward shortcuts do not reload position modules.');
+      row.checks.rewardShortcuts = true;
+      await page.locator('[data-earn-tab="v2"]').click();
+      assert.equal(await page.locator('#earnV2ManageLiquidity').count(), 1);
+      await page.locator('#earnV2ExitAction').waitFor({ state: 'attached', timeout: 45000 });
+      assert.equal(await page.locator('#earnV2ExitPanel').evaluate(node => node.hidden), true, 'V2 exit controls start collapsed.');
+      await page.locator('#earnV2ManageLiquidity').evaluate(node => node.click());
+      assert.equal(await page.locator('#earnV2ExitPanel').evaluate(node => node.hidden), false);
+      assert.equal(await page.locator('#earnV2ManageLiquidity').getAttribute('aria-expanded'), 'true');
+      await page.locator('#earnV2ManageLiquidity').evaluate(node => node.click());
+      assert.equal(await page.locator('#earnV2ExitPanel').evaluate(node => node.hidden), true);
+      row.checks.v2Management = true;
+      await page.locator('[data-earn-tab="all"]').click();
 
       for (const category of ['v2', 'v3', 'victory', 'all', 'v3', 'all']) {
         await page.locator(`[data-earn-tab="${category}"]`).click();
