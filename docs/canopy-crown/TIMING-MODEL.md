@@ -212,3 +212,13 @@ gameplay time or catch-up work. The fresh-context capture verifies this behavior
 and guide completion storage. See `guide-browser-analysis-20261206.json`.
 Broader wave and full-campaign comparisons remain required; this startup check
 does not close the native-r25 behavior approval or official replay protocol gates.
+
+### Later-wave scope
+
+Controlled wave-2 and wave-10 captures extend browser/replay comparison to earlier
+enemy fire, boss behavior and loss results at later wave indices. Wave index and
+boss count are now checked alongside existing state where captured. These cases
+start directly at the selected wave; they do not cover accumulated upgrades, RNG
+state or timers carried through prior waves. Consecutive clears, bonus rounds and
+full victory/loss paths must still be compared before claiming full-run parity.
+See `later-wave-browser-analysis-20261206.json`.

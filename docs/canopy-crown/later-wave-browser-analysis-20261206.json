@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-06",
+  "scope": "Two controlled later-wave starts with prescribed held fire; not consecutive campaign play",
+  "scenarios": [
+    {
+      "mode": "wave-2",
+      "checkedPreterminalTicks": 753,
+      "terminalTick": 754,
+      "maxPositionError": 1.1718571004216928e-13,
+      "result": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 700,
+        "wave": 1,
+        "kills": 5,
+        "shotsFired": 20,
+        "shotsHit": 6,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "game-over",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "terminalTime": 12566.666666666666,
+      "browser": "156.0.8078.79",
+      "schedulerVersion": "canopy-fixed60-prototype-1",
+      "engineSha256": "4e708f7ab185dd9071447abbec320c2b9aa1ceadc82f2b71b31b949e7c1aaa0f",
+      "traceSha256": "e4cc80bae9518d78ca8c860e2c78efbea0dec07e154aa154688420df39c4ea56",
+      "verdict": "Controlled later-wave start matches derived replay through loss; not full campaign or official acceptance",
+      "fixtureSha256": "5ca5bc446dbbcb29fb383b16056184f26273c706cfa949a21bd7c268f1875c58",
+      "renderer": 1,
+      "diagnosticWave": 2,
+      "maxHostileBullets": 3,
+      "maxEnemies": 13,
+      "maxBossCount": 0
+    },
+    {
+      "mode": "wave-10",
+      "checkedPreterminalTicks": 499,
+      "terminalTick": 500,
+      "maxPositionError": 5.684341886080802e-14,
+      "result": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 0,
+        "wave": 9,
+        "kills": 0,
+        "shotsFired": 14,
+        "shotsHit": 6,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "game-over",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "terminalTime": 8333.333333333334,
+      "browser": "156.0.8078.79",
+      "schedulerVersion": "canopy-fixed60-prototype-1",
+      "engineSha256": "4e708f7ab185dd9071447abbec320c2b9aa1ceadc82f2b71b31b949e7c1aaa0f",
+      "traceSha256": "eaa0f7d53c8d9faf64843cd6ba10ee70c8ddacf8809798eb79229c4941f06598",
+      "verdict": "Controlled later-wave start matches derived replay through loss; not full campaign or official acceptance",
+      "fixtureSha256": "169f2148c034934ba18a97d9e789c3ffb5d31829d785809f932c7d54dc02af2f",
+      "renderer": 1,
+      "diagnosticWave": 10,
+      "maxHostileBullets": 9,
+      "maxEnemies": 1,
+      "maxBossCount": 1
+    }
+  ],
+  "limitations": [
+    "Fresh three-life stage-zero starts directly at waves 2 and 10",
+    "Canvas renderer, seed 123 and prescribed fire at tick 3",
+    "No wave clears, bonus transitions, boss defeat or victory in these captures",
+    "No physical hardware or official scoring acceptance"
+  ]
+}

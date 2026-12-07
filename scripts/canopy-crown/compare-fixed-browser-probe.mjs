@@ -6,7 +6,7 @@ import {createR25InputProbe} from '../../treeforce89/frontend/tournament/r25-inp
 import {bindR25Terminal} from '../../treeforce89/frontend/tournament/r25-terminal.mjs';
 import {createFixedScheduler} from '../../treeforce89/frontend/tournament/fixed-scheduler.mjs';
 import {BASE_ENGINE} from './game-runtime.mjs';
-const mode=process.argv[2]||'fire';assert(['idle','fire','keyboard','focus','background','touch','touchbar','controller','mixed','guide'].includes(mode));
+const mode=process.argv[2]||'fire';assert(['idle','fire','keyboard','focus','background','touch','touchbar','controller','mixed','guide','wave-2','wave-10'].includes(mode));
 const dir='release/canopy-fixed-probe/',raw=process.argv.includes('--fixture')?gunzipSync(fs.readFileSync('tests/fixtures/canopy-browser/fixed-'+mode+'.json.gz')):fs.readFileSync(dir+mode+'-browser.json'),capture=JSON.parse(raw);
 if(mode==='background'){
  const hidden=capture.lifecycle.findIndex(e=>e.type==='visibilitychange'&&e.trusted&&e.hidden);assert(hidden>=0);
@@ -19,16 +19,17 @@ const baseInput=createR25InputProbe();let f;
 f=fixture({inputHarness:{...baseInput,dispatch:events=>applyOrderedInputProbe(f.s,baseInput.dispatch,events)}});const terminal=bindR25Terminal(f.p,{runId:'12345678-abcd-4abc-8abc-123456789abc',eventId:'canopy-crown-89-2026-12',build:BASE_ENGINE,seed:123});
 if(['touch','touchbar','mixed','guide'].includes(mode))f.s.autoFire=true;
 if(['touchbar','mixed'].includes(mode)){f.s.stage=2;f.s.pruneCharge=100;f.s.applyStage(false);}
+if(mode.startsWith('wave-'))f.s.startWave(Number(mode.slice(5))-1);
 let maxError=0,checked=0;
 const scheduler=createFixedScheduler({step(frame){
  const applied=(capture.appliedInputs||[]).filter(e=>e.tick===frame.tick).map(e=>e.event);
- f.p.stepRecordedFrame(frame,['keyboard','focus','background','touch','touchbar','controller','mixed','guide'].includes(mode)?applied:mode==='fire'&&frame.tick===3?[{type:'key',key:'Z',down:true}]:[]);
+ f.p.stepRecordedFrame(frame,['keyboard','focus','background','touch','touchbar','controller','mixed','guide'].includes(mode)?applied:(mode==='fire'||mode.startsWith('wave-'))&&frame.tick===3?[{type:'key',key:'Z',down:true}]:[]);
  const row=capture.trace[frame.tick-1];assert(row,'Browser trace ended early');assert.equal(row.now,frame.now);
  if(!f.p.halted){
   if(row.stage!==undefined){assert.equal(f.s.stage,row.stage);assert.equal(f.s.pruneCharge,row.pruneCharge);assert.equal(f.s.shieldUntil||0,row.shieldUntil);}
-  assert.equal(f.s.run.score,row.score);assert.equal(f.s.lives,row.lives);assert.equal(f.s.waveSpawned,row.spawned);
+  assert.equal(f.s.run.wave,row.wave);assert.equal(f.s.run.score,row.score);assert.equal(f.s.lives,row.lives);assert.equal(f.s.waveSpawned,row.spawned);
   assert.deepEqual([f.s.player.x,f.s.player.y],row.player);
-  const enemies=f.s.enemies.getChildren(),bullets=f.s.bullets.getChildren();assert.equal(enemies.length,row.enemies.length);assert.equal(bullets.length,row.bullets.length);
+  const enemies=f.s.enemies.getChildren(),bullets=f.s.bullets.getChildren();if(row.bossCount!==undefined)assert.equal(enemies.filter(e=>e.getData('boss')).length,row.bossCount);assert.equal(enemies.length,row.enemies.length);assert.equal(bullets.length,row.bullets.length);
   for(let i=0;i<enemies.length;i++){const e=enemies[i],r=row.enemies[i];assert.equal(e.formationIndex,r[0]);assert.deepEqual([e.hp,e.diving,e.returning],r.slice(3));maxError=Math.max(maxError,Math.hypot(e.x-r[1],e.y-r[2]));}
   for(let i=0;i<bullets.length;i++)maxError=Math.max(maxError,Math.hypot(bullets[i].x-row.bullets[i][0],bullets[i].y-row.bullets[i][1]));checked++;
  }
@@ -37,6 +38,6 @@ const scheduler=createFixedScheduler({step(frame){
 try{
  while(!scheduler.stopped&&scheduler.tick<capture.trace.length)scheduler.replay();
  assert(scheduler.stopped);assert.equal(scheduler.tick,capture.trace.length);assert.deepEqual(terminal.report.result,capture.result);assert.equal(f.s.time.now,capture.terminalTime);assert(maxError<1e-9);
- const report={mode,checkedPreterminalTicks:checked,terminalTick:scheduler.tick,maxPositionError:maxError,result:capture.result,terminalTime:capture.terminalTime,browser:capture.browser,schedulerVersion:capture.schedulerVersion,engineSha256:capture.engineSha256,traceSha256:crypto.createHash('sha256').update(raw).digest('hex'),verdict:mode==='guide'?'First-time touch guide freezes startup and resumed gameplay matches replay; not official acceptance':mode==='mixed'?'Mixed diagnostic controls match replay in recorded application order; not official acceptance':mode==='controller'?'Simulated controller sampling, pause and disconnect match derived replay; not hardware or official acceptance':mode==='touchbar'?'Mobile DOM button actions match derived replay with controlled charged-shield setup; not official acceptance':mode==='touch'?'Canvas touch drag/cancel and automatic firing match derived replay; not official acceptance':['keyboard','focus','background'].includes(mode)?'Browser keyboard and pause experiment matches derived replay; not official acceptance':'Browser scheduler experiment matches derived replay; prescribed input only, not official acceptance'};
+ const report={mode,checkedPreterminalTicks:checked,terminalTick:scheduler.tick,maxPositionError:maxError,result:capture.result,terminalTime:capture.terminalTime,browser:capture.browser,schedulerVersion:capture.schedulerVersion,engineSha256:capture.engineSha256,traceSha256:crypto.createHash('sha256').update(raw).digest('hex'),verdict:mode.startsWith('wave-')?'Controlled later-wave start matches derived replay through loss; not full campaign or official acceptance':mode==='guide'?'First-time touch guide freezes startup and resumed gameplay matches replay; not official acceptance':mode==='mixed'?'Mixed diagnostic controls match replay in recorded application order; not official acceptance':mode==='controller'?'Simulated controller sampling, pause and disconnect match derived replay; not hardware or official acceptance':mode==='touchbar'?'Mobile DOM button actions match derived replay with controlled charged-shield setup; not official acceptance':mode==='touch'?'Canvas touch drag/cancel and automatic firing match derived replay; not official acceptance':['keyboard','focus','background'].includes(mode)?'Browser keyboard and pause experiment matches derived replay; not official acceptance':'Browser scheduler experiment matches derived replay; prescribed input only, not official acceptance'};
  if(!process.argv.includes('--fixture'))fs.writeFileSync(dir+mode+'-comparison.json',JSON.stringify(report,null,2)+'\n');console.log(JSON.stringify(report));
 }finally{f.p.close();}

@@ -954,3 +954,25 @@ fresh-guide startup and first-wave loss, not complete campaign/browser parity,
 physical hardware, storage failure or all help/pause paths. Broader wave/full-run
 comparisons are next. Approved preview, production and score acceptance remain
 unchanged.
+
+### December 6 — controlled later-wave browser comparisons
+
+The isolated capture builder now supports explicit wave-2 and wave-10 diagnostic
+starts before the first simulation tick. Both sides begin fresh at wave zero, bind
+the diagnostic attempt, then select the same later wave; this does not enable wave
+selection in the approved review or regular tournament flow. Firing is prescribed
+at tick three with seed 123 and three lives.
+
+Wave 2 matches 753 preterminal ticks and a tick-754 loss (700 points, five kills,
+20 shots, six hits), with up to three hostile projectiles active. Wave 10 matches
+499 preterminal ticks and a tick-500 loss (zero points/kills, 14 shots, six hits),
+including the boss, enemy health and up to nine hostile projectiles. Both native
+Chromium captures used Canvas, reported no page/asset errors and agree in terminal
+time and result. Maximum position errors are below 1.2e-13 pixels.
+
+All 175 tests pass. Evidence is `later-wave-browser-analysis-20261206.json`;
+immutable fixtures are `fixed-wave-2.json.gz` and `fixed-wave-10.json.gz`. These
+are separate controlled starts and losses, not consecutive campaign progress.
+Wave-clear cards, bonus transitions, boss defeat and victory remain next browser
+acceptance work. Approved preview, production and official score acceptance are
+unchanged.
