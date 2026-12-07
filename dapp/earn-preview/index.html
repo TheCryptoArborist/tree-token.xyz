@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en" class="app-tabbed"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="/dapp/">
+<title>Earn | TREE Command Center</title>
+<meta name="description" content="Your TREE liquidity positions and VICTORY locks in one workspace.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" type="image/png" href="/assets/tree-command-logo-v2-512.png">
+<link rel="stylesheet" href="/dapp/styles.css">
+<link rel="stylesheet" href="/dapp/sui-onboarding-guide.css">
+<link rel="stylesheet" href="/dapp/panel-router.css?v=20260828-2">
+<link rel="stylesheet" href="/dapp/earn-transactions.css">
+<link rel="stylesheet" href="/dapp/earn-v2-rewards.css">
+<link rel="stylesheet" href="/dapp/victory-center.css">
+<link rel="stylesheet" href="/dapp/transaction-review.css">
+<link rel="stylesheet" href="/dapp/earn-v3-zap.css">
+<link rel="stylesheet" href="/dapp/v3-transactions.css?v=20260830-2">
+<link rel="stylesheet" href="/dapp/v3-workspace.css?v=20260830-2">
+
+<link rel="stylesheet" href="/styles/profile-site-navigation.css">
+<link rel="stylesheet" href="/dapp/earn-preview/workspace.css">
+<script src="/dapp/earn-preview/panel-router.js" defer></script>
+<script src="/dapp/interaction-bootstrap.js?v=20260922-wallet2" defer></script>
+<script type="module" src="/scripts/wallet.js?v=20261118-wallet1"></script>
+</head><body class="earn-preview" data-earn-view="positions" data-earn-category="all" data-earn-wallet="disconnected">
+<header class="app-shell">
+    <div class="app-header-row">
+      <a class="brand" href="/" aria-label="TREE home"><img src="../assets/tree-command-logo-v2-512.png" alt="TREE Command Center emblem"><span><strong>TREE</strong><small>Command Center</small></span></a>
+      <div class="app-wallet-zone">
+        <a class="sui-onboarding-link" href="/sui-guide/"><span>New to Sui?</span><strong>Move SUI to a wallet</strong><b aria-hidden="true">→</b></a>
+        <div class="app-wallet-actions">
+          <a class="button buy-sui-external" href="https://www.coinbase.com/price/sui" target="_blank" rel="noopener noreferrer" aria-label="Buy SUI on Coinbase (opens in a new tab)"><img src="coinbase-mark.svg" alt="" aria-hidden="true"><span>Buy SUI</span><span aria-hidden="true">↗</span></a>
+          <button class="button wallet-control" id="dappWallet" type="button">Connect Wallet</button>
+        </div>
+      </div>
+    </div>
+    <nav class="app-nav" aria-label="Command Center navigation">
+      <a href="/dapp/#swap"><span aria-hidden="true">↕</span><b>Swap</b></a>
+      <a href="/dapp/#limit"><span aria-hidden="true">⌁</span><b>Limit</b></a>
+      <a href="#earn" class="active" aria-current="page"><span aria-hidden="true">✦</span><b>Earn</b></a>
+      <a href="/dapp/#stats"><span aria-hidden="true">▥</span><b>Stats</b></a>
+      <a href="/dapp/#removed"><span aria-hidden="true">🔥</span><b>Burn</b></a>
+      <a href="/dapp/#leaderboard"><span aria-hidden="true">🌳</span><b>Canopy</b></a>
+      <a href="/dapp/#documents"><span aria-hidden="true">▤</span><b>Docs</b></a>
+    <a class="studio-command-link" href="/play/profile-studio/"><span aria-hidden="true">◉</span><b>Profile Studio</b></a></nav>
+  </header>
+
+  
+<main><section id="earnWorkspace" aria-labelledby="earnWorkspaceTitle">
+  <div class="earn-preview-note"><span>Workspace preview</span><a href="/dapp/#earn">Open current Earn ↗</a></div>
+  <header class="earn-workspace-heading"><div><p class="earn-eyebrow">TREE COMMAND CENTER</p><h1 id="earnWorkspaceTitle">Earn.</h1><p>Your liquidity and locks. One place to manage them.</p></div><div class="earn-workspace-actions"><button id="earnRefreshAll" class="button secondary" type="button" disabled>Refresh positions</button><button id="earnAddPosition" class="button gold" type="button">Add position <span aria-hidden="true">+</span></button></div></header>
+  <div id="earnWalletNote" class="earn-wallet-note"><p id="earnWalletMessage">Connect your wallet to see your positions and rewards.</p><button id="earnConnectWallet" class="button secondary" type="button">Connect wallet</button></div>
+  <div class="earn-summary" aria-label="Your earning overview">
+    <div><span>Positions</span><strong id="earnTotalPositions">—</strong><small id="earnTotalDetail">V2, V3 and VICTORY</small></div>
+    <div><span>V2 farm rewards</span><strong id="earnFarmRewards">—</strong><small>Claimable VICTORY</small></div>
+    <div><span>VICTORY lock rewards</span><strong id="earnLockRewards">—</strong><small id="earnLockSuiRewards">VICTORY and weekly SUI</small></div>
+  </div>
+  <div class="earn-category-tabs" role="tablist" aria-label="Position types">
+    <button id="earnTabAll" class="active" type="button" role="tab" aria-selected="true" aria-controls="earnCategoryPanel" tabindex="0" data-earn-tab="all">All <span class="earn-tab-count" data-earn-count="all">—</span></button>
+    <button id="earnTabV2" type="button" role="tab" aria-selected="false" aria-controls="earnCategoryPanel" tabindex="-1" data-earn-tab="v2">V2 <span class="earn-tab-count" data-earn-count="v2">—</span></button>
+    <button id="earnTabV3" type="button" role="tab" aria-selected="false" aria-controls="earnCategoryPanel" tabindex="-1" data-earn-tab="v3">V3 <span class="earn-tab-count" data-earn-count="v3">—</span></button>
+    <button id="earnTabVictory" type="button" role="tab" aria-selected="false" aria-controls="earnCategoryPanel" tabindex="-1" data-earn-tab="victory">VICTORY <span class="earn-tab-count" data-earn-count="victory">—</span></button>
+  </div>
+  <p class="earn-sr-only" id="earnViewStatus" role="status" aria-live="polite"></p>
+  <div id="earnManageBar" class="earn-manage-bar" hidden><button id="earnBackToPositions" class="button secondary" type="button">← Back to positions</button><div><h2 id="earnManageTitle">Add a position</h2><p id="earnManageDescription"></p></div></div>
+  <section id="earnExplore" aria-labelledby="earnExploreTitle" hidden><div class="earn-explore-heading"><div><h2 id="earnExploreTitle">Choose how to earn</h2><p>Start with the kind of position you want to manage.</p></div><button id="earnCloseExplore" class="button secondary" type="button">Back to positions</button></div><div class="earn-opportunity-grid">
+    <article class="earn-opportunity"><span class="earn-opportunity-type">V2 · Liquidity</span><h3>SUI / TREE farm</h3><p>Provide classic liquidity and stake your LP for farm rewards.</p><button class="button gold" type="button" data-earn-open="v2">Add V2 liquidity</button><small>The existing zap and stake flow uses two wallet approvals.</small></article>
+    <article class="earn-opportunity"><span class="earn-opportunity-type">V3 · Liquidity</span><h3>SUI / TREE position</h3><p>Choose a price range and manage the fees and rewards of each position.</p><button class="button gold" type="button" data-earn-open="v3">Add V3 liquidity</button><small>Concentrated liquidity needs range management.</small></article>
+    <article class="earn-opportunity"><span class="earn-opportunity-type">VICTORY · Locks</span><h3>xVICTORY lock</h3><p>Lock VICTORY for a chosen term and track its rewards and unlock date.</p><button class="button gold" type="button" data-earn-open="victory">Create a lock</button><small>Locked VICTORY stays locked until its contract unlock time.</small></article>
+  </div><button class="button secondary" type="button" data-earn-open="reinvest">Reinvest wallet VICTORY →</button></section>
+  <div id="earnCategoryPanel" role="tabpanel" aria-labelledby="earnTabAll" tabindex="0"><div id="earnPositionViews">
+<section class="earn-category-group" data-earn-category="v2" aria-labelledby="earnGroupv2Title"><div class="earn-group-heading"><div><h2 id="earnGroupv2Title">V2 liquidity</h2><p>SUI / TREE farm</p></div><div class="earn-group-actions"><button class="button secondary" type="button" data-earn-open="v2">Add liquidity</button></div></div><p class="earn-category-placeholder">Your farm position and rewards appear here after wallet connection.</p><section class="section utility-route-section " id="earn" aria-label="Earn with TREE Liquidity">
+      <div class="earn-view-tabs" role="tablist" aria-label="Earn views"><button class="active" id="earnRoutesTab" type="button" role="tab" aria-selected="true" aria-controls="earnRoutesPanel">Farms</button><button id="earnPositionsTab" type="button" role="tab" aria-selected="false" aria-controls="earnPositionsPanel">My Positions</button></div>
+      <div class="earn-panel" id="earnRoutesPanel" role="tabpanel" aria-labelledby="earnRoutesTab">
+        <div class="earn-stat-card"><span>Verified SUI / TREE farm</span><strong>V2</strong><small>Native zap and stake through SuiDex V2</small></div>
+        <div class="earn-route-list">
+          <article class="earn-route-row"><div class="earn-route-title"><span class="token-logo-stack" aria-hidden="true"><img src="../assets/sui-token.svg" alt=""><img src="../thick.png" alt=""></span><div><h3>SUI / TREE V2</h3><small>Classic liquidity + farm</small></div></div><div class="earn-route-actions"><button class="button gold" id="earnV2ZapOpen" type="button" aria-expanded="false" aria-controls="earnV2ZapPanel">Zap &amp; Stake</button></div><div class="earn-zap-panel" id="earnV2ZapPanel" hidden>
+            <div class="earn-zap-heading"><div><strong>Native V2 Zap &amp; Stake</strong><small>Runs here in TREE Command Center</small></div><span class="data-state ok">Sui Mainnet</span></div>
+            <label class="earn-zap-label" for="earnZapToken">Deposit token</label><select id="earnZapToken"><option value="SUI">SUI</option><option value="TREE">TREE</option></select>
+            <label class="earn-zap-label" for="earnZapAmount"><span>Amount</span><span id="earnZapBalance">Balance —</span></label><div class="earn-zap-input"><input id="earnZapAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"><button id="earnZapMax" type="button">MAX</button><span id="earnZapSymbol">SUI</span></div>
+            <div class="earn-zap-summary"><span>Swap portion</span><strong id="earnZapSwap">—</strong><span>Liquidity portion</span><strong id="earnZapLiquidity">—</strong><span>Minimum paired token</span><strong id="earnZapMinimum">—</strong><span>Wallet approvals</span><strong>2 · Zap, then stake</strong></div>
+            <div class="earn-zap-slippage"><span>Slippage</span><div><button type="button" data-earn-slippage="50">0.5%</button><button class="active" type="button" data-earn-slippage="100">1%</button><button type="button" data-earn-slippage="200">2%</button></div></div>
+            <button class="button primary" id="earnZapAction" type="button">Connect Wallet</button><p class="status" id="earnZapStatus" role="status" aria-live="polite">Enter an amount to build the verified SUI/TREE V2 zap.</p><div class="swap-success" id="earnZapSuccess" hidden></div>
+          </div><details><summary>Route details</summary><p>Deposit SUI or TREE. TREE Command Center swaps approximately half, creates SUI/TREE LP, verifies the new LP balance, then opens a second wallet approval to stake it in the verified SuiDex farm.</p></details></article>
+        </div>
+      </div>
+      <div class="earn-panel" id="earnPositionsPanel" role="tabpanel" aria-labelledby="earnPositionsTab" hidden>
+        <article class="earn-positions-card">
+          <div class="earn-v2-position-heading"><div><span class="card-icon">◉</span><h3>Your V2 farm position</h3><p>Live SUI/TREE V2 liquidity and VICTORY emissions for your connected wallet.</p></div><button class="button secondary" id="earnV2PositionRefresh" type="button">Refresh</button></div>
+          <div class="earn-v2-position-grid" aria-live="polite">
+            <div><span>Estimated SUI</span><strong id="earnV2PositionSui">—</strong></div><div><span>Estimated TREE</span><strong id="earnV2PositionTree">—</strong></div>
+            <div><span>Pool share</span><strong id="earnV2PositionShare">—</strong></div><div><span>Unstaked LP</span><strong id="earnV2UnstakedLp">—</strong></div>
+          </div>
+          <div class="earn-v2-reward-strip"><span>Claimable V2 farm rewards</span><strong id="earnV2ClaimableVictory">— VICTORY</strong><small id="earnV2RewardDetail">Connect your wallet to check live rewards.</small></div>
+          <div class="earn-v2-position-object"><span>Farm position</span><a id="earnV2PositionLink" href="#" target="_blank" rel="noopener noreferrer" hidden>View on Suiscan ↗</a><strong id="earnV2PositionId">—</strong></div>
+          <div class="earn-v2-position-actions"><button class="button secondary" id="earnStakeExisting" type="button">Stake Existing V2 LP</button><button class="button gold" id="earnClaimVictory" type="button">Claim VICTORY Rewards</button></div>
+          <p class="status" id="earnV2PositionStatus" role="status" aria-live="polite">Connect your wallet to load your V2 position.</p><p class="status" id="earnStakeStatus" role="status" aria-live="polite"></p><p class="status" id="earnClaimStatus" role="status" aria-live="polite"></p><div class="swap-success" id="earnClaimSuccess" hidden></div>
+        </article>
+      </div>
+      
+    </section>
+
+    </section>
+<section class="earn-category-group" data-earn-category="v3" aria-labelledby="earnGroupv3Title"><div class="earn-group-heading"><div><h2 id="earnGroupv3Title">V3 liquidity</h2><p>SuiDex SUI / TREE positions</p></div><div class="earn-group-actions"><button class="button secondary" type="button" data-earn-open="v3">Add liquidity</button></div></div><p class="earn-category-placeholder">Your individual positions, ranges and rewards appear here after wallet connection.</p><section class="section utility-route-section " id="v3" aria-labelledby="v3-title">
+      <div class="section-heading"><div><p class="eyebrow">Concentrated liquidity</p><h2 id="v3-title">TREE V3 Liquidity</h2><p>Concentrate liquidity inside a chosen price range to pursue greater fee efficiency, with active range-management risk.</p></div><span class="data-state ok">SuiDex + Cetus</span></div>
+      <div class="route-card-grid three">
+        <article class="card route-card"><span class="card-icon">◫</span><h3>Browse Pools</h3><p>Find the current SUI/TREE V3 pool, fee tier, TVL, volume, and incentives through the official SuiDex pool interface.</p><a class="button secondary" href="https://dex.suidex.org/pools" target="_blank" rel="noopener noreferrer">Open V3 Pools</a></article>
+        <article class="card route-card"><span class="card-icon">◎</span><h3>Manage Positions</h3><p>V3 positions are NFTs that track range, principal, fees, and incentives. Earnings stop when a position moves out of range.</p><a class="button secondary" href="https://dex.suidex.org/portfolio" target="_blank" rel="noopener noreferrer">View Positions</a></article>
+        <article class="card route-card"><span class="card-icon">▥</span><h3>V3 Analytics</h3><p>Review current pool activity, fee production, swaps, and period comparisons before selecting a liquidity range.</p><a class="button secondary" href="https://dex.suidex.org/pools/v3/analytics" target="_blank" rel="noopener noreferrer">Open V3 Analytics</a></article>
+      </div>
+      <article class="card route-card cetus-pool-card"><span class="card-icon">◉</span><h3>Cetus SUI / TREE V3</h3><p>Verified Sui Mainnet concentrated-liquidity pool. Standard LP swap fees apply; no reward tokens are currently configured.</p><div class="stat-grid"><article class="stat-card"><span>Live TVL</span><strong data-liquidity="cetusTvlUsd">—</strong></article><article class="stat-card"><span>24h Volume</span><strong data-venue-volume="cetus">—</strong></article><article class="stat-card"><span>Fee tier</span><strong>0.25%</strong></article><article class="stat-card"><span>Rewards</span><strong>None</strong></article></div><a class="button secondary" href="https://app.cetus.zone/clmm?tab=deposit&amp;poolAddress=0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355" target="_blank" rel="noopener noreferrer">Manage on Cetus ↗</a></article>
+      <p class="compliance">V3 liquidity can be more capital efficient than full-range liquidity, but it requires price-range decisions and can become inactive when the market moves outside the selected range.</p>
+    </section>
+
+    </section>
+<section class="earn-category-group" data-earn-category="victory" aria-labelledby="earnGroupvictoryTitle"><div class="earn-group-heading"><div><h2 id="earnGroupvictoryTitle">VICTORY locks</h2><p>xVICTORY positions and claims</p></div><div class="earn-group-actions"><button class="button secondary" type="button" data-earn-open="victory">Create a lock</button><button class="button secondary" type="button" data-earn-open="reinvest">Reinvest</button></div></div><p class="earn-category-placeholder">Your locks, rewards and unlock dates appear here after wallet connection.</p><section class="section victory-route-section " id="victory" aria-label="VICTORY Center">
+        <article class="victory-center-card" id="victoryCenterCard">
+          <div class="victory-center-heading"><div class="victory-center-title"><img src="../assets/victory-token.png" alt="VICTORY token"><div><p class="victory-eyebrow">TREE COMMAND CENTER</p><h3>VICTORY Center</h3><p>Lock, claim, unlock, and reinvest on Sui Mainnet</p></div></div><div class="victory-heading-actions"><a class="button gold" href="https://dex.suidex.org/swap?from=SUI&amp;to=VICTORY" target="_blank" rel="noopener noreferrer">Buy VICTORY ↗</a><button class="button secondary" id="victoryRefresh" type="button">Refresh</button></div></div>
+          <div class="victory-stat-grid" aria-live="polite"><div><span>Your wallet VICTORY</span><strong id="victoryWalletBalance">Connect wallet</strong></div><div><span>Protocol VICTORY locked</span><strong id="victoryTotalLocked">—</strong></div><div><span>Protocol locks</span><strong id="victoryActiveLocks">—</strong></div><div><span>VICTORY reward vault</span><strong id="victoryRewardVault">—</strong></div><div><span>SUI reward vault</span><strong id="victorySuiVault">—</strong></div></div>
+          <div class="victory-inner-tabs" role="tablist" aria-label="VICTORY views"><button class="active" id="victoryLockerTab" type="button" role="tab" aria-selected="true" aria-controls="victoryLockerView">Overview &amp; Lock</button><button id="victoryLocksTab" type="button" role="tab" aria-selected="false" aria-controls="victoryLocksView">My Locks &amp; Claims</button><button id="victoryReinvestTab" type="button" role="tab" aria-selected="false" aria-controls="victoryReinvestView">Reinvest</button></div>
+          <div class="victory-layout-grid">
+            <div class="victory-main-column">
+              <div class="victory-inner-view" id="victoryLockerView" role="tabpanel" aria-labelledby="victoryLockerTab">
+<div class="victory-lock-box"><h4>Create an xVICTORY lock</h4><p>Choose one of the four terms accepted by the published locker contract. Locked VICTORY cannot be withdrawn before its on-chain unlock time.</p><label class="victory-lock-label" for="victoryLockAmount"><span>Amount</span><span id="victoryLockBalance">Available —</span></label><div class="victory-lock-input"><input id="victoryLockAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"><button id="victoryLockMax" type="button">MAX</button><span>VICTORY</span></div><label class="victory-lock-label" for="victoryLockTerm"><span>Lock term</span></label><select id="victoryLockTerm"><option value="7" data-victory-term-option="7">7 days</option><option value="90" data-victory-term-option="90" selected>90 days</option><option value="365" data-victory-term-option="365">1 year · 365 days</option><option value="1095" data-victory-term-option="1095">3 years · 1,095 days</option></select><div class="victory-unlock-row"><span id="victoryUnlockLabel">Unlock date</span><strong id="victoryUnlockDate">—</strong></div><p id="victoryLockTermNote">The exact contract unlock date will be verified before wallet approval.</p><button class="button gold" id="victoryLockAction" type="button">Connect Wallet</button></div>
+</div>
+              <div class="victory-inner-view" id="victoryLocksView" role="tabpanel" aria-labelledby="victoryLocksTab" hidden>
+<div class="victory-position-heading"><h4>Your xVICTORY locks</h4><span><strong id="victoryMyLockCount">—</strong> locks</span></div>
+
+
+
+            <div class="victory-lock-list" id="victoryLockList"><p class="muted">Connect your wallet to load its current VICTORY locks and rewards.</p></div>
+            <button class="victory-back-to-top" id="victoryBackToTop" type="button" aria-label="Back to the top of My Locks and Claims" hidden><span aria-hidden="true">↑</span> Back to Top</button>
+
+</div>
+              <div class="victory-inner-view" id="victoryReinvestView" role="tabpanel" aria-labelledby="victoryReinvestTab" hidden>
+
+            <p class="victory-center-note"><strong>These are TREE's VICTORY reinvest tools.</strong> Complete Reinvest sends selected wallet VICTORY into SUI/TREE liquidity. Sustainable Reinvest locks one chosen portion as xVICTORY and reinvests the other. Position-level SuiDex Compound actions remain in V3 so the two workflows are not confused.</p>
+            <div class="victory-lock-box victory-reinvest-box">
+              <div class="victory-reinvest-heading"><div><h4 id="victoryReinvestHeading">VICTORY → SUI/TREE V2</h4><p id="victoryReinvestRouteCopy">Two verified pools · 0.30% swap fee per conversion</p></div><span>Sui Mainnet</span></div>
+              <div class="victory-reinvest-modes" role="tablist" aria-label="VICTORY reinvest mode"><button class="active" type="button" data-victory-reinvest-mode="complete" role="tab" aria-selected="true">Complete</button><button type="button" data-victory-reinvest-mode="sustainable" role="tab" aria-selected="false">Sustainable</button></div>
+              <label class="victory-lock-label" for="victoryReinvestAmount"><span id="victoryReinvestAmountLabel">Wallet VICTORY to reinvest</span><span id="victoryReinvestBalance">Available —</span></label><div class="victory-lock-input"><input id="victoryReinvestAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"><button id="victoryReinvestMax" type="button">MAX</button><span>VICTORY</span></div>
+              <div class="victory-sustainable-controls" id="victorySustainableControls" hidden>
+                <div class="victory-split-heading"><span>VICTORY allocation</span><strong><span id="victoryReinvestPercent">50%</span> reinvest · <span id="victoryLockPercent">50%</span> lock</strong></div>
+                <input id="victoryReinvestSplit" type="range" min="10" max="90" step="5" value="50" aria-label="Percentage of VICTORY to reinvest">
+                <div class="victory-split-buttons"><button type="button" data-victory-reinvest-split="25">25% reinvest</button><button class="active" type="button" data-victory-reinvest-split="50">50% reinvest</button><button type="button" data-victory-reinvest-split="75">75% reinvest</button></div>
+                <label class="victory-lock-label" for="victorySustainableLockTerm"><span>xVICTORY lock term</span><span>Published terms</span></label><select id="victorySustainableLockTerm"><option value="7">7 days</option><option value="90" selected>90 days</option><option value="365">1 year</option><option value="1095">3 years</option></select>
+                <div class="victory-unlock-row"><span id="victorySustainableUnlockLabel">Unlock date</span><strong id="victorySustainableUnlockDate">—</strong></div><p id="victorySustainableTermNote">The exact contract unlock date will be verified before wallet approval.</p>
+              </div>
+              <label class="victory-lock-label" for="victoryReinvestDestination"><span>Destination</span></label><select id="victoryReinvestDestination"><option value="v2">SuiDex V2 SUI/TREE · add liquidity + stake</option><option value="v3">SuiDex V3 SUI/TREE · concentrated liquidity</option></select>
+              <div class="victory-v3-controls" id="victoryV3Controls" hidden>
+                <label class="victory-lock-label" for="victoryV3Target"><span>V3 position</span><span>Verified wallet positions only</span></label><select id="victoryV3Target"><option value="new">Create a new V3 position</option></select>
+                <div id="victoryV3RangeControls"><label class="victory-lock-label" for="victoryV3Range"><span>New position range</span><span>Must contain current price</span></label><select id="victoryV3Range"><option value="5">±5% focused range</option><option value="20" selected>±20% balanced range</option><option value="50">±50% wide range</option><option value="full">Full protocol range</option></select></div>
+                <div class="victory-v3-route" aria-live="polite"><span>Position route</span><strong id="victoryV3RouteSummary">Loading verified V3 pool…</strong></div>
+              </div>
+
+              <div class="victory-reinvest-slippage"><span>Slippage protection</span><div><button type="button" data-victory-reinvest-slippage="50">0.5%</button><button class="active" type="button" data-victory-reinvest-slippage="100">1%</button><button type="button" data-victory-reinvest-slippage="200">2%</button></div></div><button class="button gold" id="victoryReinvestAction" type="button">Connect Wallet</button><p class="status" id="victoryReinvestStatus" role="status" aria-live="polite">Connect your wallet and enter a VICTORY amount.</p><div class="swap-success" id="victoryReinvestSuccess" hidden></div>
+            </div>
+
+</div>
+            </div>
+            <aside class="victory-rewards-column" aria-label="Rewards and VICTORY information">
+              <article class="victory-info-card victory-reward-card" aria-label="Claimable VICTORY">
+                <div class="victory-reward-header"><h4>Claimable VICTORY</h4><button class="button gold" id="victoryClaimRewards" type="button">Claim VICTORY Rewards</button></div>
+                <strong id="victoryClaimableTotal">—</strong>
+                <p>VICTORY emissions from your xVICTORY locks.</p>
+              </article>
+              <article class="victory-info-card victory-reward-card victory-sui-card" aria-label="Claimable weekly SUI">
+                <div class="victory-reward-header"><h4>Claimable weekly SUI</h4><button class="button secondary" id="victoryClaimSui" type="button">Claim Weekly SUI</button></div>
+                <strong id="victorySuiClaimableTotal">—</strong>
+                <p class="victory-claim-note">VICTORY emissions accrue continuously. SUI revenue is allocated in completed weekly epochs and becomes claimable only after that epoch is finalized on-chain.</p>
+              </article>
+              <article class="victory-info-card victory-overview-aprs" aria-label="Current lock APRs">
+                <div class="victory-apr-heading"><div><h4>Current lock APRs</h4><p>Live VICTORY emissions only · variable rates</p></div><span id="victoryEmissionRate">—</span></div>
+<div class="victory-apr-grid" aria-live="polite"><button type="button" data-victory-term="7"><span>7 days</span><strong data-victory-apr="7">—</strong></button><button type="button" data-victory-term="90"><span>90 days</span><strong data-victory-apr="90">—</strong></button><button type="button" data-victory-term="365"><span>1 year</span><strong data-victory-apr="365">—</strong></button><button type="button" data-victory-term="1095"><span>3 years</span><strong data-victory-apr="1095">—</strong></button></div>
+<p class="victory-apr-note">APR uses the contract's current VICTORY emission rate, each term's current allocation, and the live VICTORY locked in that term. Weekly SUI revenue is variable and shown separately in My Locks.</p>
+              </article>
+              <article class="victory-info-card victory-quote-card" aria-label="Reinvest summary"><h4>Your reinvest summary</h4>
+                <div class="victory-reinvest-summary"><div><span>VICTORY reinvested</span><strong id="victoryReinvestAllocation">—</strong></div><div><span>VICTORY locked</span><strong id="victoryLockAllocation">—</strong></div><div><span>Minimum SUI from VICTORY</span><strong id="victoryReinvestSuiMin">—</strong></div><div><span>Minimum TREE for liquidity</span><strong id="victoryReinvestTreeMin">—</strong></div><div><span>Combined quoted impact</span><strong id="victoryReinvestImpact">—</strong></div><div><span>Wallet approvals</span><strong id="victoryReinvestApprovals">2 · Liquidity, then stake</strong></div></div>
+              </article>
+              <div class="victory-source-strip" aria-label="VICTORY reward sources"><span><strong>Claim liquidity rewards</strong><small>Position-specific rewards stay with the position that earned them.</small></span><button type="button" data-victory-source="v2">V2 Farm Rewards</button><button type="button" data-victory-source="v3">V3 Position Rewards</button></div>
+            </aside>
+          </div>
+          <details class="victory-plan-details"><summary>Lock terms &amp; reward details <span aria-hidden="true">+</span></summary><div>
+            <p class="victory-center-note"><strong>xVICTORY is a locked on-chain position, not a separate coin.</strong> Locking VICTORY creates a time-based locker position that can participate in the published VICTORY and SUI reward system.</p>
+            <p>The 3-year option counts down to the locker program’s fixed expiration on October 25, 2028. New deposits do not restart a three-year term. The exact contract unlock date is verified before wallet approval.</p>
+            <p>Protocol totals and reward vault balances cover the whole locker. Your wallet balance, claimable rewards, and locks belong to your connected wallet.</p>
+          </div></details>
+          <p class="status" id="victoryStatus" role="status" aria-live="polite">Loading the live VICTORY locker…</p><div class="swap-success" id="victorySuccess" hidden></div>
+        </article>
+    </section>
+
+    </section>
+  </div></div>
+  <p class="earn-summary-note">V3 fees and rewards are shown with each position. Estimates and reward availability can change.</p>
+</section></main>
+<footer>TREE · Rooted in liquidity <a href="/dapp/#earn">Back to the current dApp ↗</a></footer>
+<script type="module" src="/dapp/earn-transactions.js"></script>
+<script type="module" src="/dapp/victory-center.js?v=20260828-1"></script>
+<script type="module" src="/dapp/earn-v3-zap.js?v=20260830-1"></script>
+<script type="module" src="/dapp/v3-workspace.js?v=20260913-zap1"></script>
+<script type="module" src="/dapp/v3-transactions.js?v=20260913-paired1"></script>
+<script type="module" src="/dapp/v3-rebalance-test.js?v=20260830-1"></script>
+<script type="module" src="/dapp/earn-preview/workspace.js"></script>
+</body></html>
