@@ -1069,3 +1069,16 @@ measurement limitations. All 182 Canopy tests pass. Next is the bounded input
 validator and adversarial cases, followed by OS-isolated execution and host load
 testing. These measurements do not verify Netlify credits or launch capacity.
 Approved preview and production remain unchanged; official scores remain disabled.
+
+### Bounded candidate input envelope — December 6, 2026
+
+Added a Node-only transport validator for the ordered diagnostic event format.
+It bounds compressed/decoded bytes, JSON depth, total events, events per tick and
+run ticks; rejects duplicate keys, invalid UTF-8, unknown fields, malformed device
+records and mismatched trusted ticket identity; and freezes the ordered result.
+The full campaign fixture passes identity and gzip validation without changes.
+Five regression tests cover malformed inputs and inclusive budget boundaries.
+All 187 Canopy tests pass. See [REPLAY-RESOURCE-LIMITS.md](REPLAY-RESOURCE-LIMITS.md)
+for the candidate schema and the checks still required. Next is stateful input
+semantics, followed by isolated execution. The live replay boundary and preview
+remain unchanged; a valid envelope never makes a score trusted.

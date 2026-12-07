@@ -60,7 +60,9 @@ Windfall and the boss through victory with browser/replay parity; see
 [campaign-browser-analysis-20261206.json](campaign-browser-analysis-20261206.json).
 Full-run replay cost is now measured in three cold processes; candidate limits
 are documented in [REPLAY-RESOURCE-LIMITS.md](REPLAY-RESOURCE-LIMITS.md).
-Next: implement and adversarially test the bounded input-envelope validator.
+The bounded candidate input-envelope validator now preserves campaign inputs and
+rejects malformed/oversized transport, schema, binding and work budgets.
+Next: enforce stateful device/input semantics, then connect an isolated worker.
 Original-r25 feel acceptance, broader seeds/paths, physical controller validation,
 multi-touch, physical mobile suspension, prolonged backgrounding and WebGL context
 recovery remain open under the acceptance gates in
@@ -68,7 +70,7 @@ recovery remain open under the acceptance gates in
 
 **Current state:** private fixture review, not a launch-ready paid tournament.
 Actual r25 gameplay and downloadable diagnostic input journals are available.
-182 automated tests pass. Trusted score replay, real-wallet staging,
+187 automated tests pass. Trusted score replay, real-wallet staging,
 full browser gameplay verification, and production launch remain incomplete.
 
 ## 1. Trustworthy scoring — next engineering priority

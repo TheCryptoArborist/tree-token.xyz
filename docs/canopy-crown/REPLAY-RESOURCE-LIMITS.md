@@ -64,8 +64,9 @@ child runtime. It reads a trusted repository fixture. It is **not** an upload
 validator, memory sandbox or production worker; it has normal filesystem/network
 access, and its timeout is not an OS CPU quota.
 
-Next build and test a fail-closed input-envelope validator, then an isolated
-worker with enforced CPU/RSS/network/filesystem constraints. Cover oversized
+The candidate input-envelope validator is now implemented and tested (below).
+Next validate stateful input semantics and build an isolated worker with enforced
+CPU/RSS/network/filesystem constraints. Cover oversized
 compressed/decoded bodies, malformed events, dense bursts, maximum-duration
 nonterminal traces, hostile seeds, cancellation, queue overload and worker kills.
 Keep worker infrastructure failures distinct from gameplay rejection and make
@@ -74,3 +75,33 @@ this executor exists. A single winning seed cannot establish worst-case limits.
 
 Netlify account credits and demand capacity remain unverified. Local performance
 must not be converted directly into a Netlify credit estimate or launch promise.
+
+
+## Candidate envelope implementation
+
+`scripts/canopy-crown/replay-envelope.mjs` accepts a byte Buffer plus a separately
+supplied trusted ticket binding (run, event, complete package hash and seed).
+It supports identity JSON up to 16 MiB, or gzip up to 1 MiB compressed and 16 MiB
+decoded. Hosting ingress must impose these limits while receiving the body; this
+function only bounds a Buffer that has already arrived. Strict UTF-8, depth 16
+and duplicate-key checks precede JSON parsing. Unknown envelope/row/event fields,
+wrong ticket bindings, unapproved protocol versions, non-integer/out-of-range or
+decreasing ticks, excess total events and dense tick batches fail closed.
+
+The version `canopy-ordered-input-candidate-1` preserves diagnostic key, pointer,
+controller, pause and touchbar records in application order. Same-tick ordering is
+retained. All fields are checked; the returned parsed envelope is deeply frozen.
+Valid format returns `trusted:false, reviewOnly:true`. No simulation is imported
+or run, and no score field is accepted. Five tests include the full 61,394-event
+campaign through both encodings, exact budget boundaries, decompression expansion,
+invalid UTF-8, escaped duplicate keys and malformed device records.
+
+This is a separate candidate, not a replacement for `replay-validation.mjs` or a
+migration of existing production tickets. It does not authenticate a caller,
+verify that a supplied trusted ticket came from storage, enforce pointer/key
+lifecycle or pause semantics, detect replay/duplicate attempts, or establish the
+first terminal tick. Those checks require the stateful validator, service and
+executor. Coordinates preserve the diagnostic ±4096 range pending device policy;
+validating shape does not approve synthetic movement or establish human input.
+No production route calls this module. Limits remain provisional and are not
+published tournament rules.
