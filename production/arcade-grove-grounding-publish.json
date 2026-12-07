@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "action": "publish-arcade-grove-grounding",
+  "sourceCommit": "be16e8f53384d8f41a994f74cf4a2300dd23c486",
+  "sourceTree": "d3dfd9b00448e309ac502afc265a5d1288f13a8f",
+  "mainCommit": "fa47f94c7c1e7c5258c8bd640bafd0bfaa63f7cc",
+  "expectedDeploy": "6b163e5e156cb0b8677ed305",
+  "candidateId": "6b16b424867d314cfc833072",
+  "planSha256": "2e648b3d70465e013bc8a65b316c257180a953a84404a3fe777d4ae367a4d386",
+  "candidateRunId": 47830412794,
+  "candidateArtifactId": 16064002385,
+  "candidateArtifactSHA256": "5e2fd315f154149d9a4775ea7a576899dbc8048b2860853e9f8b4285fd4985f2",
+  "browserReview": "production/arcade-grove-grounding-browser-review.json"
+}
