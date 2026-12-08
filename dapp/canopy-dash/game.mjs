@@ -278,14 +278,54 @@ function drawBoard(board, date, wallet) {
     return li;
   }));
 }
+const firstRankedStart = Date.parse('2026-12-09T00:00:00Z');
+const utcDayMs = 86400000;
+let serverOffset = 0;
+let countdownDeadline;
+function refreshRoundData() {
+  if (document.hidden || practicePreview) return;
+  if ((localReview || liveWallet?.walletReady()) && !running && !startingRanked) {
+    void refreshReview().catch(showReviewError);
+  } else if (!localReview) {
+    void refreshBoard();
+  }
+}
+function updateRoundClock() {
+  const now = Date.now() + serverOffset;
+  const beforeLaunch = now < firstRankedStart;
+  const deadline = beforeLaunch ? firstRankedStart : (Math.floor(now / utcDayMs) + 1) * utcDayMs;
+  const remaining = deadline - now;
+  const total = Math.ceil(remaining / 1000);
+  const time = [Math.floor(total / 3600), Math.floor(total / 60) % 60, total % 60]
+    .map(value => String(value).padStart(2, '0')).join(':');
+  const clock = el('roundClock');
+  if (clock.textContent !== time) clock.textContent = time;
+  const label = beforeLaunch ? 'First ranked round opens in' : 'Daily round ends in';
+  if (el('roundClockLabel').textContent !== label) el('roundClockLabel').textContent = label;
+  const note = !beforeLaunch && remaining <= roundLengthMs
+    ? 'Entries closed for this round' : 'Daily reset at midnight UTC';
+  if (el('roundClockNote').textContent !== note) el('roundClockNote').textContent = note;
+  clock.parentElement.classList.toggle('closing', !beforeLaunch && remaining <= 3600000);
+  const rolledOver = countdownDeadline !== undefined && deadline !== countdownDeadline;
+  countdownDeadline = deadline;
+  if (rolledOver) refreshRoundData();
+  return rolledOver;
+}
 let boardRequest = 0;
 async function refreshBoard() {
   const ticket = ++boardRequest;
   try {
-    const response = await fetch('/api/canopy-dash?action=leaderboard', {signal: AbortSignal.timeout(8000)});
+    const response = await fetch('/api/canopy-dash?action=leaderboard', {cache:'no-store', signal:AbortSignal.timeout(8000)});
     if (!response.ok) throw Error();
     const data = await response.json();
-    if (ticket === boardRequest) drawBoard(data.board, data.day, reviewState?.wallet);
+    if (ticket === boardRequest) {
+      const serverTime = Date.parse(response.headers.get('Date'));
+      if (Number.isFinite(serverTime) && new Date(serverTime).toISOString().slice(0, 10) === data.day) {
+        serverOffset = serverTime - Date.now();
+        updateRoundClock();
+      }
+      drawBoard(data.board, data.day, reviewState?.wallet);
+    }
   } catch {
     if (ticket === boardRequest) {
       el('leaders').replaceChildren();
@@ -311,6 +351,8 @@ function syncRanked(state){
 }
 function displayReview(state){
   reviewState=state;
+  if (Number.isFinite(state.now)) serverOffset = state.now - Date.now();
+  updateRoundClock();
   drawWallet?.(state);
   const left=state.run?state.run.started+roundLengthMs-state.now:0;
   const own=state.board.find(row=>row.wallet===state.wallet);
@@ -405,3 +447,9 @@ if (!localReview && !practicePreview) {
   void refreshBoard();
   setInterval(() => { if (!document.hidden && !running && !liveWallet?.walletReady()) void refreshBoard(); }, 15000);
 }
+
+updateRoundClock();
+setInterval(updateRoundClock, 1000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !updateRoundClock()) refreshRoundData();
+});

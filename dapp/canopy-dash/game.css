@@ -23,6 +23,10 @@
 .nut.gold {background:#ffd251;border-color:#aa7d2c}
 .prize {align-items:baseline;flex-wrap:wrap;gap:7px 12px;margin:18px 0 8px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.8rem}
 .prize strong {color:var(--gold);font:800 1.2rem var(--mono)}
+.round-countdown {display:grid;gap:2px;margin:8px 0 12px;padding-left:10px;border-left:3px solid var(--cyan)}
+.round-countdown>span,.round-countdown small {color:var(--muted);font-size:.75rem;line-height:1.3}
+.round-countdown strong {color:var(--cyan);font:750 clamp(1.25rem,3vw,1.75rem)/1.1 var(--mono);font-variant-numeric:tabular-nums}
+.round-countdown.closing {border-color:var(--gold)}.round-countdown.closing strong {color:var(--gold)}
 .round-links {flex-wrap:wrap;gap:14px}.round-links a,.dash-results a,.dash-page main>a,.dash-page main>p>a,.bottom a {color:var(--cyan);font-weight:650;font-size:.8rem}
 .cabinet,.review,.dash-results section {padding:clamp(12px,2vw,20px)}
 .scorebar {justify-content:space-between;margin:0 2px 8px}
