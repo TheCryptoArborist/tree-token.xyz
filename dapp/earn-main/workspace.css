@@ -280,9 +280,9 @@ body.earn-main #earnWorkspace .earn-category-tabs {
   gap: 5px;
   margin: 0 0 10px;
   padding: 5px;
-  border: 1px solid #665878;
+  border: 1px solid var(--line, rgba(112, 179, 220, .16));
   border-radius: 13px;
-  background: linear-gradient(110deg, #191723, #11191c);
+  background: rgba(2, 8, 13, .52);
 }
 
 body.earn-main #earnWorkspace .earn-category-tabs [role="tab"] {
@@ -293,10 +293,10 @@ body.earn-main #earnWorkspace .earn-category-tabs [role="tab"] {
   justify-content: center;
   gap: 8px;
   padding: 9px 10px;
-  border: 1px solid #45434e;
+  border: 1px solid rgba(112, 179, 220, .18);
   border-radius: 8px;
-  background: #181e25;
-  color: #bac4ca;
+  background: transparent;
+  color: var(--muted, #9aa9b8);
   font: inherit;
   font-size: 13px;
   font-weight: 750;
@@ -345,18 +345,18 @@ body.earn-main:not([data-earn-view="positions"]) #earnWorkspace .earn-summary {
 
 body.earn-main #earnWorkspace .earn-category-tabs [aria-selected="false"]:hover {
   color: var(--text, #f5fbff);
-  border-color: #857998;
-  background: #272631;
+  border-color: rgba(53, 200, 255, .38);
+  background: rgba(53, 200, 255, .06);
 }
 
 body.earn-main #earnWorkspace .earn-category-tabs [aria-selected="true"] {
-  border-color: #788b48;
-  background: #243323;
-  box-shadow: inset 0 -3px #b0db4d;
-  color: #d4e9b9;
+  border-color: rgba(53, 200, 255, .32);
+  background: rgba(53, 200, 255, .08);
+  box-shadow: inset 0 -3px var(--cyan, #35c8ff);
+  color: var(--text, #f5fbff);
 }
 
-body.earn-main #earnWorkspace .earn-category-tabs [aria-selected="true"] strong { color: #eff8d8; }
+body.earn-main #earnWorkspace .earn-category-tabs [aria-selected="true"] strong { color: var(--text, #f5fbff); }
 
 body.earn-main #earnWorkspace .earn-tab-count {
   display: inline-flex;
@@ -366,8 +366,8 @@ body.earn-main #earnWorkspace .earn-tab-count {
   justify-content: center;
   padding: 1px 5px;
   border-radius: 999px;
-  background: #303740;
-  color: #dbe1e6;
+  background: rgba(154, 169, 184, .14);
+  color: var(--text, #f5fbff);
   font-size: 11px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
@@ -375,12 +375,12 @@ body.earn-main #earnWorkspace .earn-tab-count {
 }
 
 body.earn-main #earnWorkspace .earn-category-tabs [aria-selected="true"] .earn-tab-count {
-  background: #37492c;
-  color: #ddf3bd;
+  background: rgba(53, 200, 255, .12);
+  color: var(--cyan, #35c8ff);
 }
 
 body.earn-main #earnWorkspace .earn-category-tabs [role="tab"]:focus-visible {
-  outline: 2px solid #f1ce70;
+  outline: 2px solid var(--cyan, #35c8ff);
   outline-offset: 1px;
 }
 
