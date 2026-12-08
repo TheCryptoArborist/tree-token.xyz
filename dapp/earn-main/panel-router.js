@@ -40,6 +40,47 @@ const rewardFact = [...(farmCard?.querySelectorAll('dt') || [])].find(term => te
 if (rewardFact) {
   rewardFact.innerHTML = '<a class="victory-farm-brand" href="#victory"><img src="/assets/victory-token.png" width="24" height="24" alt="">Earn VICTORY reward tokens</a><small>Stake your SUI/TREE pool shares to earn VICTORY. After claiming, you can hold it, lock it, sell it, or reinvest it in liquidity.</small>';
 }
+const victoryBuyUrl = 'https://dex.suidex.org/swap?from=SUI&to=VICTORY';
+const buyLink = document.querySelector('#earnWorkspace .victory-heading-actions a[href^="https://dex.suidex.org/swap"]');
+if (buyLink) {
+  buyLink.href = victoryBuyUrl;
+  buyLink.textContent = 'Buy VICTORY';
+  buyLink.dataset.victoryBuy = '';
+  const overviewActions = document.querySelector('#earnWorkspace [data-earn-category="victory"] .earn-group-actions');
+  const lockOpportunity = document.querySelector('#earnExplore article [data-earn-open="victory"]');
+  for (const target of [overviewActions, lockOpportunity]) {
+    if (!target) continue;
+    const link = buyLink.cloneNode(true);
+    link.className = 'button secondary';
+    if (target === overviewActions) target.prepend(link);
+    else target.after(link);
+  }
+
+  const dialog = document.createElement('dialog');
+  if (typeof dialog.showModal === 'function') {
+    dialog.className = 'victory-buy-dialog';
+    dialog.setAttribute('aria-labelledby', 'victoryBuyTitle');
+    dialog.innerHTML = '<header><div><h2 id="victoryBuyTitle">Buy VICTORY with SUI</h2><a target="_blank" rel="noopener noreferrer">Open directly on SuiDex ↗</a></div><button type="button" autofocus>Close</button></header>';
+    dialog.querySelector('a').href = victoryBuyUrl;
+    document.body.append(dialog);
+    dialog.querySelector('button').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => dialog.querySelector('iframe')?.remove());
+    window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); });
+    document.getElementById('earnWorkspace').addEventListener('click', event => {
+      const trigger = event.target.closest('a[data-victory-buy]');
+      if (!trigger || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (dialog.open) return;
+      const frame = document.createElement('iframe');
+      frame.title = 'SuiDex swap from SUI to VICTORY';
+      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.src = victoryBuyUrl;
+      dialog.append(frame);
+      dialog.showModal();
+    });
+  }
+}
 // The native claim receipt is revealed only after a positive, finalized wallet balance change.
 const claimReceipt = document.getElementById('earnClaimSuccess');
 if (claimReceipt?.closest('#earnWorkspace')) {

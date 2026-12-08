@@ -1385,3 +1385,30 @@ body.earn-main #earnWorkspace .earn-kelpie-entry img {
 .victory-activity dd{margin:.25rem 0;font-weight:700}
 
 #earnClaimSuccess[hidden] + .victory-claim-actions{display:none}
+
+.victory-buy-dialog {
+  box-sizing: border-box;
+  width: min(100%, 760px);
+  height: min(92vh, 820px);
+  height: min(92dvh, 820px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid #345e52;
+  border-radius: 14px;
+  background: #08131c;
+  color: #eff7f5;
+}
+.victory-buy-dialog[open] { display: flex; flex-direction: column; }
+.victory-buy-dialog::backdrop { background: rgb(0 0 0 / 78%); }
+.victory-buy-dialog header {
+  position: static;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  padding: .55rem 1rem;
+}
+.victory-buy-dialog h2 { margin: 0; font-size: 1.1rem; }
+.victory-buy-dialog a { display: inline-flex; align-items: center; min-height: 44px; color: #9ce7e7; }
+.victory-buy-dialog button { min-height: 44px; padding: .4rem .9rem; cursor: pointer; }
+.victory-buy-dialog iframe { width: 100%; min-height: 0; flex: 1; border: 0; }
