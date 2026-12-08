@@ -1,0 +1,100 @@
+{
+  "productionUrl": "https://tree-token.xyz",
+  "pullRequest": 366,
+  "source": "54657a08f6c59f147e2bd9d81f1a7bbf49ec41dd",
+  "releaseCommit": "b4b4f36a5c104f69a2dd64489823b93fb29e0a98",
+  "baseline": "6b173f144989f0195f8016da",
+  "publishedDeploy": "6b177240a6865185e879070c",
+  "workflowRun": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/47974889828",
+  "inventory": {
+    "staticPaths": 903,
+    "changedStaticPaths": 14,
+    "backendFunctions": 63,
+    "schedules": 5
+  },
+  "canonicalBrowserCheck": {
+    "widths": [
+      375,
+      1280
+    ],
+    "homepage": true,
+    "commandCenter": true,
+    "depositMethodSwitching": [
+      "V2",
+      "V3"
+    ],
+    "walletConnected": false
+  },
+  "files": [
+    {
+      "path": "/scripts/homepage-refresh.js",
+      "previous": "6e2cd24daed8c44efd1a9e81fd4b684b49657a8e",
+      "next": "dd3ae1c18bcc681e9f52a7e3268473cdad5c6d11"
+    },
+    {
+      "path": "/scripts/profile-studio-entrypoints.js",
+      "previous": "d38d47b19d7a5ff6e6c08de30dafb583d127c3ff",
+      "next": "389934081d2f9b17e126372ac6afe47fbbfc22ae"
+    },
+    {
+      "path": "/styles/homepage-refresh.css",
+      "previous": "f3862e49f9d704ae7d5efa5663d469a25d4b7601",
+      "next": "251d8738d5ff5a8314742349e9f00fa78efa5b25"
+    },
+    {
+      "path": "/dapp/earn-main/panel-router.js",
+      "previous": "044a2cac04712368babb120c476243d15392c25b",
+      "next": "6a08dd242315fe41687dd30302af20c5fd9851dc"
+    },
+    {
+      "path": "/dapp/earn-main/workspace.css",
+      "previous": "35b946bdaad20247c4c630db9b5df8b27315d5c4",
+      "next": "986fa1a3a8baeb3f99dfb674a01ad2fe0a536b34"
+    },
+    {
+      "path": "/dapp/earn-preview/index.html",
+      "previous": "c83a2b87a0dc173a63992bbc6f945176f04e9624",
+      "next": "7dfe1a8c63da8c939347c386959fa7a854e68072"
+    },
+    {
+      "path": "/dapp/earn-preview/native/v3-workspace.js",
+      "previous": "942ae58a8016e266542911f19f8ed88e69c6373d",
+      "next": "7e2ef86c79e297d8ff346968847c4043b891a66e"
+    },
+    {
+      "path": "/dapp/earn-preview/workspace.css",
+      "previous": "62f4a49060e2ac997679f6d5773017492d01af9f",
+      "next": "a656d0f5ba9ddbe008eb1398bbef1d1e82bb2965"
+    },
+    {
+      "path": "/dapp/earn-v3-zap.js",
+      "previous": "00485a5f168cc22affdfb8b48523280467711705",
+      "next": "420b7a524d00cdf4eb61eaa568eca2835d027003"
+    },
+    {
+      "path": "/dapp/index.html",
+      "previous": "a64812e03d7808c741eb5e00c991c3e36f4e080e",
+      "next": "ff5c2b52c064687264e389a961c7aa7a550f2000"
+    },
+    {
+      "path": "/dapp/panel-router.css",
+      "previous": "3b89f6ab610d25bc78808eca2e2c7ee81ec2b02b",
+      "next": "dd0fa8dd21d0030b1b885713b8c82c7b85661b37"
+    },
+    {
+      "path": "/dapp/panel-router.js",
+      "previous": "3064000549d9eac55c1d28e78174e543a7f96eed",
+      "next": "259bb794a8ce29c899bfdfe12b3a700414417198"
+    },
+    {
+      "path": "/dapp/v3-workspace.css",
+      "previous": "5a5c2e1769e3b2da9ba99d6a3a4393c133acafd0",
+      "next": "0d206dbb050cf0694b427d8bad8c085bfe63de35"
+    },
+    {
+      "path": "/dapp/v3-workspace.js",
+      "previous": "2a10b24345bc03691b8d2c390ff75f8c4597d917",
+      "next": "f29761bde0e90ba20871d94d971edb0690913057"
+    }
+  ]
+}
