@@ -4,12 +4,12 @@ on:
     branches: [release/tree-navigation-366]
 permissions:
   contents: read
-concurrency:
-  group: tree-production-preservation-release
-  cancel-in-progress: false
 jobs:
   release:
     if: contains(github.event.head_commit.message, '[publish victory buy icon]') && contains(github.event.head_commit.message, '[skip netlify]')
+    concurrency:
+      group: tree-production-preservation-release
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -27,7 +27,7 @@ jobs:
       - name: Verify the reviewed application and release-only differences
         run: |
           git merge-base --is-ancestor 0d2e3c8c43607989d9488ccf5d983f1f5f01933e HEAD
-          git diff --quiet 0d2e3c8c43607989d9488ccf5d983f1f5f01933e HEAD -- . ':!.github/workflows/tree-native-victory-buy-release.yml' ':!scripts/tree-native-victory-buy-delivery.mjs' ':!scripts/release-tree-navigation.mjs' ':!scripts/check-tree-native-victory-buy.py'
+          git diff --quiet 0d2e3c8c43607989d9488ccf5d983f1f5f01933e HEAD -- . ':!.github/workflows/tree-native-victory-buy-release.yml' ':!.github/workflows/tree-navigation-release.yml' ':!.github/workflows/tree-victory-rewards-release.yml' ':!scripts/tree-native-victory-buy-delivery.mjs' ':!scripts/release-tree-navigation.mjs' ':!scripts/check-tree-native-victory-buy.py'
           node scripts/verify-production-snapshot.mjs
           node --test tests/{victory-buy,wallet-manager-core,wallet-manager-source,victory-activity,tree-earn-main-integration,victory-transaction-core,victory-v3-reinvest-core,earn-transactions-core,victory-reinvest-receipt-source,earn-routes-source}.test.mjs
       - name: Set up browser checks without a wallet
