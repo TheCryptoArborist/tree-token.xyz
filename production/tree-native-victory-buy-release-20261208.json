@@ -1,0 +1,25 @@
+{
+  "source": "b08ea824a11e09c646980fd2faabff138d67e604",
+  "releaseCommit": "9ca111baf0d46ea22d0596c5c225477cfc511082",
+  "previousDeploy": "6b17a3680845245309502c1b",
+  "publishedDeploy": "6b17a9bebd71655a81c9c731",
+  "publishedAt": "2026-12-08T06:55:22.548Z",
+  "workflow": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48006031500",
+  "staticPaths": 908,
+  "backendFunctions": 63,
+  "schedules": 5,
+  "verification": [
+    "Earn and Stats at 375 and 1280 pixels on the candidate and canonical site",
+    "Slush web opened my.slush.app/dapp-request from the desktop purchase form",
+    "Using a funded public address without a signer, reviewed the 0.01 SUI mainnet quote and minimum VICTORY, then cancelled before wallet approval",
+    "No real funds were spent during release validation"
+  ],
+  "guidance": [
+    "MystenLabs/skills/frontend-apps/SKILL.md",
+    "frontend-apps/non-react.md",
+    "frontend-apps/transactions.md",
+    "sui-sdks/SKILL.md",
+    "ptbs/SKILL.md",
+    "accessing-data/SKILL.md"
+  ]
+}
