@@ -20,7 +20,7 @@ const PANEL_LABELS = {
   victory: 'VICTORY',
   stats: 'Stats',
   removed: 'Burn',
-  'canopy-draw': 'Win TREE',
+  'canopy-draw': 'Win Crypto',
   leaderboard: 'Top 50 Holders',
   'profile-studio': 'Profile Studio',
   documents: 'Documents',
@@ -40,7 +40,7 @@ if (nav && !nav.querySelector('a[href="/dapp/canopy-dash/"]')) {
   icon.setAttribute('aria-hidden', 'true');
   icon.textContent = '🏆';
   const label = document.createElement('b');
-  label.textContent = 'Win TREE';
+  label.textContent = 'Win Crypto';
   challenge.append(icon, label);
   nav.insertBefore(challenge, nav.querySelector('a[href="#leaderboard"]'));
 }

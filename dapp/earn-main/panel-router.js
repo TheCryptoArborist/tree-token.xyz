@@ -3,7 +3,7 @@
 const PANEL_IDS = ['swap', 'limit', 'earn', 'v3', 'victory', 'stats', 'removed',
   'canopy-draw', 'leaderboard', 'profile-studio', 'documents'];
 const PANEL_LABELS = { swap: 'Swap', limit: 'Limit', earn: 'Earn', v3: 'V3', victory: 'VICTORY',
-  stats: 'Stats', removed: 'Burn', 'canopy-draw': 'Win TREE', leaderboard: 'Top 50 Holders',
+  stats: 'Stats', removed: 'Burn', 'canopy-draw': 'Win Crypto', leaderboard: 'Top 50 Holders',
   'profile-studio': 'Profile Studio', documents: 'Documents' };
 const EARN_ROUTES = Object.freeze({ earn: 'all', 'earn-all': 'all', v2: 'v2', 'earn-v2': 'v2',
   v3: 'v3', 'earn-v3': 'v3', victory: 'victory', 'earn-victory': 'victory' });
@@ -18,7 +18,7 @@ if (nav && !nav.querySelector('a[href="/dapp/canopy-dash/"]')) {
   icon.setAttribute('aria-hidden', 'true');
   icon.textContent = '🏆';
   const label = document.createElement('b');
-  label.textContent = 'Win TREE';
+  label.textContent = 'Win Crypto';
   challenge.append(icon, label);
   nav.insertBefore(challenge, nav.querySelector('a[href="#leaderboard"]'));
 }
