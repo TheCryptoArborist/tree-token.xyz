@@ -102,6 +102,7 @@ export function createV2AddController(deps) {
   const state = { owner: null, invalidOwner: false, mode: 'both', token: 'SUI', input: '', slippageBps: 100,
     snapshot: null, quote: null, loading: false, busy: false, phase: 'idle', status: 'Enter either token amount. The other amount is calculated from the current pool.',
     statusKind: '', error: '', gas: null, receipt: null, stakeReceipt: null, stakeTerms: null, termsLoading: false, termsError: '', journal: null, storageBlocked: false, revision: 0 };
+  let restoredDeposit = null, termsRequest = 0;
   let boundOwner = null, readRequest = 0, journalOwner = null;
   const emit = () => deps.onChange?.({ ...state });
   const message = (text, kind = '') => { state.status = text; state.statusKind = kind; };
@@ -125,6 +126,7 @@ export function createV2AddController(deps) {
     state.journal = record; return record;
   }
   function clearJournal() {
+    termsRequest++; restoredDeposit = null; state.termsLoading = false;
     if (state.journal) deps.storage.removeItem(journalKey(state.journal.owner));
     state.journal = null; state.receipt = null; state.stakeReceipt = null; state.stakeTerms = null; state.termsError = ''; state.gas = null;
   }
@@ -158,12 +160,15 @@ export function createV2AddController(deps) {
     state.loading = true; state.error = ''; message('Reading the current SUI/TREE pool…'); emit();
     try {
       readJournal(owner);
+      if (journalForForm(state)?.phase === 'ready' && !state.receipt && !state.stakeTerms && !state.termsLoading && !state.termsError) {
+        void refreshStakeTerms();
+      }
       const snapshot = await deps.loadSnapshot(owner);
       if (request !== readRequest || !observeOwner() || currentOwner() !== owner) return;
       state.snapshot = snapshot; calculate();
       if (pending()) message(state.journal.digest ? 'A previous request is recorded. Check its transaction status before starting another deposit.'
         : 'A previous wallet request has no recorded digest. Check your wallet, then recover it below.', 'warning');
-      else if (journalForForm(state)?.phase === 'ready' && !state.receipt) message('Your earlier deposit was confirmed. Enter either amount for a new deposit, or check the earlier receipt to stake its LP.');
+      else if (journalForForm(state)?.phase === 'ready' && !state.receipt) message('Your earlier deposit was confirmed. Stake its LP for farm rewards, or enter either amount for a new deposit.');
       else if (!state.journal && !state.input.trim()) message('Enter either token amount. The other amount is calculated from the current pool.');
     } catch (error) {
       if (request !== readRequest) return;
@@ -204,15 +209,26 @@ export function createV2AddController(deps) {
     } catch (error) { message(String(error?.message || error), 'error'); emit(); }
   }
   async function refreshStakeTerms() {
-    if (state.termsLoading || !observeOwner() || !state.receipt || state.journal?.phase !== 'ready') return;
-    const receipt = state.receipt, owner = state.owner;
+    if (!observeOwner() || state.journal?.phase !== 'ready' || state.journal.operation !== 'add') return;
+    const journal = state.journal, digest = journal.depositDigest, request = ++termsRequest;
+    const current = () => request === termsRequest && currentOwner() === journal.owner
+      && state.journal?.phase === 'ready' && state.journal.depositDigest === digest;
     state.termsLoading = true; state.termsError = ''; emit();
     try {
+      let receipt = state.receipt || restoredDeposit;
+      if (receipt?.digest !== digest) {
+        const result = await deps.getDepositTransaction(digest);
+        if (!current()) return;
+        receipt = deps.verifyAdd(result, builtFromJournal(journal), digest);
+        restoredDeposit = receipt;
+      }
       const value = await deps.loadStakeTerms(receipt.lpRaw);
-      if (!observeOwner() || state.owner !== owner || state.receipt?.digest !== receipt.digest) return;
-      state.stakeTerms = stakeTermsRecord(value, receipt.lpRaw);
-    } catch (error) { state.stakeTerms = null; state.termsError = String(error?.message || error); }
-    finally { state.termsLoading = false; emit(); }
+      if (current()) state.stakeTerms = stakeTermsRecord(value, receipt.lpRaw);
+    } catch (error) {
+      if (current()) { state.stakeTerms = null; state.termsError = String(error?.message || error); }
+    } finally {
+      if (request === termsRequest) { state.termsLoading = false; emit(); }
+    }
   }
   async function acceptFinality(journal, result, digest, manual = false) {
     if (!manual && failedTransaction(result)) {
@@ -247,14 +263,14 @@ export function createV2AddController(deps) {
     finally { state.busy = false; state.phase = 'idle'; emit(); }
   }
   async function execute(operation = 'add') {
-    if (state.busy || state.loading || operation === 'stake' && state.termsLoading || deps.legacyBusy?.() || !observeOwner() || state.storageBlocked) return;
+    if (state.busy || (operation === 'add' ? state.loading : state.termsLoading) || deps.legacyBusy?.() || !observeOwner() || state.storageBlocked) return;
     if (!state.owner) { await deps.openWallet?.(); observeOwner(); await refresh(); return; }
     if (!deps.executionEnabled) { message('Liquidity deposits are available on tree-token.xyz.', 'error'); emit(); return; }
     const journal = operation === 'add' ? journalForForm(state) : state.journal;
-    if (pending() || journal?.phase === 'ready' && !state.receipt) { await recover(); return; }
+    if (pending() || operation === 'add' && journal?.phase === 'ready' && !state.receipt) { await recover(); return; }
     if (operation === 'add' && journal) return;
-    if (operation === 'stake' && (state.journal?.phase !== 'ready' || !state.receipt)) { await recover(); return; }
-    if (operation === 'stake' && !state.stakeTerms) { await refreshStakeTerms(); return; }
+    const deposit = state.receipt || restoredDeposit;
+    if (operation === 'stake' && (journalForForm(state)?.phase !== 'ready' || deposit?.digest !== journal.depositDigest || !state.stakeTerms)) return;
     const context = { owner: state.owner, revision: state.revision };
     const priorJournal = state.journal; let askedWallet = false, walletJournal = null;
     // Validate the displayed fields before a render can replace an unreported edit.
@@ -286,9 +302,9 @@ export function createV2AddController(deps) {
         walletJournal = { version: 1, owner: context.owner, operation: 'add', phase: 'wallet', digest: null, depositDigest: null, quote: quoteRecord(quote, context.owner), stake: null };
       } else {
         message('Checking the pool shares from your confirmed deposit…'); emit();
-        built = await deps.buildStake(context.owner, state.receipt);
+        built = await deps.buildStake(context.owner, deposit);
         assertContext(context, { requireForm: false });
-        const freshTerms = stakeTermsRecord(built, state.receipt.lpRaw);
+        const freshTerms = stakeTermsRecord(built, deposit.lpRaw);
         if (['depositFeeBps', 'feeLpRaw', 'creditedLpRaw'].some(key => String(freshTerms[key]) !== String(state.stakeTerms[key]))) {
           state.stakeTerms = freshTerms;
           message('The farm deposit fee changed. Review the updated fee below, then choose Stake LP again.', 'warning'); return;
@@ -345,6 +361,7 @@ export function createV2AddController(deps) {
   }
   function reopenDeposit() {
     if (state.busy || state.storageBlocked || !observeOwner() || !['ready', 'complete', 'failed'].includes(state.journal?.phase)) return;
+    if (state.receipt) restoredDeposit = state.receipt;
     // Retain the saved receipt for recovery until the next deposit is approved.
     state.receipt = null; state.stakeReceipt = null; state.stakeTerms = null; state.termsError = '';
     resetAmounts();
@@ -385,8 +402,7 @@ export function mountV2Add(doc = document, win = window) {
   both.innerHTML = `
     <div class="earn-v2-add-heading"><h3>Add SUI + TREE</h3><p>Use tokens already in your wallet. Enter either amount to calculate its pair.</p></div>
     <div id="earnV2AddReceipt" class="earn-v2-add-receipt" tabindex="-1" hidden></div>
-    <div id="earnV2AddStakeControls" class="earn-v2-add-continuation" hidden><p>Staking your new pool shares for farm rewards uses a separate wallet approval.</p><p id="earnV2AddStakeTerms">Checking the current farm deposit fee…</p><button class="button secondary" type="button" id="earnV2AddTermsRefresh" hidden>Refresh farm fee</button><button class="button primary" type="button" id="earnV2AddStakeAction">Stake LP for farm rewards</button></div>
-    <button class="button secondary" type="button" id="earnV2AddPrevious" hidden>View previous deposit to stake LP</button>
+    <div id="earnV2AddStakeControls" class="earn-v2-add-continuation" hidden><p>Staking your new pool shares for farm rewards uses a separate wallet approval.</p><p id="earnV2AddStakeTerms">Checking the current farm deposit fee…</p><button class="button secondary" type="button" id="earnV2AddTermsRefresh" hidden>Retry stake details</button><button class="button primary" type="button" id="earnV2AddStakeAction">Stake LP for farm rewards</button></div>
     <button class="button gold" type="button" id="earnV2AddNew" hidden>Start a new deposit</button>
     <label class="earn-v2-add-label" for="earnV2AddSuiAmount"><span>SUI to add</span><span id="earnV2AddSuiBalance">Connect wallet</span></label>
     <div class="earn-zap-input"><input id="earnV2AddSuiAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"><button type="button" id="earnV2AddSuiMax">MAX</button><span>SUI</span></div>
@@ -399,7 +415,7 @@ export function mountV2Add(doc = document, win = window) {
     <p id="earnV2AddStatus" class="status" role="status" aria-live="polite">Enter either token amount.</p>
     <div id="earnV2AddRecovery" class="earn-v2-add-recovery" hidden><label for="earnV2AddDigest">Transaction digest from your wallet</label><input id="earnV2AddDigest" type="text" autocomplete="off" spellcheck="false"><button class="button secondary" type="button" id="earnV2AddRecover">Check this transaction</button><p>If you explicitly rejected the request in your wallet, you can clear that rejected request below.</p><button class="button secondary" type="button" id="earnV2AddRejected">I rejected the wallet request</button></div>`;
   host.append(chooser, both, zap); host.classList.add('earn-v2-deposit-host'); zap.hidden = true;
-  const el = Object.fromEntries(['ModeBoth', 'ModeZap', 'SuiAmount', 'TreeAmount', 'SuiBalance', 'TreeBalance', 'SuiMax', 'TreeMax', 'QuoteSummary', 'Minimum', 'LpQuote', 'Gas', 'Slippage', 'Action', 'Status', 'Receipt', 'StakeControls', 'StakeTerms', 'TermsRefresh', 'Stake', 'Recovery', 'Digest', 'Recover', 'Rejected', 'New', 'Previous'].map(key => [key, doc.getElementById(key.startsWith('Mode') ? `earnV2${key}` : key === 'Stake' ? 'earnV2AddStakeAction' : `earnV2Add${key}`)]));
+  const el = Object.fromEntries(['ModeBoth', 'ModeZap', 'SuiAmount', 'TreeAmount', 'SuiBalance', 'TreeBalance', 'SuiMax', 'TreeMax', 'QuoteSummary', 'Minimum', 'LpQuote', 'Gas', 'Slippage', 'Action', 'Status', 'Receipt', 'StakeControls', 'StakeTerms', 'TermsRefresh', 'Stake', 'Recovery', 'Digest', 'Recover', 'Rejected', 'New'].map(key => [key, doc.getElementById(key.startsWith('Mode') ? `earnV2${key}` : key === 'Stake' ? 'earnV2AddStakeAction' : `earnV2Add${key}`)]));
   const stakeWalletLp = doc.getElementById('earnStakeExisting');
   const stakeStatus = doc.getElementById('earnStakeStatus');
   const categoryDescription = doc.getElementById('earnCategoryDescription');
@@ -448,19 +464,17 @@ export function mountV2Add(doc = document, win = window) {
     el.Gas.textContent = state.gas === null ? 'Checked before wallet approval' : `${formatV2AddAmount(state.gas, 9)} SUI`;
     el.Status.textContent = state.status; el.Status.className = `status ${state.statusKind}`;
     el.Action.textContent = state.busy ? state.phase === 'wallet' ? 'Waiting for wallet…' : 'Checking…' : !state.owner ? 'Connect wallet'
-      : pending ? 'Check transaction status' : ready && !state.receipt ? 'View previous deposit' : complete ? state.journal.phase === 'failed' ? 'Transaction failed' : 'Liquidity confirmed'
+      : pending ? 'Check transaction status' : complete ? state.journal.phase === 'failed' ? 'Transaction failed' : 'Liquidity confirmed'
         : ready ? 'Liquidity added' : 'Add liquidity';
     el.Action.disabled = state.busy || state.loading || state.invalidOwner || state.storageBlocked || legacyBusy() || Boolean(complete)
       || Boolean(ready && state.receipt) || Boolean(state.owner && !pending && !ready && !state.quote);
-    el.Previous.hidden = !(ready && !state.receipt);
-    el.Previous.disabled = state.busy || state.invalidOwner || state.storageBlocked;
-    el.Action.hidden = !el.Previous.hidden;
-    el.StakeControls.hidden = !ready || !state.receipt;
+    el.Action.hidden = ready && !state.receipt;
+    el.StakeControls.hidden = !ready;
     el.StakeTerms.textContent = state.termsLoading ? 'Checking the current farm deposit fee…' : state.stakeTerms
       ? `Current farm deposit fee: ${formatV2AddAmount(state.stakeTerms.depositFeeBps, 2)}% (${formatV2AddAmount(state.stakeTerms.feeLpRaw)} LP units). The farm credits ${formatV2AddAmount(state.stakeTerms.creditedLpRaw)} LP units.`
       : state.termsError || 'The current farm deposit fee must be checked before staking.';
     el.TermsRefresh.hidden = Boolean(state.stakeTerms) || state.termsLoading; el.TermsRefresh.disabled = state.busy || state.invalidOwner;
-    el.Stake.disabled = state.busy || state.invalidOwner || legacyBusy() || state.termsLoading || !state.stakeTerms;
+    el.Stake.disabled = state.busy || state.storageBlocked || state.invalidOwner || legacyBusy() || state.termsLoading || !state.stakeTerms;
     el.Recovery.hidden = !(pending && !state.journal.digest); el.Recover.disabled = state.busy || state.invalidOwner; el.Rejected.disabled = state.busy || state.invalidOwner;
     el.New.hidden = !(complete || ready);
     el.New.disabled = state.busy || state.invalidOwner || state.storageBlocked;
@@ -510,6 +524,7 @@ export function mountV2Add(doc = document, win = window) {
     loadStakeTerms: amountRaw => withRuntime(({ Transaction, client, core }) => core.loadV2AddStakeTerms({ Transaction, client, amountRaw })),
     simulateStake: built => withRuntime(({ Transaction, client, core }) => core.simulateV2AddedLpStake({ Transaction, client, built })),
     assertStake: built => coreCache.assertV2AddedLpStakeTransaction(built), verifyStake: (...args) => coreCache.verifyV2AddedLpStakeReceipt(...args),
+    getDepositTransaction: digest => withRuntime(({ client }) => client.core.getTransaction({ digest, include: INCLUDE })),
     wait: digest => withRuntime(({ client }) => client.core.waitForTransaction({ digest, timeout: 60_000, include: INCLUDE })),
     sign: transaction => { if (typeof win.signAndExecuteTransactionBlock !== 'function') throw new Error('The connected wallet cannot sign this transaction.'); return win.signAndExecuteTransactionBlock(transaction); },
     openWallet: () => win.openWalletManager?.({ mode: 'picker' }), onChange: render,
@@ -535,7 +550,6 @@ export function mountV2Add(doc = document, win = window) {
     if (controller.newDeposit()) el.SuiAmount.focus();
   }
   bind(el.New, 'click', startNewDeposit);
-  bind(el.Previous, 'click', () => controller.recover());
   doc.addEventListener('click', event => {
     const opener = event.target.closest?.('[data-earn-open="v2"], #earnV2ZapOpen');
     if (opener && (opener.id !== 'earnV2ZapOpen' || host.hidden)) controller.reopenDeposit();

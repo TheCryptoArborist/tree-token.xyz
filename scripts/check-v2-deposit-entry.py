@@ -48,8 +48,8 @@ with sync_playwright() as driver:
         if phase == "ready":
             expect(restart).to_be_visible(timeout=60000)
             expect(restart).to_have_class(re.compile(r"\bgold\b"))
-            previous = page.get_by_role('button', name='View previous deposit to stake LP')
-            expect(previous).to_be_visible()
+            stake = page.get_by_role('button', name='Stake LP for farm rewards')
+            expect(stake).to_be_visible()
             assert page.locator('#earnV2AddStakeAction').evaluate("""button =>
                 Boolean(button.compareDocumentPosition(document.getElementById('earnV2AddSuiAmount'))
                   & Node.DOCUMENT_POSITION_FOLLOWING)""")
@@ -57,10 +57,10 @@ with sync_playwright() as driver:
             page.wait_for_function("""() => {
                 const panel = document.getElementById('earnV2AddBothPanel');
                 const heading = panel.querySelector('h3').getBoundingClientRect();
-                const previous = panel.querySelector('#earnV2AddPrevious').getBoundingClientRect();
+                const stake = panel.querySelector('#earnV2AddStakeAction').getBoundingClientRect();
                 const restart = panel.querySelector('#earnV2AddNew').getBoundingClientRect();
                 const label = panel.querySelector('label[for="earnV2AddSuiAmount"]').getBoundingClientRect();
-                return heading.bottom <= previous.top && previous.bottom <= restart.top
+                return heading.bottom <= stake.top && stake.bottom <= restart.top
                     && restart.height >= 44 && restart.bottom <= label.top;
             }""")
             expect(sui).to_be_enabled()
