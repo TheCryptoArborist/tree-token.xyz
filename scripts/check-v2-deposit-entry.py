@@ -33,6 +33,13 @@ with sync_playwright() as driver:
         restart = page.get_by_role('button', name='Start a new deposit')
         if phase == "ready":
             expect(restart).to_be_visible(timeout=60000)
+            expect(restart).to_have_class(re.compile(r"\bgold\b"))
+            expect(page.locator('#earnV2AddAction')).to_have_text('View previous deposit')
+            heading = page.get_by_role('heading', name='Add SUI + TREE').bounding_box()
+            button = restart.bounding_box()
+            label = page.locator('label[for="earnV2AddSuiAmount"]').bounding_box()
+            assert heading['y'] + heading['height'] <= button['y']
+            assert button['height'] >= 44 and button['y'] + button['height'] <= label['y']
             expect(sui).to_be_enabled()
             expect(tree).to_be_enabled()
             sui.tap() if width == 390 else sui.click()
@@ -54,6 +61,12 @@ with sync_playwright() as driver:
             page.keyboard.press('ControlOrMeta+a')
             page.keyboard.type('10')
             expect(tree).to_have_value('10')
+            tree.fill('')
+            restart.click()
+            expect(sui).to_be_focused()
+            expect(sui).to_have_value('')
+            expect(restart).to_be_hidden()
+            expect(page.locator('#earnV2AddAction')).to_have_text('Add liquidity')
         else:
             expect(sui).to_be_disabled(timeout=60000)
             expect(tree).to_be_disabled()
