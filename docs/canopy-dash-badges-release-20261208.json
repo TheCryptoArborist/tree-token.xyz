@@ -1,0 +1,24 @@
+{
+  "baseline": "6b1807ed39b3273882a0290d",
+  "published": "6b180bd0d8773678d1eeb67e",
+  "source": "682314960b36e942cc093b915959e84d4dab47f9",
+  "githubRun": 48074856598,
+  "staticPaths": 922,
+  "functions": 64,
+  "schedules": 5,
+  "migration": "20261208135105_canopy_dash_scores.sql",
+  "changedFiles": {
+    "/scripts/arcade-organization.js": "ca09c1ed61869998e1c4cedd4cb7ea8afd636d72",
+    "/scripts/tree-profile-studio-v20.js": "7394f32b0699a679a276678e48f8d6b96e3ae8c5",
+    "/scripts/profile-studio-access-v4.js": "4821e9cc93596154ec331409271006c37cb637f6",
+    "/dapp/canopy-dash/index.html": "42446dc895ce0467ba25eec238afbed5456573e4",
+    "/dapp/canopy-dash/game.mjs": "fcff115c0e80ccd4afea212ea8982c431f7d2b05",
+    "/dapp/canopy-dash/game.css": "65dfcea2118f48c2259de943aba3f595cf57f009",
+    "/dapp/canopy-dash/badges.mjs": "213208984f8dae65be8c01dbc24638fab86d0038",
+    "/dapp/canopy-dash/badges.css": "70ce70a626bebe2f29acfa83053e687c5393dd79"
+  },
+  "verified": [
+    "Desktop and mobile game, public leaderboard, Arcade Badge Collection and Profile Studio",
+    "Canonical public leaderboard returned the current UTC day with no finished ranked runs"
+  ]
+}
