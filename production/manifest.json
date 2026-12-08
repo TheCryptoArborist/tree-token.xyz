@@ -491,13 +491,13 @@
     },
     {
       "path": "/dapp/v3-workspace.js",
-      "source": "dapp/v3-workspace.js",
+      "source": "production/live-static/dapp/v3-workspace-2a10b243.js",
       "sha1": "2a10b24345bc03691b8d2c390ff75f8c4597d917",
       "size": 90983
     },
     {
       "path": "/dapp/v3-workspace.css",
-      "source": "dapp/v3-workspace.css",
+      "source": "production/live-static/dapp/v3-workspace-5a5c2e17.css",
       "sha1": "5a5c2e1769e3b2da9ba99d6a3a4393c133acafd0",
       "size": 48587
     },
@@ -605,13 +605,13 @@
     },
     {
       "path": "/dapp/panel-router.js",
-      "source": "dapp/panel-router.js",
+      "source": "production/live-static/dapp/panel-router-30640005.js",
       "sha1": "3064000549d9eac55c1d28e78174e543a7f96eed",
       "size": 8941
     },
     {
       "path": "/dapp/panel-router.css",
-      "source": "dapp/panel-router.css",
+      "source": "production/live-static/dapp/panel-router-3b89f6ab.css",
       "sha1": "3b89f6ab610d25bc78808eca2e2c7ee81ec2b02b",
       "size": 43955
     },
@@ -641,13 +641,13 @@
     },
     {
       "path": "/dapp/index.html",
-      "source": "dapp/index.html",
+      "source": "production/live-static/dapp/index-74779a62.html",
       "sha1": "74779a62a39daebc0fa7f65bee6c98c55b4c5f56",
       "size": 81063
     },
     {
       "path": "/dapp/earn-v3-zap.js",
-      "source": "dapp/earn-v3-zap.js",
+      "source": "production/live-static/dapp/earn-v3-zap-00485a5f.js",
       "sha1": "00485a5f168cc22affdfb8b48523280467711705",
       "size": 15866
     },

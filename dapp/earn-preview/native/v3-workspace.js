@@ -477,11 +477,11 @@ function workspaceMarkup() {
         <article class="v3-pool-card v3-featured-pool-card">
           <div class="v3-pool-head">
             <div class="v3-venue-identity"><img class="v3-dex-logo" src="https://dex.suidex.org/apple-touch-icon.png" alt="SuiDex logo" referrerpolicy="no-referrer"><div class="v3-venue-copy"><span class="v3-venue-name">SuiDex</span><div class="v3-pair-line"><div class="v3-token-stack" aria-hidden="true"><img src="../assets/sui-token.svg" alt=""><img src="../thick.png" alt=""></div><h3>SUI / TREE</h3></div><p class="v3-venue-subtitle"><span>0.25% fee</span><span>Verified pool</span><span id="v3RewardChip">Loading incentives</span></p></div></div>
-            <button class="v3-add-button" id="v3AddLiquidity" type="button" aria-controls="v3ZapPanel">Zap into V3</button>
+            <button class="v3-add-button" id="v3AddLiquidity" type="button" aria-controls="v3ZapPanel">Add V3 liquidity</button>
           </div>
           <aside class="v3-kelpie-option" aria-label="Managed V3 option">
-            <div><span>Managed V3 Option — Kelpie</span><strong>Automated SUI / TREE range management</strong><p>Kelpie manages the concentrated-liquidity range and compounds fees for this verified SuiDex V3 pool. Use TREE's native V3 tools when you prefer manual control.</p></div>
-            <a class="v3-kelpie-link" href="https://kelpie.network/earn/0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf?protocol=suidex" target="_blank" rel="noopener noreferrer" aria-label="Open TREE vault on Kelpie (opens in a new tab)">Open TREE Vault ↗</a>
+            <div><span><img src="https://kelpie.network/kelpie-on-dark.png" width="32" height="32" alt="" referrerpolicy="no-referrer"> Managed V3 Option — Kelpie</span><strong>Automated SUI / TREE range management</strong><p>Choose the SUI/TREE pool on Kelpie. Once your vault meets the automation minimum, Kelpie adjusts the price range and reinvests trading fees for you.</p></div>
+            <a class="v3-kelpie-link" href="https://kelpie.network/earn?ref=crypto-arborist.sui" target="_blank" rel="noopener noreferrer sponsored" aria-label="Open Kelpie Earn (opens in a new tab)">Open Kelpie Earn ↗</a>
           </aside>
           <div class="v3-metrics">
             <div class="v3-metric"><span>Combined TVL</span><strong id="v3PoolTvl">Loading…</strong></div>
@@ -503,10 +503,19 @@ function workspaceMarkup() {
             <p class="v3-status" id="v3PoolStatus" role="status" aria-live="polite">Loading V3 pool…</p>
           </details>
           <div class="v3-add-card v3-suidex-manager" id="v3AddCard" hidden>
-            <div class="earn-zap-heading"><div><strong>SuiDex V3 Zap</strong><small>Create a concentrated SUI / TREE position from one token</small></div><span class="data-state ok">Sui Mainnet</span></div>
-            <div class="v3-increase-wallet-balances v3-zap-wallet-balances" aria-label="Available connected-wallet balances"><div class="sui"><span><b class="token-dot sui-dot" aria-hidden="true"></b>Available SUI</span><strong id="earnV3ZapSuiBalance">Connect wallet</strong><small>Your connected-wallet balance · MAX keeps 0.05 SUI for gas</small></div><div class="tree"><span><b class="token-dot tree-dot" aria-hidden="true"></b>Available TREE</span><strong id="earnV3ZapTreeBalance">Connect wallet</strong><small>Your connected-wallet balance · available for a TREE zap</small></div></div>
+            <div class="earn-zap-heading"><div><strong>Open a SUI / TREE V3 position</strong><small>Choose how to fund your selected price range.</small></div><span class="data-state ok">Sui Mainnet</span></div>
+            <div class="v3-increase-wallet-balances v3-zap-wallet-balances" aria-label="Available connected-wallet balances"><div class="sui"><span><b class="token-dot sui-dot" aria-hidden="true"></b>Available SUI</span><strong id="earnV3ZapSuiBalance">Connect wallet</strong><small>Your connected-wallet balance · MAX keeps 0.05 SUI for gas</small></div><div class="tree"><span><b class="token-dot tree-dot" aria-hidden="true"></b>Available TREE</span><strong id="earnV3ZapTreeBalance">Connect wallet</strong><small>Your connected-wallet TREE balance</small></div></div>
+            <label class="earn-zap-label" for="earnV3DepositMode">Deposit method</label>
+            <select id="earnV3DepositMode"><option value="both">Add both tokens</option><option value="zap">Zap one token</option></select>
+            <div id="earnV3BothInputs">
+              <label class="earn-zap-label" for="earnV3PairSui">SUI amount</label><div class="earn-zap-input"><input id="earnV3PairSui" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"><span>SUI</span></div>
+              <label class="earn-zap-label" for="earnV3PairTree">TREE amount</label><div class="earn-zap-input"><input id="earnV3PairTree" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"><span>TREE</span></div>
+              <small>Enter either amount. The selected range determines the matching amount.</small>
+            </div>
+            <div id="earnV3ZapInputs" hidden>
             <label class="earn-zap-label" for="earnV3ZapToken">Deposit token</label><select id="earnV3ZapToken"><option value="SUI">SUI</option><option value="TREE">TREE</option></select>
             <label class="earn-zap-label" for="earnV3ZapAmount"><span>Amount</span><span id="earnV3ZapBalance">Balance —</span></label><div class="earn-zap-input"><input id="earnV3ZapAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"><button id="earnV3ZapMax" type="button">MAX</button><span id="earnV3ZapSymbol">SUI</span></div>
+            </div>
             <label class="earn-zap-label" for="earnV3ZapRange">Price range</label><select id="earnV3ZapRange"><option value="5">±5% around current price</option><option value="20" selected>±20% around current price</option><option value="full">Full range</option></select>
             <div class="earn-zap-summary"><span>Current price</span><strong id="earnV3ZapCurrent">Loading…</strong><span>Selected range</span><strong id="earnV3ZapRangeText">—</strong><span>Swap portion</span><strong id="earnV3ZapSwap">—</strong><span>Minimum paired token</span><strong id="earnV3ZapMinimum">—</strong><span>Wallet approvals</span><strong>1 · Position + incentives</strong></div>
             <div class="earn-zap-slippage"><span>Slippage</span><div><button type="button" data-earn-v3-slippage="50">0.5%</button><button class="active" type="button" data-earn-v3-slippage="100">1%</button><button type="button" data-earn-v3-slippage="200">2%</button></div></div>
@@ -553,9 +562,9 @@ function workspaceMarkup() {
         </template>
       </div>
       <div class="v3-panel v3-zap-panel" id="v3ZapPanel" data-v3-panel="zap" hidden>
-        <div class="v3-zap-intro"><div><span>Choose a destination</span><h3>Zap &amp; Add SuiDex V3 Liquidity</h3><p>Create a new position from one token, or add liquidity to a verified position already owned by this wallet.</p></div><button class="button secondary" type="button" data-v3-back-to-pools>View Pool</button></div>
+        <div class="v3-zap-intro"><div><span>Choose a destination</span><h3>Zap &amp; Add SuiDex V3 Liquidity</h3><p>Open a new position with SUI and TREE or zap in with one token.</p></div><button class="button secondary" type="button" data-v3-back-to-pools>View Pool</button></div>
         <div class="v3-zap-mode-switch" role="tablist" aria-label="V3 liquidity destination">
-          <button class="active" type="button" role="tab" aria-selected="true" data-v3-zap-mode="new"><span>New Position</span><small>One-token zap</small></button>
+          <button class="active" type="button" role="tab" aria-selected="true" data-v3-zap-mode="new"><span>New Position</span><small>Add both tokens or zap</small></button>
           <button type="button" role="tab" aria-selected="false" data-v3-zap-mode="existing"><span>Existing Position</span><small>Zap SUI into its current range</small></button>
         </div>
         <div data-v3-zap-view="new"><div id="v3ZapHost"></div></div>
@@ -1098,7 +1107,7 @@ function bindWorkspace() {
       const suiDexToggle = document.getElementById('v3AddLiquidity');
       if (suiDexPanel) suiDexPanel.hidden = true;
       if (suiDexToggle) {
-        suiDexToggle.textContent = 'Zap into V3';
+        suiDexToggle.textContent = 'Add V3 liquidity';
         suiDexToggle.setAttribute('aria-expanded', 'false');
       }
       state.addOpen = false;

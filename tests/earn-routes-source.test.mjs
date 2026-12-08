@@ -6,7 +6,7 @@ const earn = markup.match(/<section[^>]*id="earn"[^>]*>[\s\S]*?<\/section>/)?.[0
 const v3Workspace = await readFile(new URL('../dapp/v3-workspace.js', import.meta.url), 'utf8');
 const earnTransactions = await readFile(new URL('../dapp/earn-transactions.js', import.meta.url), 'utf8');
 const v3ZapTransactions = await readFile(new URL('../dapp/earn-v3-zap.js', import.meta.url), 'utf8');
-const KELPIE_TREE_VAULT = 'https://kelpie.network/earn/0x39d5ba22e01e45bc4129ec28a0bef52e8fee8db5d07d337adf9540e3cb9074cf?protocol=suidex';
+const KELPIE_EARN_URL = 'https://kelpie.network/earn?ref=crypto-arborist.sui';
 
 assert.ok(earn, 'Earn section must remain present.');
 assert.match(earn, /id="earnRoutesTab"/);
@@ -37,7 +37,7 @@ assert.doesNotMatch(earn, /https:\/\/dex\.suidex\.org/);
 assert.doesNotMatch(earn, /Kelpie/i, 'The V2 Earn section must not list the Kelpie V3 vault.');
 assert.match(v3Workspace, /Managed V3 Option — Kelpie/);
 assert.match(v3Workspace, /Automated SUI \/ TREE range management/);
-assert.ok(v3Workspace.includes(`href="${KELPIE_TREE_VAULT}"`), 'V3 must link to the verified Kelpie TREE SuiDex V3 vault.');
+assert.ok(v3Workspace.includes(`href="${KELPIE_EARN_URL}"`), 'V3 must use the TREE referral link for Kelpie Earn.');
 const externalEarnLinks = [...earn.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*target="_blank" rel="noopener noreferrer"[^>]*>/g)].map((match) => match[1]);
 assert.equal(externalEarnLinks.length, 1, 'Earn may expose only the V2 position explorer as an external link.');
 assert.deepEqual(externalEarnLinks.filter((href) => href.startsWith('https://kelpie.network/')), [], 'Earn must not link to Kelpie because Kelpie is a V3 route.');
@@ -55,5 +55,11 @@ assert.doesNotMatch(earnTransactions, /Preview execution only/);
 assert.match(v3ZapTransactions, /isTreeV3ExecutionHost\(location\.hostname\)/);
 assert.match(v3ZapTransactions, /tree:v3-workspace-ready/);
 assert.doesNotMatch(v3ZapTransactions, /Preview execution only/);
+
+const unifiedEarn = await readFile(new URL('../dapp/earn-preview/index.html', import.meta.url), 'utf8');
+const managedOption = unifiedEarn.match(/<aside[^>]*aria-labelledby="earnKelpieTitle"[\s\S]*?<\/aside>/)?.[0];
+assert.ok(managedOption?.includes(`href="${KELPIE_EARN_URL}"`), 'The Earn overview must offer the Kelpie referral link.');
+assert.match(managedOption, /kelpie-on-dark\.png/);
+assert.match(managedOption, /automation minimum/);
 
 console.log('Earn routes source: PASS (Earn remains V2-only; verified Kelpie managed route and native controls remain in V3)');

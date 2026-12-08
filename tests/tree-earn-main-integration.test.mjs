@@ -149,6 +149,15 @@ class FixtureElement extends FixtureEventTarget {
   get textContent() { return this._text + this.children.map((child) => child.textContent).join(''); }
   set textContent(value) { this._text = String(value); for (const child of this.children) child.parentElement = null; this.children = []; }
   get isConnected() { return this === this.doc.body || Boolean(this.parentElement?.isConnected); }
+  remove() {
+    if (this.parentElement) this.parentElement.children = this.parentElement.children.filter(node => node !== this);
+    this.parentElement = null;
+  }
+  prepend(node) {
+    node.remove();
+    node.parentElement = this;
+    this.children.unshift(node);
+  }
   append(...nodes) {
     for (const node of nodes) {
       if (node.parentElement) node.parentElement.children = node.parentElement.children.filter((child) => child !== node);
@@ -312,8 +321,8 @@ function mountFixture(options) {
 test('direct Earn and legacy V3/VICTORY links activate the unified panel and matching filter', () => {
   for (const [hash, category, shortcut] of [
     ['#earn', 'all', 'earn'], ['#earn-v2', 'v2', 'earn'], ['#v2', 'v2', 'earn'],
-    ['#v3', 'v3', 'v3'], ['#earn-v3', 'v3', 'v3'],
-    ['#victory', 'victory', 'victory'], ['#earn-victory', 'victory', 'victory'],
+    ['#v3', 'v3', 'earn'], ['#earn-v3', 'v3', 'earn'],
+    ['#victory', 'victory', 'earn'], ['#earn-victory', 'victory', 'earn'],
   ]) {
     const f = mountFixture({ hash });
     assert.equal(f.win.TREE_PANEL_ROUTER.activePanelId, 'earn', hash);
@@ -330,7 +339,10 @@ test('direct Earn and legacy V3/VICTORY links activate the unified panel and mat
 test('full navigation keeps every unrelated panel reachable and only the selected outer panel visible', () => {
   const f = mountFixture();
   const nodes = { ...f.sections };
-  for (const id of ['swap', 'limit', 'stats', 'removed', 'leaderboard', 'documents', 'earn', 'v3', 'victory']) {
+  assert.equal(f.nav.querySelector('a[href="#limit"]'), null);
+  assert.equal(f.nav.querySelector('a[href="#v3"]'), null);
+  assert.equal(f.nav.querySelector('a[href="#victory"]'), null);
+  for (const id of ['swap', 'limit', 'stats', 'removed', 'leaderboard', 'documents', 'earn']) {
     f.navLinks[id].click(); f.flush();
     const expected = ['earn', 'v3', 'victory'].includes(id) ? 'earn' : id;
     assert.equal(f.win.TREE_PANEL_ROUTER.activePanelId, expected, id);
@@ -379,7 +391,7 @@ test('native reward shortcuts route directly to V2/V3 while preserving wallet he
 test('inner filters synchronize legacy top shortcuts without remounting or clicking a signed action', () => {
   const f = mountFixture();
   const originalClicks = f.doc.clicks.length;
-  for (const [tab, shortcut, category] of [['earnTabV3', 'v3', 'v3'], ['earnTabVictory', 'victory', 'victory'], ['earnTabV2', 'earn', 'v2']]) {
+  for (const [tab, shortcut, category] of [['earnTabV3', 'earn', 'v3'], ['earnTabVictory', 'earn', 'victory'], ['earnTabV2', 'earn', 'v2']]) {
     f.doc.getElementById(tab).click(); f.flush();
     assert.equal(f.navLinks[shortcut].getAttribute('aria-selected'), 'true');
     assert.equal(f.win.location.hash, '#earn-'+category);
@@ -440,10 +452,10 @@ test('later original dashboard startup cannot leave an Earn alias visually highl
   installOriginalDashboardNavigation(f);
   // Reproduces the actual preserved initializer: it knows #v3, not #earn-v3.
   assert.equal(f.navLinks.swap.classList.contains('active'), true);
-  assert.equal(f.navLinks.v3.getAttribute('aria-selected'), 'true');
+  assert.equal(f.navLinks.earn.getAttribute('aria-selected'), 'true');
   f.mutate();
   assert.equal(f.navLinks.swap.classList.contains('active'), false);
-  assert.equal(f.navLinks.v3.classList.contains('active'), true);
+  assert.equal(f.navLinks.earn.classList.contains('active'), true);
   assert.equal(f.win.TREE_PANEL_ROUTER.activePanelId, 'earn');
   assert.equal(f.doc.body.dataset.earnCategory, 'v3');
   assert.deepEqual(f.forbiddenClicks, []);
@@ -453,8 +465,8 @@ test('original dashboard scroll observers cannot change the selected top tab or 
   const f = mountFixture();
   const callbacks = installOriginalDashboardNavigation(f);
   assert.equal(callbacks.length, 1);
-  callbacks[0]([{ isIntersecting: true, intersectionRatio: 1, target: f.sections.victory }]);
-  assert.equal(f.navLinks.victory.classList.contains('active'), true);
+  callbacks[0]([{ isIntersecting: true, intersectionRatio: 1, target: f.doc.getElementById('stats') }]);
+  assert.equal(f.navLinks.stats.classList.contains('active'), true);
   const toggles = [];
   for (const [id, link] of Object.entries(f.navLinks)) {
     const toggle = link.classList.toggle;
@@ -462,9 +474,9 @@ test('original dashboard scroll observers cannot change the selected top tab or 
   }
   f.mutate();
   assert.equal(f.navLinks.earn.classList.contains('active'), true);
-  assert.equal(f.navLinks.victory.classList.contains('active'), false);
+  assert.equal(f.navLinks.stats.classList.contains('active'), false);
   assert.equal(f.doc.body.dataset.earnCategory, 'all');
-  assert.deepEqual(toggles.sort(), ['earn', 'victory']);
+  assert.deepEqual(toggles.sort(), ['earn', 'stats']);
   toggles.length = 0;
   f.mutate(); f.mutate();
   assert.deepEqual(toggles, [], 'An already correct navigation state must cause no further class writes.');

@@ -1333,3 +1333,43 @@ body.earn-main[data-earn-view="manage"] #earnWorkspace :is(input, select) {
     transition-duration: 0s !important;
   }
 }
+
+/* The unified header has seven destinations, with limit orders under Swap. */
+html.app-tabbed body.earn-main .app-nav {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(max-content, 1fr);
+}
+html.app-tabbed body.earn-main .app-nav a {
+  padding-inline: .6rem;
+  text-align: center;
+}
+html.app-tabbed body.earn-main .app-nav a b {
+  white-space: nowrap;
+}
+body.earn-main .app-nav a:is([href="#v3"], [href="#limit"], [href="#victory"]) { display: none; }
+body.earn-main .trade-view-link {
+  display: inline-block;
+  padding: .5rem 0;
+  color: var(--cyan);
+  font-weight: 600;
+}
+@media (max-width: 760px) {
+  html.app-tabbed body.earn-main .app-nav a { min-width: 56px; }
+}
+
+body.earn-main #leaderboard > .board-heading #leaderboard-title + .holders-description {
+  display: block;
+  margin: .35rem 0 0;
+  line-height: 1.45;
+}
+
+body.earn-main #earnWorkspace .earn-kelpie-entry h3 {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+body.earn-main #earnWorkspace .earn-kelpie-entry img {
+  flex: none;
+  object-fit: contain;
+}

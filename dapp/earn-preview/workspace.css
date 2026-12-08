@@ -1334,3 +1334,13 @@ body.earn-preview[data-earn-view="manage"] #earnWorkspace :is(input, select) {
     transition-duration: 0s !important;
   }
 }
+
+body.earn-preview #earnWorkspace .earn-kelpie-entry h3 {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+}
+body.earn-preview #earnWorkspace .earn-kelpie-entry img {
+  flex: none;
+  object-fit: contain;
+}
