@@ -115,8 +115,8 @@ export function createDashHandler({
     const url = new URL(req.url),
       op = url.searchParams.get('action');
     const configured = !!(env.TREE_RAFFLE_SUPABASE_URL && env.TREE_RAFFLE_SUPABASE_SECRET_KEY);
-    const entries = configured && env.CANOPY_DASH_RANKED_ENABLED === 'true';
-    const claims = configured && env.CANOPY_DASH_CLAIMS_ENABLED === 'true';
+    const entries = configured && env.CANOPY_DASH_RANKED_ENABLED !== 'false';
+    const claims = configured && env.CANOPY_DASH_CLAIMS_ENABLED !== 'false';
     if (op === 'config' && req.method === 'GET') return json({ entries, claims });
     if (!entries && !claims) return json({ error: 'Ranked Challenge is closed.' }, 503);
     if (

@@ -92,6 +92,18 @@ async function verifyDelivery(origin) {
 
 let id;
 if(mode==='prepare'){
+  if(isDash){
+    // This run owns an abandoned upload from the previous attempt. Cancel it
+    // before waiting for the site's queue. Never touch a published or Git build.
+    const failedId='6b1807593fb2386f4034d077';
+    const failed=await readDeploy(failedId);
+    if(failed.state==='uploading'){
+      assert.equal(failed.id,failedId);assert.equal(failed.site_id,SITE_ID);
+      assert.equal(failed.title,'Canopy Dash Challenge f7b20710ee904b0a47350fc2949c69559a53f118');
+      assert(!failed.published_at && !failed.locked && !failed.build_id);
+      await api('deploys/'+failedId+'/cancel','POST');
+    }
+  }
   await waitForReleaseBuilds(api);
   await current(baseline);
   assert(!fs.existsSync(statePath),'Existing candidate record requires review.');
