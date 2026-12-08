@@ -99,6 +99,7 @@ function finish(){
  running = rankedRun = false;
  clearInput();
  setTime(cleared ? roundLengthMs - maze.scoreAt : 0);
+ el('swipeTip').hidden = true;
  el('cover').classList.toggle('cleared', cleared);
  el('heading').textContent = cleared ? (christmas ? 'Grove lit!' : 'Grove cleared!') : 'Time’s up!';
  const result = cleared
@@ -147,12 +148,15 @@ const directionsByKey = new Map([
  ['s',2], ['arrowdown',2], ['a',3], ['arrowleft',3]
 ]);
 const heldKeys = new Map();
+let swipe;
+let queuedSwipe;
 let pendingShift = false;
 let padButtonDown = false;
 const moveInterval = 110;
 let lastMoveAt = -Infinity;
 function clearInput() {
  heldKeys.clear();
+ swipe = queuedSwipe = undefined;
  pendingShift = false;
  lastMoveAt = -Infinity;
 }
@@ -175,6 +179,7 @@ function moveIfReady(direction, now) {
  if (now - lastMoveAt < moveInterval || now - lastAction < 85) return;
  action(direction);
  lastMoveAt = now;
+ return true;
 }
 function controllerDirection(pad) {
  for (const [direction, button] of [12,15,13,14].entries()) {
@@ -214,15 +219,49 @@ function readInput() {
    action(4);
    pendingShift = false;
   } else if (running) {
-   const direction = Array.from(heldKeys.values()).at(-1) ?? (pad && controllerDirection(pad));
-   if (direction !== undefined) moveIfReady(direction, now);
+   if (queuedSwipe && now > queuedSwipe.expires) queuedSwipe = undefined;
+   const direction = queuedSwipe?.direction ?? swipe?.direction ?? Array.from(heldKeys.values()).at(-1) ?? (pad && controllerDirection(pad));
+   if (direction !== undefined && !(rankedRun && pendingMove)) {
+    if (moveIfReady(direction, now)) queuedSwipe = undefined;
+   }
   }
  }
  padButtonDown = pressed;
  requestAnimationFrame(readInput);
 }
 requestAnimationFrame(readInput);
-let start=null;board.onpointerdown=e=>{if(running){board.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY]}};board.onpointermove=e=>{if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;action(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));start=[e.clientX,e.clientY]};board.onpointerup=board.onpointercancel=()=>{start=null};setup();
+board.addEventListener('pointerdown', event => {
+ if (!running || swipe || !event.isPrimary || event.button !== 0) return;
+ board.setPointerCapture(event.pointerId);
+ swipe = {id:event.pointerId, x:event.clientX, y:event.clientY, direction:undefined};
+});
+
+function steer(event) {
+ if (!running || swipe?.id !== event.pointerId) return;
+ const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
+ if (Math.max(Math.abs(dx), Math.abs(dy)) < 16) return;
+ const direction = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : (dy > 0 ? 2 : 0);
+ swipe.x = event.clientX;
+ swipe.y = event.clientY;
+ if (direction === swipe.direction) return;
+ swipe.direction = direction;
+ const now = performance.now();
+ if (!(rankedRun && pendingMove) && moveIfReady(direction, now)) queuedSwipe = undefined;
+ else queuedSwipe = {direction, expires:now + 220};
+}
+
+board.addEventListener('pointermove', steer);
+board.addEventListener('pointerup', event => {
+ if (event.pointerId !== swipe?.id) return;
+ steer(event);
+ swipe = undefined;
+});
+function cancelSwipe(event) {
+ if (event.pointerId === swipe?.id) swipe = queuedSwipe = undefined;
+}
+board.addEventListener('pointercancel', cancelSwipe);
+board.addEventListener('lostpointercapture', cancelSwipe);
+setup();
 
 const localReview=document.documentElement.hasAttribute('data-local-review');
 let liveWallet, drawWallet;
