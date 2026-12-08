@@ -1452,3 +1452,25 @@ body.earn-main #earnWorkspace .earn-kelpie-entry img {
 #victoryBuyPanel [data-receipt] { color: var(--cyan); }
 .victory-buy-toggle::after { content: ''; width: .45em; height: .45em; margin-left: .4em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-.13em) rotate(45deg); display: inline-block; }
 .victory-buy-toggle[aria-expanded="true"]::after { transform: translateY(.13em) rotate(225deg); }
+
+body.earn-main #earnWorkspace #earnTabKelpie,
+body.earn-main #earnWorkspace .earn-kelpie-entry[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  body.earn-main #earnWorkspace .earn-category-tabs {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 3px;
+    padding: 3px;
+  }
+  body.earn-main #earnWorkspace .earn-category-tabs [role="tab"] {
+    min-height: 60px;
+    flex-direction: column;
+    gap: 3px;
+    padding: 5px 1px;
+  }
+  body.earn-main #earnWorkspace #earnTabKelpie { display: flex; }
+  body.earn-main #earnWorkspace .earn-tab-label strong { font-size: clamp(11px, 3vw, 14px); }
+  body.earn-main #earnWorkspace .earn-tab-label small { font-size: 11px; }
+  body.earn-main[data-earn-view="positions"]:not([data-earn-category="all"]) #earnWorkspace :is(.earn-summary, #earnWorkspaceGuide),
+  body.earn-main[data-earn-category="kelpie"] #earnWorkspace :is(#earnWalletNote, #earnRefreshAll) { display: none; }
+}

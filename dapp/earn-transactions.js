@@ -59,6 +59,14 @@ function renderV2Position() {
   el.positionRefresh.disabled = loading;
   el.positionRefresh.textContent = loading ? 'Loading…' : 'Refresh';
   el.stakeExisting.disabled = loading || !connected || BigInt(unstakedLpRaw || 0) <= 0n;
+  let stakeHint = 'Stake your available SUI/TREE pool shares to earn VICTORY reward tokens.';
+  if (!connected) stakeHint = 'Connect your wallet to check for unstaked pool shares.';
+  else if (loading) stakeHint = 'Checking your wallet for unstaked pool shares…';
+  else if (error) stakeHint = 'Could not check your pool shares. Use Refresh positions to try again.';
+  else if (unstakedLpRaw === 0n) stakeHint = 'No unstaked pool shares in your wallet. Add liquidity to get LP you can stake.';
+  el.stakeExisting.title = stakeHint;
+  const hint = document.getElementById('earnV2StakeHint');
+  if (hint) hint.textContent = stakeHint;
   el.claimVictory.disabled = state.claimingVictory || loading || !connected || !farm || claimableVictoryRaw === 0n;
   if (!connected) setPositionStatus('Connect your wallet to load your V2 position.');
   else if (loading) setPositionStatus('Loading your SUI/TREE V2 position and VICTORY rewards from Sui Mainnet…', 'warning');

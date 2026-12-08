@@ -41,6 +41,31 @@ body[data-earn-view="positions"][data-earn-wallet="connected"]:is([data-earn-cat
 .earn-v2-wallet-stake .status { margin: 0; }
 .earn-v2-wallet-stake .status:empty { display: none; }
 
+.earn-v2-position-shortcuts { display: none; }
+@media (max-width: 760px) {
+  body[data-earn-view="positions"]:is([data-earn-category="v2"], [data-earn-category="all"]) .earn-v2-position-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 32rem;
+    margin: 0 0 16px;
+  }
+  .earn-v2-position-shortcuts .button {
+    min-height: 44px;
+    white-space: normal;
+  }
+  .earn-v2-position-shortcuts p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  #earnV2StakeHint {
+    color: var(--muted, #93a6b5);
+    font-size: .8rem;
+    line-height: 1.5;
+  }
+  .earn-v2-position-shortcuts .status:empty { display: none; }
+}
+
 body[data-earn-view="manage"][data-earn-category="v2"] .earn-route-actions:has(> #earnV2ZapOpen[aria-expanded="true"]:only-child) {
   display: none;
 }

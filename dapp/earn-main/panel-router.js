@@ -6,7 +6,7 @@ const PANEL_LABELS = { swap: 'Swap', limit: 'Limit', earn: 'Earn', v3: 'V3', vic
   stats: 'Stats', removed: 'Burn', 'canopy-draw': 'Challenge', leaderboard: 'Top 50 Holders',
   'profile-studio': 'Profile Studio', documents: 'Documents' };
 const EARN_ROUTES = Object.freeze({ earn: 'all', 'earn-all': 'all', v2: 'v2', 'earn-v2': 'v2',
-  v3: 'v3', 'earn-v3': 'v3', victory: 'victory', 'earn-victory': 'victory' });
+  v3: 'v3', 'earn-v3': 'v3', victory: 'victory', 'earn-victory': 'victory', 'earn-kelpie': 'kelpie' });
 const panels = new Map(PANEL_IDS.filter(id => !['v3', 'victory'].includes(id))
   .map(id => [id, document.getElementById(id === 'earn' ? 'earnWorkspace' : id)]).filter(([, panel]) => panel));
 const nav = document.querySelector('.app-nav');
@@ -293,7 +293,7 @@ document.addEventListener('click', event => {
   if (!Object.hasOwn(EARN_ROUTES, rawId)) requestAnimationFrame(() => target?.scrollIntoView({ block: 'start' }));
 });
 window.addEventListener('tree:earn-category-selected', event => {
-  if (activePanelId !== 'earn' || !['all', 'v2', 'v3', 'victory'].includes(event.detail?.category)) return;
+  if (activePanelId !== 'earn' || !Object.values(EARN_ROUTES).includes(event.detail?.category)) return;
   activeEarnCategory = event.detail.category;
   updateNav('earn');
 });
