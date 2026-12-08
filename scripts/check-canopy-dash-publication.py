@@ -12,6 +12,28 @@ with sync_playwright() as p:
         nav_entry.get_by_text("Win Crypto", exact=True).wait_for()
         nav_entry.click()
         page.wait_for_url("**/dapp/canopy-dash/", timeout=30000)
+        if width == 390:
+            for mobile_width in [320, 375, 390, 430, 760]:
+                page.set_viewport_size({"width": mobile_width, "height": 850})
+                assert page.locator(".app-nav").evaluate("""nav => {
+                    const links = [...nav.querySelectorAll("a")];
+                    const rows = new Map();
+                    if (links.length !== 8 || nav.scrollWidth > nav.clientWidth) return false;
+                    for (const link of links) {
+                        const box = link.getBoundingClientRect();
+                        const row = Math.round(box.top);
+                        rows.set(row, (rows.get(row) || 0) + 1);
+                        const range = document.createRange();
+                        range.selectNodeContents(link.querySelector("b"));
+                        if (box.left < -1 || box.right > innerWidth + 1 || box.height < 44) return false;
+                        for (const rect of range.getClientRects()) {
+                            if (rect.left < box.left - 1 || rect.right > box.right + 1
+                                || rect.top < box.top - 1 || rect.bottom > box.bottom + 1) return false;
+                        }
+                    }
+                    return rows.size === 2 && [...rows.values()].every(count => count === 4);
+                }"""), f"Overlapping or clipped mobile tabs at {mobile_width}px"
+            page.set_viewport_size({"width": width, "height": 850})
         assert page.title().startswith("Win Crypto")
         assert page.locator(".app-nav [aria-current=page] b").text_content() == "Win Crypto"
         assert page.locator(".prize strong").inner_text() == "50,000 TREE"
