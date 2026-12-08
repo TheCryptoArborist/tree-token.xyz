@@ -8,10 +8,13 @@ import {SITE_ID, ACCOUNT_ID, functionsConfig, storedPlayHTML, validateBackend} f
 import {compareCompleteBackend, waitForReleaseBuilds} from './release-tree-earn-v2-add.mjs';
 
 const profile = process.argv[3] || 'navigation';
-assert(['navigation', 'victory-rewards', 'native-victory-buy'].includes(profile));
+assert(['navigation', 'victory-rewards', 'native-victory-buy', 'canopy-dash'].includes(profile));
 const isRewards = profile === 'victory-rewards';
 const isNativeBuy = profile === 'native-victory-buy';
-const { baseline, delivery, source } = isNativeBuy
+const isDash = profile === 'canopy-dash';
+const dash = isDash ? await import('./canopy-dash-delivery.mjs') : null;
+const pack = dash?.functionPackage();
+const { baseline, delivery, source } = isDash ? dash : isNativeBuy
   ? await import('./tree-native-victory-buy-delivery.mjs') : isRewards
   ? await import('./tree-victory-rewards-delivery.mjs') : navigation;
 const entries = delivery();
@@ -19,7 +22,7 @@ const mode = process.argv[2];
 assert(['prepare','publish'].includes(mode));
 const statePath = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'tree-' + profile + '-candidate.json');
 const sitePath = 'sites/' + SITE_ID;
-const title = (isNativeBuy ? 'Native TREE VICTORY purchases PR 369 ' : isRewards ? 'TREE Earn and VICTORY PRs 367 and 368 ' : 'TREE homepage and Command Center PR 366 ') + source;
+const title = (isDash ? 'Canopy Dash Challenge ' : isNativeBuy ? 'Native TREE VICTORY purchases PR 369 ' : isRewards ? 'TREE Earn and VICTORY PRs 367 and 368 ' : 'TREE homepage and Command Center PR 366 ') + source;
 const sha = value => createHash('sha1').update(value).digest('hex');
 const token = process.env.NETLIFY_AUTH_TOKEN;
 assert(token);
@@ -67,6 +70,7 @@ assert.equal(original.state,'ready');
 validateBackend(original);
 assert.equal(original.available_functions.length,63);
 assert.equal(original.function_schedules.length,5);
+if(isDash)assert(!original.available_functions.some(f=>f.n===pack.name));
 const files = await inventory(baseline);
 const baselineCount = Object.keys(files).length;
 if (profile === 'navigation') assert.equal(baselineCount,903);
@@ -91,9 +95,12 @@ if(mode==='prepare'){
   await waitForReleaseBuilds(api);
   await current(baseline);
   assert(!fs.existsSync(statePath),'Existing candidate record requires review.');
+  const functions=Object.fromEntries(original.available_functions.map(f=>[f.n,f.d]));
+  const config=functionsConfig(original);
+  if(isDash){functions[pack.name]=pack.sha;config[pack.name]=pack.config;}
   const candidate=await api(sitePath+'/deploys?title='+encodeURIComponent(title),'POST',{
-    files, functions:Object.fromEntries(original.available_functions.map(f=>[f.n,f.d])),
-    functions_config:functionsConfig(original), function_schedules:original.function_schedules,
+    files, functions,
+    functions_config:config, function_schedules:original.function_schedules,
     draft:false,async:false,branch:original.branch,commit_ref:source
   });
   id=candidate.id;
@@ -102,7 +109,12 @@ if(mode==='prepare'){
   assert(!candidate.published_at);
   fs.writeFileSync(statePath,JSON.stringify({id,baseline,source}),{flag:'wx'});
   console.log('Candidate '+id);
-  for(const key of ['required_functions','required_edge_functions','required_server']) assert.deepEqual(candidate[key],[]);
+  for(const key of ['required_edge_functions','required_server']) assert.deepEqual(candidate[key],[]);
+  for(const hash of candidate.required_functions){
+    assert(isDash && hash===pack.sha);
+    const url='deploys/'+id+'/functions/'+pack.name+'?runtime='+pack.runtimeVersion+'&invocation_mode='+pack.invocationMode;
+    await api(url,'PUT',pack.bytes);
+  }
   assert(Array.isArray(candidate.required));
   for(const hash of candidate.required){
     const entry=entries.find(e=>e.next===hash);
@@ -121,7 +133,14 @@ async function verifyCandidate() {
   const d=await readDeploy(id);
   assert.equal(d.id,id); assert.equal(d.site_id,SITE_ID); assert.equal(d.state,'ready');
   assert.equal(d.title,title); if(d.commit_ref)assert.equal(d.commit_ref,source);
-  compareCompleteBackend(d,original);
+  if(isDash){
+    const added=d.available_functions.filter(f=>f.n===pack.name);
+    assert.equal(added.length,1);const [f]=added;
+    assert.equal(f.d,pack.sha);assert.equal(f.r,pack.runtimeVersion);assert.equal(f.im,pack.invocationMode);
+    assert.deepEqual(f.bd,pack.config.build_data);assert.deepEqual(f.tr,pack.config.traffic_rules);
+    assert.deepEqual(f.ro.map(r=>({pattern:r.p,literal:r.l,methods:r.m})),pack.config.routes);
+    compareCompleteBackend({...d,available_functions:d.available_functions.filter(item=>item.n!==pack.name)},original);
+  }else compareCompleteBackend(d,original);
   assert.deepEqual(await inventory(id),files);
   return d;
 }

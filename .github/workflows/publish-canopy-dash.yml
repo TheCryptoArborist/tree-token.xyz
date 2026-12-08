@@ -1,0 +1,45 @@
+name: Publish Canopy Dash Challenge
+on:
+  push:
+    branches: [feature/canopy-dash-challenge-review]
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: contains(github.event.head_commit.message, '[publish canopy dash]') && contains(github.event.head_commit.message, '[skip netlify]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --legacy-peer-deps --ignore-scripts && npm ci --prefix vendor/arcade-monthly --ignore-scripts && npm ci --prefix keeper --ignore-scripts
+      - run: node --test tests/canopy-dash*.test.mjs tests/panel-router-source.test.mjs tests/tree-raffle-claim.test.ts tests/tree-raffle-buy-verifier.test.ts
+      - run: node scripts/package-canopy-dash.mjs
+      - name: Prepare candidate
+        id: candidate
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/release-tree-navigation.mjs prepare canopy-dash
+      - name: Check candidate in Chromium
+        env:
+          CANDIDATE_ID: ${{ steps.candidate.outputs.id }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/dash-browser"
+          "$RUNNER_TEMP/dash-browser/bin/pip" install 'playwright==1.56.0'
+          "$RUNNER_TEMP/dash-browser/bin/playwright" install --with-deps --only-shell chromium
+          "$RUNNER_TEMP/dash-browser/bin/python" scripts/check-canopy-dash-publication.py "https://${CANDIDATE_ID}--tree-token.netlify.app"
+      - name: Publish verified candidate
+        env:
+          REVIEWED_NAV_CANDIDATE: ${{ steps.candidate.outputs.id }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/release-tree-navigation.mjs publish canopy-dash
+      - name: Check canonical Challenge
+        run: '"$RUNNER_TEMP/dash-browser/bin/python" scripts/check-canopy-dash-publication.py https://tree-token.xyz'

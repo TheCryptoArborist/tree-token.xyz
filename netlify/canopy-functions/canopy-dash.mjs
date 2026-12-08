@@ -267,5 +267,6 @@ export function createDashHandler({
 export default createDashHandler();
 export const config = {
   path: '/api/canopy-dash',
+  method: ['GET','POST'],
   rateLimit: { action: 'rate_limit', aggregateBy: ['domain', 'ip'], windowSize: 60, windowLimit: 850 },
 };

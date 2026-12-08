@@ -223,7 +223,7 @@ else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
     const response=await fetch('/api/canopy-dash?action=config',{cache:'no-store'});
     if(!response.ok)return;
     const config=await response.json();
-    if(!config.entries&&!config.claims)return;
+    if(!config.entries&&!config.claims){el('status').textContent='Practice is open. Ranked entry and prize claims are currently closed.';return;}
     liveWallet=await import('./ranked-wallet.mjs');
     const reset=()=>{
       if(rankedRun){rankedRun=false;running=false;clearInput();el('cover').hidden=false;setup();}

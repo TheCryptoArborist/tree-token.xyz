@@ -1,3 +1,4 @@
+import { mountChallengeEntry } from '../dapp/canopy-dash/challenge-entry.mjs';
 import { buildTreeRaffleBrowserClaim } from '../dapp/raffle-transaction-core.js';
 import { confirmTransaction } from '../dapp/transaction-review.js';
 import {
@@ -16,6 +17,7 @@ import {
 const root = document.getElementById('canopy-draw');
 
 if (root) {
+  const challengeView = /^\/dapp(?:\/(?:index\.html)?)?$/.test(location.pathname) ? mountChallengeEntry(root) : {};
   const isTestDapp = location.hostname === 'test.tree-token.xyz'
     || location.hostname === 'tree-token-test-dapp.netlify.app'
     || location.hostname.endsWith('--tree-token-test-dapp.netlify.app');
@@ -578,10 +580,26 @@ if (root) {
     try {
       const response = await fetch(`${API}?action=status`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
       const payload = await response.json();
-      if (!response.ok || payload.status !== 'ok' || !Array.isArray(payload.practice?.questions)) throw new Error('Trial framework unavailable.');
+      if (!response.ok || payload.status !== 'ok' || (!challengeView.archive && !Array.isArray(payload.practice?.questions))) throw new Error('Trial framework unavailable.');
       state.config = payload.trial;
       state.contracts = payload.contracts;
       applyPublicSnapshot(payload);
+      const finalQuizActive = payload.publicRound?.state === 'tiebreak' ||
+        (payload.publicRound?.state === 'open' && roundWindowState(payload.publicRound) === 'active');
+      if (challengeView.finalRound && !finalQuizActive) {
+        location.replace('?challenge=history#canopy-draw');
+        return;
+      }
+      if (challengeView.archive) {
+        if (finalQuizActive) {
+          const final = document.createElement('a');
+          final.href = '?challenge=final#canopy-draw';
+          final.textContent = 'Enter the final questionnaire round';
+          nodes.meta.append(' ', final);
+        }
+        void refreshCorrection();
+        return;
+      }
       state.practiceQuestions = payload.practice.questions;
       state.questions = state.practiceQuestions;
       nodes.meta.textContent = `${payload.trial.questionCount} questions · ${payload.trial.durationSeconds} seconds · $${(payload.trial.minimumQualifyingUsdCents / 100).toFixed(2)} minimum TREE purchase · one attempt per daily round`;
@@ -593,7 +611,7 @@ if (root) {
       nodes.start.disabled = false;
       renderActivation(payload.trial);
       updateWalletState();
-      if (window.playerAddress && state.publicRound?.roundId) checkEligibility({ automatic: true });
+      if (!challengeView.archive && window.playerAddress && state.publicRound?.roundId) checkEligibility({ automatic: true });
       setStatus('Practice mode is ready. It does not create a scored entry or prize claim.', 'success');
       void refreshCorrection();
     } catch (error) {
@@ -1202,10 +1220,11 @@ if (root) {
     state.eligibilityWallet = '';
     updateWalletState();
     renderActivity();
-    if (window.playerAddress && state.publicRound?.roundId) checkEligibility({ automatic: true });
+    if (!challengeView.archive && window.playerAddress && state.publicRound?.roundId) checkEligibility({ automatic: true });
     if (isChallengeFundingWallet(window.playerAddress)) refreshFundingBalances();
   });
   window.addEventListener('tree:qualifying-purchase-submitted', (event) => {
+    if (challengeView.archive) return;
     selectTab(nodes.passTab);
     nodes.eligibility.className = 'knowledge-eligibility checking';
     nodes.eligibility.textContent = 'Purchase finalized. Verifying it independently for Challenge eligibility now.';
