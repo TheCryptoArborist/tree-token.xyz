@@ -1,0 +1,22 @@
+{
+  "baseline": "6b188b6165346df3b80c7eb1",
+  "published": "6b188c6d23bd9e0e667901ce",
+  "source": "38d381c0c8c6c35946e1cafceb1063e7eec54bf1",
+  "githubRun": 48182392187,
+  "staticPaths": 926,
+  "functionsPreserved": 64,
+  "schedulesPreserved": 5,
+  "changedFiles": {
+    "/dapp/canopy-dash/game.css": {
+      "previous": "8a15b3df34e4f25f4fb465938745bc9a06a93085",
+      "published": "edd5ff822c4000ef662e1d96bb75d5fa194ca426"
+    }
+  },
+  "verifiedMobileWidths": [
+    320,
+    375,
+    390,
+    430,
+    760
+  ]
+}
