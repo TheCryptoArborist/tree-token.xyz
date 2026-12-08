@@ -156,6 +156,8 @@ test('one explicit Add liquidity action checks then signs exactly once; stake is
   const h = harness(); await h.deposit();
   assert.equal(h.calls.simulations.length, 1); assert.equal(h.calls.signatures.length, 1);
   assert.equal(h.controller.getState().journal.phase, 'ready');
+  assert.equal(h.controller.getState().input, '');
+  assert.equal(h.controller.getState().quote, null);
   assert.equal(h.controller.getState().receipt.lpCoinId, MINTED_LP);
   assert.equal(h.controller.getState().stakeReceipt, null);
   assert.equal(h.calls.builds.filter(value => value.operation === 'stake').length, 0);
@@ -172,6 +174,24 @@ test('one explicit Add liquidity action checks then signs exactly once; stake is
   assert.equal(h.saved().stake.depositFeeBps, 200);
   assert.equal(h.controller.getState().stakeReceipt.creditedLpRaw, 98_000_000n);
   assert.equal(h.controller.getState().stakeReceipt.feeLpRaw, 2_000_000n);
+});
+
+test('a completed stake keeps its receipt until a fresh entry and never pre-fills the next deposit', async () => {
+  const h = harness();
+  await h.deposit();
+  await h.controller.execute('stake');
+  const completed = h.saved();
+  await h.controller.refresh();
+  assert.equal(h.controller.getState().stakeReceipt.digest, completed.digest);
+  assert.equal(h.controller.getState().statusKind, 'success');
+
+  const resumed = harness({ storage: h.storage });
+  await resumed.controller.refresh();
+  assert.equal(resumed.controller.getState().input, '');
+  assert.equal(resumed.controller.getState().quote, null);
+  assert.match(resumed.controller.getState().status, /Enter either token amount/);
+  assert.deepEqual(resumed.saved(), completed);
+  assert.equal(resumed.calls.signatures.length, 0);
 });
 
 test('verified farm fee is available after deposit before an optional stake can request approval', async () => {
