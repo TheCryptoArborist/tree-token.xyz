@@ -1430,6 +1430,18 @@ body.earn-main #earnWorkspace .earn-kelpie-entry img {
 }
 #victoryBuyPanel[hidden] { display: none; }
 .victory-buy-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+.victory-buy-tools strong {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+}
+.victory-buy-tools strong::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: url("/assets/victory-token.png") center / contain no-repeat;
+}
 .victory-buy-tools a { display: inline-flex; align-items: center; min-height: 44px; color: #9ce7e7; }
 #victoryBuyPanel form { display: grid; gap: .5rem; }
 #victoryBuyPanel label { font-weight: 650; }
