@@ -57,6 +57,28 @@ if (buyLink) {
   panel.setAttribute('aria-label', 'Buy VICTORY with SUI');
   panel.innerHTML = '<div class="victory-buy-tools"><strong>SUI → VICTORY</strong><a target="_blank" rel="noopener noreferrer">Open on SuiDex ↗</a></div>';
   panel.querySelector('a').href = victoryBuyUrl;
+  const walletHelp = document.createElement('details');
+  walletHelp.className = 'victory-wallet-help';
+  walletHelp.innerHTML = `<summary>Slush opened a blank tab?</summary>
+    <p>Close the blank tab. On desktop, unlock the Slush browser extension, then choose <strong>Open on SuiDex</strong> above and connect there. The Slush web sign-in can open another blank tab.</p>
+    <p>On a phone, copy this link and paste it into the Slush app’s browser.</p>
+    <input aria-label="SUI to VICTORY swap link" readonly>
+    <button type="button" class="button secondary">Copy swap link</button>
+    <span role="status"></span>`;
+  const swapAddress = walletHelp.querySelector('input');
+  const copyStatus = walletHelp.querySelector('[role="status"]');
+  swapAddress.value = victoryBuyUrl;
+  walletHelp.querySelector('button').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(victoryBuyUrl);
+      copyStatus.textContent = 'Swap link copied.';
+    } catch {
+      swapAddress.focus();
+      swapAddress.select();
+      copyStatus.textContent = 'Link selected. Use your device’s Copy command.';
+    }
+  });
+  panel.append(walletHelp);
   buyLink.closest('.victory-center-heading').after(panel);
   let openButton = null;
 
@@ -65,6 +87,8 @@ if (buyLink) {
     openButton.setAttribute('aria-expanded', 'false');
     openButton.textContent = 'Buy VICTORY';
     panel.hidden = true;
+    walletHelp.open = false;
+    copyStatus.textContent = '';
     panel.querySelector('iframe')?.remove();
     openButton = null;
   }

@@ -1431,6 +1431,10 @@ body.earn-main #earnWorkspace .earn-kelpie-entry img {
 #victoryBuyPanel[hidden] { display: none; }
 .victory-buy-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
 .victory-buy-tools a { display: inline-flex; align-items: center; min-height: 44px; color: #9ce7e7; }
+.victory-wallet-help { margin: 0 0 .5rem; color: var(--muted, #9aa9b8); }
+.victory-wallet-help summary { width: fit-content; padding: .5rem 0; color: var(--cyan, #35c8ff); cursor: pointer; }
+.victory-wallet-help p { margin: 0 0 .5rem; }
+.victory-wallet-help input { box-sizing: border-box; width: 100%; margin-bottom: .5rem; }
 #victoryBuyPanel iframe {
   display: block;
   width: 100%;
