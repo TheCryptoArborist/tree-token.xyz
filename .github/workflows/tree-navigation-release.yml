@@ -1,0 +1,48 @@
+name: Publish reviewed TREE homepage and Command Center
+on:
+  push:
+    branches: [release/tree-navigation-366]
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: contains(github.event.head_commit.message, '[publish tree navigation 366]') && contains(github.event.head_commit.message, '[skip netlify]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify the reviewed application and release-only differences
+        run: |
+          git merge-base --is-ancestor 54657a08f6c59f147e2bd9d81f1a7bbf49ec41dd HEAD
+          git diff --quiet 54657a08f6c59f147e2bd9d81f1a7bbf49ec41dd HEAD -- . ':!.github/workflows/tree-navigation-release.yml' ':!scripts/tree-navigation-delivery.mjs' ':!scripts/release-tree-navigation.mjs' ':!scripts/check-tree-navigation.py'
+          node --test tests/home-market-core.test.mjs tests/v3-transaction-core.test.mjs tests/v3-transactions-source.test.mjs tests/v3-workspace-source.test.mjs tests/earn-routes-source.test.mjs tests/tree-earn-main-integration.test.mjs
+      - name: Set up browser checks without a wallet
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tree-nav-browser"
+          "$RUNNER_TEMP/tree-nav-browser/bin/pip" install 'playwright==1.56.0'
+          "$RUNNER_TEMP/tree-nav-browser/bin/playwright" install --with-deps --only-shell chromium
+      - name: Prepare and verify the complete Netlify candidate
+        id: candidate
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/release-tree-navigation.mjs prepare
+      - name: Verify homepage, navigation and deposit choices on the candidate
+        env:
+          CANDIDATE_ID: ${{ steps.candidate.outputs.id }}
+        run: '"$RUNNER_TEMP/tree-nav-browser/bin/python" scripts/check-tree-navigation.py "https://${CANDIDATE_ID}--tree-token.netlify.app"'
+      - name: Publish and compare the complete live inventory
+        env:
+          REVIEWED_NAV_CANDIDATE: ${{ steps.candidate.outputs.id }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/release-tree-navigation.mjs publish
+      - name: Verify the canonical website
+        run: '"$RUNNER_TEMP/tree-nav-browser/bin/python" scripts/check-tree-navigation.py https://tree-token.xyz'
