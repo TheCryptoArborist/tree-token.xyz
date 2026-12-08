@@ -2,11 +2,12 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 // Source is the reviewed merge. Only these assets may enter the live inventory.
-export const source = '544a22c05dbea68e0cf8438568238e1b3b1b1f34';
-export const baseline = '6b183252fba89151dee040ab';
-export const label = 'TREE V2 farm stake receipt fix PR 375';
+export const source = '009d25d423d6d19bfb9043ff00c2db9e52eb9e82';
+export const baseline = '6b183715e8df70c82b737fd6';
+export const label = 'TREE V2 direct farm actions PR 376';
 const reviewedPaths = new Map([
-  ['/dapp/earn-v2-add-core.js', '758dff480665960a365fcb2221ae44987716a74a'],
+  ['/dapp/earn-v2-add.js', 'f5cc7c7174fdeb7c9519e8d349b8d0197b269359'],
+  ['/dapp/earn-transactions.js', 'd13f1091f5c9f806e67a65774e9272e2b27033ad'],
 ]);
 
 export function delivery() {
