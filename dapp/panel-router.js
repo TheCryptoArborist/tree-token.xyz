@@ -32,6 +32,18 @@ const panels = new Map(
     .filter(([, panel]) => panel),
 );
 const nav = document.querySelector('.app-nav');
+// The game has its own page. Preserve the old #canopy-draw claim history.
+if (nav && !nav.querySelector('a[href="/dapp/canopy-dash/"]')) {
+  const challenge = document.createElement('a');
+  challenge.href = '/dapp/canopy-dash/';
+  const icon = document.createElement('span');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = '🏆';
+  const label = document.createElement('b');
+  label.textContent = 'Challenge';
+  challenge.append(icon, label);
+  nav.insertBefore(challenge, nav.querySelector('a[href="#leaderboard"]'));
+}
 const navLinks = [...(nav?.querySelectorAll('a[href^="#"]') || [])];
 let activePanelId = null;
 

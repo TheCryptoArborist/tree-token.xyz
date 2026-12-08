@@ -10,6 +10,18 @@ const EARN_ROUTES = Object.freeze({ earn: 'all', 'earn-all': 'all', v2: 'v2', 'e
 const panels = new Map(PANEL_IDS.filter(id => !['v3', 'victory'].includes(id))
   .map(id => [id, document.getElementById(id === 'earn' ? 'earnWorkspace' : id)]).filter(([, panel]) => panel));
 const nav = document.querySelector('.app-nav');
+// The game has its own page. Preserve the old #canopy-draw claim history.
+if (nav && !nav.querySelector('a[href="/dapp/canopy-dash/"]')) {
+  const challenge = document.createElement('a');
+  challenge.href = '/dapp/canopy-dash/';
+  const icon = document.createElement('span');
+  icon.setAttribute('aria-hidden', 'true');
+  icon.textContent = '🏆';
+  const label = document.createElement('b');
+  label.textContent = 'Challenge';
+  challenge.append(icon, label);
+  nav.insertBefore(challenge, nav.querySelector('a[href="#leaderboard"]'));
+}
 // The preserved page shell contains the old shortcuts. Move order access into
 // Swap before binding navigation so the header's keyboard order matches its tabs.
 for (const link of nav?.querySelectorAll('a[href="#v3"], a[href="#victory"]') || []) link.remove();

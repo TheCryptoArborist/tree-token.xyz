@@ -1,0 +1,209 @@
+
+'use strict';
+import {boardSize as size, createMaze, step, directions, roundLengthMs} from './rules.mjs';
+const unit=52;
+const el=id=>document.getElementById(id), board=el('board'), ctx=board.getContext('2d');
+let maze, running=false, end, lastAction, day;
+let rankedRun=false, rankedSeq=0, pendingMove=false;
+const heroIcon = new Image();
+heroIcon.src = './portrait.webp';
+heroIcon.onload = () => { if (maze) draw(); };
+const meter = el('meter');
+function setTime(left) {
+ const seconds = Math.max(0, Math.min(30, left / 1000));
+ el('clock').textContent = (Math.ceil(seconds * 10) / 10).toFixed(1);
+ meter.style.transform = 'scaleX(' + seconds / 30 + ')';
+ meter.style.backgroundColor = seconds <= 5 ? '#ffad32' : '#c5e64c';
+}
+function setup(roundDay=new Date().toISOString().slice(0,10)){
+ day=roundDay;maze=createMaze(day);lastAction=-Infinity;
+ el('score').textContent='0';setTime(roundLengthMs);draw();
+}
+const key=(x,y)=>y*size+x;
+function oval(x,y,a,b,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,a,b,0,0,Math.PI*2);ctx.fill()}
+function draw(){
+ const {pos,tiles,gates,nuts,phase}=maze;
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const p=key(x,y),cx=x*unit+26,cy=y*unit+26;ctx.fillStyle=(x+y)%2?'#8a9278':'#929980';ctx.fillRect(x*unit,y*unit,unit,unit);
+ if(!tiles[p]&&gates.get(p)!==phase){
+ ctx.fillStyle='#123526';ctx.fillRect(x*unit,y*unit,unit,unit);for(let i=0;i<8;i++){let sx=((x*17+y*9+i*13)%42)-21,sy=((y*11+x*7+i*19)%42)-21;oval(cx+sx,cy+sy,7,4,['#26523a','#346445','#40734a'][i%3])}
+ if(gates.has(p))for(const [a,b] of [[-9,-5],[1,7],[10,-8]])oval(cx+a,cy+b,4,4,'#f4b8ed');
+ }else if(gates.has(p)){for(const n of [-15,15])oval(cx+n,cy,3,3,'#614e69')}
+ if(nuts.has(p)){const gold=nuts.get(p)===30;oval(cx,cy+13,10,3,'#6d705c');oval(cx,cy+3,11,13,gold?'#ffd84b':'#ce8848');oval(cx,cy-4,13,6,gold?'#8b561b':'#583421');ctx.fillStyle='#51432a';ctx.fillRect(cx+1,cy-13,4,7);oval(cx+5,cy-13,4,2,'#41734b');if(gold)oval(cx-3,cy+3,2,4,'#fff3aa')}
+ }
+ const cx=(pos%size)*unit+26,cy=Math.floor(pos/size)*unit+26;oval(cx,cy+15,16,4,'#697260');
+ oval(cx,cy,20,20,'#192b23');oval(cx,cy,18.2,18.2,'#c5e64c');
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,16.3,0,Math.PI*2);ctx.clip();
+ if(heroIcon.complete && heroIcon.naturalWidth) ctx.drawImage(heroIcon,cx-17,cy-17,34,34);
+ else oval(cx,cy,16,16,'#7041c3');
+ ctx.restore();
+}
+function finish(){running=false;clearInput();if(rankedRun){rankedRun=false;setTime(0);el('heading').textContent='Ranked run complete';el('caption').textContent='Checking your recorded score…';el('cover').hidden=false;el('go').textContent='Start practice';el('go').focus();refreshReview().catch(showReviewError);return}const points=maze.points;let best=points;try{const k='canopy-dash-practice-'+day;best=Math.max(points,Number(localStorage.getItem(k))||0);localStorage.setItem(k,String(best))}catch{}setTime(0);el('heading').textContent=points+' points';el('caption').textContent='Your practice best for this grove: '+best+'.';el('status').textContent='Practice complete. No prize entry.';el('go').textContent='Play again';el('cover').hidden=false;el('go').focus();if(localReview)refreshReview().catch(showReviewError)}
+function tick(){if(!running)return;const left=end-performance.now();if(left<=0){finish();return}setTime(left);requestAnimationFrame(tick)}
+function action(i){if(!running)return;const now=performance.now();if(now>=end){finish();return}if(now-lastAction<85)return;
+ if(rankedRun){
+  if(i!==4){const [dx,dy]=directions[i];const next=maze.pos+dx+size*dy;if(!maze.tiles[next]&&maze.gates.get(next)!==maze.phase)return;}
+  sendRankedMove(i);return;
+ }
+ if(step(maze,i,roundLengthMs-(end-now))){lastAction=now;paintMove(i)}
+}
+function paintMove(direction){
+ if(direction===4)el('status').textContent='Hedges shifted.';
+ el('score').textContent=String(maze.points);draw();
+}
+el('go').onclick=()=>{if(startingRanked||rankedRun)return;clearInput();setup();el('cover').hidden=true;running=true;end=performance.now()+30000;el('status').textContent='Practice in progress.';el('ranked').disabled=true;tick()};
+document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>action(Number(b.dataset.dir)));el('shift').onclick=()=>action(4);
+const directionsByKey = new Map([
+ ['w',0], ['arrowup',0], ['d',1], ['arrowright',1],
+ ['s',2], ['arrowdown',2], ['a',3], ['arrowleft',3]
+]);
+const heldKeys = new Map();
+let pendingShift = false;
+let padButtonDown = false;
+const moveInterval = 110;
+let lastMoveAt = -Infinity;
+function clearInput() {
+ heldKeys.clear();
+ pendingShift = false;
+ lastMoveAt = -Infinity;
+}
+window.addEventListener('blur', clearInput);
+document.addEventListener('visibilitychange', clearInput);
+document.addEventListener('keyup', event => heldKeys.delete(event.key.toLowerCase()));
+document.addEventListener('keydown', event => {
+ if (!running || event.ctrlKey || event.altKey || event.metaKey) return;
+ const key = event.key.toLowerCase();
+ if (key !== ' ' && !directionsByKey.has(key)) return;
+ event.preventDefault();
+ if (event.repeat) return;
+ if (key === ' ') pendingShift = true;
+ else {
+  heldKeys.set(key, directionsByKey.get(key));
+  moveIfReady(directionsByKey.get(key), performance.now());
+ }
+});
+function moveIfReady(direction, now) {
+ if (now - lastMoveAt < moveInterval || now - lastAction < 85) return;
+ action(direction);
+ lastMoveAt = now;
+}
+function controllerDirection(pad) {
+ for (const [direction, button] of [12,15,13,14].entries()) {
+  if (pad.buttons[button]?.pressed) return direction;
+ }
+ const [x=0, y=0] = pad.axes;
+ if (Math.max(Math.abs(x), Math.abs(y)) < 0.4) return undefined;
+ if (Math.abs(x) > Math.abs(y)) return x > 0 ? 1 : 3;
+ return y > 0 ? 2 : 0;
+}
+const padHelp = el('padHelp');
+const connectHint = padHelp.textContent;
+let padReadAllowed = typeof navigator.getGamepads === 'function';
+function readInput() {
+ let pad;
+ let detected = false;
+ if (padReadAllowed) {
+  try {
+   const devices = Array.from(navigator.getGamepads()).filter(device => device?.connected);
+   detected = devices.length > 0;
+   pad = devices.find(device => device.mapping === 'standard');
+  } catch { padReadAllowed = false; }
+ }
+ const hint = !padReadAllowed ? 'Controller access is unavailable here. Open the game directly in a compatible browser.'
+  : pad ? 'Controller ready · D-pad or left stick to move · A / ✕ to start, shift hedges, or replay.'
+  : detected ? 'Controller detected. Select its standard gamepad mode to play.'
+  : connectHint;
+ if (padHelp.textContent !== hint) padHelp.textContent = hint;
+ const pressed = Boolean(pad?.buttons[0]?.pressed);
+ if (!document.hidden && document.hasFocus()) {
+  if (pressed && !padButtonDown) {
+   if (running) pendingShift = true;
+   else el('go').click();
+  }
+  const now = performance.now();
+  if (running && pendingShift && now - lastAction >= 85) {
+   action(4);
+   pendingShift = false;
+  } else if (running) {
+   const direction = Array.from(heldKeys.values()).at(-1) ?? (pad && controllerDirection(pad));
+   if (direction !== undefined) moveIfReady(direction, now);
+  }
+ }
+ padButtonDown = pressed;
+ requestAnimationFrame(readInput);
+}
+requestAnimationFrame(readInput);
+let start=null;board.onpointerdown=e=>{if(running){board.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY]}};board.onpointermove=e=>{if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;action(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));start=[e.clientX,e.clientY]};board.onpointerup=board.onpointercancel=()=>{start=null};setup();
+
+const localReview=document.documentElement.hasAttribute('data-local-review');
+let startingRanked=false;
+let reviewState;
+async function api(name,input={}) {
+  const response=await fetch('/api/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
+  const result=await response.json();
+  if(!response.ok)throw Error(result.error||'Review unavailable.');
+  return result;
+}
+function showReviewError(error){el('entryState').textContent=error.message;}
+function syncRanked(state){
+  setup(state.day);
+  for(const m of state.run.moves)step(maze,m.direction,m.at);
+  rankedSeq=state.run.moves.length;
+  paintMove(-1);
+}
+function displayReview(state){
+  reviewState=state;
+  const left=state.run?state.run.started+roundLengthMs-state.now:0;
+  const own=state.board.find(row=>row.wallet===state.wallet);
+  el('entryState').textContent=state.run?(left>0?'Ranked run in progress.':'Ranked score recorded: '+(own?.score??0)+' points.') :
+    state.eligible?'$5 purchase verified. Your ranked run is ready.':'Waiting for a qualifying purchase of at least $5.';
+  el('ranked').disabled=running||startingRanked||!!state.run||!state.eligible;
+  el('smallBuy').disabled=el('fullBuy').disabled=!!state.run;
+  el('leaders').replaceChildren(...state.board.map(row=>{
+    const li=document.createElement('li');li.textContent=(row.wallet===state.wallet?'You':row.wallet.slice(0,8))+' · '+row.score+' points';return li;
+  }));
+  const leaders=state.previous.leaders;
+  el('previous').textContent=state.previous.day+' UTC · '+(leaders.length===1?'Simulated 50,000 TREE winner: '+leaders[0].wallet.slice(0,8):leaders.length?'Exact tie. Prize pending tiebreak.':'No winning score.');
+  if(own && !running && el('heading').textContent==='Ranked run complete')el('caption').textContent=own.score+' points · Daily score recorded';
+}
+function resumeRanked(state){
+  clearInput();syncRanked(state);rankedRun=true;running=true;
+  end=performance.now()+Math.max(0,state.run.started+roundLengthMs-state.now);
+  el('cover').hidden=true;el('go').textContent='Start practice';el('ranked').disabled=true;
+  el('status').textContent='Ranked review run in progress.';
+  tick();
+}
+async function refreshReview(){
+  const state=await api('status');
+  displayReview(state);
+  if(!running && state.run && state.now<state.run.started+roundLengthMs)resumeRanked(state);
+}
+async function sendRankedMove(direction){
+  if(pendingMove)return;
+  pendingMove=true;
+  try{
+    const result=await api('move',{day,seq:rankedSeq+1,direction});
+    if(!rankedRun)return;
+    rankedSeq++;
+    step(maze,direction,result.at);
+    lastAction=performance.now();paintMove(direction);
+  }catch(error){
+    // A lost response can mean the move landed. Restore the server sequence.
+    try{const state=await api('status');if(rankedRun && state.day===day && state.run)syncRanked(state);}
+    catch{showReviewError(error);}
+  }finally{pendingMove=false;}
+}
+if(localReview){
+  el('review').hidden=false;
+  for(const [id,cents] of [['smallBuy',499],['fullBuy',500]])el(id).onclick=async()=>{
+    try{displayReview(await api('buy',{cents}));}catch(error){showReviewError(error);}
+  };
+  el('ranked').onclick=async()=>{
+    if(running||startingRanked)return;
+    startingRanked=true;el('ranked').disabled=true;
+    try{const state=await api('start');displayReview(state);if(state.now<state.run.started+roundLengthMs)resumeRanked(state);}
+    catch(error){showReviewError(error);}
+    finally{startingRanked=false;el('ranked').disabled=running||!!reviewState?.run||!reviewState?.eligible;}
+  };
+  refreshReview().catch(showReviewError);
+  setInterval(()=>{if(!document.hidden&&!running&&!startingRanked)refreshReview().catch(showReviewError);},15000);
+}

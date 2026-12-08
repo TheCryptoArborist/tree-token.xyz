@@ -9,7 +9,7 @@ html.app-tabbed{scroll-padding-top:0}
 .app-tabbed .app-header-row .brand,.app-tabbed .app-header-row .app-wallet-zone{pointer-events:auto}
 .app-tabbed .brand img{width:34px;height:34px}.app-tabbed .brand strong{font-size:.83rem}.app-tabbed .brand small{font-size:.58rem}
 .app-tabbed .wallet-control{min-width:0;max-width:205px;min-height:34px;padding:7px 11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.72rem}
-.app-tabbed .app-nav{grid-column:1;grid-row:2;z-index:1;width:700px;max-width:100%;grid-template-columns:repeat(10,minmax(0,1fr));justify-content:center;transform:translateX(-28px)}
+.app-tabbed .app-nav{grid-column:1;grid-row:2;z-index:1;width:700px;max-width:100%;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);justify-content:center;transform:translateX(-28px)}
 .app-tabbed .app-nav a{min-width:0;min-height:60px;padding:6px 2px;font-size:.68rem;letter-spacing:.055em;border-top-width:3px}.app-tabbed .app-nav a span{font-size:1.18rem}.app-tabbed .app-nav .nav-token-icon{display:grid;width:20px;height:20px;place-items:center}.app-tabbed .app-nav .nav-token-icon img{display:block;width:19px;height:19px;border-radius:50%;object-fit:cover}
 .app-tabbed main{position:relative;isolation:isolate;width:min(472px,calc(100% - 30px));min-height:calc(100vh - 170px);padding:24px 0 64px}
 .app-tabbed body[data-active-panel="v3"] main,.app-tabbed main:has(#v3.active-panel){width:min(520px,calc(100% - 30px))}
@@ -87,7 +87,7 @@ html.app-tabbed{scroll-padding-top:0}
   .app-tabbed .wallet-control{max-width:min(180px,calc(100vw - 82px))}
   .app-tabbed main{width:min(100% - 18px,472px);padding-top:14px}
   .app-tabbed main::before{top:59%;width:min(560px,108vw);opacity:.05}
-  .app-tabbed .app-nav{grid-row:3;width:100%;max-width:100%;min-width:0;grid-template-columns:repeat(10,70px);justify-content:flex-start;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;scroll-padding-inline:5px}
+  .app-tabbed .app-nav{grid-row:3;width:100%;max-width:100%;min-width:0;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:70px;justify-content:flex-start;overflow-x:auto;overscroll-behavior-inline:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x;scroll-padding-inline:5px}
   .app-tabbed .app-nav a{min-width:0;min-height:56px;padding:6px 3px}
 }
 @media(prefers-reduced-motion:reduce){.app-tabbed .app-panel.active-panel{animation:none}}
