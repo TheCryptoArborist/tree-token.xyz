@@ -665,7 +665,7 @@
     },
     {
       "path": "/dapp/earn-transactions.js",
-      "source": "dapp/earn-transactions.js",
+      "source": "production/snapshot-sources/dapp/earn-transactions.js",
       "sha1": "d13f1091f5c9f806e67a65774e9272e2b27033ad",
       "size": 23762
     },
