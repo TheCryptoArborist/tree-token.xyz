@@ -66,7 +66,7 @@ function digestOf(result) {
 }
 
 function successful(result) {
-  return (result?.effects?.status?.status ?? result?.effects?.status) === 'success';
+  return result?.Transaction?.status?.success === true || (result?.effects?.status?.status ?? result?.effects?.status) === 'success';
 }
 
 function validRawAmount(value) {

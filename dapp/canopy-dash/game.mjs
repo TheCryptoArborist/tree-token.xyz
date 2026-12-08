@@ -37,7 +37,7 @@ function draw(){
  else oval(cx,cy,16,16,'#7041c3');
  ctx.restore();
 }
-function finish(){running=false;clearInput();if(rankedRun){rankedRun=false;setTime(0);el('heading').textContent='Ranked run complete';el('caption').textContent='Checking your recorded score…';el('cover').hidden=false;el('go').textContent='Start practice';el('go').focus();refreshReview().catch(showReviewError);return}const points=maze.points;let best=points;try{const k='canopy-dash-practice-'+day;best=Math.max(points,Number(localStorage.getItem(k))||0);localStorage.setItem(k,String(best))}catch{}setTime(0);el('heading').textContent=points+' points';el('caption').textContent='Your practice best for this grove: '+best+'.';el('status').textContent='Practice complete. No prize entry.';el('go').textContent='Play again';el('cover').hidden=false;el('go').focus();if(localReview)refreshReview().catch(showReviewError)}
+function finish(){running=false;clearInput();if(rankedRun){rankedRun=false;setTime(0);el('heading').textContent='Ranked run complete';el('caption').textContent='Checking your recorded score…';el('cover').hidden=false;el('go').textContent='Start practice';el('go').focus();refreshReview().catch(showReviewError);return}const points=maze.points;let best=points;try{const k='canopy-dash-practice-'+day;best=Math.max(points,Number(localStorage.getItem(k))||0);localStorage.setItem(k,String(best))}catch{}setTime(0);el('heading').textContent=points+' points';el('caption').textContent='Your practice best for this grove: '+best+'.';el('status').textContent='Practice complete. No prize entry.';el('go').textContent='Play again';el('cover').hidden=false;el('go').focus();if(localReview||liveWallet?.walletReady())refreshReview().catch(showReviewError)}
 function tick(){if(!running)return;const left=end-performance.now();if(left<=0){finish();return}setTime(left);requestAnimationFrame(tick)}
 function action(i){if(!running)return;const now=performance.now();if(now>=end){finish();return}if(now-lastAction<85)return;
  if(rankedRun){
@@ -135,9 +135,11 @@ requestAnimationFrame(readInput);
 let start=null;board.onpointerdown=e=>{if(running){board.setPointerCapture(e.pointerId);start=[e.clientX,e.clientY]}};board.onpointermove=e=>{if(!start)return;const dx=e.clientX-start[0],dy=e.clientY-start[1];if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;action(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));start=[e.clientX,e.clientY]};board.onpointerup=board.onpointercancel=()=>{start=null};setup();
 
 const localReview=document.documentElement.hasAttribute('data-local-review');
+let liveWallet, drawWallet;
 let startingRanked=false;
 let reviewState;
 async function api(name,input={}) {
+  if(liveWallet)return liveWallet.request(name,input);
   const response=await fetch('/api/'+name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input)});
   const result=await response.json();
   if(!response.ok)throw Error(result.error||'Review unavailable.');
@@ -152,30 +154,37 @@ function syncRanked(state){
 }
 function displayReview(state){
   reviewState=state;
+  drawWallet?.(state);
   const left=state.run?state.run.started+roundLengthMs-state.now:0;
   const own=state.board.find(row=>row.wallet===state.wallet);
-  el('entryState').textContent=state.run?(left>0?'Ranked run in progress.':'Ranked score recorded: '+(own?.score??0)+' points.') :
-    state.eligible?'$5 purchase verified. Your ranked run is ready.':'Waiting for a qualifying purchase of at least $5.';
-  el('ranked').disabled=running||startingRanked||!!state.run||!state.eligible;
+  el('entryState').textContent=state.run?(left>0?'Ranked run in progress.':'Ranked score recorded: '+(own?.score??state.myScore??0)+' points.') :
+    state.open===false?'Ranked entries are closed for this UTC round.':state.eligible?'$5 purchase verified. Your ranked run is ready.':'Waiting for a qualifying purchase of at least $5.';
+  el('ranked').disabled=running||startingRanked||!!state.run||!state.eligible||state.open===false;
   el('smallBuy').disabled=el('fullBuy').disabled=!!state.run;
   el('leaders').replaceChildren(...state.board.map(row=>{
     const li=document.createElement('li');li.textContent=(row.wallet===state.wallet?'You':row.wallet.slice(0,8))+' · '+row.score+' points';return li;
   }));
+  if(liveWallet){
+    const p=state.previous;
+    el('previous').textContent=p.day+' UTC · '+(p.winner?'Winner '+p.winner.slice(0,8)+'… · '+p.state:p.state==='empty'?'No qualifying score.':p.state==='open'?'Calculating winner.':'No result.');
+  }else{
   const leaders=state.previous.leaders;
   el('previous').textContent=state.previous.day+' UTC · '+(leaders.length===1?'Simulated 50,000 TREE winner: '+leaders[0].wallet.slice(0,8):leaders.length?'Exact tie. Prize pending tiebreak.':'No winning score.');
-  if(own && !running && el('heading').textContent==='Ranked run complete')el('caption').textContent=own.score+' points · Daily score recorded';
+  }
+  if((own||state.myScore!=null) && !running && el('heading').textContent==='Ranked run complete')el('caption').textContent=(own?.score??state.myScore)+' points · Daily score recorded';
 }
 function resumeRanked(state){
   clearInput();syncRanked(state);rankedRun=true;running=true;
   end=performance.now()+Math.max(0,state.run.started+roundLengthMs-state.now);
   el('cover').hidden=true;el('go').textContent='Start practice';el('ranked').disabled=true;
-  el('status').textContent='Ranked review run in progress.';
+  el('status').textContent='Ranked run in progress.';
   tick();
 }
 async function refreshReview(){
   const state=await api('status');
   displayReview(state);
   if(!running && state.run && state.now<state.run.started+roundLengthMs)resumeRanked(state);
+  return state;
 }
 async function sendRankedMove(direction){
   if(pendingMove)return;
@@ -192,9 +201,9 @@ async function sendRankedMove(direction){
     catch{showReviewError(error);}
   }finally{pendingMove=false;}
 }
-if(localReview){
+function enableRanked(){
   el('review').hidden=false;
-  for(const [id,cents] of [['smallBuy',499],['fullBuy',500]])el(id).onclick=async()=>{
+  if(localReview)for(const [id,cents] of [['smallBuy',499],['fullBuy',500]])el(id).onclick=async()=>{
     try{displayReview(await api('buy',{cents}));}catch(error){showReviewError(error);}
   };
   el('ranked').onclick=async()=>{
@@ -202,8 +211,32 @@ if(localReview){
     startingRanked=true;el('ranked').disabled=true;
     try{const state=await api('start');displayReview(state);if(state.now<state.run.started+roundLengthMs)resumeRanked(state);}
     catch(error){showReviewError(error);}
-    finally{startingRanked=false;el('ranked').disabled=running||!!reviewState?.run||!reviewState?.eligible;}
+    finally{startingRanked=false;el('ranked').disabled=running||!!reviewState?.run||!reviewState?.eligible||reviewState?.open===false;}
   };
-  refreshReview().catch(showReviewError);
-  setInterval(()=>{if(!document.hidden&&!running&&!startingRanked)refreshReview().catch(showReviewError);},15000);
+  if(localReview)refreshReview().catch(showReviewError);
+  setInterval(()=>{if((localReview||liveWallet?.walletReady())&&!document.hidden&&!running&&!startingRanked)refreshReview().catch(showReviewError);},15000);
+}
+
+if(localReview)enableRanked();
+else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
+  async function loadChallenge(){
+    const response=await fetch('/api/canopy-dash?action=config',{cache:'no-store'});
+    if(!response.ok)return;
+    const config=await response.json();
+    if(!config.entries&&!config.claims)return;
+    liveWallet=await import('./ranked-wallet.mjs');
+    const reset=()=>{
+      if(rankedRun){rankedRun=false;running=false;clearInput();el('cover').hidden=false;setup();}
+      reviewState=null;el('ranked').disabled=true;el('leaders').replaceChildren();el('previous').textContent='';
+      el('prizes').replaceChildren();el('receiptForm').hidden=true;el('connectDash').textContent='Connect Sui wallet';
+      el('entryState').textContent='Connect your wallet to check purchases and prizes.';
+    };
+    drawWallet=liveWallet.mount({config,refresh:refreshReview,display:displayReview,reset,onError:showReviewError});
+    el('review').querySelector('h2').textContent='Daily TREE Challenge';
+    el('review').querySelector('p').textContent=config.entries?'Buy at least $5 of TREE in one eligible SUI swap this UTC day for one ranked run. The daily high score wins 50,000 TREE. Ties go to the fastest score, then fewest moves, then earliest finish.':'Sign in to claim a previous prize.';
+    el('smallBuy').hidden=el('fullBuy').hidden=true;el('walletControls').hidden=false;el('ranked').hidden=!config.entries;
+    document.querySelector('.roundmeta').textContent='Daily Challenge';
+    reset();enableRanked();
+  }
+  loadChallenge().catch(()=>{el('status').textContent='Daily Challenge unavailable. Practice is open.';});
 }

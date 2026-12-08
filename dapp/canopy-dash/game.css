@@ -10,3 +10,6 @@ footer{justify-content:space-between;margin:10px 0;gap:10px}.controls{display:gr
 .review h2{margin:0;font-size:1.2rem}.review p{margin:.6em 0;color:#d1e4d3}
 .review button{margin:2px}.review [hidden]{display:none}
 .review ol{padding-left:1.5rem}
+
+.review input{max-width:100%;box-sizing:border-box;min-height:42px;padding:.5rem;border:1px solid var(--line);border-radius:6px;background:#10241a;color:#fff}
+#receiptForm label{display:block;margin-top:.6rem}

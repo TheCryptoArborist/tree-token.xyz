@@ -1,3 +1,4 @@
+import { configureCanopyDash } from './canopy-dash-awards.mjs';
 import http from 'node:http';
 import { pathToFileURL } from 'node:url';
 import { configuredSupabaseKeeperCursorStore } from './tree-raffle-supabase-cursors.mjs';
@@ -438,7 +439,14 @@ export async function startKeeper() {
     return response.end(JSON.stringify(health));
   }).listen(PORT, '0.0.0.0');
 
+  const dash = process.env.KEEPER_CANOPY_DASH_ENABLED === 'true' ? configureCanopyDash(process.env) : null;
+  let nextDashPoll = 0;
   const run = async () => {
+    if (dash && Date.now() >= nextDashPoll) {
+      nextDashPoll = Date.now() + 60000;
+      try { await dash(); }
+      catch (error) { console.error(JSON.stringify({action:'canopy-dash-settlement',message:error.message})); }
+    }
     try {
       await pollOnce();
       await pollDailyDraw();
