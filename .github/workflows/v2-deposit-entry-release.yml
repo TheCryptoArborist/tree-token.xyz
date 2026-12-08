@@ -26,8 +26,8 @@ jobs:
           ln -s "$RUNNER_TEMP/tree-earn-sdk/node_modules" node_modules
       - name: Verify the reviewed application and release-only differences
         run: |
-          git merge-base --is-ancestor 009d25d423d6d19bfb9043ff00c2db9e52eb9e82 HEAD
-          git diff --quiet 009d25d423d6d19bfb9043ff00c2db9e52eb9e82 HEAD -- . ':!.github/workflows/v2-deposit-entry-release.yml' ':!scripts/v2-deposit-entry-delivery.mjs' ':!scripts/release-tree-navigation.mjs' ':!scripts/check-v2-deposit-entry.py'
+          git merge-base --is-ancestor bdc4b5aa34f12678e7180d13f61dfdd5854d5b93 HEAD
+          git diff --quiet bdc4b5aa34f12678e7180d13f61dfdd5854d5b93 HEAD -- . ':!.github/workflows/v2-deposit-entry-release.yml' ':!scripts/v2-deposit-entry-delivery.mjs' ':!scripts/release-tree-navigation.mjs' ':!scripts/check-v2-deposit-entry.py'
           node scripts/verify-production-snapshot.mjs
           node --test tests/{earn-v2-add-core,earn-v2-add-ui,tree-earn-v2-add-control,tree-earn-v2-add-html,tree-earn-v2-add-release}.test.mjs
       - name: Set up browser checks without a wallet

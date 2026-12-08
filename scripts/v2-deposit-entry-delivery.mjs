@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 // Source is the reviewed merge. Only these assets may enter the live inventory.
-export const source = '009d25d423d6d19bfb9043ff00c2db9e52eb9e82';
+export const source = 'bdc4b5aa34f12678e7180d13f61dfdd5854d5b93';
 export const baseline = '6b183715e8df70c82b737fd6';
 export const label = 'TREE V2 direct farm actions PR 376';
 const reviewedPaths = new Map([
