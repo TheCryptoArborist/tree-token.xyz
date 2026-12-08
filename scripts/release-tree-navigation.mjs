@@ -11,7 +11,7 @@ const profile = process.argv[3] || 'navigation';
 assert(['navigation', 'victory-rewards', 'native-victory-buy'].includes(profile));
 const isRewards = profile === 'victory-rewards';
 const isNativeBuy = profile === 'native-victory-buy';
-const { baseline, delivery, source } = isNativeBuy
+const { baseline, delivery, source, label, baselineCount: expectedBaselineCount } = isNativeBuy
   ? await import('./tree-native-victory-buy-delivery.mjs') : isRewards
   ? await import('./tree-victory-rewards-delivery.mjs') : navigation;
 const entries = delivery();
@@ -19,7 +19,7 @@ const mode = process.argv[2];
 assert(['prepare','publish'].includes(mode));
 const statePath = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'tree-' + profile + '-candidate.json');
 const sitePath = 'sites/' + SITE_ID;
-const title = (isNativeBuy ? 'Native TREE VICTORY purchases PR 369 ' : isRewards ? 'TREE Earn and VICTORY PRs 367 and 368 ' : 'TREE homepage and Command Center PR 366 ') + source;
+const title = (isNativeBuy ? label + ' ' : isRewards ? 'TREE Earn and VICTORY PRs 367 and 368 ' : 'TREE homepage and Command Center PR 366 ') + source;
 const sha = value => createHash('sha1').update(value).digest('hex');
 const token = process.env.NETLIFY_AUTH_TOKEN;
 assert(token);
@@ -70,7 +70,7 @@ assert.equal(original.function_schedules.length,5);
 const files = await inventory(baseline);
 const baselineCount = Object.keys(files).length;
 if (profile === 'navigation') assert.equal(baselineCount,903);
-if (isNativeBuy) assert.equal(baselineCount,907);
+if (isNativeBuy) assert.equal(baselineCount,expectedBaselineCount);
 for(const entry of entries){
   assert.equal(files[entry.path],entry.previous,'Live file diverged: '+entry.path);
   files[entry.path] = entry.next;

@@ -22,6 +22,24 @@ with sync_playwright() as playwright:
         frame = page.locator("#victoryBuyPanel iframe")
         expect(frame).to_have_count(0)
         swap.click()
+        tools = page.locator("#victoryBuyPanel .victory-buy-tools")
+        heading = tools.locator("strong")
+        expect(heading).to_have_text("Buy VICTORY with SUI")
+        assert heading.evaluate("""async heading => {
+            const style = getComputedStyle(heading, '::before');
+            const url = new URL('/assets/victory-token.png', location.origin).href;
+            if (style.backgroundImage !== 'url("' + url + '")' ||
+                style.width !== '24px' || style.height !== '24px') return false;
+            const image = new Image();
+            image.src = url;
+            await image.decode();
+            const title = heading.getBoundingClientRect();
+            const link = heading.parentElement.querySelector('a').getBoundingClientRect();
+            const panel = heading.closest('#victoryBuyPanel').getBoundingClientRect();
+            return image.naturalWidth === 128 && panel.left >= 0 && panel.right <= innerWidth &&
+                (title.right <= link.left || title.bottom <= link.top);
+        }""")
+        print(f"VICTORY purchase icon verified at {width}px", flush=True)
         form = page.locator("#victoryBuyPanel form")
         expect(frame).to_have_count(0)
         connect = form.get_by_role("button", name="Connect wallet")

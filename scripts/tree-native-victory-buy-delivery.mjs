@@ -2,13 +2,12 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 // Source is the reviewed merge. Only these assets may enter the live inventory.
-export const source = 'b08ea824a11e09c646980fd2faabff138d67e604';
-export const baseline = '6b17a3680845245309502c1b';
+export const source = '0d2e3c8c43607989d9488ccf5d983f1f5f01933e';
+export const baseline = '6b17a9bebd71655a81c9c731';
+export const baselineCount = 908;
+export const label = 'TREE VICTORY purchase icon PR 371';
 const reviewedPaths = new Map([
-  ['/dapp/earn-main/panel-router.js', '7f854816d6b4ff256323fdb5660a3c8b6ed669da'],
-  ['/dapp/earn-main/workspace.css', '0ef3b452897f0f327b453222c4705d44f22469a1'],
-  ['/scripts/wallet.js', '6f06e9bf3905ab8d8b9751b72ffab67843f69f28'],
-  ['/dapp/victory-buy.js', undefined],
+  ['/dapp/earn-main/workspace.css', '4cd91c90d93554d433b129ede1a5e4d49efa576c'],
 ]);
 
 export function delivery() {
