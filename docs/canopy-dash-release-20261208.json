@@ -1,0 +1,32 @@
+{
+  "baseline": "6b17fed82065b1f0d55c3050",
+  "published": "6b1807ed39b3273882a0290d",
+  "publishedAt": "2026-12-08T13:37:52.926Z",
+  "source": "c63cbb0a1b7f11e1ab6c2f7ed523627e8abf97ed",
+  "githubRun": 48071866460,
+  "staticPaths": 920,
+  "functions": 64,
+  "schedules": 5,
+  "canopyDashFunctionSha256": "a762206281b77e8d1e580d62f567cbfdae6f7d0bd15d174db2dc8162f54fda42",
+  "changedFiles": {
+    "/scripts/tree-knowledge-trial.js": "465fa073f0f4cb4436de52e3f902f18b48cef071",
+    "/dapp/canopy-dash/index.html": "29f588eeb43dabf902b4eef95d79f3f2efb423d2",
+    "/dapp/canopy-dash/game.css": "afa9584a926400da268a826b263e8c5ebb6ef2e3",
+    "/dapp/canopy-dash/game.mjs": "87984b5f03637de79f75cf57bc80e5adce6e440d",
+    "/dapp/canopy-dash/rules.mjs": "64d146db353a7a29436029101f5e766c3126b85b",
+    "/dapp/canopy-dash/ranked-wallet.mjs": "b3fc79a389b345355d669d0434d5f7e664bdaa17",
+    "/dapp/canopy-dash/challenge-entry.mjs": "26c6acdd406a8b63f40f83e0276a26032bc35443",
+    "/dapp/canopy-dash/hero.webp": "d29e242ff3dd7b1f8bc84851c5f155d74fd168aa",
+    "/dapp/canopy-dash/shield.webp": "f01e1dbef3e88dc74589b4d2d8d260c5744afbec",
+    "/dapp/canopy-dash/crest.webp": "f6026ecfef40ea91447e7e89f1309e24544890ba",
+    "/dapp/canopy-dash/portrait.webp": "785050d7a2fb4df67b0b3b45e6ed30afdb303745",
+    "/dapp/canopy-dash/wordmark.webp": "ff9e1f0f89f4200f7ddc0aafdf1a020488c03bbc",
+    "/dapp/canopy-dash/forest.webp": "95ebae2ddbb60092bdc422165ff36e376316e369"
+  },
+  "productionChecks": [
+    "Desktop and mobile navigation, practice and archive",
+    "Historical prize confirmed in the Sui pool",
+    "Ephemeral Sui wallet sign-in, ineligible start rejection and logout"
+  ],
+  "rankedActivation": "Pending deployment of the Fly settlement worker"
+}

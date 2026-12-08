@@ -173,7 +173,7 @@ if(mode==='publish'){
   await current(id);
   await verifyCandidate();
   await verifyDelivery('https://tree-token.xyz');
-  console.log('Published '+id+' with '+Object.keys(files).length+' static paths, '+original.available_functions.length+' backend functions and '+original.function_schedules.length+' schedules.');
+  console.log('Published '+id+' with '+Object.keys(files).length+' static paths, '+d.available_functions.length+' backend functions and '+original.function_schedules.length+' schedules.');
 } else {
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'id='+id+'\n');
 }
