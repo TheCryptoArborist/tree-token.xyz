@@ -1,0 +1,49 @@
+{
+  "baseline": "6b189321eb82ceaf2ca15671",
+  "published": "6b1895edee97be7363387e92",
+  "source": "88ebd7c708064208cf0d94918922a30d20e79cea",
+  "githubRun": 48189061525,
+  "staticPaths": 926,
+  "functions": 64,
+  "schedules": 5,
+  "changedFiles": {
+    "/dapp/canopy-dash/index.html": {
+      "previous": "87abdf1988af320e58e0f65133808cc1094e9049",
+      "published": "3782764ca47daa6521d70456b1c106f95d1e0f18"
+    },
+    "/dapp/canopy-dash/game.mjs": {
+      "previous": "f83abb4e5779150aee210e51668874eddfbd7f43",
+      "published": "2ad713b4b9a84b5f2beac889437ae633855dba9b"
+    },
+    "/dapp/canopy-dash/ranked-wallet.mjs": {
+      "previous": "b3fc79a389b345355d669d0434d5f7e664bdaa17",
+      "published": "492516c406bdd114bd2b2daee8a9ca88a28c555b"
+    }
+  },
+  "migration": "20261208234012_canopy_dash_future_prizes",
+  "machineVersion": "01M9C0K5Z46KSVRM5VEZN7AKFZ",
+  "keeperDigest": "sha256:439c89087a2ffc1c56ac8964ec68b4e3a7c2d294cdb03db674043e6da73c8992",
+  "availableFutureAssets": [
+    "wBTC",
+    "SUI",
+    "VICTORY",
+    "SUITRUMP",
+    "XAUM"
+  ],
+  "scheduledAlternateRounds": 0,
+  "checks": [
+    "Mainnet coin metadata and existing unreserved balance bag were read for every asset.",
+    "Exact smallest-unit prizes, funded entry, registration, wrong-asset and wrong-amount receipt rejection tested with isolated rounds.",
+    "Candidate browser checks and production promotion passed. The workflow timed out on a duplicate leaderboard request after publication. The checker now uses the game’s own response. The complete mobile and desktop smoke test passed on the canonical domain.",
+    "Existing payout worker confirmed healthy with a passing service check. Live leaderboard confirmed 50,000 TREE."
+  ],
+  "suiReferences": [
+    "accessing-data/SKILL.md",
+    "accessing-data/graphql.md",
+    "ptbs/SKILL.md",
+    "ptbs/building.md",
+    "ptbs/commands.md",
+    "sui-ts-sdk-backend/SKILL.md",
+    "sui-networks-gas/SKILL.md"
+  ]
+}

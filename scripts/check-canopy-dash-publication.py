@@ -10,7 +10,8 @@ with sync_playwright() as p:
         page.goto(origin + "/dapp/#earn", wait_until="domcontentloaded")
         nav_entry = page.locator('.app-nav a[href="/dapp/canopy-dash/"]')
         nav_entry.get_by_text("Win Crypto", exact=True).wait_for()
-        nav_entry.click()
+        with page.expect_response(lambda r: "/api/canopy-dash?action=leaderboard" in r.url and r.ok, timeout=60000) as board_response:
+            nav_entry.click()
         page.wait_for_url("**/dapp/canopy-dash/", timeout=30000)
         if width == 390:
             for mobile_width in [320, 375, 390, 430, 760]:
@@ -36,9 +37,7 @@ with sync_playwright() as p:
             page.set_viewport_size({"width": width, "height": 850})
         assert page.title().startswith("Win Crypto")
         assert page.locator(".app-nav [aria-current=page] b").text_content() == "Win Crypto"
-        response = page.request.get(origin + "/api/canopy-dash?action=leaderboard")
-        assert response.ok
-        prize = response.json()["prize"]["label"]
+        prize = board_response.value.json()["prize"]["label"]
         page.get_by_text(prize, exact=True).first.wait_for()
         timer = page.get_by_role("timer")
         timer.wait_for(state="visible")
