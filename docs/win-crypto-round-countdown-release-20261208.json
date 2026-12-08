@@ -1,0 +1,28 @@
+{
+  "baseline": "6b188c6d23bd9e0e667901ce",
+  "published": "6b189321eb82ceaf2ca15671",
+  "source": "faeb4396c197767c133a54b35b0e4953e73e6870",
+  "githubRun": 48187112181,
+  "staticPaths": 926,
+  "functionsPreserved": 64,
+  "schedulesPreserved": 5,
+  "changedFiles": {
+    "/dapp/canopy-dash/index.html": {
+      "previous": "2f9c2cda65ba8bf879399341a4ed684b7d52bcac",
+      "published": "87abdf1988af320e58e0f65133808cc1094e9049"
+    },
+    "/dapp/canopy-dash/game.mjs": {
+      "previous": "88d0732662514e458facd377998f0514c45944c6",
+      "published": "f83abb4e5779150aee210e51668874eddfbd7f43"
+    },
+    "/dapp/canopy-dash/game.css": {
+      "previous": "edd5ff822c4000ef662e1d96bb75d5fa194ca426",
+      "published": "f6fbe63f5a74750fe03bda91be6fe2ee4865ec16"
+    }
+  },
+  "verified": [
+    "Public countdown ticks beside the prize while disconnected at 390px and 1280px.",
+    "Controlled browser clock at 320px crossed the first opening and the UTC year boundary, updated the leaderboard, and preserved active practice.",
+    "Confirmed the entry cutoff message during the final 30 seconds and the 24-hour reset at midnight UTC."
+  ]
+}
