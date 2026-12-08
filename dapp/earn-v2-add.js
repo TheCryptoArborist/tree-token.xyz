@@ -155,8 +155,8 @@ export function createV2AddController(deps) {
       state.snapshot = snapshot; calculate();
       if (pending()) message(state.journal.digest ? 'A previous request is recorded. Check its transaction status before starting another deposit.'
         : 'A previous wallet request has no recorded digest. Check your wallet, then recover it below.', 'warning');
-      else if (state.journal?.phase === 'ready') message('Your earlier liquidity deposit is recorded. Check its receipt to continue with an optional stake.');
-      else if (!state.input.trim()) message('Enter either token amount. The other amount is calculated from the current pool.');
+      else if (state.journal?.phase === 'ready' && !state.receipt) message('Your earlier deposit was confirmed. Check its receipt to stake the LP, or start a new deposit to enter fresh amounts.');
+      else if (!state.journal && !state.input.trim()) message('Enter either token amount. The other amount is calculated from the current pool.');
     } catch (error) {
       if (request !== readRequest) return;
       state.snapshot = null; state.quote = null; state.error = String(error?.message || error); message(state.error, 'error');
@@ -330,7 +330,11 @@ export function createV2AddController(deps) {
   }
   function newDeposit() {
     if (state.busy || pending() || !observeOwner() || state.storageBlocked) return;
-    clearJournal(); state.revision++; state.quote = null; emit(); refresh();
+    clearJournal();
+    state.revision++; state.quote = null; state.token = 'SUI'; state.input = ''; state.error = '';
+    message('Enter either token amount. The other amount is calculated from the current pool.');
+    emit(); refresh();
+    return true;
   }
   function walletChanged() {
     if (!observeOwner()) return;
@@ -374,7 +378,7 @@ export function mountV2Add(doc = document, win = window) {
     <div id="earnV2AddReceipt" class="earn-v2-add-receipt" hidden></div>
     <div id="earnV2AddStakeControls" class="earn-v2-add-continuation" hidden><p>Staking your new pool shares for farm rewards uses a separate wallet approval.</p><p id="earnV2AddStakeTerms">Checking the current farm deposit fee…</p><button class="button secondary" type="button" id="earnV2AddTermsRefresh" hidden>Refresh farm fee</button><button class="button primary" type="button" id="earnV2AddStakeAction">Stake LP for farm rewards</button><button class="button secondary" type="button" id="earnV2AddKeepLp">Keep LP in wallet / new deposit</button></div>
     <div id="earnV2AddRecovery" class="earn-v2-add-recovery" hidden><label for="earnV2AddDigest">Transaction digest from your wallet</label><input id="earnV2AddDigest" type="text" autocomplete="off" spellcheck="false"><button class="button secondary" type="button" id="earnV2AddRecover">Check this transaction</button><p>If you explicitly rejected the request in your wallet, you can clear that rejected request below.</p><button class="button secondary" type="button" id="earnV2AddRejected">I rejected the wallet request</button></div>
-    <button class="button secondary" type="button" id="earnV2AddNew" hidden>New deposit</button>`;
+    <button class="button secondary" type="button" id="earnV2AddNew" hidden>Start a new deposit</button>`;
   host.append(chooser, both, zap); host.classList.add('earn-v2-deposit-host'); zap.hidden = true;
   const el = Object.fromEntries(['ModeBoth', 'ModeZap', 'SuiAmount', 'TreeAmount', 'SuiBalance', 'TreeBalance', 'SuiMax', 'TreeMax', 'QuoteSummary', 'Minimum', 'LpQuote', 'Gas', 'Slippage', 'Action', 'Status', 'Receipt', 'StakeControls', 'StakeTerms', 'TermsRefresh', 'Stake', 'KeepLp', 'Recovery', 'Digest', 'Recover', 'Rejected', 'New'].map(key => [key, doc.getElementById(key.startsWith('Mode') ? `earnV2${key}` : key === 'Stake' ? 'earnV2AddStakeAction' : `earnV2Add${key}`)]));
   const legacyAction = doc.getElementById('earnZapAction');
@@ -423,7 +427,8 @@ export function mountV2Add(doc = document, win = window) {
     el.TermsRefresh.hidden = Boolean(state.stakeTerms) || state.termsLoading; el.TermsRefresh.disabled = state.busy || state.invalidOwner;
     el.Stake.disabled = state.busy || state.invalidOwner || legacyBusy() || state.termsLoading || !state.stakeTerms; el.KeepLp.disabled = state.busy || state.invalidOwner;
     el.Recovery.hidden = !(pending && !state.journal.digest); el.Recover.disabled = state.busy || state.invalidOwner; el.Rejected.disabled = state.busy || state.invalidOwner;
-    el.New.hidden = !complete; el.New.disabled = state.busy || state.invalidOwner;
+    el.New.hidden = !(complete || ready && !state.receipt);
+    el.New.disabled = state.busy || state.invalidOwner || state.storageBlocked;
     renderReceipt(state);
   }
   let shownReceipt = '';
@@ -488,7 +493,10 @@ export function mountV2Add(doc = document, win = window) {
     if (target.disabled) return; event.preventDefault(); if (controller.setMode(target === el.ModeBoth ? 'both' : 'zap')) target.focus();
   });
   bind(el.Action, 'click', () => controller.execute('add')); bind(el.Stake, 'click', () => controller.execute('stake'));
-  bind(el.KeepLp, 'click', () => controller.newDeposit()); bind(el.New, 'click', () => controller.newDeposit());
+  function startNewDeposit() {
+    if (controller.newDeposit()) el.SuiAmount.focus();
+  }
+  bind(el.KeepLp, 'click', startNewDeposit); bind(el.New, 'click', startNewDeposit);
   bind(el.TermsRefresh, 'click', () => controller.refreshStakeTerms());
   bind(el.Recover, 'click', () => controller.recover(el.Digest.value.trim())); bind(el.Rejected, 'click', () => controller.acknowledgeRejection());
   const visibilityChanged = () => { if (!isVisible()) controller.cancelPreparation(); else controller.refresh(); };
