@@ -1,0 +1,65 @@
+{
+  "baseline": "6b18446e796cff16e7cb2a59",
+  "published": "6b188b6165346df3b80c7eb1",
+  "source": "f06cb11ae2279eb27e39f9d8e00f7dca709088b1",
+  "githubRun": 48181711096,
+  "staticPaths": 926,
+  "functionsPreserved": 64,
+  "schedulesPreserved": 5,
+  "changedFiles": {
+    "/dapp/earn-main/panel-router.js": {
+      "previous": "1c5e2ccd9e3f3a1bc31d10301effbe25dbaf98da",
+      "published": "f1f016f91de8593f87f76af54ca52ff61877b679"
+    },
+    "/dapp/panel-router.js": {
+      "previous": "259bb794a8ce29c899bfdfe12b3a700414417198",
+      "published": "bff288a51cf41ead4dd6146cc99de0786b3da613"
+    },
+    "/dapp/canopy-dash/challenge-entry.mjs": {
+      "previous": "26c6acdd406a8b63f40f83e0276a26032bc35443",
+      "published": "22b7c10770f47052ad9f79139c5cbf976a46d447"
+    },
+    "/dapp/canopy-dash/index.html": {
+      "previous": "42446dc895ce0467ba25eec238afbed5456573e4",
+      "published": "2f9c2cda65ba8bf879399341a4ed684b7d52bcac"
+    },
+    "/dapp/canopy-dash/game.mjs": {
+      "previous": "fcff115c0e80ccd4afea212ea8982c431f7d2b05",
+      "published": "88d0732662514e458facd377998f0514c45944c6"
+    },
+    "/dapp/canopy-dash/game.css": {
+      "previous": "65dfcea2118f48c2259de943aba3f595cf57f009",
+      "published": "8a15b3df34e4f25f4fb465938745bc9a06a93085"
+    },
+    "/dapp/canopy-dash/badges.mjs": {
+      "previous": "213208984f8dae65be8c01dbc24638fab86d0038",
+      "published": "f48326a144a9483fcb13ea34d773602bd812f654"
+    },
+    "/dapp/canopy-dash/badges.css": {
+      "previous": "70ce70a626bebe2f29acfa83053e687c5393dd79",
+      "published": "0458b1aba25b844d2a0c936c7b631c7e76826505"
+    },
+    "/dapp/canopy-dash/dash-starter.webp": {
+      "previous": null,
+      "published": "7ec0ae901d82c6217b8368262521e9df4754d06b"
+    },
+    "/dapp/canopy-dash/dash-sprinter-medal.webp": {
+      "previous": null,
+      "published": "5f5a629a5b0fd4b7e9123a53f558828051ff95c4"
+    },
+    "/dapp/canopy-dash/dash-finisher.webp": {
+      "previous": null,
+      "published": "11b429fe0b789106b5bffe91aaa3967cb3854493"
+    },
+    "/dapp/canopy-dash/dash-sprinter.webp": {
+      "previous": null,
+      "published": "2d21041e2ee51a6e69e2f652ab6bace67a24aef7"
+    }
+  },
+  "verified": [
+    "Mobile and desktop navigation from Earn to Win Crypto, game title and current prize",
+    "Practice countdown and shortcut input, live leaderboard and three racing medals",
+    "Previous questionnaire claims, Arcade badge shelf and locked Profile Studio choice",
+    "Full static inventory, complete backend records and schedules before and after promotion"
+  ]
+}
