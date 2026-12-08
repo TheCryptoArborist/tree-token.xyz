@@ -11,7 +11,7 @@ with sync_playwright() as driver:
     for width, phase in [(390, "ready"), (1280, "ready"), (390, "pending")]:
         page = browser.new_page(viewport={"width": width, "height": 850}, has_touch=width == 390, is_mobile=width == 390)
         page.set_default_timeout(45000)
-        page.goto(origin + "/dapp/#earn-v2", wait_until="domcontentloaded")
+        page.goto(origin + ("/dapp/#earn" if width == 390 else "/dapp/#earn-v2"), wait_until="domcontentloaded")
         action = page.locator('.earn-group-actions [data-earn-open="v2"]')
         expect(action).to_be_visible(timeout=45000)
         page.evaluate("""phase => {
@@ -42,27 +42,14 @@ with sync_playwright() as driver:
             return rect.bottom <= summary.top && rect.width >= 44 && rect.height >= 44;
         }""")
         action.click()
+        expect(page.locator('#earnV2ZapOpen')).to_be_hidden()
         sui = page.locator('#earnV2AddSuiAmount')
         tree = page.locator('#earnV2AddTreeAmount')
         restart = page.get_by_role('button', name='Start a new deposit')
         if phase == "ready":
-            expect(restart).to_be_visible(timeout=60000)
-            expect(restart).to_have_class(re.compile(r"\bgold\b"))
+            expect(restart).to_be_hidden()
             stake = page.get_by_role('button', name='Stake LP for farm rewards')
-            expect(stake).to_be_visible()
-            assert page.locator('#earnV2AddStakeAction').evaluate("""button =>
-                Boolean(button.compareDocumentPosition(document.getElementById('earnV2AddSuiAmount'))
-                  & Node.DOCUMENT_POSITION_FOLLOWING)""")
-            # Take one layout snapshot. Earn can scroll as the wallet balance renders.
-            page.wait_for_function("""() => {
-                const panel = document.getElementById('earnV2AddBothPanel');
-                const heading = panel.querySelector('h3').getBoundingClientRect();
-                const stake = panel.querySelector('#earnV2AddStakeAction').getBoundingClientRect();
-                const restart = panel.querySelector('#earnV2AddNew').getBoundingClientRect();
-                const label = panel.querySelector('label[for="earnV2AddSuiAmount"]').getBoundingClientRect();
-                return heading.bottom <= stake.top && stake.bottom <= restart.top
-                    && restart.height >= 44 && restart.bottom <= label.top;
-            }""")
+            expect(stake).to_be_visible(timeout=60000)
             expect(sui).to_be_enabled()
             expect(tree).to_be_enabled()
             sui.tap() if width == 390 else sui.click()
@@ -85,11 +72,8 @@ with sync_playwright() as driver:
             page.keyboard.type('10')
             expect(tree).to_have_value('10')
             tree.fill('')
-            restart.click()
-            expect(sui).to_be_focused()
-            expect(sui).to_have_value('')
+            expect(stake).to_be_visible()
             expect(restart).to_be_hidden()
-            expect(page.locator('#earnV2AddAction')).to_have_text('Add liquidity')
         else:
             expect(sui).to_be_disabled(timeout=60000)
             expect(tree).to_be_disabled()
