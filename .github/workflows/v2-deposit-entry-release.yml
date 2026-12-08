@@ -1,0 +1,53 @@
+name: Publish TREE V2 Classic deposit entry
+on:
+  push:
+    branches: [release/tree-navigation-366]
+permissions:
+  contents: read
+jobs:
+  release:
+    if: contains(github.event.head_commit.message, '[publish v2 deposit entry]') && contains(github.event.head_commit.message, '[skip netlify]')
+    concurrency:
+      group: tree-production-preservation-release
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install the pinned SDK for the isolated tests
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tree-earn-sdk" --no-package-lock --ignore-scripts --no-audit --no-fund '@mysten/sui@2.23.1'
+          ln -s "$RUNNER_TEMP/tree-earn-sdk/node_modules" node_modules
+      - name: Verify the reviewed application and release-only differences
+        run: |
+          git merge-base --is-ancestor 4791de28e28484999cdfe83c1be693bbe68f43a3 HEAD
+          git diff --quiet 4791de28e28484999cdfe83c1be693bbe68f43a3 HEAD -- . ':!.github/workflows/v2-deposit-entry-release.yml' ':!scripts/v2-deposit-entry-delivery.mjs' ':!scripts/release-tree-navigation.mjs' ':!scripts/check-v2-deposit-entry.py'
+          node scripts/verify-production-snapshot.mjs
+          node --test tests/{earn-v2-add-core,earn-v2-add-ui,tree-earn-v2-add-control,tree-earn-v2-add-html,tree-earn-v2-add-release}.test.mjs
+      - name: Set up browser checks without a wallet
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tree-nav-browser"
+          "$RUNNER_TEMP/tree-nav-browser/bin/pip" install 'playwright==1.56.0'
+          "$RUNNER_TEMP/tree-nav-browser/bin/playwright" install --with-deps --only-shell chromium
+      - name: Prepare and verify the complete Netlify candidate
+        id: candidate
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/release-tree-navigation.mjs prepare v2-deposit-entry
+      - name: Check returning and pending V2 deposits on the candidate
+        env:
+          CANDIDATE_ID: ${{ steps.candidate.outputs.id }}
+        run: '"$RUNNER_TEMP/tree-nav-browser/bin/python" scripts/check-v2-deposit-entry.py "https://${CANDIDATE_ID}--tree-token.netlify.app"'
+      - name: Publish and compare the complete live inventory
+        env:
+          REVIEWED_NAV_CANDIDATE: ${{ steps.candidate.outputs.id }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/release-tree-navigation.mjs publish v2-deposit-entry
+      - name: Verify the canonical website
+        run: '"$RUNNER_TEMP/tree-nav-browser/bin/python" scripts/check-v2-deposit-entry.py https://tree-token.xyz'
