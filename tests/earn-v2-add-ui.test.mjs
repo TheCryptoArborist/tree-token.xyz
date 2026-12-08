@@ -259,10 +259,26 @@ test('typing directly after a restored confirmation prepares a fresh add and ret
   assert.equal(resumed.calls.signatures.length, 1);
 });
 
+test('reopening Add liquidity after confirmation starts with empty amounts and retains the stake receipt', async () => {
+  const h = harness();
+  await h.deposit();
+  const saved = h.saved();
+  h.controller.reopenDeposit();
+  const state = h.controller.getState();
+  assert.equal(state.input, '');
+  assert.equal(state.quote, null);
+  assert.equal(state.receipt, null);
+  assert.deepEqual(h.saved(), saved);
+  h.controller.setInput('SUI', '1');
+  assert.equal(h.controller.getState().input, '1');
+  assert.equal(h.calls.signatures.length, 1);
+});
+
 test('starting a new deposit cannot discard an unresolved wallet request', async () => {
   const h = harness(); await h.ready(); h.env.signHook = () => ({});
   await h.controller.execute(); const saved = h.saved();
   assert.equal(saved.phase, 'unknown');
+  h.controller.reopenDeposit(); assert.deepEqual(h.saved(), saved);
   h.controller.newDeposit(); assert.deepEqual(h.saved(), saved);
   assert.equal(h.calls.signatures.length, 1);
 });
