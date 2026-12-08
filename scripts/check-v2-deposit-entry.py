@@ -12,7 +12,7 @@ with sync_playwright() as driver:
         page = browser.new_page(viewport={"width": width, "height": 850}, has_touch=width == 390, is_mobile=width == 390)
         page.set_default_timeout(45000)
         page.goto(origin + ("/dapp/#earn" if width == 390 else "/dapp/#earn-v2"), wait_until="domcontentloaded")
-        action = page.locator('.earn-group-actions [data-earn-open="v2"]')
+        action = page.get_by_role('button', name='Add V2 liquidity', exact=True)
         expect(action).to_be_visible(timeout=45000)
         page.evaluate("""phase => {
             const owner = '0x' + '1'.repeat(64);
@@ -30,17 +30,17 @@ with sync_playwright() as driver:
         # Exercise the wallet-balance presentation without signing or invoking a stake.
         wallet_stake = page.get_by_role('button', name='Stake all wallet V2 LP', include_hidden=True)
         expect(wallet_stake).to_have_count(1)
-        assert wallet_stake.evaluate("""button => {
-            const wallet = document.body.dataset.earnWallet;
-            const disabled = button.disabled;
-            document.body.dataset.earnWallet = 'connected';
-            button.disabled = false;
-            const rect = button.getBoundingClientRect();
-            const summary = document.querySelector('#earnWorkspace .earn-summary').getBoundingClientRect();
-            document.body.dataset.earnWallet = wallet;
-            button.disabled = disabled;
-            return rect.bottom <= summary.top && rect.width >= 44 && rect.height >= 44;
-        }""")
+        expect(wallet_stake).to_be_visible()
+        expect(page.locator('#earnV2StakeHint')).to_be_visible()
+        page.evaluate('window.scrollTo(0, 0)')
+        for button in (action, wallet_stake):
+            expect(button).to_be_in_viewport(ratio=1)
+            assert button.evaluate("""button => {
+                const rect = button.getBoundingClientRect();
+                const tabs = document.querySelector('.earn-category-tabs').getBoundingClientRect();
+                const guide = document.querySelector('#earnWorkspaceGuide').getBoundingClientRect();
+                return tabs.bottom <= rect.top && rect.bottom <= guide.top && rect.height >= 44;
+            }""")
         action.click()
         expect(page.locator('#earnV2ZapOpen')).to_be_hidden()
         sui = page.locator('#earnV2AddSuiAmount')

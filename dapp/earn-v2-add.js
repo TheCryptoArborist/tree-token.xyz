@@ -424,13 +424,22 @@ export function mountV2Add(doc = document, win = window) {
   const stakeWalletLp = doc.getElementById('earnStakeExisting');
   const stakeStatus = doc.getElementById('earnStakeStatus');
   const categoryDescription = doc.getElementById('earnCategoryDescription');
-  if (stakeWalletLp && stakeStatus && categoryDescription) {
-    const walletStake = doc.createElement('div');
-    walletStake.className = 'earn-v2-wallet-stake';
+  const addV2 = doc.querySelector('.earn-group-actions [data-earn-open="v2"]');
+  if (addV2 && stakeWalletLp && stakeStatus && categoryDescription) {
+    const actions = doc.createElement('div');
+    actions.className = 'earn-v2-position-shortcuts';
+    actions.setAttribute('role', 'group');
+    actions.setAttribute('aria-label', 'Classic liquidity actions');
+    addV2.textContent = 'Add V2 liquidity';
+    addV2.classList.replace('secondary', 'gold');
     stakeWalletLp.textContent = 'Stake all wallet V2 LP';
-    stakeWalletLp.classList.replace('secondary', 'gold');
-    walletStake.append(stakeWalletLp, stakeStatus);
-    categoryDescription.after(walletStake);
+    const hint = doc.createElement('p');
+    hint.id = 'earnV2StakeHint';
+    hint.textContent = stakeWalletLp.title || 'Connect your wallet to check for unstaked pool shares.';
+    if (!stakeWalletLp.title) stakeWalletLp.disabled = true;
+    stakeWalletLp.setAttribute('aria-describedby', hint.id);
+    actions.append(addV2, stakeWalletLp, hint, stakeStatus);
+    categoryDescription.before(actions);
   }
   const legacyAction = doc.getElementById('earnZapAction');
   const legacyBusy = () => legacyAction?.textContent.trim() === 'Working…';
