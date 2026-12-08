@@ -27,6 +27,20 @@ with sync_playwright() as driver:
             window.signAndExecuteTransactionBlock = () => { window.testSignCalls++; throw Error('Unexpected signing'); };
             window.dispatchEvent(new CustomEvent('tree:wallet-changed'));
         }""", phase)
+        # Exercise the wallet-balance presentation without signing or invoking a stake.
+        wallet_stake = page.get_by_role('button', name='Stake all wallet V2 LP', include_hidden=True)
+        expect(wallet_stake).to_have_count(1)
+        assert wallet_stake.evaluate("""button => {
+            const wallet = document.body.dataset.earnWallet;
+            const disabled = button.disabled;
+            document.body.dataset.earnWallet = 'connected';
+            button.disabled = false;
+            const rect = button.getBoundingClientRect();
+            const summary = document.querySelector('#earnWorkspace .earn-summary').getBoundingClientRect();
+            document.body.dataset.earnWallet = wallet;
+            button.disabled = disabled;
+            return rect.bottom <= summary.top && rect.width >= 44 && rect.height >= 44;
+        }""")
         action.click()
         sui = page.locator('#earnV2AddSuiAmount')
         tree = page.locator('#earnV2AddTreeAmount')
@@ -34,7 +48,12 @@ with sync_playwright() as driver:
         if phase == "ready":
             expect(restart).to_be_visible(timeout=60000)
             expect(restart).to_have_class(re.compile(r"\bgold\b"))
-            expect(page.locator('#earnV2AddAction')).to_have_text('View previous deposit')
+            previous = page.get_by_role('button', name='View previous deposit to stake LP')
+            expect(previous).to_be_visible()
+            assert previous.bounding_box()['y'] < restart.bounding_box()['y']
+            assert page.locator('#earnV2AddStakeAction').evaluate("""button =>
+                Boolean(button.compareDocumentPosition(document.getElementById('earnV2AddSuiAmount'))
+                  & Node.DOCUMENT_POSITION_FOLLOWING)""")
             heading = page.get_by_role('heading', name='Add SUI + TREE').bounding_box()
             button = restart.bounding_box()
             label = page.locator('label[for="earnV2AddSuiAmount"]').bounding_box()

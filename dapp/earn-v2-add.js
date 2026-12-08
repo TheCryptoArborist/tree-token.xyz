@@ -384,6 +384,9 @@ export function mountV2Add(doc = document, win = window) {
   const both = doc.createElement('div'); both.id = 'earnV2AddBothPanel'; both.className = 'earn-v2-deposit-view'; both.setAttribute('role', 'tabpanel'); both.setAttribute('aria-labelledby', 'earnV2ModeBoth');
   both.innerHTML = `
     <div class="earn-v2-add-heading"><h3>Add SUI + TREE</h3><p>Use tokens already in your wallet. Enter either amount to calculate its pair.</p></div>
+    <div id="earnV2AddReceipt" class="earn-v2-add-receipt" tabindex="-1" hidden></div>
+    <div id="earnV2AddStakeControls" class="earn-v2-add-continuation" hidden><p>Staking your new pool shares for farm rewards uses a separate wallet approval.</p><p id="earnV2AddStakeTerms">Checking the current farm deposit fee…</p><button class="button secondary" type="button" id="earnV2AddTermsRefresh" hidden>Refresh farm fee</button><button class="button primary" type="button" id="earnV2AddStakeAction">Stake LP for farm rewards</button></div>
+    <button class="button secondary" type="button" id="earnV2AddPrevious" hidden>View previous deposit to stake LP</button>
     <button class="button gold" type="button" id="earnV2AddNew" hidden>Start a new deposit</button>
     <label class="earn-v2-add-label" for="earnV2AddSuiAmount"><span>SUI to add</span><span id="earnV2AddSuiBalance">Connect wallet</span></label>
     <div class="earn-zap-input"><input id="earnV2AddSuiAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0.0"><button type="button" id="earnV2AddSuiMax">MAX</button><span>SUI</span></div>
@@ -394,11 +397,20 @@ export function mountV2Add(doc = document, win = window) {
     <details class="earn-v2-add-details"><summary>Deposit details</summary><dl><dt>Minimum deposited</dt><dd id="earnV2AddMinimum">—</dd><dt>Quoted pool shares</dt><dd id="earnV2AddLpQuote">—</dd><dt>Network cost</dt><dd id="earnV2AddGas">Checked before wallet approval</dd></dl><label for="earnV2AddSlippage">Deposit slippage</label><select id="earnV2AddSlippage"><option value="50">0.5%</option><option value="100" selected>1%</option><option value="200">2%</option></select><p>Unused token amounts are returned by the pool. Confirmed pool shares are shown in the receipt.</p></details>
     <button class="button primary" type="button" id="earnV2AddAction">Connect wallet</button>
     <p id="earnV2AddStatus" class="status" role="status" aria-live="polite">Enter either token amount.</p>
-    <div id="earnV2AddReceipt" class="earn-v2-add-receipt" hidden></div>
-    <div id="earnV2AddStakeControls" class="earn-v2-add-continuation" hidden><p>Staking your new pool shares for farm rewards uses a separate wallet approval.</p><p id="earnV2AddStakeTerms">Checking the current farm deposit fee…</p><button class="button secondary" type="button" id="earnV2AddTermsRefresh" hidden>Refresh farm fee</button><button class="button primary" type="button" id="earnV2AddStakeAction">Stake LP for farm rewards</button></div>
     <div id="earnV2AddRecovery" class="earn-v2-add-recovery" hidden><label for="earnV2AddDigest">Transaction digest from your wallet</label><input id="earnV2AddDigest" type="text" autocomplete="off" spellcheck="false"><button class="button secondary" type="button" id="earnV2AddRecover">Check this transaction</button><p>If you explicitly rejected the request in your wallet, you can clear that rejected request below.</p><button class="button secondary" type="button" id="earnV2AddRejected">I rejected the wallet request</button></div>`;
   host.append(chooser, both, zap); host.classList.add('earn-v2-deposit-host'); zap.hidden = true;
-  const el = Object.fromEntries(['ModeBoth', 'ModeZap', 'SuiAmount', 'TreeAmount', 'SuiBalance', 'TreeBalance', 'SuiMax', 'TreeMax', 'QuoteSummary', 'Minimum', 'LpQuote', 'Gas', 'Slippage', 'Action', 'Status', 'Receipt', 'StakeControls', 'StakeTerms', 'TermsRefresh', 'Stake', 'Recovery', 'Digest', 'Recover', 'Rejected', 'New'].map(key => [key, doc.getElementById(key.startsWith('Mode') ? `earnV2${key}` : key === 'Stake' ? 'earnV2AddStakeAction' : `earnV2Add${key}`)]));
+  const el = Object.fromEntries(['ModeBoth', 'ModeZap', 'SuiAmount', 'TreeAmount', 'SuiBalance', 'TreeBalance', 'SuiMax', 'TreeMax', 'QuoteSummary', 'Minimum', 'LpQuote', 'Gas', 'Slippage', 'Action', 'Status', 'Receipt', 'StakeControls', 'StakeTerms', 'TermsRefresh', 'Stake', 'Recovery', 'Digest', 'Recover', 'Rejected', 'New', 'Previous'].map(key => [key, doc.getElementById(key.startsWith('Mode') ? `earnV2${key}` : key === 'Stake' ? 'earnV2AddStakeAction' : `earnV2Add${key}`)]));
+  const stakeWalletLp = doc.getElementById('earnStakeExisting');
+  const stakeStatus = doc.getElementById('earnStakeStatus');
+  const categoryDescription = doc.getElementById('earnCategoryDescription');
+  if (stakeWalletLp && stakeStatus && categoryDescription) {
+    const walletStake = doc.createElement('div');
+    walletStake.className = 'earn-v2-wallet-stake';
+    stakeWalletLp.textContent = 'Stake all wallet V2 LP';
+    stakeWalletLp.classList.replace('secondary', 'gold');
+    walletStake.append(stakeWalletLp, stakeStatus);
+    categoryDescription.after(walletStake);
+  }
   const legacyAction = doc.getElementById('earnZapAction');
   const legacyBusy = () => legacyAction?.textContent.trim() === 'Working…';
   const isVisible = () => !host.closest('[hidden]') && !both.hidden && doc.visibilityState !== 'hidden';
@@ -440,6 +452,9 @@ export function mountV2Add(doc = document, win = window) {
         : ready ? 'Liquidity added' : 'Add liquidity';
     el.Action.disabled = state.busy || state.loading || state.invalidOwner || state.storageBlocked || legacyBusy() || Boolean(complete)
       || Boolean(ready && state.receipt) || Boolean(state.owner && !pending && !ready && !state.quote);
+    el.Previous.hidden = !(ready && !state.receipt);
+    el.Previous.disabled = state.busy || state.invalidOwner || state.storageBlocked;
+    el.Action.hidden = !el.Previous.hidden;
     el.StakeControls.hidden = !ready || !state.receipt;
     el.StakeTerms.textContent = state.termsLoading ? 'Checking the current farm deposit fee…' : state.stakeTerms
       ? `Current farm deposit fee: ${formatV2AddAmount(state.stakeTerms.depositFeeBps, 2)}% (${formatV2AddAmount(state.stakeTerms.feeLpRaw)} LP units). The farm credits ${formatV2AddAmount(state.stakeTerms.creditedLpRaw)} LP units.`
@@ -476,6 +491,9 @@ export function mountV2Add(doc = document, win = window) {
       if (value.netGasRaw !== undefined) { const gas = doc.createElement('p'); gas.textContent = `${label} network cost: ${formatV2AddAmount(value.netGasRaw, 9)} SUI`; details.append(gas); }
     }
     el.Receipt.append(details);
+    if (isVisible() && el.Receipt.getClientRects().length && (doc.activeElement === doc.body || both.contains(doc.activeElement))) {
+      el.Receipt.focus();
+    }
   }
   controller = createV2AddController({
     getOwner: () => win.playerAddress, now: Date.now, storage: win.localStorage, isVisible, legacyBusy,
@@ -517,6 +535,7 @@ export function mountV2Add(doc = document, win = window) {
     if (controller.newDeposit()) el.SuiAmount.focus();
   }
   bind(el.New, 'click', startNewDeposit);
+  bind(el.Previous, 'click', () => controller.recover());
   doc.addEventListener('click', event => {
     const opener = event.target.closest?.('[data-earn-open="v2"], #earnV2ZapOpen');
     if (opener && (opener.id !== 'earnV2ZapOpen' || host.hidden)) controller.reopenDeposit();
