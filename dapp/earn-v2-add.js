@@ -473,6 +473,11 @@ export function mountV2Add(doc = document, win = window) {
     onSuccess: () => { doc.getElementById('earnV2PositionRefresh')?.click(); },
   });
   const bind = (element, event, callback) => element.addEventListener(event, () => Promise.resolve(callback()).catch(error => { el.Status.textContent = String(error?.message || error); el.Status.className = 'status error'; }));
+  for (const input of [el.SuiAmount, el.TreeAmount]) {
+    input.parentElement.addEventListener('click', event => {
+      if (!input.disabled && !event.target.closest('input, button')) input.focus();
+    });
+  }
   bind(el.SuiAmount, 'input', () => controller.setInput('SUI', el.SuiAmount.value)); bind(el.TreeAmount, 'input', () => controller.setInput('TREE', el.TreeAmount.value));
   bind(el.SuiMax, 'click', () => controller.setMax('SUI')); bind(el.TreeMax, 'click', () => controller.setMax('TREE'));
   bind(el.Slippage, 'change', () => controller.setSlippage(el.Slippage.value));
