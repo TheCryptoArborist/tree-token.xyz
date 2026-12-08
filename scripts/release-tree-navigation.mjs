@@ -3,16 +3,21 @@ import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {baseline, delivery, source} from './tree-navigation-delivery.mjs';
+import * as navigation from './tree-navigation-delivery.mjs';
 import {SITE_ID, ACCOUNT_ID, functionsConfig, storedPlayHTML, validateBackend} from './release-arcade-cutoff.mjs';
 import {compareCompleteBackend, waitForReleaseBuilds} from './release-tree-earn-v2-add.mjs';
 
+const profile = process.argv[3] || 'navigation';
+assert(['navigation', 'victory-rewards'].includes(profile));
+const isRewards = profile === 'victory-rewards';
+const { baseline, delivery, source } = isRewards
+  ? await import('./tree-victory-rewards-delivery.mjs') : navigation;
 const entries = delivery();
 const mode = process.argv[2];
 assert(['prepare','publish'].includes(mode));
-const statePath = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'tree-navigation-candidate.json');
+const statePath = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'tree-' + profile + '-candidate.json');
 const sitePath = 'sites/' + SITE_ID;
-const title = 'TREE homepage and Command Center PR 366 ' + source;
+const title = (isRewards ? 'TREE Earn and VICTORY PRs 367 and 368 ' : 'TREE homepage and Command Center PR 366 ') + source;
 const sha = value => createHash('sha1').update(value).digest('hex');
 const token = process.env.NETLIFY_AUTH_TOKEN;
 assert(token);
@@ -61,7 +66,8 @@ validateBackend(original);
 assert.equal(original.available_functions.length,63);
 assert.equal(original.function_schedules.length,5);
 const files = await inventory(baseline);
-assert.equal(Object.keys(files).length,903);
+const baselineCount = Object.keys(files).length;
+if (!isRewards) assert.equal(baselineCount,903);
 for(const entry of entries){
   assert.equal(files[entry.path],entry.previous,'Live file diverged: '+entry.path);
   files[entry.path] = entry.next;
@@ -133,7 +139,7 @@ if(mode==='publish'){
   await current(id);
   await verifyCandidate();
   await verifyDelivery('https://tree-token.xyz');
-  console.log('Published '+id+' with 903 static paths, 63 backend functions and five schedules.');
+  console.log('Published '+id+' with '+Object.keys(files).length+' static paths, '+original.available_functions.length+' backend functions and '+original.function_schedules.length+' schedules.');
 } else {
   fs.appendFileSync(process.env.GITHUB_OUTPUT,'id='+id+'\n');
 }
