@@ -1,0 +1,42 @@
+name: Publish Win Crypto
+on:
+  push:
+    branches: [feature/canopy-dash-christmas]
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: contains(github.event.head_commit.message, '[publish win crypto]') && contains(github.event.head_commit.message, '[skip netlify]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install browser checks
+        run: |
+          python3 -m venv "$RUNNER_TEMP/browser"
+          "$RUNNER_TEMP/browser/bin/pip" install 'playwright==1.56.0'
+          "$RUNNER_TEMP/browser/bin/playwright" install --with-deps --only-shell chromium
+      - name: Prepare static update from the current live inventory
+        id: candidate
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/release-tree-navigation.mjs prepare win-crypto
+      - name: Play and verify the candidate
+        env:
+          CANDIDATE_ID: ${{ steps.candidate.outputs.id }}
+        run: '"$RUNNER_TEMP/browser/bin/python" scripts/check-canopy-dash-publication.py "https://${CANDIDATE_ID}--tree-token.netlify.app"'
+      - name: Publish checked candidate
+        env:
+          REVIEWED_NAV_CANDIDATE: ${{ steps.candidate.outputs.id }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/release-tree-navigation.mjs publish win-crypto
+      - name: Verify Win Crypto on the public domain
+        run: '"$RUNNER_TEMP/browser/bin/python" scripts/check-canopy-dash-publication.py https://tree-token.xyz'

@@ -5,14 +5,26 @@ origin = sys.argv[1]
 with sync_playwright() as p:
     browser = p.chromium.launch()
     for width in [390, 1280]:
-        page = browser.new_page(viewport={"width": width, "height": 850})
-        page.goto(origin + "/dapp/#canopy-draw", wait_until="domcontentloaded")
+        page = browser.new_page(viewport={"width": width, "height": 850}, has_touch=width == 390, is_mobile=width == 390)
+        page.set_default_timeout(30000)
+        page.goto(origin + "/dapp/#earn", wait_until="domcontentloaded")
+        nav_entry = page.locator('.app-nav a[href="/dapp/canopy-dash/"]')
+        nav_entry.get_by_text("Win Crypto", exact=True).wait_for()
+        nav_entry.click()
         page.wait_for_url("**/dapp/canopy-dash/", timeout=30000)
+        assert page.title().startswith("Win Crypto")
+        assert page.locator(".app-nav [aria-current=page] b").text_content() == "Win Crypto"
+        assert page.locator(".prize strong").inner_text() == "50,000 TREE"
+        page.wait_for_function("document.querySelector('.hero').naturalWidth > 300")
+        page.wait_for_function("document.querySelectorAll('#dash-badges img').length === 3 && [...document.querySelectorAll('#dash-badges img')].every(im => im.naturalWidth > 190)")
+        assert page.locator("#dash-badges strong").all_inner_texts() == ["Starting Blocks","Grove Sprinter","Canopy Finisher"]
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         page.get_by_role("heading", name="Daily leaderboard").wait_for()
         page.locator("#leaderNote").filter(has_text="UTC").wait_for()
         assert page.locator("#dash-badges li").count() == 3
         page.get_by_role("button", name="Start practice").click()
         page.locator("#cover").wait_for(state="hidden")
+        page.wait_for_function("Number(document.getElementById('clock').textContent) < 30")
         page.locator("#shift").click()
         assert page.locator("#status").inner_text() == "Hedges shifted."
         page.get_by_role("link", name="Questionnaire history and previous claims", exact=False).click()

@@ -8,13 +8,14 @@ import {SITE_ID, ACCOUNT_ID, functionsConfig, storedPlayHTML, validateBackend} f
 import {compareCompleteBackend, waitForReleaseBuilds} from './release-tree-earn-v2-add.mjs';
 
 const profile = process.argv[3] || 'navigation';
-assert(['navigation', 'victory-rewards', 'native-victory-buy', 'canopy-dash'].includes(profile));
+assert(['navigation', 'victory-rewards', 'native-victory-buy', 'canopy-dash', 'win-crypto'].includes(profile));
 const isRewards = profile === 'victory-rewards';
 const isNativeBuy = profile === 'native-victory-buy';
 const isDash = profile === 'canopy-dash';
 const dash = isDash ? await import('./canopy-dash-delivery.mjs') : null;
 const pack = dash?.functionPackage();
-const { baseline, delivery, source } = isDash ? dash : isNativeBuy
+const isWinCrypto = profile === 'win-crypto';
+const { baseline, delivery, source } = isWinCrypto ? await import('./win-crypto-delivery.mjs') : isDash ? dash : isNativeBuy
   ? await import('./tree-native-victory-buy-delivery.mjs') : isRewards
   ? await import('./tree-victory-rewards-delivery.mjs') : navigation;
 const entries = delivery();
@@ -22,7 +23,7 @@ const mode = process.argv[2];
 assert(['prepare','publish'].includes(mode));
 const statePath = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'tree-' + profile + '-candidate.json');
 const sitePath = 'sites/' + SITE_ID;
-const title = (isDash ? 'Canopy Dash Challenge ' : isNativeBuy ? 'Native TREE VICTORY purchases PR 369 ' : isRewards ? 'TREE Earn and VICTORY PRs 367 and 368 ' : 'TREE homepage and Command Center PR 366 ') + source;
+const title = (isWinCrypto ? 'Win Crypto Command Center ' : isDash ? 'Canopy Dash Challenge ' : isNativeBuy ? 'Native TREE VICTORY purchases PR 369 ' : isRewards ? 'TREE Earn and VICTORY PRs 367 and 368 ' : 'TREE homepage and Command Center PR 366 ') + source;
 const sha = value => createHash('sha1').update(value).digest('hex');
 const token = process.env.NETLIFY_AUTH_TOKEN;
 assert(token);
@@ -68,7 +69,8 @@ await current(baseline);
 const original = await readDeploy(baseline);
 assert.equal(original.state,'ready');
 validateBackend(original);
-assert.equal(original.available_functions.length,isDash ? 64 : 63);
+if (isWinCrypto) assert(original.available_functions.some(f => f.n === 'canopy-dash'));
+else assert.equal(original.available_functions.length,isDash ? 64 : 63);
 assert.equal(original.function_schedules.length,5);
 if(isDash)assert.equal(original.available_functions.find(f=>f.n===pack.name)?.d,dash.previousPackage);
 const files = await inventory(baseline);
