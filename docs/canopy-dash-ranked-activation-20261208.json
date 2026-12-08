@@ -1,0 +1,24 @@
+{
+  "app": "tree-raffle-keeper-staging",
+  "machine": "d8d0de0f927918",
+  "machineVersion": "01M9B0GYQMAMMCXED9WQWPY72T",
+  "workerSource": "c72a0b1628538bbe9e8a4f4a8ecfabb8733f81e6",
+  "activationSource": "716b27639852d061be07b57a77791e772a3c9324",
+  "priorImageDigest": "sha256:79358c3e5675d0fa80c04b26163ec4c3b0637e379a2c4ec656dfac9781a52571",
+  "activeImageDigest": "sha256:6fb122b34567a4ea4eb1d6b89c48ae2ef94b3357629e8ec93ad5960bf83cae57",
+  "migration": "20261208141926_canopy_dash_first_ranked_round.sql",
+  "firstRoundOpensAt": "2026-12-09T00:00:00Z",
+  "prizeTREE": 50000,
+  "unreservedPoolTREEAtPreflight": 298000,
+  "legacyCommitmentsTREEAtPreflight": 200000,
+  "productionChecks": [
+    "The updated machine passed its liveness check with the Canopy Dash worker enabled.",
+    "The worker created the first funded UTC round. The public game API reports entries and claims enabled.",
+    "The existing machine configuration matched the preflight snapshot after accounting for the image and activation flag."
+  ],
+  "purchaseValidation": [
+    "An isolated replay of a finalized $5.02 SUI-to-TREE swap admitted one ranked run.",
+    "The cutover test rejected $4.99, admitted $5.00 after midnight UTC and returned the same run on a repeated start."
+  ],
+  "purchaseDiscovery": "The game checks the connected wallet directly on Sui and accepts its verified transaction digest. The historical site-wide indexer had stale pagination cursors at preflight."
+}
