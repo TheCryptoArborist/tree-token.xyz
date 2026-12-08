@@ -495,6 +495,13 @@ export async function buildV2AddedLpStake({ Transaction, client, owner, receipt,
   return built;
 }
 
+// The SDK and gRPC format generic separators and address padding differently.
+function canonicalStakeType(type) {
+  return typeof type === 'string'
+    ? type.replace(/0x[0-9a-fA-F]+(?=::)/g, normalizeAddress).replace(/,\s*/g, ',')
+    : null;
+}
+
 function assertStakeData(data, built) {
   const owner = address(built.owner), amount = positive(built.amountRaw, 'New LP stake');
   const rate = raw(built.depositFeeBps, 'Farm deposit fee');
@@ -512,7 +519,7 @@ function assertStakeData(data, built) {
   const vectorArg = args[2 + offset];
   const vectorIndex = vectorArg?.Result ?? (vectorArg?.NestedResult?.[1] === 0 ? vectorArg.NestedResult[0] : null);
   const vector = data.commands[vectorIndex]?.MakeMoveVec;
-  if (!vector || !typeIs(vector.type, V2_LP_COIN_TYPE) || vector.elements?.length !== 1) fail('The stake LP vector changed.');
+  if (!vector || canonicalStakeType(vector.type) !== canonicalStakeType(V2_LP_COIN_TYPE) || vector.elements?.length !== 1) fail('The stake LP vector changed.');
   requireObject(data, vector.elements[0], built.lpCoinIds[0]);
   const allowed = new Set([V2_FARM, V2_REWARD_VAULT, V2_EMISSION_CONFIG, CLOCK, ...built.lpCoinIds, built.positionId, built.vaultId].filter(Boolean).map(normalizeAddress));
   for (let index = 0; index < data.inputs.length; index++) if (!data.inputs[index].Pure && !allowed.has(normalizeAddress(objectOf(data, { Input: index })))) fail('The stake contains an unrelated wallet object.');

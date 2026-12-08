@@ -252,6 +252,15 @@ const stakeResult = { $kind: 'Transaction', Transaction: { digest: OTHER_DIGEST,
 } };
 assert.equal(core.verifyV2AddedLpStakeReceipt(stakeResult, stake, OTHER_DIGEST).amountRaw, addReceipt.lpRaw);
 assert.equal(core.verifyV2AddedLpStakeReceipt(stakeResult, stake).creditedLpRaw, stake.creditedLpRaw);
+// A gRPC receipt pretty-prints the inner pair and pads the framework address.
+const rpcStake = structuredClone(stakeResult);
+const rpcVector = rpcStake.Transaction.transaction.commands[0].MakeMoveVec;
+rpcVector.type = V2_LP_COIN_TYPE.replaceAll('0x2::', '0x' + '2'.padStart(64, '0') + '::').replace(',', ', ');
+assert.equal(core.verifyV2AddedLpStakeReceipt(rpcStake, stake, OTHER_DIGEST).creditedLpRaw, stake.creditedLpRaw);
+for (const wrongType of [V2_LP_COIN_TYPE.replace('::TREE', '::Tree'), V2_LP_COIN_TYPE.replace(TREE_TYPE, SUI_TYPE), null]) {
+  rpcVector.type = wrongType;
+  assert.throws(() => core.verifyV2AddedLpStakeReceipt(rpcStake, stake), /LP vector changed/);
+}
 const changedFee = structuredClone(stakeResult), actualFee = stake.amountRaw * 300n / 10000n;
 changedFee.Transaction.events[0].json.amount = String(stake.amountRaw - actualFee);
 changedFee.Transaction.events[1].json.amount = String(actualFee);
