@@ -88,6 +88,14 @@ function wasRejected(error) {
 function failedTransaction(result) { return result?.$kind === 'FailedTransaction' || result?.Transaction?.effects?.status?.success === false || result?.Transaction?.status?.success === false; }
 function sameAmounts(a, b) { return a && b && ['suiRaw', 'treeRaw', 'minSuiRaw', 'minTreeRaw', 'amountRaw'].every(key => String(a[key]) === String(b[key])) && a.token === b.token && a.slippageBps === b.slippageBps; }
 
+// A restored, settled request is history while the holder types a new deposit.
+function hasRestoredResult(state) {
+  return !state.receipt && !state.stakeReceipt && ['ready', 'complete', 'failed'].includes(state.journal?.phase);
+}
+function journalForForm(state) {
+  return hasRestoredResult(state) && state.input.trim() ? null : state.journal;
+}
+
 /** The controller never signs from quote refresh, wallet events, or recovery. */
 export function createV2AddController(deps) {
   const now = deps.now || Date.now;
@@ -140,7 +148,7 @@ export function createV2AddController(deps) {
       const amountRaw = parseV2AddAmount(state.input, state.token === 'SUI' ? 9 : 6);
       state.quote = deps.quote(state.snapshot, { token: state.token, amountRaw, slippageBps: state.slippageBps }, now());
       state.error = '';
-      if (!state.journal) message('The paired amounts are ready. Your deposit uses the SUI and TREE already in your wallet.');
+      if (!journalForForm(state)) message('The paired amounts are ready. Your deposit uses the SUI and TREE already in your wallet.');
     } catch (error) { state.error = String(error?.message || error); message(state.error, 'error'); }
     emit();
   }
@@ -155,7 +163,7 @@ export function createV2AddController(deps) {
       state.snapshot = snapshot; calculate();
       if (pending()) message(state.journal.digest ? 'A previous request is recorded. Check its transaction status before starting another deposit.'
         : 'A previous wallet request has no recorded digest. Check your wallet, then recover it below.', 'warning');
-      else if (state.journal?.phase === 'ready' && !state.receipt) message('Your earlier deposit was confirmed. Check its receipt to stake the LP, or start a new deposit to enter fresh amounts.');
+      else if (journalForForm(state)?.phase === 'ready' && !state.receipt) message('Your earlier deposit was confirmed. Enter either amount for a new deposit, or check the earlier receipt to stake its LP.');
       else if (!state.journal && !state.input.trim()) message('Enter either token amount. The other amount is calculated from the current pool.');
     } catch (error) {
       if (request !== readRequest) return;
@@ -242,8 +250,9 @@ export function createV2AddController(deps) {
     if (state.busy || state.loading || operation === 'stake' && state.termsLoading || deps.legacyBusy?.() || !observeOwner() || state.storageBlocked) return;
     if (!state.owner) { await deps.openWallet?.(); observeOwner(); await refresh(); return; }
     if (!deps.executionEnabled) { message('Liquidity deposits are available on tree-token.xyz.', 'error'); emit(); return; }
-    if (pending() || state.journal?.phase === 'ready' && !state.receipt) { await recover(); return; }
-    if (operation === 'add' && state.journal) return;
+    const journal = operation === 'add' ? journalForForm(state) : state.journal;
+    if (pending() || journal?.phase === 'ready' && !state.receipt) { await recover(); return; }
+    if (operation === 'add' && journal) return;
     if (operation === 'stake' && (state.journal?.phase !== 'ready' || !state.receipt)) { await recover(); return; }
     if (operation === 'stake' && !state.stakeTerms) { await refreshStakeTerms(); return; }
     const context = { owner: state.owner, revision: state.revision };
@@ -389,15 +398,17 @@ export function mountV2Add(doc = document, win = window) {
   const withRuntime = async callback => { const r = await runtime(); coreCache = r.core; return callback(r); };
   function render(state) {
     const pending = state.journal && PENDING_PHASES.has(state.journal.phase);
-    const ready = state.journal?.phase === 'ready';
-    const complete = ['complete', 'failed'].includes(state.journal?.phase);
+    const journal = journalForForm(state);
+    const ready = journal?.phase === 'ready';
+    const complete = ['complete', 'failed'].includes(journal?.phase);
     const methodLocked = legacyBusy() || Boolean(pending) || state.phase === 'wallet' || state.invalidOwner;
     el.ModeBoth.disabled = methodLocked; el.ModeZap.disabled = methodLocked;
     for (const [mode, button, panel] of [['both', el.ModeBoth, both], ['zap', el.ModeZap, zap]]) {
       const selected = state.mode === mode;
       button.setAttribute('aria-selected', String(selected)); button.tabIndex = selected ? 0 : -1; panel.hidden = !selected;
     }
-    const controlsLocked = state.busy || Boolean(state.journal) || state.invalidOwner || legacyBusy();
+    const controlsLocked = state.busy || state.invalidOwner || state.storageBlocked || legacyBusy()
+      || Boolean(state.journal && !hasRestoredResult(state));
     for (const control of [el.SuiAmount, el.TreeAmount, el.Slippage]) control.disabled = controlsLocked;
     for (const control of [el.SuiMax, el.TreeMax]) control.disabled = controlsLocked || !state.snapshot?.balances;
     if (state.quote) {
@@ -506,7 +517,7 @@ export function mountV2Add(doc = document, win = window) {
   visibilityObserver.observe(host, { attributes: true, attributeFilter: ['hidden'] });
   visibilityObserver.observe(doc.body, { attributes: true, attributeFilter: ['data-earn-view', 'data-earn-category', 'data-active-panel'] });
   if (legacyAction) new win.MutationObserver(() => controller.render()).observe(legacyAction, { attributes: true, attributeFilter: ['disabled'], childList: true, subtree: true });
-  win.setInterval(() => { const state = controller.getState(); if (isVisible() && !state.busy && !state.loading && !state.journal && (!state.snapshot || Number(state.snapshot.expiresAt) - Date.now() < 2000)) controller.refresh(); }, 15_000);
+  win.setInterval(() => { const state = controller.getState(); if (isVisible() && !state.busy && !state.loading && !journalForForm(state) && (!state.snapshot || Number(state.snapshot.expiresAt) - Date.now() < 2000)) controller.refresh(); }, 15_000);
   controller.render(); visibilityChanged();
   return controller;
 }

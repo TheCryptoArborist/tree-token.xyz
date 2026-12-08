@@ -30,19 +30,23 @@ with sync_playwright() as driver:
         action.click()
         sui = page.locator('#earnV2AddSuiAmount')
         tree = page.locator('#earnV2AddTreeAmount')
-        expect(sui).to_be_disabled(timeout=60000)
-        expect(tree).to_be_disabled()
         restart = page.get_by_role('button', name='Start a new deposit')
         if phase == "ready":
-            expect(restart).to_be_visible()
-            restart.tap() if width == 390 else restart.click()
+            expect(restart).to_be_visible(timeout=60000)
+            expect(sui).to_be_enabled()
+            expect(tree).to_be_enabled()
+            sui.tap() if width == 390 else sui.click()
+            page.keyboard.type('1')
             expect(sui).to_be_focused()
+            expect(sui).to_have_value('1')
+            expect(page.locator('#earnV2AddAction')).to_have_text("Add liquidity")
             row = sui.locator('..')
             if width == 390:
                 row.tap(position={"x": 3, "y": 3})
             else:
                 row.click(position={"x": 3, "y": 3})
-            page.keyboard.type('10')
+            page.keyboard.press('End')
+            page.keyboard.type('0')
             expect(sui).to_have_value('10')
             symbol = tree.locator('..').locator('span')
             symbol.tap() if width == 390 else symbol.click()
@@ -51,6 +55,8 @@ with sync_playwright() as driver:
             page.keyboard.type('10')
             expect(tree).to_have_value('10')
         else:
+            expect(sui).to_be_disabled(timeout=60000)
+            expect(tree).to_be_disabled()
             expect(restart).to_be_hidden()
             expect(page.locator('#earnV2AddAction')).to_have_text("Check transaction status")
         assert page.evaluate('window.testSignCalls') == 0

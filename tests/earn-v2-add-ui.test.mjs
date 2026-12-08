@@ -240,6 +240,25 @@ test('a returning holder can start a blank deposit after a confirmed add without
   assert.equal(resumed.calls.signatures.length, 0); assert.equal(resumed.calls.waits.length, 0);
 });
 
+test('typing directly after a restored confirmation prepares a fresh add and retains the old receipt on cancellation', async () => {
+  const h = harness(); await h.deposit();
+  const old = h.saved();
+  const resumed = harness({ storage: h.storage, results: h.results });
+  await resumed.controller.refresh();
+  resumed.controller.setInput('SUI', '1');
+  assert.equal(resumed.controller.getState().quote.suiRaw, 1_000_000_000n);
+  assert.deepEqual(resumed.saved(), old);
+  resumed.env.signHook = () => { throw Object.assign(new Error('User rejected request'), { code: 4001 }); };
+  await resumed.controller.execute('add');
+  assert.equal(resumed.calls.signatures.length, 1);
+  assert.equal(resumed.calls.waits.length, 0);
+  assert.deepEqual(resumed.saved(), old);
+  resumed.controller.setInput('SUI', '');
+  await resumed.controller.execute('add');
+  assert.deepEqual(resumed.calls.waits, [old.digest]);
+  assert.equal(resumed.calls.signatures.length, 1);
+});
+
 test('starting a new deposit cannot discard an unresolved wallet request', async () => {
   const h = harness(); await h.ready(); h.env.signHook = () => ({});
   await h.controller.execute(); const saved = h.saved();
