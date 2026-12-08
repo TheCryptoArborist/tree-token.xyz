@@ -25,13 +25,13 @@ function applySeason(roundDay) {
  document.documentElement.classList.toggle('christmas', christmas);
  document.querySelector('.smallcap').textContent = christmas ? 'Tree Challenge · Christmas Grove' : 'Tree Challenge';
  document.querySelector('.deck').textContent = christmas
-   ? 'Guide the Tree Hero through the Christmas grove. Shift the holly hedges to collect ornaments and gold stars.'
-   : 'Guide the Tree Hero through the grove. Shift flowering hedges to reach the gold acorns before time runs out.';
+   ? 'Guide the Tree Hero through the Christmas grove. Switch hedge shortcuts to collect ornaments and gold stars.'
+   : 'Guide the Tree Hero through the grove. Switch hedge shortcuts to reach the gold acorns before time runs out.';
  el('regularLegend').textContent = christmas ? 'Ornament +10' : 'Acorn +10';
  el('goldLegend').textContent = christmas ? 'Star +30' : 'Gold +30';
  board.setAttribute('aria-label', christmas ? 'Christmas maze with ornaments and gold stars. Your player is the purple Tree Hero.' : 'Acorn maze. Your player is the purple Tree Hero.');
  el('heading').textContent = christmas ? 'Christmas grove' : 'Into the grove';
- el('caption').textContent = christmas ? 'Collect all 24 ornaments and stars before the 30 seconds are up.' : 'Collect acorns and shift the hedges. You have 30 seconds.';
+ el('caption').textContent = christmas ? 'Collect all 24 ornaments and stars before the 30 seconds are up.' : 'Collect all 24 acorns before the 30 seconds are up.';
 }
 function setup(roundDay=new Date().toISOString().slice(0,10)){
  day=roundDay;applySeason(day);maze=createMaze(day);lastAction=-Infinity;
@@ -73,6 +73,14 @@ function draw(){
  if(christmas){oval(cx-11,cy-17,12,3,'#bed5ca');oval(cx+9,cy-18,9,2,'#deede2')}
  if(gates.has(p))for(const [a,b] of [[-9,-5],[1,7],[10,-8]])oval(cx+a,cy+b,4,4,christmas?'#ff6480':'#f4b8ed');
  }else if(gates.has(p)){for(const n of [-15,15])oval(cx+n,cy,3,3,'#614e69')}
+ if(gates.has(p)){
+   const closed = gates.get(p)!==phase;
+   ctx.fillStyle = '#3e3025';
+   ctx.fillRect(cx-18,cy-3,5,13); ctx.fillRect(cx+13,cy-3,5,13);
+   ctx.fillStyle = '#ffe4a4';
+   ctx.fillRect(cx-18,cy-5,5,4); ctx.fillRect(cx+13,cy-5,5,4);
+   if(closed){ctx.fillRect(cx-15,cy,30,4)}
+ }
  if(christmas && nuts.has(p))drawDecoration(cx,cy,nuts.get(p)===30);
  else if(nuts.has(p)){const gold=nuts.get(p)===30;oval(cx,cy+13,10,3,'#6d705c');oval(cx,cy+3,11,13,gold?'#ffd84b':'#ce8848');oval(cx,cy-4,13,6,gold?'#8b561b':'#583421');ctx.fillStyle='#51432a';ctx.fillRect(cx+1,cy-13,4,7);oval(cx+5,cy-13,4,2,'#41734b');if(gold)oval(cx-3,cy+3,2,4,'#fff3aa')}
  }
@@ -191,7 +199,7 @@ function readInput() {
   } catch { padReadAllowed = false; }
  }
  const hint = !padReadAllowed ? 'Controller access is unavailable here. Open the game directly in a compatible browser.'
-  : pad ? 'Controller ready · D-pad or left stick to move · A / ✕ to start, shift hedges, or replay.'
+  : pad ? 'Controller ready · D-pad or left stick to move · A / ✕ to start, switch shortcuts, or replay.'
   : detected ? 'Controller detected. Select its standard gamepad mode to play.'
   : connectHint;
  if (padHelp.textContent !== hint) padHelp.textContent = hint;
@@ -329,6 +337,7 @@ function enableRanked(){
   setInterval(()=>{if((localReview||liveWallet?.walletReady())&&!document.hidden&&!running&&!startingRanked)refreshReview().catch(showReviewError);},15000);
 }
 
+const practicePreview = document.documentElement.hasAttribute('data-practice-preview');
 if(localReview)enableRanked();
 else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
   async function loadChallenge(){
@@ -353,7 +362,7 @@ else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
   loadChallenge().catch(()=>{el('status').textContent='Daily Challenge unavailable. Practice is open.';});
 }
 
-if (!localReview) {
+if (!localReview && !practicePreview) {
   void refreshBoard();
   setInterval(() => { if (!document.hidden && !running && !liveWallet?.walletReady()) void refreshBoard(); }, 15000);
 }
