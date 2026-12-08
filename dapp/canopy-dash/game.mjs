@@ -233,7 +233,7 @@ else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
     };
     drawWallet=liveWallet.mount({config,refresh:refreshReview,display:displayReview,reset,onError:showReviewError});
     el('review').querySelector('h2').textContent='Daily TREE Challenge';
-    el('review').querySelector('p').textContent=config.entries?'Buy at least $5 of TREE in one eligible SUI swap this UTC day for one ranked run. The daily high score wins 50,000 TREE. Ties go to the fastest score, then fewest moves, then earliest finish.':'Sign in to claim a previous prize.';
+    el('review').querySelector('p').textContent=config.entries?'Connect to check whether today’s ranked round is open. One eligible SUI swap of at least $5 for TREE unlocks one run that UTC day. The daily high score wins 50,000 TREE. Ties go to the fastest score, then fewest moves, then earliest finish.':'Sign in to claim a previous prize.';
     el('smallBuy').hidden=el('fullBuy').hidden=true;el('walletControls').hidden=false;el('ranked').hidden=!config.entries;
     document.querySelector('.roundmeta').textContent='Daily Challenge';
     reset();enableRanked();

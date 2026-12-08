@@ -12,7 +12,7 @@ with sync_playwright() as p:
         page.locator("#cover").wait_for(state="hidden")
         page.locator("#shift").click()
         assert page.locator("#status").inner_text() == "Hedges shifted."
-        page.get_by_role("link", name="Challenge history", exact=True).click()
+        page.get_by_role("link", name="Questionnaire history and previous claims", exact=False).click()
         page.get_by_role("heading", name="Questionnaire history & claims").wait_for()
         assert not page.locator("#knowledgeTrialStartCard").is_visible()
         assert page.locator("#knowledgeRecentRounds").is_visible()
