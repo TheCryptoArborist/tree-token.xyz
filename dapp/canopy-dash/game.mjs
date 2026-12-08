@@ -5,6 +5,8 @@ import {boardSize as size, createMaze, step, directions, roundLengthMs} from './
 const unit=52;
 const el=id=>document.getElementById(id), board=el('board'), ctx=board.getContext('2d');
 let maze, running=false, end, lastAction, day;
+let christmas = false;
+let clearedRankedRun;
 let rankedRun=false, rankedSeq=0, pendingMove=false;
 const heroIcon = new Image();
 heroIcon.src = './portrait.webp';
@@ -16,20 +18,63 @@ function setTime(left) {
  meter.style.transform = 'scaleX(' + seconds / 30 + ')';
  meter.style.backgroundColor = seconds <= 5 ? '#ffad32' : '#c5e64c';
 }
+function applySeason(roundDay) {
+ const december = roundDay.slice(5, 7) === '12';
+ if (december === christmas) return;
+ christmas = december;
+ document.documentElement.classList.toggle('christmas', christmas);
+ document.querySelector('.smallcap').textContent = christmas ? 'Tree Challenge · Christmas Grove' : 'Tree Challenge';
+ document.querySelector('.deck').textContent = christmas
+   ? 'Guide the Tree Hero through the Christmas grove. Shift the holly hedges to collect ornaments and gold stars.'
+   : 'Guide the Tree Hero through the grove. Shift flowering hedges to reach the gold acorns before time runs out.';
+ el('regularLegend').textContent = christmas ? 'Ornament +10' : 'Acorn +10';
+ el('goldLegend').textContent = christmas ? 'Star +30' : 'Gold +30';
+ board.setAttribute('aria-label', christmas ? 'Christmas maze with ornaments and gold stars. Your player is the purple Tree Hero.' : 'Acorn maze. Your player is the purple Tree Hero.');
+ el('heading').textContent = christmas ? 'Christmas grove' : 'Into the grove';
+ el('caption').textContent = christmas ? 'Collect all 24 ornaments and stars before the 30 seconds are up.' : 'Collect acorns and shift the hedges. You have 30 seconds.';
+}
 function setup(roundDay=new Date().toISOString().slice(0,10)){
- day=roundDay;maze=createMaze(day);lastAction=-Infinity;
- el('score').textContent='0';setTime(roundLengthMs);draw();
+ day=roundDay;applySeason(day);maze=createMaze(day);lastAction=-Infinity;
+ el('remaining').textContent=String(maze.nuts.size);el('score').textContent='0';setTime(roundLengthMs);draw();
 }
 const key=(x,y)=>y*size+x;
 function oval(x,y,a,b,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,a,b,0,0,Math.PI*2);ctx.fill()}
+function drawDecoration(cx, cy, gold) {
+ oval(cx, cy + 13, 10, 3, '#88a9aa');
+ if (gold) {
+   ctx.beginPath();
+   for (let point = 0; point < 10; point++) {
+     const angle = -Math.PI / 2 + point * Math.PI / 5;
+     const radius = point % 2 ? 7 : 16;
+     const x = cx + Math.cos(angle) * radius, y = cy + Math.sin(angle) * radius;
+     if (point === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+   }
+   ctx.closePath(); ctx.fillStyle = '#ffcf51'; ctx.fill();
+   ctx.strokeStyle = '#80500c'; ctx.lineWidth = 2; ctx.stroke();
+   oval(cx - 2, cy - 3, 2, 3, '#fff4b5');
+ } else {
+   oval(cx, cy + 2, 12, 12, '#74152e');
+   oval(cx, cy + 1, 10, 10, '#cb2f4d');
+   ctx.fillStyle = '#856423'; ctx.fillRect(cx - 4, cy - 13, 8, 5);
+   oval(cx - 4, cy - 3, 2.5, 3, '#ffe3d6');
+ }
+}
+function drawSantaHat(cx, cy) {
+ ctx.fillStyle = '#b72545'; ctx.beginPath();
+ ctx.moveTo(cx - 14, cy - 10); ctx.quadraticCurveTo(cx - 3, cy - 31, cx + 16, cy - 17);
+ ctx.lineTo(cx + 10, cy - 15); ctx.lineTo(cx + 11, cy - 10); ctx.fill();
+ oval(cx - 1, cy - 10, 13, 3.5, '#fff7e9'); oval(cx + 16, cy - 16, 3.4, 3.4, '#fff7e9');
+}
 function draw(){
  const {pos,tiles,gates,nuts,phase}=maze;
- for(let y=0;y<size;y++)for(let x=0;x<size;x++){const p=key(x,y),cx=x*unit+26,cy=y*unit+26;ctx.fillStyle=(x+y)%2?'#8a9278':'#929980';ctx.fillRect(x*unit,y*unit,unit,unit);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){const p=key(x,y),cx=x*unit+26,cy=y*unit+26;ctx.fillStyle=christmas?((x+y)%2?'#c2d8d7':'#cfdfdc'):(x+y)%2?'#8a9278':'#929980';ctx.fillRect(x*unit,y*unit,unit,unit);
  if(!tiles[p]&&gates.get(p)!==phase){
  ctx.fillStyle='#123526';ctx.fillRect(x*unit,y*unit,unit,unit);for(let i=0;i<8;i++){let sx=((x*17+y*9+i*13)%42)-21,sy=((y*11+x*7+i*19)%42)-21;oval(cx+sx,cy+sy,7,4,['#26523a','#346445','#40734a'][i%3])}
- if(gates.has(p))for(const [a,b] of [[-9,-5],[1,7],[10,-8]])oval(cx+a,cy+b,4,4,'#f4b8ed');
+ if(christmas){oval(cx-11,cy-17,12,3,'#bed5ca');oval(cx+9,cy-18,9,2,'#deede2')}
+ if(gates.has(p))for(const [a,b] of [[-9,-5],[1,7],[10,-8]])oval(cx+a,cy+b,4,4,christmas?'#ff6480':'#f4b8ed');
  }else if(gates.has(p)){for(const n of [-15,15])oval(cx+n,cy,3,3,'#614e69')}
- if(nuts.has(p)){const gold=nuts.get(p)===30;oval(cx,cy+13,10,3,'#6d705c');oval(cx,cy+3,11,13,gold?'#ffd84b':'#ce8848');oval(cx,cy-4,13,6,gold?'#8b561b':'#583421');ctx.fillStyle='#51432a';ctx.fillRect(cx+1,cy-13,4,7);oval(cx+5,cy-13,4,2,'#41734b');if(gold)oval(cx-3,cy+3,2,4,'#fff3aa')}
+ if(christmas && nuts.has(p))drawDecoration(cx,cy,nuts.get(p)===30);
+ else if(nuts.has(p)){const gold=nuts.get(p)===30;oval(cx,cy+13,10,3,'#6d705c');oval(cx,cy+3,11,13,gold?'#ffd84b':'#ce8848');oval(cx,cy-4,13,6,gold?'#8b561b':'#583421');ctx.fillStyle='#51432a';ctx.fillRect(cx+1,cy-13,4,7);oval(cx+5,cy-13,4,2,'#41734b');if(gold)oval(cx-3,cy+3,2,4,'#fff3aa')}
  }
  const cx=(pos%size)*unit+26,cy=Math.floor(pos/size)*unit+26;oval(cx,cy+15,16,4,'#697260');
  oval(cx,cy,20,20,'#192b23');oval(cx,cy,18.2,18.2,'#c5e64c');
@@ -37,10 +82,45 @@ function draw(){
  if(heroIcon.complete && heroIcon.naturalWidth) ctx.drawImage(heroIcon,cx-17,cy-17,34,34);
  else oval(cx,cy,16,16,'#7041c3');
  ctx.restore();
+ if(christmas)drawSantaHat(cx,cy);
 }
-function finish(){running=false;clearInput();if(rankedRun){rankedRun=false;setTime(0);el('heading').textContent='Ranked run complete';el('caption').textContent='Checking your recorded score…';el('cover').hidden=false;el('go').textContent='Start practice';el('go').focus();refreshReview().catch(showReviewError);return}const points=maze.points;let best=points;try{const k='canopy-dash-practice-'+day;best=Math.max(points,Number(localStorage.getItem(k))||0);localStorage.setItem(k,String(best))}catch{}setTime(0);el('heading').textContent=points+' points';el('caption').textContent='Your practice best for this grove: '+best+'.';el('status').textContent='Practice complete. No prize entry.';el('go').textContent='Play again';el('cover').hidden=false;el('go').focus();if(localReview||liveWallet?.walletReady())refreshReview().catch(showReviewError)}
-function tick(){if(!running)return;const left=end-performance.now();if(left<=0){finish();return}setTime(left);requestAnimationFrame(tick)}
-function action(i){if(!running)return;const now=performance.now();if(now>=end){finish();return}if(now-lastAction<85)return;
+function finish(){
+ const cleared = maze.nuts.size === 0;
+ const wasRanked = rankedRun;
+ const points = maze.points;
+ running = rankedRun = false;
+ clearInput();
+ setTime(cleared ? roundLengthMs - maze.scoreAt : 0);
+ el('cover').classList.toggle('cleared', cleared);
+ el('heading').textContent = cleared ? (christmas ? 'Grove lit!' : 'Grove cleared!') : 'Time’s up!';
+ const result = cleared
+   ? '24 of 24 collected · ' + points + ' points · ' + (maze.scoreAt / 1000).toFixed(1) + 's'
+   : points + ' points · ' + (24 - maze.nuts.size) + ' of 24 collected';
+ let message;
+ if(wasRanked){
+   if(cleared)clearedRankedRun = {key:rankedRoundKey(reviewState), points};
+   message = cleared ? 'Ranked score recorded.' : 'Ranked run complete.';
+ }else{
+   let best = points;
+   try{
+     const key = 'canopy-dash-practice-' + day;
+     best = Math.max(points, Number(localStorage.getItem(key)) || 0);
+     localStorage.setItem(key, String(best));
+   }catch{}
+   message = 'Practice best: ' + best + '.';
+ }
+ el('caption').textContent = result + '. ' + message;
+ el('status').textContent = el('heading').textContent + ' ' + el('caption').textContent;
+ el('cover').hidden = false;
+ el('go').textContent = wasRanked ? 'Start practice' : 'Play again';
+ el('heading').focus({preventScroll:true});
+ if(localReview || liveWallet?.walletReady())refreshReview().catch(showReviewError);
+}
+function rankedRoundKey(state){
+ return state?.run ? [state.day, state.wallet, state.run.started].join('/') : null;
+}
+function tick(){if(!running)return;const left=end-performance.now();if(left<=0){setTime(0);if(!rankedRun||!pendingMove||left < -2000){finish();return}}setTime(left);requestAnimationFrame(tick)}
+function action(i){if(!running)return;const now=performance.now();if(now>=end){if(!rankedRun||!pendingMove)finish();return}if(now-lastAction<85)return;
  if(rankedRun){
   if(i!==4){const [dx,dy]=directions[i];const next=maze.pos+dx+size*dy;if(!maze.tiles[next]&&maze.gates.get(next)!==maze.phase)return;}
   sendRankedMove(i);return;
@@ -49,7 +129,8 @@ function action(i){if(!running)return;const now=performance.now();if(now>=end){f
 }
 function paintMove(direction){
  if(direction===4)el('status').textContent='Hedges shifted.';
- el('score').textContent=String(maze.points);draw();
+ el('score').textContent=String(maze.points);el('remaining').textContent=String(maze.nuts.size);draw();
+ if(running && maze.nuts.size===0)finish();
 }
 el('go').onclick=()=>{if(startingRanked||rankedRun)return;clearInput();setup();el('cover').hidden=true;running=true;end=performance.now()+30000;el('status').textContent='Practice in progress.';el('ranked').disabled=true;tick()};
 document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>action(Number(b.dataset.dir)));el('shift').onclick=()=>action(4);
@@ -179,13 +260,16 @@ function syncRanked(state){
   for(const m of state.run.moves)step(maze,m.direction,m.at);
   rankedSeq=state.run.moves.length;
   paintMove(-1);
+  if(running)setTime(state.run.started+roundLengthMs-state.now);
 }
 function displayReview(state){
   reviewState=state;
   drawWallet?.(state);
   const left=state.run?state.run.started+roundLengthMs-state.now:0;
   const own=state.board.find(row=>row.wallet===state.wallet);
-  el('entryState').textContent=state.run?(left>0?'Ranked run in progress.':'Ranked score recorded: '+(own?.score??state.myScore??0)+' points.') :
+  const cleared = Boolean(state.run && rankedRoundKey(state) === clearedRankedRun?.key);
+  const score = own?.score ?? state.myScore ?? (cleared ? clearedRankedRun.points : 0);
+  el('entryState').textContent=state.run?(left>0 && !cleared?'Ranked run in progress.':'Ranked score recorded: '+score+' points.') :
     state.open===false?'Ranked entries are closed for this UTC round.':state.eligible?'$5 purchase verified. Your ranked run is ready.':'Waiting for a qualifying purchase of at least $5.';
   el('ranked').disabled=running||startingRanked||!!state.run||!state.eligible||state.open===false;
   el('smallBuy').disabled=el('fullBuy').disabled=!!state.run;
@@ -199,10 +283,10 @@ function displayReview(state){
   const leaders=state.previous.leaders;
   el('previous').textContent=state.previous.day+' UTC · '+(leaders.length===1?'Simulated 50,000 TREE winner: '+leaders[0].wallet.slice(0,8):leaders.length?'Exact tie. Prize pending tiebreak.':'No winning score.');
   }
-  if((own||state.myScore!=null) && !running && el('heading').textContent==='Ranked run complete')el('caption').textContent=(own?.score??state.myScore)+' points · Daily score recorded';
 }
 function resumeRanked(state){
   clearInput();syncRanked(state);rankedRun=true;running=true;
+  if(maze.nuts.size===0){finish();return;}
   end=performance.now()+Math.max(0,state.run.started+roundLengthMs-state.now);
   el('cover').hidden=true;el('go').textContent='Start practice';el('ranked').disabled=true;
   el('status').textContent='Ranked run in progress.';
@@ -211,7 +295,7 @@ function resumeRanked(state){
 async function refreshReview(){
   const state=await api('status');
   displayReview(state);
-  if(!running && state.run && state.now<state.run.started+roundLengthMs)resumeRanked(state);
+  if(!running && state.run && rankedRoundKey(state)!==clearedRankedRun?.key && state.now<state.run.started+roundLengthMs)resumeRanked(state);
   return state;
 }
 async function sendRankedMove(direction){
