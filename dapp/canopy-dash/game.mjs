@@ -16,14 +16,14 @@ function setTime(left) {
  const seconds = Math.max(0, Math.min(30, left / 1000));
  el('clock').textContent = (Math.ceil(seconds * 10) / 10).toFixed(1);
  meter.style.transform = 'scaleX(' + seconds / 30 + ')';
- meter.style.backgroundColor = seconds <= 5 ? '#ffad32' : '#c5e64c';
+ meter.style.backgroundColor = seconds <= 5 ? 'var(--amber)' : 'var(--green)';
 }
 function applySeason(roundDay) {
  const december = roundDay.slice(5, 7) === '12';
  if (december === christmas) return;
  christmas = december;
  document.documentElement.classList.toggle('christmas', christmas);
- document.querySelector('.smallcap').textContent = christmas ? 'Tree Challenge · Christmas Grove' : 'Tree Challenge';
+ document.querySelector('.smallcap').textContent = christmas ? 'Win TREE · Christmas Grove' : 'Win TREE';
  document.querySelector('.deck').textContent = christmas
    ? 'Guide the Tree Hero through the Christmas grove. Switch hedge shortcuts to collect ornaments and gold stars.'
    : 'Guide the Tree Hero through the grove. Switch hedge shortcuts to reach the gold acorns before time runs out.';
@@ -392,10 +392,10 @@ else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
       el('entryState').textContent='Connect your wallet to check purchases and prizes.';
     };
     drawWallet=liveWallet.mount({config,refresh:refreshReview,display:displayReview,reset,onError:showReviewError});
-    el('review').querySelector('h2').textContent='Daily TREE Challenge';
+    el('review').querySelector('h2').textContent='Win TREE · Daily ranked run';
     el('review').querySelector('p').textContent=config.entries?'Connect to check whether today’s ranked round is open. One eligible SUI swap of at least $5 for TREE unlocks one run that UTC day. The daily high score wins 50,000 TREE. Ties go to the fastest score, then fewest moves, then earliest finish.':'Sign in to claim a previous prize.';
     el('smallBuy').hidden=el('fullBuy').hidden=true;el('walletControls').hidden=false;el('ranked').hidden=!config.entries;
-    document.querySelector('.roundmeta').textContent='Daily Challenge';
+    document.querySelector('.roundmeta').textContent='Daily ranked run';
     reset();enableRanked();
   }
   loadChallenge().catch(()=>{el('status').textContent='Daily Challenge unavailable. Practice is open.';});

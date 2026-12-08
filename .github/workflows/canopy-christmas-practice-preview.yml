@@ -18,17 +18,17 @@ jobs:
           mkdir -p "$RUNNER_TEMP/practice/public/dapp/canopy-dash"
           dest="$RUNNER_TEMP/practice/public/dapp/canopy-dash"
           cp dapp/canopy-dash/{index.html,game.css,badges.css,game.mjs,badges.mjs,rules.mjs,*.webp} "$dest/"
+          cp dapp/{styles.css,panel-router.css} "$dest/../"
+          mkdir -p "$RUNNER_TEMP/practice/public/assets"
+          cp assets/{tree-command-logo-v2-512.png,tree-command-watermark.png} "$RUNNER_TEMP/practice/public/assets/"
           python3 - "$dest/index.html" <<'PY'
           import sys
           from pathlib import Path
           p = Path(sys.argv[1])
           html = p.read_text().replace('<html lang', '<html data-practice-preview lang')
           html = html.replace('href="/', 'href="https://tree-token.xyz/')
-          start, end = html.index('<div class="dash-results">'), html.index('<div class="bottom">')
-          html = html[:start] + html[end:]
-          html = html.replace('href="#standings"', 'href="https://tree-token.xyz/dapp/canopy-dash/#standings"')
-          # badgeShelf needs a host even when account-specific panels are omitted.
-          p.write_text(html.replace('<div class="bottom">', '<div id="dash-badges" hidden></div><div class="bottom">'))
+          html = html.replace('Loading ranked scores…', 'Practice scores stay on this device. <a href="https://tree-token.xyz/dapp/canopy-dash/#standings">See ranked scores ↗</a>')
+          p.write_text(html)
           PY
           echo '/ /dapp/canopy-dash/ 302' > "$RUNNER_TEMP/practice/public/_redirects"
       - uses: actions/setup-node@v4

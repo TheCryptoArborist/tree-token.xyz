@@ -1,7 +1,7 @@
 export const badges = [
-  { name: 'Acorn Scout', points: 30, art: 'crest.webp', color: '#a7d787' },
-  { name: 'Grove Runner', points: 100, art: 'portrait.webp', color: '#c6abff' },
-  { name: 'Canopy Guardian', points: 200, art: 'shield.webp', color: '#f4cf78' },
+  { name: 'Starting Blocks', points: 30, art: 'dash-starter.webp', color: '#e6a16c' },
+  { name: 'Grove Sprinter', points: 100, art: 'dash-sprinter-medal.webp', color: '#bbd0df' },
+  { name: 'Canopy Finisher', points: 200, art: 'dash-finisher.webp', color: '#f4cf78' },
 ];
 
 export async function loadBest(wallet, fetchImpl = fetch) {

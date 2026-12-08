@@ -17,11 +17,16 @@ export function mountChallengeEntry(root) {
     icon.setAttribute('aria-hidden','true');
     icon.textContent = '🏆';
     const label = document.createElement('b');
-    label.textContent = 'Challenge';
+    label.textContent = 'Win TREE';
     entry.append(icon,label);
     nav.insertBefore(entry,nav.querySelector('a[href="#leaderboard"]'));
   }
-  if (entry) entry.href = game;
+  if (entry) {
+    entry.href = game;
+    const label = entry.querySelector('b');
+    if (label) label.textContent = 'Win TREE';
+    else entry.textContent = 'Win TREE';
+  }
   const route = () => {
     if (!legacy && ['#canopy-draw','#challenge'].includes(location.hash)) location.replace(game);
   };

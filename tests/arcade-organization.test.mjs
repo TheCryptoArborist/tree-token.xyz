@@ -498,7 +498,7 @@ test('Badge Collection reflects the signed-in Arcade wallet and clears on sign-o
     update({ sessionActive:true, progress:{wallet} });
     await settle();
     const earned = () => [...root.querySelectorAll('#growth-badges-panel .earned strong')].map(el => el.textContent);
-    assert.deepEqual(earned(), ['Acorn Scout','Grove Runner']);
+    assert.deepEqual(earned(), ['Starting Blocks','Grove Sprinter']);
     update({ sessionActive:false });
     assert.deepEqual(earned(), []);
   } finally { global.fetch = saved; current.close(); }

@@ -1,4 +1,7 @@
-.dash-badge-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(8rem,1fr));gap:.7rem;padding:0;list-style:none;margin:.8rem 0}
-.dash-badge-list li{display:grid;justify-items:center;align-content:start;gap:.35rem;text-align:center;padding:.85rem .45rem;background:#13281f;color:#f0f4dc;border:1px solid #426449;border-radius:.75rem}
-.dash-badge-list img{width:3.5rem;height:3.5rem;object-fit:contain;background:#122019;border:2px solid var(--tier-color);border-radius:50%;padding:.2rem;box-sizing:border-box}
-.dash-badge-list span{font-size:.85rem;color:#cad8c4}.dash-badge-list .earned{border-color:var(--tier-color)}.dash-badge-list .earned span{color:var(--tier-color);font-weight:700}
+.dash-badge-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0;padding:0;list-style:none}
+.dash-badge-list li {display:grid;justify-items:center;align-content:start;gap:5px;padding:14px 4px 12px;text-align:center;border-radius:12px;background:#0b1722;color:#eef5fa;border:1px solid rgba(112,179,220,.18)}
+.dash-badge-list img {display:block;width:min(100%,76px);height:auto;aspect-ratio:1;object-fit:contain}
+.dash-badge-list strong {font-size:.8rem;line-height:1.2}
+.dash-badge-list span {font:600 .7rem/1.4 ui-monospace,monospace;color:#b4c3d0}
+.dash-badge-list .earned {border-color:var(--tier-color)}
+.dash-badge-list .earned span {color:var(--tier-color)}

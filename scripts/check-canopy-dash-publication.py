@@ -24,7 +24,7 @@ with sync_playwright() as p:
         page.get_by_role("heading", name="Canopy Dash achievements").wait_for()
         assert page.locator("#growth-badges-panel .dash-badge-list li").count() == 3
         page.goto(origin + "/play/profile-studio/", wait_until="domcontentloaded")
-        guardian = page.get_by_role("button", name="Canopy Guardian · Canopy Dash")
+        guardian = page.get_by_role("button", name="Canopy Finisher · Canopy Dash")
         guardian.wait_for(state="attached")
         assert guardian.is_disabled()
         page.close()

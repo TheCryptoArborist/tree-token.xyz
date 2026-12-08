@@ -48,6 +48,7 @@ test('old bookmark opens the game and the archive keeps claim history accessible
     assert.equal(mountChallengeEntry(root).archive,true);
     assert.equal(target.length,1);
     assert.equal(document.querySelectorAll('.app-nav a[href="/dapp/canopy-dash/"]').length,1);
+    assert.match(document.querySelector('.app-nav a[href="/dapp/canopy-dash/"]').textContent,/Win TREE/);
     assert.equal(document.querySelector('#knowledgeStandingsPanel').hidden,false);
     assert.equal(window.getComputedStyle(document.querySelector('#knowledgeTrialStartCard')).display,'none');
     assert.equal(window.getComputedStyle(document.querySelector('#raffleWeeklyPanel')).display,'none');
