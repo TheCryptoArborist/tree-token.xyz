@@ -1,3 +1,4 @@
+import { badgeShelf } from '../dapp/canopy-dash/badges.mjs';
 import { mountGroveChess } from './arcade-grove-chess.js';
 import { mountTreeArmyPreview } from './arcade-tree-army.js';
 import { mountSeasonCountdowns } from './arcade-season-deadline.js';
@@ -168,6 +169,23 @@ export function mountArcadeOrganization(doc = document, view = window) {
   monthlyCountdown.dataset.arcadeSeasonCountdown = '';
   monthlyCountdown.dataset.seasonMonth = '2026-11';
   summary ? summary.before(monthlyCountdown) : month.prepend(monthlyCountdown);
+  const dashStyles = element('link');
+  dashStyles.rel = 'stylesheet';
+  dashStyles.href = '/dapp/canopy-dash/badges.css';
+  doc.head.append(dashStyles);
+  const dashShelf = element('section', 'guided-card');
+  const dashTitle = element('h3');
+  dashTitle.textContent = 'Canopy Dash achievements';
+  dashShelf.append(dashTitle);
+  badges.prepend(dashShelf);
+  const updateBadges = badgeShelf(dashShelf);
+  const profileWallet = () => root.dataset.growthState === 'authenticated' ? byId('growth-wallet-state')?.title : null;
+  function refreshDashBadges(event) {
+    const progress = event.detail;
+    void updateBadges(progress?.sessionActive ? progress.progress?.wallet || profileWallet() : null);
+  }
+  root.addEventListener('arcade-progress', refreshDashBadges);
+  void updateBadges(profileWallet());
   const badgeCountdown = element('section');
   badgeCountdown.dataset.arcadeSeasonCountdown = '';
   badgeCountdown.dataset.seasonMonth = '2026-11';
@@ -266,7 +284,30 @@ export function mountArcadeOrganization(doc = document, view = window) {
   const countdown = mountSeasonCountdowns({ root: doc });
   const forest = mountAttendanceForest({ root });
   const nextMonth = mountNextMonthUnlocks({ root: doc });
+
+  // Put the actions that bring players back ahead of the seasonal collection.
+  // Move the original controls after the seasonal modules finish inserting their
+  // panels, preserving listeners, form values and each disclosure's open state.
+  const forestCard = byId('arcade-attendance-forest');
+  const passport = byId('growth-passport');
+  const upcoming = daily.querySelector('[data-arcade-next-unlock="daily"]');
+  const workGrid = daily.querySelector('.arcade-daily-work-grid');
+  const participation = element('section', 'arcade-daily-participation');
+  participation.id = 'arcade-daily-participation';
+  participation.setAttribute('aria-label', 'Daily participation');
+  const overview = element('div', 'arcade-daily-overview');
+  for (const panel of [upcoming, passport]) if (panel) overview.append(panel);
+  if (overview.children.length) participation.append(overview);
+  for (const node of [activityHeading, checkNote, workGrid]) if (node) participation.append(node);
+  if (participation.children.length) {
+    if (forestCard) forestCard.before(participation);
+    else if (status?.parentElement === daily) status.after(participation);
+    else daily.prepend(participation);
+  }
   const controller = { destroy() {
+    root.removeEventListener('arcade-progress', refreshDashBadges);
+    dashShelf.remove();
+    dashStyles.remove();
     forest?.destroy();
     nextMonth.destroy();
     countdown.destroy();

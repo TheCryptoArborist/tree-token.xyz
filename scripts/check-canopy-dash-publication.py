@@ -8,6 +8,9 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={"width": width, "height": 850})
         page.goto(origin + "/dapp/#canopy-draw", wait_until="domcontentloaded")
         page.wait_for_url("**/dapp/canopy-dash/", timeout=30000)
+        page.get_by_role("heading", name="Daily leaderboard").wait_for()
+        page.locator("#leaderNote").filter(has_text="UTC").wait_for()
+        assert page.locator("#dash-badges li").count() == 3
         page.get_by_role("button", name="Start practice").click()
         page.locator("#cover").wait_for(state="hidden")
         page.locator("#shift").click()
@@ -17,6 +20,13 @@ with sync_playwright() as p:
         assert not page.locator("#knowledgeTrialStartCard").is_visible()
         assert page.locator("#knowledgeRecentRounds").is_visible()
         assert page.locator('.app-nav a[href="/dapp/canopy-dash/"]').count() == 1
+        page.goto(origin + "/play/#badges", wait_until="domcontentloaded")
+        page.get_by_role("heading", name="Canopy Dash achievements").wait_for()
+        assert page.locator("#growth-badges-panel .dash-badge-list li").count() == 3
+        page.goto(origin + "/play/profile-studio/", wait_until="domcontentloaded")
+        guardian = page.get_by_role("button", name="Canopy Guardian · Canopy Dash")
+        guardian.wait_for(state="attached")
+        assert guardian.is_disabled()
         page.close()
     response = browser.new_context().request.get(origin + "/api/canopy-dash?action=config")
     assert response.ok and isinstance(response.json().get("entries"), bool)

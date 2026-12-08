@@ -83,10 +83,11 @@ function storeFor(env) {
   const url = env.TREE_RAFFLE_SUPABASE_URL,
     key = env.TREE_RAFFLE_SUPABASE_SECRET_KEY;
   return async (op, token, arg = {}) => {
-    const result = await fetch(new URL('/rest/v1/rpc/canopy_dash_player_v1', url), {
+    const scores = op === 'scores';
+    const result = await fetch(new URL('/rest/v1/rpc/' + (scores ? 'canopy_dash_scores_v1' : 'canopy_dash_player_v1'), url), {
       method: 'POST',
       headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ op, token, arg }),
+      body: JSON.stringify(scores ? { player: arg.wallet ?? null } : { op, token, arg }),
       signal: AbortSignal.timeout(10000),
     });
     if (!result.ok) {
@@ -118,6 +119,16 @@ export function createDashHandler({
     const entries = configured && env.CANOPY_DASH_RANKED_ENABLED !== 'false';
     const claims = configured && env.CANOPY_DASH_CLAIMS_ENABLED !== 'false';
     if (op === 'config' && req.method === 'GET') return json({ entries, claims });
+    if (req.method === 'GET' && (op === 'leaderboard' || op === 'record')) {
+      const wallet = op === 'record' ? url.searchParams.get('wallet') : null;
+      if (op === 'record' && !address.test(wallet)) return json({ error: 'Invalid wallet.' }, 400);
+      try {
+        const data = await store('scores', null, { wallet });
+        return json(data);
+      } catch {
+        return json({ error: 'Ranked scores are temporarily unavailable.' }, 503);
+      }
+    }
     if (!entries && !claims) return json({ error: 'Ranked Challenge is closed.' }, 503);
     if (
       req.method !== 'POST' ||

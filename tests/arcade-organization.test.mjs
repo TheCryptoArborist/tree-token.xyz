@@ -466,7 +466,7 @@ test('Daily dashboard reuses check-in, game, share and wallet controls without r
   try {
     const p=current.doc.getElementById('growth-today-panel');
     const mast=p.querySelector(':scope > .arcade-daily-masthead');
-    const work=p.querySelector(':scope > .arcade-daily-work-grid');
+    const work=p.querySelector('#arcade-daily-participation > .arcade-daily-work-grid');
     assert.ok(mast&&work);
     assert.deepEqual([...mast.children].map(n=>n.id||n.className),['growth-strip','growth-check-in-task']);
     assert.deepEqual([...work.children].map(n=>n.id||n.className),['growth-quest-details','guided-card']);
@@ -482,4 +482,24 @@ test('Daily dashboard reuses check-in, game, share and wallet controls without r
     }
     assert.equal(p.lastElementChild,current.doc.getElementById('arcade-community-home'));
   }finally{current.close();}
+});
+
+test('Badge Collection reflects the signed-in Arcade wallet and clears on sign-out', async () => {
+  const current = fixture('#badges');
+  const wallet = '0x' + 'a'.repeat(64);
+  const saved = global.fetch;
+  try {
+    global.fetch = async url => {
+      assert.equal(new URL(url, 'https://tree-token.xyz').searchParams.get('wallet'), wallet);
+      return Response.json({ wallet, best: 100 });
+    };
+    const root = current.doc.querySelector('#arcade-daily-growth');
+    const update = detail => root.dispatchEvent(new current.view.CustomEvent('arcade-progress', { detail }));
+    update({ sessionActive:true, progress:{wallet} });
+    await settle();
+    const earned = () => [...root.querySelectorAll('#growth-badges-panel .earned strong')].map(el => el.textContent);
+    assert.deepEqual(earned(), ['Acorn Scout','Grove Runner']);
+    update({ sessionActive:false });
+    assert.deepEqual(earned(), []);
+  } finally { global.fetch = saved; current.close(); }
 });

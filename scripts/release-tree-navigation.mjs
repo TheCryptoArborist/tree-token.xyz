@@ -68,9 +68,9 @@ await current(baseline);
 const original = await readDeploy(baseline);
 assert.equal(original.state,'ready');
 validateBackend(original);
-assert.equal(original.available_functions.length,63);
+assert.equal(original.available_functions.length,isDash ? 64 : 63);
 assert.equal(original.function_schedules.length,5);
-if(isDash)assert(!original.available_functions.some(f=>f.n===pack.name));
+if(isDash)assert.equal(original.available_functions.find(f=>f.n===pack.name)?.d,dash.previousPackage);
 const files = await inventory(baseline);
 const baselineCount = Object.keys(files).length;
 if (profile === 'navigation') assert.equal(baselineCount,903);
@@ -92,18 +92,6 @@ async function verifyDelivery(origin) {
 
 let id;
 if(mode==='prepare'){
-  if(isDash){
-    // This run owns an abandoned upload from the previous attempt. Cancel it
-    // before waiting for the site's queue. Never touch a published or Git build.
-    const failedId='6b1807593fb2386f4034d077';
-    const failed=await readDeploy(failedId);
-    if(failed.state==='uploading'){
-      assert.equal(failed.id,failedId);assert.equal(failed.site_id,SITE_ID);
-      assert.equal(failed.title,'Canopy Dash Challenge f7b20710ee904b0a47350fc2949c69559a53f118');
-      assert(!failed.published_at && !failed.locked && !failed.build_id);
-      await api('deploys/'+failedId+'/cancel','POST');
-    }
-  }
   await waitForReleaseBuilds(api);
   await current(baseline);
   assert(!fs.existsSync(statePath),'Existing candidate record requires review.');
@@ -151,7 +139,13 @@ async function verifyCandidate() {
     assert.equal(f.d,pack.sha);assert.equal(f.r,pack.runtimeVersion);assert.equal(f.im,pack.invocationMode);
     assert.deepEqual(f.bd,pack.config.build_data);assert.deepEqual(f.tr,pack.config.traffic_rules);
     assert.deepEqual(f.ro.map(r=>({pattern:r.p,literal:r.l,methods:r.m})),pack.config.routes);
-    compareCompleteBackend({...d,available_functions:d.available_functions.filter(item=>item.n!==pack.name)},original);
+    const old=original.available_functions.find(item=>item.n===pack.name);
+    // Netlify issues new artifact and provider identities when a function is rebuilt.
+    const runtime = ({d,id,oid,a,c,s,...rest}) => rest;
+    assert.deepEqual(runtime(f),runtime(old));
+    assert.equal(f.s,pack.bytes.length);
+    const otherFunctions = deployment => ({...deployment,available_functions:deployment.available_functions.filter(item=>item.n!==pack.name)});
+    compareCompleteBackend(otherFunctions(d),otherFunctions(original));
   }else compareCompleteBackend(d,original);
   assert.deepEqual(await inventory(id),files);
   return d;

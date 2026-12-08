@@ -4,15 +4,23 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {packageTrafficRules} from './release-arcade-cutoff.mjs';
 
-export const baseline='6b17fed82065b1f0d55c3050';
+const lastRelease=JSON.parse(readFileSync('docs/canopy-dash-release-20261208.json'));
+export const baseline=lastRelease.published;
+export const previousPackage=lastRelease.canopyDashFunctionSha256;
 export const source=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 export function delivery(){
-  const added=['index.html','game.css','game.mjs','rules.mjs','ranked-wallet.mjs','challenge-entry.mjs',
-    'hero.webp','shield.webp','crest.webp','portrait.webp','wordmark.webp','forest.webp'];
-  return ['scripts/tree-knowledge-trial.js',...added.map(file=>'dapp/canopy-dash/'+file)].map((file,i)=>{
-    const bytes=readFileSync(file);
-    return {path:'/'+file,bytes,previous:i===0?'d5aade2ae34b0ca7cae4118ed717b14ddf2dc51d':undefined,
-      next:createHash('sha1').update(bytes).digest('hex')};
+  const previous={
+    '/scripts/arcade-organization.js':'6c29856b701fdeb56497202fafd90c0ab15b3355',
+    '/scripts/tree-profile-studio-v20.js':'e23ede7aba03d91180db2bd031e8bdc90373ad6a',
+    '/scripts/profile-studio-access-v4.js':'fa75189701a109557ab761bd5a3e2e542d4f3254',
+  };
+  for(const file of ['index.html','game.mjs','game.css','badges.mjs','badges.css']){
+    const path='/dapp/canopy-dash/'+file;
+    previous[path]=lastRelease.changedFiles[path];
+  }
+  return Object.entries(previous).map(([path,previous])=>{
+    const bytes=readFileSync('.'+path);
+    return {path,previous,bytes,next:createHash('sha1').update(bytes).digest('hex')};
   });
 }
 export function functionPackage(){

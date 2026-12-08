@@ -1,5 +1,6 @@
 
 'use strict';
+import {badgeShelf} from './badges.mjs';
 import {boardSize as size, createMaze, step, directions, roundLengthMs} from './rules.mjs';
 const unit=52;
 const el=id=>document.getElementById(id), board=el('board'), ctx=board.getContext('2d');
@@ -137,6 +138,33 @@ let start=null;board.onpointerdown=e=>{if(running){board.setPointerCapture(e.poi
 const localReview=document.documentElement.hasAttribute('data-local-review');
 let liveWallet, drawWallet;
 let startingRanked=false;
+const syncBadges = badgeShelf(el('dash-badges'));
+function drawBoard(board, date, wallet) {
+  el('leaderNote').textContent = date + ' UTC · ' + (board.length ? 'Top ' + board.length + ' ranked scores' : 'No completed ranked runs yet.');
+  el('leaders').replaceChildren(...board.map(row => {
+    const li = document.createElement('li'), points = document.createElement('strong');
+    const label = row.wallet === wallet ? 'You' : row.wallet.slice(0, 7) + '…' + row.wallet.slice(-5);
+    li.title = row.wallet;
+    points.textContent = row.score + ' pts';
+    li.append(label, points);
+    return li;
+  }));
+}
+let boardRequest = 0;
+async function refreshBoard() {
+  const ticket = ++boardRequest;
+  try {
+    const response = await fetch('/api/canopy-dash?action=leaderboard', {signal: AbortSignal.timeout(8000)});
+    if (!response.ok) throw Error();
+    const data = await response.json();
+    if (ticket === boardRequest) drawBoard(data.board, data.day, reviewState?.wallet);
+  } catch {
+    if (ticket === boardRequest) {
+      el('leaders').replaceChildren();
+      el('leaderNote').textContent = 'Daily scores are temporarily unavailable. Retrying shortly.';
+    }
+  }
+}
 let reviewState;
 async function api(name,input={}) {
   if(liveWallet)return liveWallet.request(name,input);
@@ -161,9 +189,9 @@ function displayReview(state){
     state.open===false?'Ranked entries are closed for this UTC round.':state.eligible?'$5 purchase verified. Your ranked run is ready.':'Waiting for a qualifying purchase of at least $5.';
   el('ranked').disabled=running||startingRanked||!!state.run||!state.eligible||state.open===false;
   el('smallBuy').disabled=el('fullBuy').disabled=!!state.run;
-  el('leaders').replaceChildren(...state.board.map(row=>{
-    const li=document.createElement('li');li.textContent=(row.wallet===state.wallet?'You':row.wallet.slice(0,8))+' · '+row.score+' points';return li;
-  }));
+  ++boardRequest;
+  drawBoard(state.board, state.day, state.wallet);
+  if (liveWallet) syncBadges(state.wallet, Boolean(state.run && left <= 0));
   if(liveWallet){
     const p=state.previous;
     el('previous').textContent=p.day+' UTC · '+(p.winner?'Winner '+p.winner.slice(0,8)+'… · '+p.state:p.state==='empty'?'No qualifying score.':p.state==='open'?'Calculating winner.':'No result.');
@@ -227,7 +255,7 @@ else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
     liveWallet=await import('./ranked-wallet.mjs');
     const reset=()=>{
       if(rankedRun){rankedRun=false;running=false;clearInput();el('cover').hidden=false;setup();}
-      reviewState=null;el('ranked').disabled=true;el('leaders').replaceChildren();el('previous').textContent='';
+      reviewState=null;syncBadges(null);void refreshBoard();el('ranked').disabled=true;el('previous').textContent='';
       el('prizes').replaceChildren();el('receiptForm').hidden=true;el('connectDash').textContent='Connect Sui wallet';
       el('entryState').textContent='Connect your wallet to check purchases and prizes.';
     };
@@ -239,4 +267,9 @@ else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
     reset();enableRanked();
   }
   loadChallenge().catch(()=>{el('status').textContent='Daily Challenge unavailable. Practice is open.';});
+}
+
+if (!localReview) {
+  void refreshBoard();
+  setInterval(() => { if (!document.hidden && !running && !liveWallet?.walletReady()) void refreshBoard(); }, 15000);
 }

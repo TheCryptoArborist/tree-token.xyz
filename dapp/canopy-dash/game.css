@@ -13,3 +13,10 @@ footer{justify-content:space-between;margin:10px 0;gap:10px}.controls{display:gr
 
 .review input{max-width:100%;box-sizing:border-box;min-height:42px;padding:.5rem;border:1px solid var(--line);border-radius:6px;background:#10241a;color:#fff}
 #receiptForm label{display:block;margin-top:.6rem}
+
+.dash-results{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:1rem;margin:1.5rem 0}
+.dash-results section{background:#0f211c;border:1px solid var(--line);padding:1.15rem;border-radius:16px}
+.dash-results h2{margin:0;color:var(--gold)}.dash-results p{color:#c2d4c6}.dash-results a{color:var(--green)}
+#leaders{margin:0;padding-inline-start:2rem;max-height:20rem;overflow:auto}#leaders li{padding:.45rem .3rem;border-bottom:1px solid var(--line)}
+#leaders li::marker{color:var(--gold);font-weight:700}#leaders strong{float:right}
+@media(max-width:700px){.dash-results{grid-template-columns:1fr}.navlinks a[href="#standings"]{display:inline}}

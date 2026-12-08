@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --legacy-peer-deps --ignore-scripts && npm ci --prefix vendor/arcade-monthly --ignore-scripts && npm ci --prefix keeper --ignore-scripts
-      - run: node --test tests/canopy-dash*.test.mjs tests/panel-router-source.test.mjs tests/tree-raffle-claim.test.ts tests/tree-raffle-buy-verifier.test.ts
+      - run: node --test tests/canopy-dash*.test.mjs tests/arcade-organization.test.mjs tests/profile-studio-signin.test.mjs tests/panel-router-source.test.mjs tests/tree-raffle-claim.test.ts tests/tree-raffle-buy-verifier.test.ts
       - run: node scripts/package-canopy-dash.mjs
       - name: Prepare candidate
         id: candidate
