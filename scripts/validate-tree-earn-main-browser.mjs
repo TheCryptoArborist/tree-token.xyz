@@ -267,6 +267,27 @@ try {
         await page.locator(`.app-nav a[href="${href}"]`).click();
         await recordPanel(href.slice(1));
         await assertTopNav(page, href);
+        if (href === '#leaderboard') {
+          const tab = page.locator('.app-nav a[href="#leaderboard"]');
+          assert.equal(await tab.locator('b').textContent(), 'Top 50 Holders');
+          const layout = await tab.evaluate((link) => {
+            const range = document.createRange();
+            range.selectNodeContents(link.querySelector('b'));
+            const label = range.getBoundingClientRect();
+            const icon = link.querySelector('span').getBoundingClientRect();
+            const box = link.getBoundingClientRect();
+            return {
+              lines: range.getClientRects().length,
+              centerOffset: (label.left + label.right - icon.left - icon.right) / 2,
+              inset: Math.min(label.left - box.left, box.right - label.right),
+            };
+          });
+          assert.equal(layout.lines, 1, 'Holder tab label should fit on one line');
+          assert.ok(Math.abs(layout.centerOffset) < 1, 'Holder tab label should be centered under its icon');
+          assert.ok(layout.inset >= 6, 'Holder tab label should have space on both sides');
+          assert.equal(await page.locator('#leaderboard-title').textContent(), 'Top 50 TREE Holders');
+          assert.ok(await page.locator('#leaderboard .holders-description').isVisible());
+        }
         if (href === '#swap') {
           await page.locator('#swap .trade-view-link[href="#limit"]').click();
           await recordPanel('limit');

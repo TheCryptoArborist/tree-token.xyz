@@ -21,7 +21,7 @@ const PANEL_LABELS = {
   stats: 'Stats',
   removed: 'Burn',
   'canopy-draw': 'Challenge',
-  leaderboard: 'Canopy',
+  leaderboard: 'Top 50 Holders',
   'profile-studio': 'Profile Studio',
   documents: 'Documents',
 };

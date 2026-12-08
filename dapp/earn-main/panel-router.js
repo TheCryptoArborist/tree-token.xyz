@@ -3,7 +3,7 @@
 const PANEL_IDS = ['swap', 'limit', 'earn', 'v3', 'victory', 'stats', 'removed',
   'canopy-draw', 'leaderboard', 'profile-studio', 'documents'];
 const PANEL_LABELS = { swap: 'Swap', limit: 'Limit', earn: 'Earn', v3: 'V3', victory: 'VICTORY',
-  stats: 'Stats', removed: 'Burn', 'canopy-draw': 'Challenge', leaderboard: 'Canopy',
+  stats: 'Stats', removed: 'Burn', 'canopy-draw': 'Challenge', leaderboard: 'Top 50 Holders',
   'profile-studio': 'Profile Studio', documents: 'Documents' };
 const EARN_ROUTES = Object.freeze({ earn: 'all', 'earn-all': 'all', v2: 'v2', 'earn-v2': 'v2',
   v3: 'v3', 'earn-v3': 'v3', victory: 'victory', 'earn-victory': 'victory' });
@@ -26,6 +26,26 @@ if (limitShortcut && swapPanel && limitPanel) {
   back.textContent = '← Back to Swap';
   back.className = 'trade-view-link';
   limitPanel.prepend(back);
+}
+const earnGuide = document.querySelector('#earnWorkspace #earnWorkspaceGuide');
+if (earnGuide && !document.getElementById('earnKelpieTitle')) {
+  earnGuide.insertAdjacentHTML('afterend', `<aside class="earn-reinvest-entry earn-kelpie-entry" aria-labelledby="earnKelpieTitle">
+    <div><h3 id="earnKelpieTitle"><img src="https://kelpie.network/kelpie-on-dark.png" width="32" height="32" alt="" referrerpolicy="no-referrer"> Automated liquidity management with Kelpie</h3>
+      <p>Choose the SUI/TREE pool on Kelpie. Once your vault meets the automation minimum, Kelpie adjusts the price range and reinvests trading fees for you.</p></div>
+    <a class="button secondary" href="https://kelpie.network/earn?ref=crypto-arborist.sui" target="_blank" rel="noopener noreferrer sponsored">Open Kelpie Earn</a>
+  </aside>`);
+}
+// The published shell predates the holder leaderboard's descriptive labels.
+const holdersLabel = nav?.querySelector('a[href="#leaderboard"] b');
+if (holdersLabel) holdersLabel.textContent = PANEL_LABELS.leaderboard;
+const holdersTitle = document.getElementById('leaderboard-title');
+if (holdersTitle) {
+  holdersTitle.textContent = 'Top 50 TREE Holders';
+  const description = holdersTitle.nextElementSibling;
+  if (description?.tagName === 'P') {
+    description.textContent = 'Wallets are ranked by the TREE they hold directly plus their share of TREE in supported liquidity pools.';
+    description.classList.add('holders-description');
+  }
 }
 const navLinks = [...(nav?.querySelectorAll('a[href^="#"]') || [])];
 let activePanelId = null;

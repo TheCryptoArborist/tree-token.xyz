@@ -101,3 +101,5 @@
 /* Rebalance chart palette: neutral depth, TREE green for no-swap, SuiDex purple only for Liquid Swap. */
 .v3-rebalance-histogram i{background:linear-gradient(180deg,rgba(79,139,164,.56),rgba(31,58,76,.28))}
 .v3-rebalance-panel[data-v3-rebalance-mode="swap"] .v3-rebalance-histogram i{background:linear-gradient(180deg,rgba(125,88,208,.58),rgba(63,46,120,.3))}
+
+.v3-kelpie-option img { vertical-align: middle; margin-right: .4rem; object-fit: contain; }
