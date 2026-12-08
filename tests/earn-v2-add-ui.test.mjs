@@ -227,6 +227,27 @@ test('a restored ready journal recovers its exact receipt on primary action with
   assert.deepEqual(resumed.calls.waits, [ADD_DIGEST]); assert.equal(resumed.calls.signatures.length, 0);
 });
 
+test('a returning holder can start a blank deposit after a confirmed add without recovering or signing', async () => {
+  const h = harness(); await h.deposit();
+  const resumed = harness({ storage: h.storage }); await resumed.controller.refresh();
+  assert.equal(resumed.controller.getState().journal.phase, 'ready');
+  assert.equal(resumed.controller.getState().receipt, null);
+  assert.equal(resumed.controller.newDeposit(), true);
+  const state = resumed.controller.getState();
+  assert.equal(resumed.saved(), null); assert.equal(state.input, ''); assert.equal(state.quote, null);
+  resumed.controller.setInput('SUI', '10'); assert.equal(resumed.controller.getState().input, '10');
+  resumed.controller.setInput('TREE', '10'); assert.equal(resumed.controller.getState().token, 'TREE');
+  assert.equal(resumed.calls.signatures.length, 0); assert.equal(resumed.calls.waits.length, 0);
+});
+
+test('starting a new deposit cannot discard an unresolved wallet request', async () => {
+  const h = harness(); await h.ready(); h.env.signHook = () => ({});
+  await h.controller.execute(); const saved = h.saved();
+  assert.equal(saved.phase, 'unknown');
+  h.controller.newDeposit(); assert.deepEqual(h.saved(), saved);
+  assert.equal(h.calls.signatures.length, 1);
+});
+
 test('existing-position stake finality recovers after reload with vault, amount and exact new LP', async () => {
   const h = harness(); await h.deposit();
   h.env.waitHook = () => { throw new Error('RPC timeout after wallet execution'); };

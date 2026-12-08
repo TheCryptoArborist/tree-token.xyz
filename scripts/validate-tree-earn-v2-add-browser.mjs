@@ -62,13 +62,18 @@ async function checkV2DepositChoices(page, row, width, directory) {
   assert.equal(await page.locator('#earnV2AddSlippage').count(), 1);
 
   const sui = page.locator('#earnV2AddSuiAmount'), tree = page.locator('#earnV2AddTreeAmount');
-  await sui.fill('0.01');
+  await sui.locator('..').click({ position: { x: 3, y: 3 } });
+  assert.equal(await sui.evaluate(input => document.activeElement === input), true);
+  await page.keyboard.type('0.01');
   await page.waitForFunction(() => document.getElementById('earnV2AddSuiAmount').value === '0.01'
     && Number(document.getElementById('earnV2AddTreeAmount').value) > 0, null, { timeout: 60000 });
   await page.locator('#earnV2AddQuoteSummary').waitFor({ state: 'visible', timeout: 60000 });
   const fromSui = { sui: await sui.inputValue(), tree: await tree.inputValue() };
   assert(Number.isFinite(Number(fromSui.tree)) && Number(fromSui.tree) > 0);
-  await tree.fill('100');
+  await tree.locator('..').locator('span').click();
+  assert.equal(await tree.evaluate(input => document.activeElement === input), true);
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('100');
   await page.waitForFunction(() => document.getElementById('earnV2AddTreeAmount').value === '100'
     && Number(document.getElementById('earnV2AddSuiAmount').value) > 0
     && Number(document.getElementById('earnV2AddSuiAmount').value) !== 0.01, null, { timeout: 60000 });
