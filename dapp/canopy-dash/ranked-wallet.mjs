@@ -86,7 +86,8 @@ export function mount({ config, refresh, display, reset, onError }) {
     node('prizes').replaceChildren();
     for (const award of state.awards) {
       const row = document.createElement('div');
-      row.textContent = award.day + ' UTC · 50,000 TREE · ';
+      const label = award.prize?.label ?? '50,000 TREE';
+      row.textContent = award.day + ' UTC · ' + label + ' · ';
       node('prizes').append(row);
       if (award.state === 'claimed') {
         row.append('Claimed');
@@ -120,7 +121,7 @@ export function mount({ config, refresh, display, reset, onError }) {
         } catch {}
       };
       check.onclick = perform(() => record(digestInput.value.trim()));
-      button.textContent = digestInput.value ? 'Verify submitted claim' : 'Claim 50,000 TREE';
+      button.textContent = digestInput.value ? 'Verify submitted claim' : 'Claim ' + label;
       button.onclick = perform(async () => {
         if (digestInput.value) return record(digestInput.value.trim());
         if (!walletReady() || state.wallet !== address()) throw Error('Connect the winning wallet.');
@@ -131,7 +132,7 @@ export function mount({ config, refresh, display, reset, onError }) {
         const tx = buildTreeRaffleBrowserClaim(Transaction, {
           packageId: TREE_RAFFLE_PACKAGE_ID,
           poolId: TREE_RAFFLE_PRIZE_POOL_ID,
-          tokenType: TREE_TYPE,
+          tokenType: award.prize?.tokenType ?? TREE_TYPE,
           onchainDrawId: 'canopy-dash:' + award.day + ':award',
         });
         tx.setSender(state.wallet);

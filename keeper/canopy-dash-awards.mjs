@@ -1,5 +1,4 @@
 import {
-  DAILY_PRIZE_RAW,
   TREE_TYPE,
   SuiDailyDrawChain,
   SupabaseDailyDrawStore,
@@ -20,7 +19,10 @@ async function query(document, variables) {
   return body.data;
 }
 
-export async function availableTreeRaw(read = query) {
+// GraphQL may abbreviate framework addresses such as 0x2 inside a Move type.
+const canonicalType = type => type.replace(/0x([a-fA-F0-9]{1,64})(?=::)/g,
+  (_, hex) => '0x' + hex.toLowerCase().padStart(64, '0'));
+export async function availablePrizeRaw(tokenType, read = query) {
   const data = await read('query($id:SuiAddress!){object(address:$id){asMoveObject{contents{json}}}}', {
     id: poolId,
   });
@@ -34,16 +36,16 @@ export async function availableTreeRaw(read = query) {
     );
     const fields = page.address.dynamicFields;
     const token = fields.nodes.find(
-      (node) => node.name.type.repr === packageId + '::prize_pool::TokenKey<' + TREE_TYPE + '>',
+      (node) => canonicalType(node.name.type.repr) === packageId + '::prize_pool::TokenKey<' + tokenType + '>',
     );
     if (token) {
       const raw = String(token.value.json);
-      if (!/^\d+$/.test(raw)) throw Error('Invalid TREE reserve.');
+      if (!/^\d+$/.test(raw)) throw Error('Invalid prize reserve.');
       return raw;
     }
     if (!fields.pageInfo.hasNextPage) return '0';
     if (!fields.pageInfo.endCursor || fields.pageInfo.endCursor === after)
-      throw Error('Incomplete TREE balances.');
+      throw Error('Incomplete prize balances.');
     after = fields.pageInfo.endCursor;
   } while (after);
 }
@@ -58,32 +60,35 @@ async function verifyRegistration(digest, award) {
   const effects = data.transaction?.effects;
   const found = effects?.events.nodes.some(({ contents }) => {
     const event = contents.json;
-    if (contents.type.repr !== packageId + '::prize_pool::WinnerRegistered<' + TREE_TYPE + '>') return false;
+    if (canonicalType(contents.type.repr) !== packageId + '::prize_pool::WinnerRegistered<' + award.tokenType + '>') return false;
     const id = Buffer.from(
       event.draw_id,
       typeof event.draw_id === 'string' ? 'base64' : undefined,
     ).toString();
     return (
-      id === award.onchainDrawId && event.winner === award.wallet && String(event.amount) === DAILY_PRIZE_RAW
+      id === award.onchainDrawId && event.winner === award.wallet && String(event.amount) === award.amountRaw
     );
   });
   if (effects?.status?.toLowerCase() !== 'success' || !found)
-    throw Error('Missing matching TREE registration.');
+    throw Error('Missing matching prize registration.');
 }
 
 export async function settleCanopyDash({
   rpc,
   chain,
-  available = availableTreeRaw,
+  available = availablePrizeRaw,
   verify = verifyRegistration,
 }) {
   const award = await rpc('next', {});
   if (award) {
+    // Historical receipts predate the per-round asset field.
+    award.tokenType ??= TREE_TYPE;
     if (
       !/^\d{4}-\d\d-\d\d$/.test(award.day) ||
       award.onchainDrawId !== 'canopy-dash:' + award.day + ':award' ||
       award.totalTickets !== '1' ||
-      award.amountRaw !== DAILY_PRIZE_RAW ||
+      !/^0x[a-f0-9]{64}::[A-Za-z_][A-Za-z0-9_]*::[A-Za-z_][A-Za-z0-9_]*$/.test(award.tokenType) ||
+      !/^[1-9][0-9]{0,19}$/.test(award.amountRaw) || BigInt(award.amountRaw) > 18446744073709551615n ||
       !/^0x[a-f0-9]{64}$/.test(award.wallet) ||
       !/^[a-f0-9]{64}$/.test(award.ledgerCommitment)
     )
@@ -92,8 +97,8 @@ export async function settleCanopyDash({
     if (draw.winningTicket !== '0') throw Error('Conflicting Canopy Dash draw.');
     let digest = draw.digest;
     if (!draw.winnerRegistered) {
-      const prize = await chain.registerWinner(award, award.wallet, DAILY_PRIZE_RAW);
-      if (prize.winner !== award.wallet || prize.amountRaw !== DAILY_PRIZE_RAW)
+      const prize = await chain.registerWinner(award, award.wallet, award.amountRaw, award.tokenType);
+      if (prize.winner !== award.wallet || prize.amountRaw !== award.amountRaw)
         throw Error('Incorrect registered prize.');
       digest = prize.digest;
     }
@@ -105,7 +110,9 @@ export async function settleCanopyDash({
       digest,
     });
   }
-  await rpc('open', { availableRaw: await available() });
+  const terms = await rpc('terms', {});
+  if (!terms?.tokenType || !terms.day) throw Error('Missing round prize terms.');
+  await rpc('open', {day:terms.day, tokenType:terms.tokenType, availableRaw:await available(terms.tokenType)});
 }
 
 export function configureCanopyDash(env) {

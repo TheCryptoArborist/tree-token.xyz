@@ -267,7 +267,9 @@ const localReview=document.documentElement.hasAttribute('data-local-review');
 let liveWallet, drawWallet;
 let startingRanked=false;
 const syncBadges = badgeShelf(el('dash-badges'));
-function drawBoard(board, date, wallet) {
+function drawBoard(board, date, wallet, prize) {
+  const label = prize?.label ?? '50,000 TREE';
+  document.querySelector('.prize strong').textContent = label;
   el('leaderNote').textContent = date + ' UTC · ' + (board.length ? 'Top ' + board.length + ' ranked scores' : 'No completed ranked runs yet.');
   el('leaders').replaceChildren(...board.map(row => {
     const li = document.createElement('li'), points = document.createElement('strong');
@@ -324,10 +326,11 @@ async function refreshBoard() {
         serverOffset = serverTime - Date.now();
         updateRoundClock();
       }
-      drawBoard(data.board, data.day, reviewState?.wallet);
+      drawBoard(data.board, data.day, reviewState?.wallet, data.prize);
     }
   } catch {
     if (ticket === boardRequest) {
+      document.querySelector('.prize strong').textContent = 'Prize unavailable';
       el('leaders').replaceChildren();
       el('leaderNote').textContent = 'Daily scores are temporarily unavailable. Retrying shortly.';
     }
@@ -363,7 +366,7 @@ function displayReview(state){
   el('ranked').disabled=running||startingRanked||!!state.run||!state.eligible||state.open===false;
   el('smallBuy').disabled=el('fullBuy').disabled=!!state.run;
   ++boardRequest;
-  drawBoard(state.board, state.day, state.wallet);
+  drawBoard(state.board, state.day, state.wallet, state.prize);
   if (liveWallet) syncBadges(state.wallet, Boolean(state.run && left <= 0));
   if(liveWallet){
     const p=state.previous;
@@ -419,6 +422,7 @@ function enableRanked(){
 }
 
 const practicePreview = document.documentElement.hasAttribute('data-practice-preview');
+if (practicePreview) document.querySelector('.prize').hidden = true;
 if(localReview)enableRanked();
 else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
   async function loadChallenge(){
@@ -435,7 +439,7 @@ else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
     };
     drawWallet=liveWallet.mount({config,refresh:refreshReview,display:displayReview,reset,onError:showReviewError});
     el('review').querySelector('h2').textContent='Win Crypto · Daily ranked run';
-    el('review').querySelector('p').textContent=config.entries?'Connect to check whether today’s ranked round is open. One eligible SUI swap of at least $5 for TREE unlocks one run that UTC day. The daily high score wins 50,000 TREE. Ties go to the fastest score, then fewest moves, then earliest finish.':'Sign in to claim a previous prize.';
+    el('review').querySelector('p').textContent=config.entries?'Connect to check whether today’s ranked round is open. One eligible SUI swap of at least $5 for TREE unlocks one run that UTC day. The daily high score wins the prize shown below. Ties go to the fastest score, then fewest moves, then earliest finish.':'Sign in to claim a previous prize.';
     el('smallBuy').hidden=el('fullBuy').hidden=true;el('walletControls').hidden=false;el('ranked').hidden=!config.entries;
     document.querySelector('.roundmeta').textContent='Daily ranked run';
     reset();enableRanked();

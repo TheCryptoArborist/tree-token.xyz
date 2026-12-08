@@ -4,20 +4,16 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {packageTrafficRules} from './release-arcade-cutoff.mjs';
 
-const lastRelease=JSON.parse(readFileSync('docs/canopy-dash-release-20261208.json'));
+const lastRelease=JSON.parse(readFileSync('docs/win-crypto-round-countdown-release-20261208.json'));
 export const baseline=lastRelease.published;
-export const previousPackage=lastRelease.canopyDashFunctionSha256;
+export const previousPackage='ff0b69c7278b8a44f57e237cd7fd1960999dbe9253cc15889ecc9502f1b8fba7';
 export const source=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 export function delivery(){
-  const previous={
-    '/scripts/arcade-organization.js':'6c29856b701fdeb56497202fafd90c0ab15b3355',
-    '/scripts/tree-profile-studio-v20.js':'e23ede7aba03d91180db2bd031e8bdc90373ad6a',
-    '/scripts/profile-studio-access-v4.js':'fa75189701a109557ab761bd5a3e2e542d4f3254',
+  const previous = {
+    '/dapp/canopy-dash/index.html':lastRelease.changedFiles['/dapp/canopy-dash/index.html'].published,
+    '/dapp/canopy-dash/game.mjs':lastRelease.changedFiles['/dapp/canopy-dash/game.mjs'].published,
+    '/dapp/canopy-dash/ranked-wallet.mjs':'b3fc79a389b345355d669d0434d5f7e664bdaa17',
   };
-  for(const file of ['index.html','game.mjs','game.css','badges.mjs','badges.css']){
-    const path='/dapp/canopy-dash/'+file;
-    previous[path]=lastRelease.changedFiles[path];
-  }
   return Object.entries(previous).map(([path,previous])=>{
     const bytes=readFileSync('.'+path);
     return {path,previous,bytes,next:createHash('sha1').update(bytes).digest('hex')};

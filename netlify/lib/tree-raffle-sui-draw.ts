@@ -221,7 +221,8 @@ export function verifyTreeRaffleClaimTransaction(input: {
     const eventPackage = type.slice(0, separator);
     return SUI_ID.test(eventPackage)
       && normalizedSuiId(eventPackage) === packageId
-      && type.slice(separator) === `::prize_pool::PrizeClaimed<${input.tokenType}>`;
+      && type.slice(separator).replace(/0x([0-9a-fA-F]{1,64})(?=::)/g, normalizedSuiId)
+        === `::prize_pool::PrizeClaimed<${input.tokenType.replace(/0x([0-9a-fA-F]{1,64})(?=::)/g, normalizedSuiId)}>`;
   });
   if (matches.length !== 1) throw new Error('Sui returned an invalid TREE raffle claim event count.');
   const event = (matches[0].json ?? matches[0].parsedJson) as Record<string, unknown>;

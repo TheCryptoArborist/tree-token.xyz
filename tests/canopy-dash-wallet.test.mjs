@@ -152,6 +152,7 @@ test('settlement resumes after registration without sending a duplicate transact
   const deps = {
     rpc: async (op, arg) => {
       if (op === 'next') return award;
+      if (op === 'terms') return {tokenType:award.tokenType, day:award.day};
       if (op === 'registered') {
         if (firstCommit) {
           firstCommit = false;

@@ -36,7 +36,10 @@ with sync_playwright() as p:
             page.set_viewport_size({"width": width, "height": 850})
         assert page.title().startswith("Win Crypto")
         assert page.locator(".app-nav [aria-current=page] b").text_content() == "Win Crypto"
-        assert page.locator(".prize strong").inner_text() == "50,000 TREE"
+        response = page.request.get(origin + "/api/canopy-dash?action=leaderboard")
+        assert response.ok
+        prize = response.json()["prize"]["label"]
+        page.get_by_text(prize, exact=True).first.wait_for()
         timer = page.get_by_role("timer")
         timer.wait_for(state="visible")
         page.wait_for_function(r"/^\d{2}:\d{2}:\d{2}$/.test(document.querySelector('#roundClock').textContent)")

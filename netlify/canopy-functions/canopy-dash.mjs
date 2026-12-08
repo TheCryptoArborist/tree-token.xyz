@@ -245,7 +245,8 @@ export function createDashHandler({
         );
       }
       if (op === 'claimed' && claims) {
-        if (!digestPattern.test(input.digest) || !state.awards.some((a) => a.day === input.day))
+        const award = state.awards.find(a => a.day === input.day);
+        if (!digestPattern.test(input.digest) || !award)
           throw Error('Award not found.');
         const tx = await claim(input.digest);
         if (tx.sender !== state.wallet || tx.digest !== input.digest) throw Error('Claim wallet mismatch.');
@@ -254,8 +255,8 @@ export function createDashHandler({
           packageId,
           onchainDrawId: 'canopy-dash:' + input.day + ':award',
           wallet: state.wallet,
-          tokenType: TREE_TYPE,
-          amountRaw: '50000000000',
+          tokenType: award.prize?.tokenType ?? TREE_TYPE,
+          amountRaw: award.prize?.amountRaw ?? '50000000000',
         });
         return json(await store('claimed', token, { wallet, day: input.day, digest: input.digest }));
       }

@@ -307,13 +307,13 @@ export class SuiDailyDrawChain {
     }
   }
 
-  async registerWinner(snapshot, winner, amountRaw = DAILY_PRIZE_RAW) {
+  async registerWinner(snapshot, winner, amountRaw = DAILY_PRIZE_RAW, tokenType = TREE_TYPE) {
     const existing = await this.readPrize(snapshot);
     if (existing) return existing;
     const transaction = new Transaction();
     transaction.moveCall({
       target: `${this.packageId}::prize_pool::register_winner`,
-      typeArguments: [TREE_TYPE],
+      typeArguments: [tokenType],
       arguments: [
         transaction.object(this.poolId), transaction.object(this.operatorCapId),
         transaction.pure.vector('u8', utf8(snapshot.onchainDrawId)),
