@@ -1,0 +1,70 @@
+{
+  "productionUrl": "https://tree-token.xyz",
+  "pullRequests": [
+    367,
+    368
+  ],
+  "source": "51c48780b77efa1352b51b3db4b174aec6525811",
+  "releaseCommit": "03be194169307876677e8472ec3e10082e15896b",
+  "baseline": "6b1789ee561419248e22a6e3",
+  "publishedDeploy": "6b17a3680845245309502c1b",
+  "publishedAt": "2026-12-08T06:28:17.835Z",
+  "locked": true,
+  "workflowRun": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48002245268",
+  "inventory": {
+    "staticPaths": 907,
+    "replacedPaths": 3,
+    "addedPaths": 4,
+    "preservedStaticPaths": 900,
+    "backendFunctions": 63,
+    "schedules": 5
+  },
+  "canonicalBrowserCheck": {
+    "widths": [
+      375,
+      1280
+    ],
+    "positionFilters": true,
+    "kelpieReferral": true,
+    "collapsibleSuiVictorySwap": true,
+    "victoryActivityStats": true,
+    "walletConnected": false
+  },
+  "files": [
+    {
+      "path": "/dapp/earn-main/panel-router.js",
+      "previous": "6a08dd242315fe41687dd30302af20c5fd9851dc",
+      "next": "7f854816d6b4ff256323fdb5660a3c8b6ed669da"
+    },
+    {
+      "path": "/dapp/earn-main/workspace.css",
+      "previous": "986fa1a3a8baeb3f99dfb674a01ad2fe0a536b34",
+      "next": "0ef3b452897f0f327b453222c4705d44f22469a1"
+    },
+    {
+      "path": "/dapp/earn-preview/native/victory-center.js",
+      "previous": "de5458d4dead98683f9e781246d89a06ce8f0550",
+      "next": "448fe914dbfd4eaa02bd0b9f068dcf1c8b9ced8d"
+    },
+    {
+      "path": "/dapp/victory-activity-core.js",
+      "previous": null,
+      "next": "a257c247a0e83284f6bb7d016fb08eeb98220da8"
+    },
+    {
+      "path": "/dapp/victory-activity.js",
+      "previous": null,
+      "next": "041e262b7166fd562a42a018f24273951d126888"
+    },
+    {
+      "path": "/dapp/victory-activity.json",
+      "previous": null,
+      "next": "d3935d42b099f5d49d9111030cde6547e831a8d0"
+    },
+    {
+      "path": "/dapp/victory-reinvest-tag.js",
+      "previous": null,
+      "next": "0834029c3d5624c5b51f1ad3d1e29e0842964511"
+    }
+  ]
+}
