@@ -101,7 +101,7 @@ function finish(){
  setTime(cleared ? roundLengthMs - maze.scoreAt : 0);
  el('swipeTip').hidden = true;
  el('cover').classList.toggle('cleared', cleared);
- el('heading').textContent = cleared ? (christmas ? 'Grove lit!' : 'Grove cleared!') : 'Time’s up!';
+ el('heading').textContent = cleared ? (christmas ? 'Tree-mendous job!' : 'Grove cleared!') : 'Time’s up!';
  const result = cleared
    ? '24 of 24 collected · ' + points + ' points · ' + (maze.scoreAt / 1000).toFixed(1) + 's'
    : points + ' points · ' + (24 - maze.nuts.size) + ' of 24 collected';
