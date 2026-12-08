@@ -1,3 +1,14 @@
+# Expanded Sui custody reader source milestone
+
+Added a single-query reader validating registry/allocation types and identity,
+actual dynamic NFT custody, source lifecycle and freshness. All 54 reader/boundary
+tests passed; generated GraphQL query passed live schema validation with synthetic
+IDs (not eligibility evidence). Details:
+`docs/multichain/generation-milestone/pass-expansion/access-boundary/SUI-READER.md`.
+No live gameplay or production change.
+
+---
+
 # Expanded BNB contract reader — December 6, 2026
 
 Added actual contract-state reads for expanded ownership/provenance, deployment

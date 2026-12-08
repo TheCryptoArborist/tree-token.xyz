@@ -1,0 +1,22 @@
+{
+  "purpose": "Query schema validation only; synthetic addresses, no expansion deployment or eligibility claim",
+  "request": {
+    "query": "query { chainIdentifier checkpoint { sequenceNumber timestamp }\n   registry:object(address:\"0x2222222222222222222222222222222222222222222222222222222222222222\"){address owner{__typename} asMoveObject{contents{type{repr} json}}}\n   allocation:address(address:\"0x3333333333333333333333333333333333333333333333333333333333333333\"){dynamicField(name:{type:\"0x2::object::ID\",bcs:\"REREREREREREREREREREREREREREREREREREREREREQ=\"}){value{... on MoveValue{type{repr} json}}}}\n   held:address(address:\"0x2222222222222222222222222222222222222222222222222222222222222222\"){dynamicObjectField(name:{type:\"0x2::object::ID\",bcs:\"REREREREREREREREREREREREREREREREREREREREREQ=\"}){value{... on MoveObject{address contents{type{repr} json}}}}}\n  }"
+  },
+  "response": {
+    "data": {
+      "chainIdentifier": "4btiuiMPvEENsttpZC7CZ53DruC3MAgfznDbASZ7DR6S",
+      "checkpoint": {
+        "sequenceNumber": 353742558,
+        "timestamp": "2026-12-08T14:43:45.868Z"
+      },
+      "registry": null,
+      "allocation": {
+        "dynamicField": null
+      },
+      "held": {
+        "dynamicObjectField": null
+      }
+    }
+  }
+}
