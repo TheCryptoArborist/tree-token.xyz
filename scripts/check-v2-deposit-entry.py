@@ -50,15 +50,19 @@ with sync_playwright() as driver:
             expect(restart).to_have_class(re.compile(r"\bgold\b"))
             previous = page.get_by_role('button', name='View previous deposit to stake LP')
             expect(previous).to_be_visible()
-            assert previous.bounding_box()['y'] < restart.bounding_box()['y']
             assert page.locator('#earnV2AddStakeAction').evaluate("""button =>
                 Boolean(button.compareDocumentPosition(document.getElementById('earnV2AddSuiAmount'))
                   & Node.DOCUMENT_POSITION_FOLLOWING)""")
-            heading = page.get_by_role('heading', name='Add SUI + TREE').bounding_box()
-            button = restart.bounding_box()
-            label = page.locator('label[for="earnV2AddSuiAmount"]').bounding_box()
-            assert heading['y'] + heading['height'] <= button['y']
-            assert button['height'] >= 44 and button['y'] + button['height'] <= label['y']
+            # Take one layout snapshot. Earn can scroll as the wallet balance renders.
+            page.wait_for_function("""() => {
+                const panel = document.getElementById('earnV2AddBothPanel');
+                const heading = panel.querySelector('h3').getBoundingClientRect();
+                const previous = panel.querySelector('#earnV2AddPrevious').getBoundingClientRect();
+                const restart = panel.querySelector('#earnV2AddNew').getBoundingClientRect();
+                const label = panel.querySelector('label[for="earnV2AddSuiAmount"]').getBoundingClientRect();
+                return heading.bottom <= previous.top && previous.bottom <= restart.top
+                    && restart.height >= 44 && restart.bottom <= label.top;
+            }""")
             expect(sui).to_be_enabled()
             expect(tree).to_be_enabled()
             sui.tap() if width == 390 else sui.click()
