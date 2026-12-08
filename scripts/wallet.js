@@ -56,6 +56,7 @@ let _managerPromise = null;
 let _resolveManager = null;
 let _managerResult = { action: 'cancel' };
 let _managerMode = 'picker';
+let _slushPopupRequested = false;
 let _dialog = null;
 let _dialogNodes = null;
 let _phantomProvider = null;
@@ -252,7 +253,7 @@ async function _requestWalletConnection(wallet, connect) {
   const timeout = new Promise((_, reject) => {
     timeoutId = setTimeout(() => {
       reject(new Error(isSlushWallet(wallet) ? 'SLUSH_CONNECT_TIMEOUT' : 'WALLET_CONNECT_TIMEOUT'));
-    }, WALLET_CONNECT_TIMEOUT_MS);
+    }, isSlushWebWallet(wallet) && _slushPopupRequested ? 180_000 : WALLET_CONNECT_TIMEOUT_MS);
   });
   try { return await Promise.race([connect(), timeout]); }
   finally { clearTimeout(timeoutId); }
@@ -460,7 +461,7 @@ async function _renderPicker() {
   }
 
   for (const wallet of wallets) {
-    const opensInSlush = isSlushWebWallet(wallet);
+    const opensInSlush = isSlushWebWallet(wallet) && !_slushPopupRequested;
     const button = document.createElement('button');
     button.type = 'button';
     button.className = `tree-wallet-option${isSlushWallet(wallet) ? ' is-slush' : ''}`;
@@ -585,11 +586,12 @@ function _closeWalletManager(result = { action: 'cancel' }) {
   if (_dialog.open) _dialog.close();
 }
 
-async function openWalletManager({ mode = null } = {}) {
+async function openWalletManager({ mode = null, slushWebPopup = false } = {}) {
   await _waitForWalletRegistration();
   const dialog = _createDialog();
   if (dialog.open && _managerPromise) return _managerPromise;
 
+  _slushPopupRequested = slushWebPopup;
   _managerMode = mode || (_wallet && _address ? 'manage' : 'picker');
   _managerResult = { action: 'cancel' };
   _managerPromise = new Promise((resolve) => { _resolveManager = resolve; });

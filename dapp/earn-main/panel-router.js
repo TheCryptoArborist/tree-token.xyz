@@ -55,30 +55,25 @@ if (buyLink) {
   panel.id = 'victoryBuyPanel';
   panel.hidden = true;
   panel.setAttribute('aria-label', 'Buy VICTORY with SUI');
-  panel.innerHTML = '<div class="victory-buy-tools"><strong>SUI → VICTORY</strong><a target="_blank" rel="noopener noreferrer">Open on SuiDex ↗</a></div>';
+  panel.innerHTML = `<div class="victory-buy-tools"><strong>Buy VICTORY with SUI</strong><a target="_blank" rel="noopener noreferrer">Open on SuiDex ↗</a></div>
+    <form><label for="victoryBuySui">Amount in SUI</label>
+    <input id="victoryBuySui" name="amount" type="text" inputmode="decimal" placeholder="0.0" autocomplete="off" maxlength="32">
+    <button class="button gold" type="submit" disabled>Loading…</button>
+    <p role="status" aria-live="polite"></p><a data-receipt hidden target="_blank" rel="noopener noreferrer">View transaction receipt</a></form>`;
   panel.querySelector('a').href = victoryBuyUrl;
-  const walletHelp = document.createElement('details');
-  walletHelp.className = 'victory-wallet-help';
-  walletHelp.innerHTML = `<summary>Slush opened a blank tab?</summary>
-    <p>Close the blank tab. On desktop, unlock the Slush browser extension, then choose <strong>Open on SuiDex</strong> above and connect there. The Slush web sign-in can open another blank tab.</p>
-    <p>On a phone, copy this link and paste it into the Slush app’s browser.</p>
-    <input aria-label="SUI to VICTORY swap link" readonly>
-    <button type="button" class="button secondary">Copy swap link</button>
-    <span role="status"></span>`;
-  const swapAddress = walletHelp.querySelector('input');
-  const copyStatus = walletHelp.querySelector('[role="status"]');
-  swapAddress.value = victoryBuyUrl;
-  walletHelp.querySelector('button').addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(victoryBuyUrl);
-      copyStatus.textContent = 'Swap link copied.';
-    } catch {
-      swapAddress.focus();
-      swapAddress.select();
-      copyStatus.textContent = 'Link selected. Use your device’s Copy command.';
-    }
-  });
-  panel.append(walletHelp);
+  let binding;
+  let dependencies;
+  function loadDependencies() {
+    dependencies ??= Promise.all([
+      import('https://esm.run/@mysten/sui@2.23.1/transactions'),
+      import('https://esm.run/@mysten/sui@2.23.1/grpc'),
+      import('../transaction-review.js'),
+    ]).then(([{ Transaction }, { SuiGrpcClient }, { confirmTransaction }]) => ({
+      Transaction, confirmTransaction,
+      client: new SuiGrpcClient({ network: 'mainnet', baseUrl: 'https://fullnode.mainnet.sui.io:443' }),
+    })).catch(error => { dependencies = null; throw error; });
+    return dependencies;
+  }
   buyLink.closest('.victory-center-heading').after(panel);
   let openButton = null;
 
@@ -87,9 +82,7 @@ if (buyLink) {
     openButton.setAttribute('aria-expanded', 'false');
     openButton.textContent = 'Buy VICTORY';
     panel.hidden = true;
-    walletHelp.open = false;
-    copyStatus.textContent = '';
-    panel.querySelector('iframe')?.remove();
+    panel.dispatchEvent(new Event('victory-buy-close'));
     openButton = null;
   }
 
@@ -105,15 +98,15 @@ if (buyLink) {
       collapseBuy();
       if (wasOpen) return;
       anchor.after(panel);
-      const frame = document.createElement('iframe');
-      frame.title = 'SuiDex swap from SUI to VICTORY';
-      frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      frame.src = victoryBuyUrl;
-      panel.append(frame);
+      binding ??= import('../victory-buy.js').then(({ bindVictoryBuy }) => {
+        bindVictoryBuy(panel, { loadDependencies });
+      }).catch(() => {
+        binding = null;
+        panel.querySelector('[role="status"]').textContent = 'Could not load the purchase form. Close it and try again.';
+      });
       panel.hidden = false;
       openButton = button;
-      button.textContent = 'Hide swap';
+      button.textContent = 'Hide purchase';
       button.setAttribute('aria-expanded', 'true');
     });
     return button;
