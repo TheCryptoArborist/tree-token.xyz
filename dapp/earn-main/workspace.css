@@ -1431,12 +1431,12 @@ body.earn-main #earnWorkspace .earn-kelpie-entry img {
 #victoryBuyPanel[hidden] { display: none; }
 .victory-buy-tools { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
 .victory-buy-tools a { display: inline-flex; align-items: center; min-height: 44px; color: #9ce7e7; }
-#victoryBuyPanel iframe {
-  display: block;
-  width: 100%;
-  height: min(52vh, 25rem);
-  height: min(52dvh, 25rem);
-  border: 0;
-}
+#victoryBuyPanel form { display: grid; gap: .5rem; }
+#victoryBuyPanel label { font-weight: 650; }
+#victoryBuyPanel input { box-sizing: border-box; width: 100%; min-height: 44px; padding: .5rem .7rem; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); }
+#victoryBuyPanel form button { min-height: 44px; }
+#victoryBuyPanel [role="status"] { margin: 0; }
+#victoryBuyPanel [role="status"]:empty { display: none; }
+#victoryBuyPanel [data-receipt] { color: var(--cyan); }
 .victory-buy-toggle::after { content: ''; width: .45em; height: .45em; margin-left: .4em; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-.13em) rotate(45deg); display: inline-block; }
 .victory-buy-toggle[aria-expanded="true"]::after { transform: translateY(.13em) rotate(225deg); }
