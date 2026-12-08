@@ -1,4 +1,4 @@
-name: Publish TREE V2 Classic deposit entry
+name: Publish TREE mobile Earn tabs
 on:
   push:
     branches: [release/tree-navigation-366]
@@ -26,8 +26,8 @@ jobs:
           ln -s "$RUNNER_TEMP/tree-earn-sdk/node_modules" node_modules
       - name: Verify the reviewed application and release-only differences
         run: |
-          git merge-base --is-ancestor aa735afaa06f4efd5f73999daacafde6b270fcfb HEAD
-          git diff --quiet aa735afaa06f4efd5f73999daacafde6b270fcfb HEAD -- . ':!.github/workflows/v2-deposit-entry-release.yml' ':!scripts/v2-deposit-entry-delivery.mjs'
+          git merge-base --is-ancestor f84ecd87f1fcec0a51e74a5f7b8d777e15ff2141 HEAD
+          git diff --quiet f84ecd87f1fcec0a51e74a5f7b8d777e15ff2141 HEAD -- . ':!.github/workflows/v2-deposit-entry-release.yml' ':!scripts/v2-deposit-entry-delivery.mjs'
           node scripts/verify-production-snapshot.mjs
           node --test tests/{earn-v2-add-core,earn-v2-add-ui,tree-earn-v2-add-control,tree-earn-v2-add-html,tree-earn-v2-add-release}.test.mjs
       - name: Set up browser checks without a wallet
@@ -40,7 +40,7 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: node scripts/release-tree-navigation.mjs prepare v2-deposit-entry
-      - name: Check returning and pending V2 deposits on the candidate
+      - name: Check mobile Earn navigation and V2 deposits on the candidate
         env:
           CANDIDATE_ID: ${{ steps.candidate.outputs.id }}
         run: '"$RUNNER_TEMP/tree-nav-browser/bin/python" scripts/check-v2-deposit-entry.py "https://${CANDIDATE_ID}--tree-token.netlify.app"'

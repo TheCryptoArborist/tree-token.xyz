@@ -2,12 +2,16 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 
 // Source is the reviewed merge. Only these assets may enter the live inventory.
-export const source = 'aa735afaa06f4efd5f73999daacafde6b270fcfb';
-export const baseline = '6b183a2e88460b9398505709';
-export const label = 'TREE V2 deposit form and receipt PR 378';
+export const source = 'f84ecd87f1fcec0a51e74a5f7b8d777e15ff2141';
+export const baseline = '6b183e05b3690a40f5bbf6d3';
+export const label = 'TREE mobile Earn tabs PR 379';
 const reviewedPaths = new Map([
-  ['/dapp/earn-v2-add.js', '5ad1f35244f4375be4a1de727399c105e6988733'],
-  ['/dapp/earn-v2-add.css', 'f15d8aa42441e811bc1ddd5f2c30420417e4a0f3'],
+  ['/dapp/earn-main/panel-router.js', '3667158e1ca86bba609f9f88eb682b5741674717'],
+  ['/dapp/earn-main/workspace.css', 'a6ffefae6054efdd0945808acac7111d4e04843e'],
+  ['/dapp/earn-main/workspace.js', '1ed50dae13b302eef075fd99650b917a9af3e644'],
+  ['/dapp/earn-transactions.js', '1487fb89d1bd4c6c43b51b71e761f7c137375d22'],
+  ['/dapp/earn-v2-add.css', '83379e5abc0dfad6ea664cb325f8c78509cea3d5'],
+  ['/dapp/earn-v2-add.js', '39b7571d1a36fb85a3969ac8ae63e3bcaca7632c'],
 ]);
 
 export function delivery() {
