@@ -1,3 +1,14 @@
+# Expanded reader assembly — December 8, 2026
+
+Both concrete readers now compose with authenticated exact-allocation review.
+Tests cover real local EVM ownership transfer and GraphQL-shaped custody changes.
+No game session is issued. Legacy storage lacks the required per-original/token
+binding; a separate durable session proposal is next. Details:
+`docs/multichain/generation-milestone/pass-expansion/access-boundary/ASSEMBLY.md`.
+No live changes.
+
+---
+
 # Expanded Sui custody reader source milestone
 
 Added a single-query reader validating registry/allocation types and identity,

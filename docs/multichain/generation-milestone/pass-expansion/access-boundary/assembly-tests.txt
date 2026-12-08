@@ -1,0 +1,76 @@
+This version of µWS is not compatible with your Node.js build:
+
+Error: Cannot find module '../binaries/uws_linux_x64_137.node'
+Require stack:
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/node_modules/@trufflesuite/uws-js-unofficial/src/uws.js
+- /workspace/tree-bnb-generation/contracts/bnb-generation/node_modules/ganache/dist/node/core.js
+Falling back to a NodeJS implementation; performance may be degraded.
+
+
+✔ reader derives actual ownership/provenance and observes transfer, lock and burn (3043.642302ms)
+✔ wrong code, deployment binding, token identity and absent mint fail closed (1905.532578ms)
+✔ RPC chain, stale head, changed block hash, failure and timeout cannot produce evidence (1718.207738ms)
+✔ real contract reader composes with authenticated review and denies after transfer (2037.608693ms)
+✔ assembled readers revalidate custody, owner and session without caching a positive review (2166.034037ms)
+✔ authenticated exact allocation is review-only and bound to all identities (5.071109ms)
+✔ BNB phase 0 denied (legacy active=2 is not expanded Active=3) (0.429228ms)
+✔ BNB phase 1 denied (legacy active=2 is not expanded Active=3) (0.194844ms)
+✔ BNB phase 2 denied (legacy active=2 is not expanded Active=3) (0.217629ms)
+✔ BNB phase 4 denied (legacy active=2 is not expanded Active=3) (0.267744ms)
+✔ BNB phase 5 denied (legacy active=2 is not expanded Active=3) (0.514346ms)
+✔ substituted pass denied on either chain (0.572405ms)
+✔ substituted adapter denied on either chain (0.542269ms)
+✔ substituted registry denied on either chain (0.356519ms)
+✔ substituted collectionHash denied on either chain (0.415347ms)
+✔ substituted original denied on either chain (0.251239ms)
+✔ substituted route denied on either chain (0.188935ms)
+✔ substituted mediaHash denied on either chain (0.15921ms)
+✔ substituted imageHash denied on either chain (0.239112ms)
+✔ substituted generation denied on either chain (0.240493ms)
+✔ substituted tokenId denied on either chain (0.189376ms)
+✔ Sui custody denial {"phase":2} (0.246282ms)
+✔ Sui custody denial {"nftHeld":false} (0.125369ms)
+✔ Sui custody denial {"paused":true} (0.240644ms)
+✔ Sui custody denial {"announced":false} (0.227153ms)
+✔ Sui custody denial {"ackSent":true} (0.261515ms)
+✔ Sui custody denial {"request":"0x1111111111111111111111111111111111111111111111111111111111111111"} (0.248265ms)
+✔ Sui custody denial {"recipient":"0x1111111111111111111111111111111111111111111111111111111111111111"} (0.292812ms)
+✔ Sui custody denial {"chain":"sui:testnet"} (0.129545ms)
+✔ Sui custody denial {"destinationEid":1} (0.103907ms)
+✔ Sui custody denial {"peer":"0x1111111111111111111111111111111111111111111111111111111111111111"} (0.188825ms)
+✔ owner transfer between reads denies without a cached grant (0.634328ms)
+✔ BNB pause, pending redemption and reorg deny (0.538483ms)
+✔ session revocation or account switch during assessment denies (0.926589ms)
+✔ stale/future observations and chain heads deny (1.473095ms)
+✔ reader failure and uncooperative timeout deny and abort (12.710657ms)
+✔ invalid origin never reads a session (0.402128ms)
+✔ reads exact table key and dynamic custody, hashes original collection bytes (4.147003ms)
+✔ rejects chain (0.493766ms)
+✔ rejects registry (0.289948ms)
+✔ rejects owner (0.237358ms)
+✔ rejects table (0.275627ms)
+✔ rejects registryType (0.197778ms)
+✔ rejects collection (0.234795ms)
+✔ rejects allocationType (0.212791ms)
+✔ rejects allocationMissing (0.266903ms)
+✔ rejects custodyMissing (0.326994ms)
+✔ rejects nftIdentity (0.316758ms)
+✔ rejects nftType (0.434676ms)
+✔ rejects nftContents (0.230378ms)
+✔ rejects generation (0.283518ms)
+✔ rejects media (0.294905ms)
+✔ rejects flag (0.607218ms)
+✔ rejects errors (0.199461ms)
+✔ rejects stale (0.217679ms)
+✔ rejects future (0.239772ms)
+✔ released state cannot claim custody when child removed (0.254945ms)
+✔ pause and pending-return state preserved for boundary denial, never rewritten (0.34434ms)
+✔ RPC error, timeout and pre-abort fail closed (12.707753ms)
+ℹ tests 59
+ℹ suites 0
+ℹ pass 59
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15953.130537
