@@ -107,7 +107,7 @@
     },
     {
       "path": "/scripts/wallet.js",
-      "source": "scripts/wallet.js",
+      "source": "production/snapshot-sources/scripts/wallet.js",
       "sha1": "6f06e9bf3905ab8d8b9751b72ffab67843f69f28",
       "size": 32775
     },
