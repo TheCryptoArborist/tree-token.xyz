@@ -430,16 +430,36 @@ export function mountV2Add(doc = document, win = window) {
     actions.className = 'earn-v2-position-shortcuts';
     actions.setAttribute('role', 'group');
     actions.setAttribute('aria-label', 'Classic liquidity actions');
-    addV2.textContent = 'Add V2 liquidity';
-    addV2.classList.replace('secondary', 'gold');
+    const addHome = addV2.parentElement;
+    const desktopStake = doc.createElement('div');
+    desktopStake.className = 'earn-v2-wallet-stake';
+    categoryDescription.after(desktopStake);
     stakeWalletLp.textContent = 'Stake all wallet V2 LP';
     const hint = doc.createElement('p');
     hint.id = 'earnV2StakeHint';
     hint.textContent = stakeWalletLp.title || 'Connect your wallet to check for unstaked pool shares.';
     if (!stakeWalletLp.title) stakeWalletLp.disabled = true;
-    stakeWalletLp.setAttribute('aria-describedby', hint.id);
-    actions.append(addV2, stakeWalletLp, hint, stakeStatus);
     categoryDescription.before(actions);
+    const phone = win.matchMedia('(max-width: 760px)');
+    function placeActions() {
+      if (phone.matches) {
+        addV2.textContent = 'Add V2 liquidity';
+        addV2.classList.replace('secondary', 'gold');
+        stakeWalletLp.classList.replace('gold', 'secondary');
+        stakeWalletLp.setAttribute('aria-describedby', hint.id);
+        hint.textContent = stakeWalletLp.title || hint.textContent;
+        actions.append(addV2, stakeWalletLp, hint, stakeStatus);
+      } else {
+        addV2.textContent = 'Add liquidity';
+        addV2.classList.replace('gold', 'secondary');
+        addHome.append(addV2);
+        stakeWalletLp.classList.replace('secondary', 'gold');
+        stakeWalletLp.removeAttribute('aria-describedby');
+        desktopStake.append(stakeWalletLp, stakeStatus);
+      }
+    }
+    placeActions();
+    phone.addEventListener('change', placeActions);
   }
   const legacyAction = doc.getElementById('earnZapAction');
   const legacyBusy = () => legacyAction?.textContent.trim() === 'Working…';

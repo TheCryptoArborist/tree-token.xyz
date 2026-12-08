@@ -12,7 +12,8 @@ with sync_playwright() as driver:
         page = browser.new_page(viewport={"width": width, "height": 850}, has_touch=width == 390, is_mobile=width == 390)
         page.set_default_timeout(45000)
         page.goto(origin + ("/dapp/#earn" if width == 390 else "/dapp/#earn-v2"), wait_until="domcontentloaded")
-        action = page.get_by_role('button', name='Add V2 liquidity', exact=True)
+        action = (page.get_by_role('button', name='Add V2 liquidity', exact=True) if width == 390
+                  else page.locator('.earn-group-actions [data-earn-open="v2"]'))
         expect(action).to_be_visible(timeout=45000)
         page.evaluate("""phase => {
             const owner = '0x' + '1'.repeat(64);
@@ -30,17 +31,33 @@ with sync_playwright() as driver:
         # Exercise the wallet-balance presentation without signing or invoking a stake.
         wallet_stake = page.get_by_role('button', name='Stake all wallet V2 LP', include_hidden=True)
         expect(wallet_stake).to_have_count(1)
-        expect(wallet_stake).to_be_visible()
-        expect(page.locator('#earnV2StakeHint')).to_be_visible()
-        page.evaluate('window.scrollTo(0, 0)')
-        for button in (action, wallet_stake):
-            expect(button).to_be_in_viewport(ratio=1)
-            assert button.evaluate("""button => {
-                const rect = button.getBoundingClientRect();
-                const tabs = document.querySelector('.earn-category-tabs').getBoundingClientRect();
-                const guide = document.querySelector('#earnWorkspaceGuide').getBoundingClientRect();
-                return tabs.bottom <= rect.top && rect.bottom <= guide.top && rect.height >= 44;
-            }""")
+        if width == 390:
+            expect(wallet_stake).to_be_visible()
+            expect(page.locator('#earnV2StakeHint')).to_be_visible()
+            page.evaluate('window.scrollTo(0, 0)')
+            for button in (action, wallet_stake):
+                expect(button).to_be_in_viewport(ratio=1)
+                assert button.evaluate("""button => {
+                    const rect = button.getBoundingClientRect();
+                    const tabs = document.querySelector('.earn-category-tabs').getBoundingClientRect();
+                    const description = document.querySelector('#earnCategoryDescription').getBoundingClientRect();
+                    return tabs.bottom <= rect.top && rect.bottom <= description.top && rect.height >= 44;
+                }""")
+        if phase == 'ready':
+            tabs = page.locator('.earn-category-tabs [role="tab"]:visible')
+            vault = page.locator('.earn-kelpie-entry')
+            if width == 390:
+                expect(tabs).to_have_count(5)
+                page.get_by_role('tab', name='Kelpie vault').click()
+                expect(vault).to_be_visible()
+                expect(vault.locator('a')).to_have_attribute('href', 'https://kelpie.network/earn?ref=crypto-arborist.sui')
+                expect(action).to_be_hidden()
+                page.go_back()
+                expect(vault).to_be_hidden()
+                expect(action).to_be_visible()
+            else:
+                expect(tabs).to_have_count(4)
+                expect(vault).to_be_visible()
         action.click()
         expect(page.locator('#earnV2ZapOpen')).to_be_hidden()
         sui = page.locator('#earnV2AddSuiAmount')

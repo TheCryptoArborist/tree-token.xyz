@@ -29,28 +29,42 @@
 .earn-v2-add-recovery input{min-width:0;width:100%;box-sizing:border-box;padding:10px;border:1px solid rgba(53,200,255,.25);border-radius:8px;background:#030b11;color:var(--text,#edf4f8);font:inherit}
 @media(max-width:420px){.earn-v2-add-label{font-size:.72rem}.earn-v2-add-label span:last-child{font-size:.64rem}.earn-v2-deposit-modes button{font-size:.72rem}.earn-v2-add-details dl{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
 
+.earn-v2-wallet-stake { display: none; }
+body[data-earn-view="positions"][data-earn-wallet="connected"]:is([data-earn-category="v2"], [data-earn-category="all"])
+  .earn-v2-wallet-stake:has(button:enabled, .status:not(:empty)) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+.earn-v2-wallet-stake .status { margin: 0; }
+.earn-v2-wallet-stake .status:empty { display: none; }
+
 .earn-v2-position-shortcuts { display: none; }
-body[data-earn-view="positions"]:is([data-earn-category="v2"], [data-earn-category="all"]) .earn-v2-position-shortcuts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  max-width: 32rem;
-  margin: 0 0 16px;
+@media (max-width: 760px) {
+  body[data-earn-view="positions"]:is([data-earn-category="v2"], [data-earn-category="all"]) .earn-v2-position-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-width: 32rem;
+    margin: 0 0 16px;
+  }
+  .earn-v2-position-shortcuts .button {
+    min-height: 44px;
+    white-space: normal;
+  }
+  .earn-v2-position-shortcuts p {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  #earnV2StakeHint {
+    color: var(--muted, #93a6b5);
+    font-size: .8rem;
+    line-height: 1.5;
+  }
+  .earn-v2-position-shortcuts .status:empty { display: none; }
 }
-.earn-v2-position-shortcuts .button {
-  min-height: 44px;
-  white-space: normal;
-}
-.earn-v2-position-shortcuts p {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-#earnV2StakeHint {
-  color: var(--muted, #93a6b5);
-  font-size: .8rem;
-  line-height: 1.5;
-}
-.earn-v2-position-shortcuts .status:empty { display: none; }
 
 body[data-earn-view="manage"][data-earn-category="v2"] .earn-route-actions:has(> #earnV2ZapOpen[aria-expanded="true"]:only-child) {
   display: none;

@@ -3,6 +3,7 @@
 // remain in place. VICTORY summaries consume the native owner's read-only snapshot.
 export const CATEGORIES = Object.freeze(['all', 'v2', 'v3', 'victory']);
 const CATEGORY_COPY = Object.freeze({
+  kelpie: ['Kelpie vault', 'Automated management for SUI/TREE liquidity.'],
   all: ['All positions', 'Your supported liquidity positions and VICTORY locks. Tab counts show positions you own.'],
   v2: ['Classic liquidity · V2', 'Provide SUI/TREE liquidity and stake your pool-share tokens for farm rewards. Your farm position and available VICTORY appear here.'],
   v3: ['Price-range liquidity · V3', 'Provide SUI/TREE liquidity within a price range you choose. Check each position’s range, fees and available rewards here.'],
@@ -12,6 +13,7 @@ const CATEGORY_COPY = Object.freeze({
 export function categoryFromHash(hash) {
   const value = String(hash || '').replace(/^#/, '').toLowerCase();
   if (value === 'earn' || value === 'earn-all' || !value) return 'all';
+  if (value === 'earn-kelpie') return 'kelpie';
   return CATEGORIES.includes(value.replace(/^earn-/, '')) ? value.replace(/^earn-/, '') : 'all';
 }
 
@@ -105,11 +107,28 @@ export function mountEarnWorkspace(doc = document, win = window) {
   root.dataset.mounted = 'true';
   const byId = (id) => doc.getElementById(id);
   const tabs = [...root.querySelectorAll('[data-earn-tab]')];
+  const phone = win.matchMedia?.('(max-width: 760px)');
+  const vault = root.querySelector('.earn-kelpie-entry');
+  if (phone && vault) {
+    vault.id = 'earnKelpieVault';
+    const tab = doc.createElement('button');
+    tab.type = 'button';
+    tab.id = 'earnTabKelpie';
+    tab.dataset.earnTab = 'kelpie';
+    tab.setAttribute('role', 'tab');
+    tab.setAttribute('aria-controls', vault.id);
+    tab.innerHTML = '<span class="earn-tab-label"><strong>Kelpie</strong><small>vault</small></span>';
+    tabs[0].parentElement.append(tab);
+    tabs.push(tab);
+  }
   const groups = [...root.querySelectorAll('.earn-category-group')];
   const views = byId('earnPositionViews');
   const categoryPanel = byId('earnCategoryPanel');
   const body = doc.body;
-  let category = categoryFromHash(win.location.hash);
+  function availableCategory(next) {
+    return next === 'kelpie' && !(phone?.matches && vault) ? 'all' : next;
+  }
+  let category = availableCategory(categoryFromHash(win.location.hash));
   let mode = 'positions';
   let manageKind = null;
   let returnCategory = category;
@@ -144,10 +163,17 @@ export function mountEarnWorkspace(doc = document, win = window) {
     body.dataset.earnCategory = category;
     byId('earnExplore').hidden = mode !== 'explore';
     byId('earnManageBar').hidden = mode !== 'manage';
-    categoryPanel.hidden = mode === 'explore';
+    const showVault = category === 'kelpie' && mode === 'positions';
+    categoryPanel.hidden = mode === 'explore' || showVault;
+    if (vault && phone) {
+      vault.hidden = phone.matches && !showVault;
+      if (phone.matches) vault.setAttribute('role', 'tabpanel');
+      else vault.removeAttribute('role');
+      vault.setAttribute('aria-labelledby', phone.matches ? 'earnTabKelpie' : 'earnKelpieTitle');
+    }
     text('earnCategoryDescription', CATEGORY_COPY[category][1]);
     const description = byId('earnCategoryDescription');
-    if (description) description.hidden = mode !== 'positions';
+    if (description) description.hidden = mode !== 'positions' || showVault;
     groups.forEach((group) => { group.hidden = category !== 'all' && category !== group.dataset.earnCategory; });
     tabs.forEach((tab) => {
       const selected = tab.dataset.earnTab === category;
@@ -163,7 +189,8 @@ export function mountEarnWorkspace(doc = document, win = window) {
     if (mode === 'positions') scrollPositions.set(category, win.scrollY || 0);
   }
   function selectCategory(next, { history = true, restore = true } = {}) {
-    if (!CATEGORIES.includes(next) || ownerBoundary.pending) return;
+    next = availableCategory(next);
+    if (!(CATEGORIES.includes(next) || next === 'kelpie') || ownerBoundary.pending) return;
     rememberScroll();
     const wasManage = mode === 'manage';
     category = next;
@@ -371,10 +398,31 @@ export function mountEarnWorkspace(doc = document, win = window) {
     renderSummary();
   }, true);
 
+  function updatePhoneTabs() {
+    for (const [id, compact, full] of [['earnTabV2', ['V2', 'classic'], ['Classic', 'liquidity · V2']],
+      ['earnTabV3', ['V3', 'range'], ['Price-range', 'liquidity · V3']]]) {
+      const label = byId(id)?.querySelector('.earn-tab-label');
+      if (!label) continue;
+      const [name, detail] = phone.matches ? compact : full;
+      label.querySelector('strong').textContent = name;
+      label.querySelector('small').textContent = detail;
+    }
+    if (!phone.matches && category === 'kelpie') {
+      const hadFocus = doc.activeElement === byId('earnTabKelpie') || vault?.contains(doc.activeElement);
+      if (win.location.hash === '#earn-kelpie') win.history.replaceState({ earnCategory: 'all' }, '', '#earn');
+      selectCategory('all', { history: false, restore: false });
+      if (hadFocus) byId('earnTabAll')?.focus({ preventScroll: true });
+    } else updateVisibility();
+  }
+  if (phone && vault) {
+    updatePhoneTabs();
+    phone.addEventListener('change', updatePhoneTabs);
+  }
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => selectCategory(tab.dataset.earnTab));
     tab.addEventListener('keydown', (event) => {
-      const target = keyboardTabIndex(event.key, index);
+      const count = phone?.matches ? tabs.length : CATEGORIES.length;
+      const target = keyboardTabIndex(event.key, index, count);
       if (target === null) return;
       event.preventDefault();
       tabs[target].focus({ preventScroll: true });
@@ -439,7 +487,7 @@ export function mountEarnWorkspace(doc = document, win = window) {
     // handler dispatches category requests for Earn aliases and nested targets.
     if (win.TREE_PANEL_ROUTER?.activePanelId !== 'earn') return;
     const hash = String(win.location.hash || '').toLowerCase();
-    if (/^#(?:earn(?:-(?:all|v2|v3|victory))?|v2|v3|victory)$/.test(hash)) {
+    if (/^#(?:earn(?:-(?:all|v2|v3|victory|kelpie))?|v2|v3|victory)$/.test(hash)) {
       selectCategory(categoryFromHash(hash), { history: false, restore: false });
     }
   };
