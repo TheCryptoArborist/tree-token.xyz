@@ -27,9 +27,17 @@ if (limitShortcut && swapPanel && limitPanel) {
   back.className = 'trade-view-link';
   limitPanel.prepend(back);
 }
-const earnGuide = document.querySelector('#earnWorkspace #earnWorkspaceGuide');
-if (earnGuide && !document.getElementById('earnKelpieTitle')) {
-  earnGuide.insertAdjacentHTML('afterend', `<aside class="earn-reinvest-entry earn-kelpie-entry" aria-labelledby="earnKelpieTitle">
+const earnHeading = document.querySelector('#earnWorkspace .earn-workspace-heading');
+const positionTabs = document.querySelector('#earnWorkspace .earn-category-tabs');
+const categoryDescription = document.getElementById('earnCategoryDescription');
+if (earnHeading && positionTabs && categoryDescription) {
+  earnHeading.after(positionTabs, categoryDescription);
+  const guideIntro = document.querySelector('#earnWorkspaceGuide .earn-guide-grid p');
+  if (guideIntro) guideIntro.textContent = guideIntro.textContent.replace('The tabs below', 'The position filters');
+}
+const earnSummary = document.querySelector('#earnWorkspace .earn-summary');
+if (earnSummary && !document.getElementById('earnKelpieTitle')) {
+  earnSummary.insertAdjacentHTML('afterend', `<aside class="earn-reinvest-entry earn-kelpie-entry" aria-labelledby="earnKelpieTitle">
     <div><h3 id="earnKelpieTitle"><img src="https://kelpie.network/kelpie-on-dark.png" width="32" height="32" alt="" referrerpolicy="no-referrer"> Automated liquidity management with Kelpie</h3>
       <p>Choose the SUI/TREE pool on Kelpie. Once your vault meets the automation minimum, Kelpie adjusts the price range and reinvests trading fees for you.</p></div>
     <a class="button secondary" href="https://kelpie.network/earn?ref=crypto-arborist.sui" target="_blank" rel="noopener noreferrer sponsored">Open Kelpie Earn</a>
@@ -43,43 +51,64 @@ if (rewardFact) {
 const victoryBuyUrl = 'https://dex.suidex.org/swap?from=SUI&to=VICTORY';
 const buyLink = document.querySelector('#earnWorkspace .victory-heading-actions a[href^="https://dex.suidex.org/swap"]');
 if (buyLink) {
-  buyLink.href = victoryBuyUrl;
-  buyLink.textContent = 'Buy VICTORY';
-  buyLink.dataset.victoryBuy = '';
-  const overviewActions = document.querySelector('#earnWorkspace [data-earn-category="victory"] .earn-group-actions');
-  const lockOpportunity = document.querySelector('#earnExplore article [data-earn-open="victory"]');
-  for (const target of [overviewActions, lockOpportunity]) {
-    if (!target) continue;
-    const link = buyLink.cloneNode(true);
-    link.className = 'button secondary';
-    if (target === overviewActions) target.prepend(link);
-    else target.after(link);
+  const panel = document.createElement('section');
+  panel.id = 'victoryBuyPanel';
+  panel.hidden = true;
+  panel.setAttribute('aria-label', 'Buy VICTORY with SUI');
+  panel.innerHTML = '<div class="victory-buy-tools"><strong>SUI → VICTORY</strong><a target="_blank" rel="noopener noreferrer">Open on SuiDex ↗</a></div>';
+  panel.querySelector('a').href = victoryBuyUrl;
+  buyLink.closest('.victory-center-heading').after(panel);
+  let openButton = null;
+
+  function collapseBuy() {
+    if (!openButton) return;
+    openButton.setAttribute('aria-expanded', 'false');
+    openButton.textContent = 'Buy VICTORY';
+    panel.hidden = true;
+    panel.querySelector('iframe')?.remove();
+    openButton = null;
   }
 
-  const dialog = document.createElement('dialog');
-  if (typeof dialog.showModal === 'function') {
-    dialog.className = 'victory-buy-dialog';
-    dialog.setAttribute('aria-labelledby', 'victoryBuyTitle');
-    dialog.innerHTML = '<header><div><h2 id="victoryBuyTitle">Buy VICTORY with SUI</h2><a target="_blank" rel="noopener noreferrer">Open directly on SuiDex ↗</a></div><button type="button" autofocus>Close</button></header>';
-    dialog.querySelector('a').href = victoryBuyUrl;
-    document.body.append(dialog);
-    dialog.querySelector('button').addEventListener('click', () => dialog.close());
-    dialog.addEventListener('close', () => dialog.querySelector('iframe')?.remove());
-    window.addEventListener('hashchange', () => { if (dialog.open) dialog.close(); });
-    document.getElementById('earnWorkspace').addEventListener('click', event => {
-      const trigger = event.target.closest('a[data-victory-buy]');
-      if (!trigger || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (dialog.open) return;
+  function buyButton(anchor) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'button secondary victory-buy-toggle';
+    button.textContent = 'Buy VICTORY';
+    button.setAttribute('aria-controls', panel.id);
+    button.setAttribute('aria-expanded', 'false');
+    button.addEventListener('click', () => {
+      const wasOpen = openButton === button;
+      collapseBuy();
+      if (wasOpen) return;
+      anchor.after(panel);
       const frame = document.createElement('iframe');
       frame.title = 'SuiDex swap from SUI to VICTORY';
       frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox');
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       frame.src = victoryBuyUrl;
-      dialog.append(frame);
-      dialog.showModal();
+      panel.append(frame);
+      panel.hidden = false;
+      openButton = button;
+      button.textContent = 'Hide swap';
+      button.setAttribute('aria-expanded', 'true');
     });
+    return button;
   }
+
+  const overviewActions = document.querySelector('#earnWorkspace [data-earn-category="victory"] .earn-group-actions');
+  if (overviewActions) overviewActions.prepend(buyButton(overviewActions.closest('.earn-group-heading')));
+  const lockAction = document.querySelector('#earnExplore article [data-earn-open="victory"]');
+  if (lockAction) {
+    const button = buyButton(lockAction.parentElement.querySelector('small') || lockAction);
+    lockAction.after(button);
+  }
+  buyLink.replaceWith(buyButton(buyLink.closest('.victory-center-heading')));
+  window.addEventListener('tree:panel-shown', event => {
+    if (event.detail?.workspacePanelId !== 'earn') collapseBuy();
+  });
+  new MutationObserver(() => {
+    if (openButton && !openButton.getClientRects().length) collapseBuy();
+  }).observe(document.body, { attributes: true, attributeFilter: ['data-earn-view', 'data-earn-category', 'data-earn-wallet'] });
 }
 // The native claim receipt is revealed only after a positive, finalized wallet balance change.
 const claimReceipt = document.getElementById('earnClaimSuccess');
