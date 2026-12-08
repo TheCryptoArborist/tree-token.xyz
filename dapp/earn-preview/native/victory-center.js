@@ -1,3 +1,4 @@
+import { tagVictoryReinvest } from '../../victory-reinvest-tag.js';
 import { Transaction } from 'https://esm.run/@mysten/sui@2.23.1/transactions';
 import { SuiGrpcClient } from 'https://esm.run/@mysten/sui@2.23.1/grpc';
 import { bcs } from 'https://esm.run/@mysten/sui@2.23.1/bcs';
@@ -615,7 +616,8 @@ async function executeVictoryV3Reinvest(amounts) {
     const lockDays = state.reinvest.lockDays; const reinvestBps = state.reinvest.reinvestBps; const selectedTarget = state.reinvest.v3Target; const selectedRange = state.reinvest.v3Range;
     const base = { Transaction, client, owner, totalAmount: amounts.totalRaw, reinvestAmount: amounts.reinvestRaw, lockAmount: amounts.lockRaw, lockDays, quote, slippageBps: state.reinvest.slippageBps };
     setReinvestStatus('Running a preliminary Sui Mainnet simulation to measure the exact V3 position deposits…', 'warning');
-    const preliminary = await buildVictoryV3ReinvestTransaction(base); const preliminarySimulation = await simulateOnce(preliminary.transaction);
+    const preliminary = await buildVictoryV3ReinvestTransaction(base); tagVictoryReinvest(preliminary.transaction);
+    const preliminarySimulation = await simulateOnce(preliminary.transaction);
     const preliminaryAdded = extractAddLiquidityEvent(preliminarySimulation, quote.positionId || null);
     const preliminaryLock = sustainable ? extractVictoryLockEvent(preliminarySimulation, owner, { amountRaw: amounts.lockRaw, lockDays }) : null;
     if (!preliminaryAdded || extractVictoryLocked(preliminarySimulation, owner) !== amounts.totalRaw || (sustainable && !preliminaryLock)) throw new Error('The preliminary simulation did not verify the exact VICTORY allocation and V3 liquidity deposit.');
@@ -624,6 +626,7 @@ async function executeVictoryV3Reinvest(amounts) {
       minSuiRaw: minimumAfterSlippage(preliminaryAdded.suiRaw, state.reinvest.slippageBps),
       minTreeRaw: minimumAfterSlippage(preliminaryAdded.treeRaw, state.reinvest.slippageBps),
     });
+    tagVictoryReinvest(finalBuilt.transaction);
     setReinvestStatus('Running two final safety simulations of the exact V3 reinvest transaction…', 'warning');
     const simulation = await simulateTwice(finalBuilt.transaction); const simulatedAdded = extractAddLiquidityEvent(simulation, quote.positionId || null);
     const simulatedLock = sustainable ? extractVictoryLockEvent(simulation, owner, { amountRaw: amounts.lockRaw, lockDays }) : null;
@@ -658,6 +661,7 @@ async function executeVictoryReinvest() {
     const built = sustainable
       ? await buildVictoryV2SustainableReinvestTransaction({ Transaction, client, owner, totalAmount: amounts.totalRaw, reinvestBps, lockDays, quote, slippageBps: state.reinvest.slippageBps })
       : await buildVictoryV2ReinvestTransaction({ Transaction, client, owner, amountIn: amounts.totalRaw, quote, slippageBps: state.reinvest.slippageBps });
+    tagVictoryReinvest(built.transaction);
     setReinvestStatus(sustainable ? 'Simulating the exact split, xVICTORY lock, and V2 liquidity transaction twice on Sui Mainnet…' : 'Simulating the exact VICTORY conversion and V2 liquidity transaction twice on Sui Mainnet…', 'warning');
     const simulation = await simulateTwice(built.transaction); const simulatedLp = extractPositiveV2Lp(simulation, owner);
     const simulatedLock = sustainable ? extractVictoryLockEvent(simulation, owner, { amountRaw: amounts.lockRaw, lockDays }) : null;

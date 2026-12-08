@@ -1373,3 +1373,15 @@ body.earn-main #earnWorkspace .earn-kelpie-entry img {
   flex: none;
   object-fit: contain;
 }
+
+.victory-farm-brand{display:inline-flex;align-items:center;gap:.45rem;color:#ffda69;font-weight:750}
+.victory-farm-brand img{object-fit:contain}
+.victory-farm-brand + small{display:block;margin-top:.4rem;line-height:1.45}
+.victory-claim-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+.victory-claim-actions button,.victory-activity button{min-height:44px;padding:.45rem .8rem;border:1px solid #4e8774;border-radius:8px;background:#102821;color:#e4fff0;cursor:pointer}
+.victory-activity{margin:1rem 0;padding:1rem;border:1px solid #345e52;border-radius:12px;background:#0c1d20;color:#eff7f5}
+.victory-activity h3,.victory-activity p{margin:0 0 .65rem}
+.victory-activity dl{display:flex;flex-wrap:wrap;gap:1rem 2rem}
+.victory-activity dd{margin:.25rem 0;font-weight:700}
+
+#earnClaimSuccess[hidden] + .victory-claim-actions{display:none}

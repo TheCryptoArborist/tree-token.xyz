@@ -35,6 +35,24 @@ if (earnGuide && !document.getElementById('earnKelpieTitle')) {
     <a class="button secondary" href="https://kelpie.network/earn?ref=crypto-arborist.sui" target="_blank" rel="noopener noreferrer sponsored">Open Kelpie Earn</a>
   </aside>`);
 }
+const farmCard = document.querySelector('#earnExplore [data-earn-open="v2"]')?.closest('article');
+const rewardFact = [...(farmCard?.querySelectorAll('dt') || [])].find(term => term.textContent.trim() === 'Rewards')?.nextElementSibling;
+if (rewardFact) {
+  rewardFact.innerHTML = '<a class="victory-farm-brand" href="#victory"><img src="/assets/victory-token.png" width="24" height="24" alt="">Earn VICTORY reward tokens</a><small>Stake your SUI/TREE pool shares to earn VICTORY. After claiming, you can hold it, lock it, sell it, or reinvest it in liquidity.</small>';
+}
+// The native claim receipt is revealed only after a positive, finalized wallet balance change.
+const claimReceipt = document.getElementById('earnClaimSuccess');
+if (claimReceipt?.closest('#earnWorkspace')) {
+  const actions = document.createElement('div');
+  actions.className = 'victory-claim-actions';
+  actions.innerHTML = '<button type="button" data-earn-open="victory">Lock VICTORY</button><button type="button" data-earn-open="reinvest">Reinvest in SUI/TREE</button><button type="button" data-dismiss>Done</button>';
+  claimReceipt.after(actions);
+  actions.querySelector('[data-dismiss]').addEventListener('click', () => {
+    claimReceipt.hidden = true;
+    document.getElementById('earnV2PositionRefresh')?.focus();
+  });
+  window.addEventListener('tree:wallet-changed', () => { claimReceipt.hidden = true; });
+}
 // The published shell predates the holder leaderboard's descriptive labels.
 const holdersLabel = nav?.querySelector('a[href="#leaderboard"] b');
 if (holdersLabel) holdersLabel.textContent = PANEL_LABELS.leaderboard;
@@ -135,6 +153,9 @@ function showPanel(panelId, options = {}) {
     ? activeEarnCategory : selectedId;
   window.dispatchEvent(new CustomEvent('tree:panel-shown', { detail: { panelId: nativePanelId, workspacePanelId: selectedId } }));
   window.dispatchEvent(new Event('resize'));
+  if (selectedId === 'stats') {
+    import('../victory-activity.js').then(module => module.showVictoryActivity()).catch(() => {});
+  }
   return selectedId;
 }
 function activateFromLocation() {
