@@ -59,7 +59,7 @@ function renderV2Position() {
   el.positionRefresh.disabled = loading;
   el.positionRefresh.textContent = loading ? 'Loading…' : 'Refresh';
   el.stakeExisting.disabled = loading || !connected || BigInt(unstakedLpRaw || 0) <= 0n;
-  el.claimVictory.disabled = loading || !connected || !farm || claimableVictoryRaw === 0n;
+  el.claimVictory.disabled = state.claimingVictory || loading || !connected || !farm || claimableVictoryRaw === 0n;
   if (!connected) setPositionStatus('Connect your wallet to load your V2 position.');
   else if (loading) setPositionStatus('Loading your SUI/TREE V2 position and VICTORY rewards from Sui Mainnet…', 'warning');
   else if (error) setPositionStatus(error, 'error');
@@ -220,16 +220,16 @@ async function claimVictoryRewards() {
   const status = document.getElementById('earnClaimStatus');
   const successPanel = document.getElementById('earnClaimSuccess');
   if (!button || !status || state.claimingVictory) return;
+  state.claimingVictory = true; button.disabled = true; button.textContent = 'Checking rewards…'; successPanel.hidden = true;
   try {
     if (!window.playerAddress) {
       await window.openWalletManager?.({ mode: 'picker' });
       if (!window.playerAddress) return;
     }
     if (!EXECUTION_ENABLED) throw new Error('V2 reward claims are unavailable on this host.');
+    const owner = window.playerAddress;
     const suiBalance = await balance('SUI');
     if (suiBalance < 50_000_000n) throw new Error('Keep at least 0.05 SUI available for reward-claim gas.');
-    state.claimingVictory = true; button.disabled = true; button.textContent = 'Checking rewards…'; successPanel.hidden = true;
-    const owner = window.playerAddress;
     const built = await buildV2ClaimRewardsTransaction({ Transaction, client, owner });
     status.textContent = 'Simulating the exact V2 VICTORY claim twice on Sui Mainnet…'; status.className = 'status warning';
     const simulation = await simulateTwice(built.transaction);
@@ -239,9 +239,7 @@ async function claimVictoryRewards() {
       return;
     }
     const claimable = formatRaw(claimableRaw, VICTORY_DECIMALS, VICTORY_DECIMALS);
-    if (!(await confirmTransaction(`Claim ${claimable} VICTORY from the verified SUI/TREE V2 farm?\n\nFarm position: ${built.positionId}\n\nThe exact claim passed two Sui Mainnet simulations.`, { title: 'Claim V2 Rewards' }))) {
-      status.textContent = 'VICTORY claim cancelled before wallet approval.'; status.className = 'status'; return;
-    }
+    if (window.playerAddress !== owner) throw new Error('Your wallet changed. Select Claim VICTORY Rewards again.');
     status.textContent = `Review the ${claimable} VICTORY claim in your wallet…`; status.className = 'status warning';
     const { txDigest, finalized } = await submitAndFinalize(built.transaction);
     const claimedRaw = extractPositiveV2VictoryReward(finalized, owner);

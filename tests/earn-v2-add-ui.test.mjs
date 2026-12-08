@@ -110,6 +110,11 @@ function harness(options = {}) {
       const digest = transaction.intent.operation === 'add' ? ADD_DIGEST : STAKE_DIGEST;
       results.set(digest, { digest, intent: transaction.intent }); return { digest };
     },
+    getDepositTransaction: async digest => {
+      const result = results.get(digest);
+      if (!result) throw new Error('Deposit receipt unavailable.');
+      return result;
+    },
     wait: async digest => { calls.waits.push(digest); if (env.waitHook) await env.waitHook(digest); const value = results.get(digest); if (!value) throw new Error('Finality is not available yet.'); return value; },
     openWallet: async () => { calls.connections++; await env.connectHook?.(); },
     onChange: state => calls.changes.push(state), onSuccess: receipt => calls.success.push(receipt),
@@ -225,6 +230,19 @@ test('a restored ready journal recovers its exact receipt on primary action with
   await resumed.controller.execute('add');
   assert.equal(resumed.controller.getState().receipt.digest, ADD_DIGEST);
   assert.deepEqual(resumed.calls.waits, [ADD_DIGEST]); assert.equal(resumed.calls.signatures.length, 0);
+});
+
+test('a restored deposit shows verified fee terms and stakes its exact LP with one explicit action', async () => {
+  const h = harness(); await h.deposit();
+  const resumed = harness({ storage: h.storage, results: h.results });
+  await resumed.controller.refresh();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(resumed.controller.getState().stakeTerms);
+  assert.equal(resumed.calls.signatures.length, 0);
+  await Promise.all([resumed.controller.execute('stake'), resumed.controller.execute('stake')]);
+  assert.equal(resumed.calls.signatures.length, 1);
+  assert.deepEqual(resumed.saved().stake.lpCoinIds, [MINTED_LP]);
+  assert.equal(resumed.saved().phase, 'complete');
 });
 
 test('a returning holder can start a blank deposit after a confirmed add without recovering or signing', async () => {
