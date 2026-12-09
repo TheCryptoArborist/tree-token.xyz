@@ -1,0 +1,97 @@
+PASS existing auth RPC session admits without copied credentials
+PASS logout RPC immediately defeats renewal and fresh admission
+PASS logout wins against positive proof waiting for the same auth lock
+PASS forged credential cannot admit or close authenticated record
+PASS actual authentication expiry denies renewal without editing identity rows
+PASS database guard forbids reassignment or unrevocation
+PASS runtime cannot delete sessions and anonymous role cannot read
+PASS host cookie admission and renewal, then logout denial
+PASS default game verifier rejects client scores without writes
+PASS verified checkpoint then finish stores only derived score atomically
+PASS concurrent game finalizers commit exactly one result
+PASS logout before verified game write denies all results
+PASS expired lease cannot be scored even by positive verifier
+PASS wrong verified run or allocation cannot write results
+PASS reused evidence cannot renew session or write another result
+PASS native run cannot move to another authenticated expanded session
+PASS result insert failure rolls back completion and run mapping
+PASS lease expiring during result insert rolls back all effects
+PASS logout racing verified result waits then prevents commit
+PASS lost finish response recovers committed receipt without another write
+PASS receipt recovery works after game lease expiration, not after auth logout
+PASS receipt belongs to exact credential and allocation
+PASS uncommitted revision is reported absent only for owned session
+PASS receipt recovery fails closed on storage outage
+PASS logout committed during receipt lock wait denies disclosure
+PASS HTTP receipt recovery returns historical result without renewing
+PASS community finish preserves score/badges and never writes verified ledger
+PASS community run identity cannot be replaced by an arbitrary native run
+PASS community validator rejects unranked and inconsistent statistics
+PASS community elapsed-time guard rolls back completion
+PASS concurrent community saves yield one terminal result
+PASS logout and expired lease cannot save community scores
+PASS community SQL failure rolls back session completion
+PASS community receipt recovers lost response with its distinct trust label
+PASS client to HTTP to PostgreSQL recovers lost community completion without duplicate save
+PASS community host denies finish after logout without result mutation
+{
+  "fullBrowser": {
+    "passed": 5,
+    "checks": [
+      "real browser cookie admits and renews persisted session with matching actual engine run ID",
+      "actual engine endRun commits once; lost HTTP response survives reload and recovers real database receipt without a game restart",
+      "real logout RPC blocks renewal, pauses engine and terminally closes persisted session",
+      "expired PostgreSQL lease defeats locally unexpired client and pauses actual engine",
+      "direct browser finish after closure cannot bypass server result boundary"
+    ],
+    "browser": "156.0.8078.79",
+    "sourceCommit": "9974d7f0b5c03b9621561d15a8040e8bf558e1db",
+    "localOnly": true,
+    "liveNetworkRequests": 0,
+    "chainEvidence": "controlled normalized fixtures through real entitlement boundary",
+    "httpTransport": "Playwright interception invokes real Request/Response handler; no TCP hosting",
+    "database": "disposable PostgreSQL with actual auth RPCs"
+  }
+}
+{
+  "passed": 37,
+  "checks": [
+    "existing auth RPC session admits without copied credentials",
+    "logout RPC immediately defeats renewal and fresh admission",
+    "logout wins against positive proof waiting for the same auth lock",
+    "forged credential cannot admit or close authenticated record",
+    "actual authentication expiry denies renewal without editing identity rows",
+    "database guard forbids reassignment or unrevocation",
+    "runtime cannot delete sessions and anonymous role cannot read",
+    "host cookie admission and renewal, then logout denial",
+    "default game verifier rejects client scores without writes",
+    "verified checkpoint then finish stores only derived score atomically",
+    "concurrent game finalizers commit exactly one result",
+    "logout before verified game write denies all results",
+    "expired lease cannot be scored even by positive verifier",
+    "wrong verified run or allocation cannot write results",
+    "reused evidence cannot renew session or write another result",
+    "native run cannot move to another authenticated expanded session",
+    "result insert failure rolls back completion and run mapping",
+    "lease expiring during result insert rolls back all effects",
+    "logout racing verified result waits then prevents commit",
+    "lost finish response recovers committed receipt without another write",
+    "receipt recovery works after game lease expiration, not after auth logout",
+    "receipt belongs to exact credential and allocation",
+    "uncommitted revision is reported absent only for owned session",
+    "receipt recovery fails closed on storage outage",
+    "logout committed during receipt lock wait denies disclosure",
+    "HTTP receipt recovery returns historical result without renewing",
+    "community finish preserves score/badges and never writes verified ledger",
+    "community run identity cannot be replaced by an arbitrary native run",
+    "community validator rejects unranked and inconsistent statistics",
+    "community elapsed-time guard rolls back completion",
+    "concurrent community saves yield one terminal result",
+    "logout and expired lease cannot save community scores",
+    "community SQL failure rolls back session completion",
+    "community receipt recovers lost response with its distinct trust label",
+    "client to HTTP to PostgreSQL recovers lost community completion without duplicate save",
+    "community host denies finish after logout without result mutation",
+    "existing authentication function bodies and grants unchanged"
+  ]
+}

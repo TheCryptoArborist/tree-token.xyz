@@ -1,5 +1,8 @@
 # Isolated Phaser lifecycle integration — December 9, 2026
 
+Update: [combined real-handler/database browser verification](FULL-STACK-BROWSER.md)
+now complements this synthetic-API browser suite.
+
 Added `browser/expanded-community-game.mjs`, an explicitly opted-in isolated-review
 adapter around the actual TREE FORCE game factory. It uses existing engine hooks:
 `createCanopyGame` accepts `serverRunId`, and `endRun` dispatches

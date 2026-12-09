@@ -1,3 +1,15 @@
+# Combined expanded game/HTTP/database browser verification — December 9, 2026
+
+Passed five Chromium scenarios using the actual preserved Phaser engine, real
+community HTTP handler and disposable PostgreSQL, plus all 37 database regressions.
+Confirmed committed-result recovery after dropping the successful response,
+logout/expiry pause behavior and denial of direct submissions after closure.
+Details: `docs/multichain/generation-milestone/pass-expansion/community-score/FULL-STACK-BROWSER.md`.
+Chain state remains fixture-based. No published game, runtime, database or route
+changed. Next is a read-only comparison with current published source/package IDs.
+
+---
+
 # Expanded community Phaser lifecycle — December 9, 2026
 
 Added an isolated lifecycle adapter using preserved TREE FORCE engine hooks.
