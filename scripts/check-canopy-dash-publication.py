@@ -43,7 +43,6 @@ with sync_playwright() as p:
         assert page.locator("#tokens b").all_text_contents() == ["SUI","USDC","wBTC","VICTORY","SUITRUMP","XAUM"]
         page.wait_for_function("Array.from(document.querySelectorAll('#tokens img')).every(img=>img.complete && img.naturalWidth>0)")
         assert page.get_by_role("link",name="Explore TREE Earn").first.get_attribute("href")=="/dapp/#earn"
-        assert page.get_by_role("button",name="Share contest").is_enabled()
         page.locator("#contest").click()
         sheet = page.get_by_role("dialog", name="Share Canopy Dash")
         assert sheet.is_visible()
@@ -86,6 +85,7 @@ with sync_playwright() as p:
         assert page.locator("#inputSymbol").inner_text() == "SUI"
         assert page.locator("#outputSymbol").inner_text() == "TREE"
         page.locator('.app-nav a[href="/dapp/canopy-dash/"]').click()
+        page.wait_for_url(origin + "/dapp/canopy-dash/")
         page.locator("#entryPractice").click()
         page.locator("#cover").wait_for(state="hidden")
         page.wait_for_function("Number(document.getElementById('clock').textContent) < 30")

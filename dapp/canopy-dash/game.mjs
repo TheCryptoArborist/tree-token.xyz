@@ -531,3 +531,7 @@ setInterval(updateRoundClock, 1000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden && !updateRoundClock()) refreshRoundData();
 });
+
+// Enable the static controls once their handlers and game state are ready.
+el('contest').disabled = false;
+el('entryPractice').disabled = el('go').disabled = false;
