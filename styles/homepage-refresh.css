@@ -49,8 +49,16 @@
 .home-refreshed .simple-hero-actions .simple-destination-copy small{color:#a9bac5;text-shadow:none}
 
 .home-refreshed .homepage-market-links {
-  grid-template-columns:minmax(0,4fr) minmax(10rem,1.2fr);
+  grid-template-columns:minmax(0,4fr) repeat(2,minmax(8.5rem,1fr));
   overflow:hidden;
+}
+.home-market-heading {
+  grid-column:1/-1;
+  margin:0;
+  padding:11px 18px 0;
+  color:#e4efee;
+  font-size:.86rem;
+  font-weight:800;
 }
 .homepage-market-links>a {
   display:flex;
@@ -61,7 +69,7 @@
   padding:14px 18px;
   min-width:0;
 }
-.homepage-market-links .stats-group {
+.homepage-market-links .stats-group,.homepage-market-links .owners-group {
   border-right:1px solid #ffffff20;
 }
 .homepage-market-links .stat-values {
@@ -74,6 +82,25 @@
   border:0;
   min-width:0;
   grid-column:auto;
+}
+.homepage-market-links .home-price-change {display:flex;align-items:baseline;gap:4px;flex-wrap:wrap}
+.home-refreshed .homepage-market-links .home-price-change strong {
+  font-size:.75rem;
+  margin-top:2px;
+}
+.home-refreshed .homepage-market-links .home-price-change span {
+  font-size:.66rem;
+  text-transform:none;
+}
+.home-refreshed .homepage-market-links .home-price-change strong:not(.positive):not(.negative) {
+  color:#a9bac5;
+}
+.homepage-market-links .home-market-source {
+  display:block;
+  margin-top:2px;
+  color:#a9bac5;
+  font-size:.72rem;
+  line-height:1.25;
 }
 .homepage-market-links em,.simple-utility-card .home-earn-link {
   display:inline-block;
@@ -92,8 +119,9 @@
 }
 @media(max-width:670px) {
   .home-refreshed .homepage-market-links {
-    grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+    grid-template-columns:repeat(2,minmax(0,1fr));
   }
+  .home-market-heading {padding:11px 12px 0}
   .homepage-market-links .stat-values {
     grid-template-columns:repeat(2,minmax(0,1fr));
     gap:12px 6px;
@@ -250,4 +278,46 @@
     flex-direction:column;
     gap:14px;
   }
+}
+
+/* Homepage hero destinations and NFTree banner. */
+.home-refreshed .simple-hero h1{max-width:15ch;text-wrap:initial}
+.home-refreshed .simple-hero-actions{align-self:start;margin-top:3px}
+.home-refreshed .simple-hero-actions .simple-button{grid-template-columns:auto minmax(0,1fr)}
+.home-refreshed .simple-hero-actions .simple-destination-copy strong{font-size:.98rem;line-height:1.15;letter-spacing:0}
+.home-refreshed .simple-hero-actions .simple-destination-copy small{font-size:.78rem;line-height:1.2;letter-spacing:0;white-space:normal;overflow:visible}
+.home-refreshed .simple-hero-actions .simple-launch-app .simple-destination-copy small{color:#d4f6ea}
+.home-refreshed .simple-hero-actions .home-hero-earn{border-color:#ebcb7170;background:linear-gradient(135deg,#3d311a,#19180f)}
+.home-refreshed .simple-hero-actions .home-hero-earn .simple-destination-copy small{color:#eedbae}
+.home-hero-earn-icon img{object-fit:contain;padding:3px}
+.home-refreshed .simple-hero-actions .home-hero-win{border-color:#69cce268;background:linear-gradient(135deg,#133a46,#111f2c)}
+.home-hero-trophy{color:#a3ebfc}
+.home-nftree-banner{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;margin-top:14px;padding:14px 17px;border:1px solid #43be963e;border-radius:16px;background:linear-gradient(125deg,#142c29,#0a141d 76%)}
+.home-nftree-banner>img{display:block;width:44px;height:44px;object-fit:cover;border:1px solid #74bf9a55;border-radius:10px}
+.home-nftree-copy h2{font-size:1rem;color:#e4f8ed;line-height:1.22;margin:0}
+.home-nftree-copy p{font-size:.875rem;line-height:1.35;color:#afc1c9;margin:4px 0 0}
+.home-nftree-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.home-nftree-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #76dabb55;border-radius:9px;padding:6px 12px;color:#a5efd6;background:#102924;text-decoration:none;font-size:.875rem;font-weight:750;line-height:1.15;text-align:center}
+.home-nftree-actions a+a{border-color:#ffd76852;color:#ffe592;background:#251f14}
+.home-nftree-actions a:hover{text-decoration:underline}
+.home-nftree-actions a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:780px){
+  .home-refreshed .simple-hero-actions{grid-row:2;margin-top:2px;gap:8px}
+  .home-refreshed .simple-hero-visual{grid-row:3}
+  .home-refreshed .simple-hero-actions .simple-button{min-height:67px;padding:9px;gap:7px}
+  .home-refreshed .simple-hero-actions .simple-destination-copy strong{font-size:.88rem}
+  .home-refreshed .simple-hero-actions .simple-destination-copy small{font-size:.73rem}
+  .home-refreshed .homepage-market-links .stat-values article:last-child{grid-column:auto}
+  .home-nftree-banner{grid-template-columns:auto minmax(0,1fr)}
+  .home-nftree-actions{grid-column:1/-1}
+}
+@media(max-width:670px){
+  .home-refreshed .homepage-market-links .stats-group{grid-column:1/-1;border-right:0;border-bottom:1px solid #ffffff20}
+}
+@media(max-width:360px){
+  .home-refreshed .simple-hero-actions .simple-button{padding:8px;gap:6px}
+  .home-refreshed .simple-hero-actions .simple-destination-icon{width:25px;height:25px}
+  .home-nftree-banner{padding:12px}
+  .home-nftree-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-nftree-actions a{padding-inline:5px}
 }

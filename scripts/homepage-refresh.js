@@ -1,9 +1,47 @@
 // Presentation-only enhancement. Keep the existing video controls, market nodes,
 // market requests, wallet integrations and contribution dialog intact.
 (() => {
+  const money = new Intl.NumberFormat('en-US', {
+    style: 'currency', currency: 'USD', notation: 'compact', maximumFractionDigits: 2,
+  });
+  const tokenAmount = new Intl.NumberFormat('en-US', {
+    notation: 'compact', maximumFractionDigits: 2,
+  });
+
+  async function showMarketMetric(node, url, read, format) {
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        signal: AbortSignal.timeout(8500),
+      });
+      if (!response.ok) throw new Error('Metric unavailable');
+      const metric = read(await response.json());
+      const raw = metric?.value;
+      const value = (typeof raw === 'number' || (typeof raw === 'string' && raw.trim())) ? Number(raw) : NaN;
+      if (!Number.isFinite(value) || value < 0) throw new Error('Invalid metric');
+      node.textContent = format(value);
+      if (metric.verifiedAt) {
+        const note = document.createElement('small');
+        note.className = 'home-market-source';
+        note.textContent = 'Last verified';
+        note.title = 'Verified at ' + new Date(metric.verifiedAt).toISOString();
+        node.after(note);
+      }
+    } catch {
+      node.textContent = '—';
+      node.title = 'Temporarily unavailable';
+    }
+  }
+
   function linkMarketSummary(strip) {
     const owners = strip?.querySelector('[data-home-market="holderCount"]')?.closest('article');
-    if (!owners) return;
+    const price = strip?.querySelector('[data-home-market="price"]')?.closest('article');
+    const change = strip?.querySelector('[data-home-market="priceChange24h"]')?.closest('article');
+    if (!owners || !price || !change) return;
+
+    const title = document.createElement('h2');
+    title.className = 'home-market-heading';
+    title.textContent = 'TREE Market & Supply';
 
     const stats = document.createElement('a');
     stats.href = '/dapp/#stats';
@@ -13,12 +51,38 @@
     holders.href = '/dapp/#leaderboard';
     holders.className = 'owners-group';
     holders.innerHTML = '<em>Top 50 Holders</em>';
+    const supply = document.createElement('a');
+    supply.href = '/dapp/#removed';
+    supply.className = 'burn-group';
+    supply.innerHTML = '<article><span>Burned TREE</span><strong data-home-extra="burned">—</strong></article><em>Burn Tracker</em>';
+    const volume = document.createElement('article');
+    volume.innerHTML = '<span>24h Volume</span><strong data-home-extra="volume">—</strong>';
 
-    // Move the existing metric nodes so live updates continue after the links are added.
+    // Move, rather than recreate, the existing anchors for the original live data code.
+    owners.querySelector('span').textContent = 'Holders';
     holders.prepend(owners);
-    stats.firstElementChild.append(...strip.querySelectorAll('article'));
-    strip.replaceChildren(stats, holders);
+    const priceChange = document.createElement('div');
+    priceChange.className = 'home-price-change';
+    priceChange.append(change.querySelector('strong'), change.querySelector('span'));
+    price.append(priceChange);
+    change.remove();
+    stats.firstElementChild.append(...strip.querySelectorAll('article'), volume);
+    strip.replaceChildren(title, stats, holders, supply);
     strip.classList.add('homepage-market-links');
+
+    void showMarketMetric(volume.querySelector('strong'), '/api/tree-dashboard',
+      payload => {
+        const live = payload?.live;
+        if (live?.status === 'ok') return { value: live.data?.volume24h };
+        if (live?.status === 'fallback' && Number.isFinite(Date.parse(live.verifiedAt))) {
+          return { value: live.data?.volume24h, verifiedAt: live.verifiedAt };
+        }
+        return null;
+      },
+      value => money.format(value));
+    void showMarketMetric(supply.querySelector('strong'), '/api/tree-burn-overview',
+      payload => payload?.status === 'ok' && payload.network === 'sui-mainnet' ? { value: payload.zeroAddressBalance } : null,
+      value => tokenAmount.format(value));
   }
 
   function refreshHome() {
@@ -27,9 +91,9 @@
     if (!hero || !nav || hero.dataset.refreshed) return false;
     hero.dataset.refreshed = 'true';
     document.documentElement.classList.add('home-refreshed');
-    document.getElementById('simple-hero-title').textContent = 'Play. Collect. Grow.';
-    hero.querySelector('.simple-tagline').textContent = 'Put your TREE to work in the SUI/TREE pool, or take your NFTree into the arcade.';
-    hero.querySelector('.simple-lead').innerHTML = '<strong>Earn a share of trading fees</strong> by providing liquidity. Prefer farm rewards? Stake your classic pool shares to earn VICTORY reward tokens.';
+    document.getElementById('simple-hero-title').textContent = 'Earn. Play. Grow.';
+    hero.querySelector('.simple-tagline').textContent = 'More than a token. Explore decentralized finance, blockchain gaming, and digital collectibles built around TREE.';
+    hero.querySelector('.simple-lead').innerHTML = 'Provide SUI/TREE liquidity to earn a share of trading fees. Stake classic pool shares to earn <strong>VICTORY reward tokens</strong>.';
     nav.innerHTML = `
       <a class="active" href="/" aria-current="page">Home</a>
       <a href="/dapp/">App</a><a href="/play/">Arcade</a>
@@ -49,19 +113,31 @@
     const resources = nav.querySelector('details');
     document.addEventListener('click', event => { if (!resources.contains(event.target)) resources.open = false; });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && resources.open) { resources.open = false; resources.querySelector('summary').focus(); } });
-    hero.querySelector('.simple-hero-actions').innerHTML = `
+    const heroActions = hero.querySelector('.simple-hero-actions');
+    heroActions.innerHTML = `
       <a class="simple-button primary simple-launch-app simple-destination-button" href="/dapp/#swap">
         <span class="simple-destination-icon"><img src="/assets/tree-token-logo-official.webp" alt=""></span>
-        <span class="simple-destination-copy"><strong>Swap TREE</strong><small>Trade SUI and TREE</small></span><b aria-hidden="true">→</b></a>
+        <span class="simple-destination-copy"><strong>Buy / Swap TREE</strong><small>Become a TREE holder</small></span></a>
+      <a class="simple-button secondary home-hero-earn simple-destination-button" href="/dapp/#earn">
+        <span class="simple-destination-icon home-hero-earn-icon"><img src="/assets/victory-token.png" alt=""></span>
+        <span class="simple-destination-copy"><strong>Earn Rewards</strong><small>Liquidity fees &amp; VICTORY</small></span></a>
       <a class="simple-button arcade-button simple-destination-button" href="/play/">
         <span class="simple-arcade-pixel" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="simple-destination-copy"><strong>Enter TREE Arcade</strong><small>Find your next adventure</small></span><b aria-hidden="true">→</b></a>
-      <a class="simple-button secondary simple-destination-button" href="https://nftree.net/">
-        <span class="simple-destination-icon"><img src="/assets/profile-nftree-art.jpg" alt=""></span>
-        <span class="simple-destination-copy"><strong>Get an NFTree</strong><small>Access · Collect · Grow</small></span><b aria-hidden="true">↗</b></a>
-      <a class="simple-button secondary simple-destination-button home-rewards-destination" href="/rewards/">
-        <span class="simple-destination-icon home-reward-icon" aria-hidden="true">◆</span>
-        <span class="simple-destination-copy"><strong>NFTree Rewards</strong><small>Connect · Check · Collect</small></span><b aria-hidden="true">→</b></a>`;
+        <span class="simple-destination-copy"><strong>TREE Arcade</strong><small>Explore blockchain games</small></span></a>
+      <a class="simple-button secondary home-hero-win simple-destination-button" href="/dapp/canopy-dash/">
+        <span class="simple-destination-icon home-hero-trophy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H4v2a4 4 0 0 0 3 4m10-6h3v2a4 4 0 0 1-3 4"/></svg></span>
+        <span class="simple-destination-copy"><strong>Win Crypto</strong><small>Compete for daily prizes</small></span></a>`;
+    const nftreeBanner = document.createElement('section');
+    nftreeBanner.className = 'home-nftree-banner';
+    nftreeBanner.setAttribute('aria-labelledby', 'home-nftree-title');
+    nftreeBanner.innerHTML = `
+      <img src="/assets/profile-nftree-art.jpg" width="44" height="44" loading="lazy" alt="">
+      <div class="home-nftree-copy"><h2 id="home-nftree-title">Unlock more with an NFTree</h2>
+        <p>Access supported arcade games and explore NFTree holder benefits.</p></div>
+      <div class="home-nftree-actions">
+        <a href="https://nftree.net/">Explore NFTrees</a>
+        <a href="/rewards/">NFTree Rewards</a>
+      </div>`;
     const featured = document.createElement('section');
     featured.className = 'home-featured simple-utility';
     featured.setAttribute('aria-labelledby', 'home-featured-title');
@@ -92,7 +168,7 @@
           <p>Choose the SUI/TREE pool on Kelpie. Once your vault meets the automation minimum, Kelpie adjusts the price range and reinvests trading fees for you.</p></div>
         <a href="https://kelpie.network/earn?ref=crypto-arborist.sui" target="_blank" rel="noopener noreferrer sponsored">Open Kelpie Earn</a>
       </div>`;
-    hero.after(earn, featured);
+    hero.after(nftreeBanner, earn, featured);
     linkMarketSummary(hero.querySelector('.simple-stat-strip'));
     const utility = document.querySelector('.simple-utility:not(.home-featured)');
     utility.querySelector('h2').textContent = 'Find your place in the ecosystem.';
