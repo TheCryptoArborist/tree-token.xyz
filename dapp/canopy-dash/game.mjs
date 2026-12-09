@@ -1,11 +1,11 @@
 
 'use strict';
-import {badgeShelf} from './badges.mjs';
+import {badgeShelf, badges} from './badges.mjs';
 import {boardSize as size, createMaze, step, directions, roundLengthMs} from './rules.mjs';
 const unit=52;
 const el=id=>document.getElementById(id), board=el('board'), ctx=board.getContext('2d');
 let maze, running=false, end, lastAction, day;
-let christmas = false;
+let christmas;
 let clearedRankedRun;
 let rankedRun=false, rankedSeq=0, pendingMove=false;
 const heroIcon = new Image();
@@ -23,10 +23,8 @@ function applySeason(roundDay) {
  if (december === christmas) return;
  christmas = december;
  document.documentElement.classList.toggle('christmas', christmas);
- document.querySelector('.smallcap').textContent = christmas ? 'Win Crypto · Christmas Grove' : 'Win Crypto';
- document.querySelector('.deck').textContent = christmas
-   ? 'Guide the Tree Hero through the Christmas grove. Switch hedge shortcuts to collect ornaments and gold stars.'
-   : 'Guide the Tree Hero through the grove. Switch hedge shortcuts to reach the gold acorns before time runs out.';
+ el('season').textContent=christmas?'Christmas Grove':'Daily competition';
+ el('grove').textContent=christmas?'Christmas grove':'Daily grove';
  el('regularLegend').textContent = christmas ? 'Ornament +10' : 'Acorn +10';
  el('goldLegend').textContent = christmas ? 'Star +30' : 'Gold +30';
  board.setAttribute('aria-label', christmas ? 'Christmas maze with ornaments and gold stars. Your player is the purple Tree Hero.' : 'Acorn maze. Your player is the purple Tree Hero.');
@@ -121,7 +119,9 @@ function finish(){
  el('caption').textContent = result + '. ' + message;
  el('status').textContent = el('heading').textContent + ' ' + el('caption').textContent;
  el('cover').hidden = false;
- el('go').textContent = wasRanked ? 'Start practice' : 'Play again';
+ el('go').textContent = 'Free practice';
+ el('mode').textContent = wasRanked ? 'Ranked result' : 'Practice result';
+ renderActions();
  el('heading').focus({preventScroll:true});
  if(localReview || liveWallet?.walletReady())refreshReview().catch(showReviewError);
 }
@@ -141,7 +141,15 @@ function paintMove(direction){
  el('score').textContent=String(maze.points);el('remaining').textContent=String(maze.nuts.size);draw();
  if(running && maze.nuts.size===0)finish();
 }
-el('go').onclick=()=>{if(startingRanked||rankedRun)return;clearInput();setup();el('cover').hidden=true;running=true;end=performance.now()+30000;el('status').textContent='Practice in progress.';el('ranked').disabled=true;tick()};
+function startPractice(){
+ if(startingRanked||running)return;
+ clearInput();setup();el('cover').hidden=true;running=true;end=performance.now()+roundLengthMs;
+ el('status').textContent='Practice in progress.';el('mode').textContent='Free practice';renderActions();focusBoard();tick();
+}
+function focusBoard(){
+ board.scrollIntoView({block:'center',behavior:'instant'});board.focus({preventScroll:true});
+}
+el('go').onclick=el('entryPractice').onclick=startPractice;
 document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>action(Number(b.dataset.dir)));el('shift').onclick=()=>action(4);
 const directionsByKey = new Map([
  ['w',0], ['arrowup',0], ['d',1], ['arrowright',1],
@@ -266,6 +274,7 @@ setup();
 const localReview=document.documentElement.hasAttribute('data-local-review');
 let liveWallet, drawWallet;
 let startingRanked=false;
+let entriesEnabled=localReview;
 const syncBadges = badgeShelf(el('dash-badges'));
 function drawBoard(board, date, wallet, prize) {
   const label = prize?.label ?? '50,000 TREE';
@@ -363,7 +372,7 @@ function displayReview(state){
   const score = own?.score ?? state.myScore ?? (cleared ? clearedRankedRun.points : 0);
   el('entryState').textContent=state.run?(left>0 && !cleared?'Ranked run in progress.':'Ranked score recorded: '+score+' points.') :
     state.open===false?'Ranked entries are closed for this UTC round.':state.eligible?'$5 purchase verified. Your ranked run is ready.':state.scanRetry?'The purchase check is delayed. We’ll retry automatically.':state.nextCursor?'Checking earlier purchases from this UTC round…':'Watching your wallet for a TREE purchase of $5 or more.';
-  el('ranked').disabled=running||startingRanked||!!state.run||!state.eligible||state.open===false;
+  renderActions();
   el('smallBuy').disabled=el('fullBuy').disabled=!!state.run;
   ++boardRequest;
   drawBoard(state.board, state.day, state.wallet, state.prize);
@@ -380,12 +389,12 @@ function resumeRanked(state){
   clearInput();syncRanked(state);rankedRun=true;running=true;
   if(maze.nuts.size===0){finish();return;}
   end=performance.now()+Math.max(0,state.run.started+roundLengthMs-state.now);
-  el('cover').hidden=true;el('go').textContent='Start practice';el('ranked').disabled=true;
+  el('cover').hidden=true;el('mode').textContent='Ranked run';renderActions();focusBoard();
   el('status').textContent='Ranked run in progress.';
   tick();
 }
 async function refreshReview(){
-  const state=liveWallet ? await liveWallet.refreshEligibility(!el('ranked').hidden) : await api('status');
+  const state=liveWallet ? await liveWallet.refreshEligibility(entriesEnabled) : await api('status');
   if(liveWallet && !liveWallet.walletReady())return state;
   displayReview(state);
   if(!running && state.run && rankedRoundKey(state)!==clearedRankedRun?.key && state.now<state.run.started+roundLengthMs)resumeRanked(state);
@@ -406,17 +415,60 @@ async function sendRankedMove(direction){
     catch{showReviewError(error);}
   }finally{pendingMove=false;}
 }
+function recordedScore() {
+  if (!reviewState?.run || (!localReview && !liveWallet?.walletReady())) return null;
+  const cleared = rankedRoundKey(reviewState) === clearedRankedRun?.key;
+  if (!cleared && Date.now()+serverOffset < reviewState.run.started+roundLengthMs) return null;
+  return reviewState.myScore ?? reviewState.board.find(row=>row.wallet===reviewState.wallet)?.score ?? (cleared ? clearedRankedRun.points : 0);
+}
+function renderActions() {
+  const signed = localReview || liveWallet?.walletReady();
+  const score = recordedScore();
+  const locked = running || startingRanked;
+  const label = score!==null ? 'Share my score' : 'Start ranked run';
+  const unavailable = locked || (score===null && (!entriesEnabled || !reviewState?.open || !reviewState.eligible || !!reviewState.run));
+  el('connectDash').hidden = !liveWallet;
+  el('connectDash').classList.toggle('primary', !signed);
+  el('ranked').hidden = !signed || (!entriesEnabled && score===null);
+  el('ranked').textContent=label;el('ranked').disabled=unavailable;
+  el('boardStart').hidden = !entriesEnabled && score===null;
+  el('boardStart').disabled = signed ? unavailable : locked;
+  el('boardStart').textContent = signed ? label : 'Connect wallet to play ranked';
+  el('entryPractice').disabled=el('go').disabled=locked;
+}
+async function share(score=null) {
+  const url='https://tree-token.xyz/dapp/canopy-dash/';
+  const earned=score===null ? null : badges.filter(b=>score>=b.points).at(-1);
+  const text=score===null ? 'Play Canopy Dash in the TREE Arcade! A qualifying $5 TREE purchase unlocks a daily ranked run.' :
+    'I scored '+score+' points in Canopy Dash'+(earned?' and earned '+earned.name:'')+'! Can you beat my run?';
+  if(navigator.share){
+    try{await navigator.share({title:'Canopy Dash',text,url});return;}
+    catch(error){if(error.name==='AbortError')return;}
+  }
+  el('shareHeading').textContent=score===null?'Share contest':'Share my score';
+  el('shareText').textContent=text;el('copyMsg').textContent='';
+  el('x').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text,url});
+  el('tg').href='https://t.me/share/url?'+new URLSearchParams({text,url});
+  el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);el('copyMsg').textContent='Contest link copied.';}catch{el('copyMsg').textContent=url;}};
+  el('share').showModal();
+}
+el('contest').onclick=()=>share();
+el('closeShare').onclick=()=>el('share').close();
+el('boardStart').onclick=()=>{if(!localReview&&!liveWallet?.walletReady())el('connectDash').click();else el('ranked').click();};
 function enableRanked(){
-  el('review').hidden=false;
+  el('reviewBuys').hidden=!localReview;renderActions();
   if(localReview)for(const [id,cents] of [['smallBuy',499],['fullBuy',500]])el(id).onclick=async()=>{
     try{displayReview(await api('buy',{cents}));}catch(error){showReviewError(error);}
   };
   el('ranked').onclick=async()=>{
     if(running||startingRanked)return;
-    startingRanked=true;el('ranked').disabled=true;
+    const score=recordedScore();
+    if(score!==null){await share(score);return;}
+    if(!entriesEnabled||!reviewState?.eligible||!reviewState.open||reviewState.run)return;
+    startingRanked=true;renderActions();
     try{const state=await api('start');displayReview(state);if(state.now<state.run.started+roundLengthMs)resumeRanked(state);}
     catch(error){showReviewError(error);}
-    finally{startingRanked=false;el('ranked').disabled=running||!!reviewState?.run||!reviewState?.eligible||reviewState?.open===false;}
+    finally{startingRanked=false;renderActions();}
   };
   if(localReview)refreshReview().catch(showReviewError);
   setInterval(()=>{if((localReview||liveWallet?.walletReady())&&!document.hidden&&!running&&!startingRanked)refreshReview().catch(showReviewError);},15000);
@@ -428,25 +480,22 @@ if(localReview)enableRanked();
 else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
   async function loadChallenge(){
     const response=await fetch('/api/canopy-dash?action=config',{cache:'no-store'});
-    if(!response.ok)return;
+    if(!response.ok)throw Error('Configuration unavailable');
     const config=await response.json();
-    if(!config.entries&&!config.claims){el('status').textContent='Practice is open. Ranked entry and prize claims are currently closed.';return;}
+    if(!config.entries&&!config.claims){el('entryState').textContent='Practice is open. Ranked entry and prize claims are currently closed.';return;}
+    entriesEnabled=config.entries;
     liveWallet=await import('./ranked-wallet.mjs');
     const reset=()=>{
       if(rankedRun){rankedRun=false;running=false;clearInput();el('cover').hidden=false;setup();}
       reviewState=null;syncBadges(null);void refreshBoard();el('ranked').disabled=true;el('previous').textContent='';
       el('prizes').replaceChildren();el('connectDash').textContent='Connect Sui wallet';
-      el('entryState').textContent='Connect your wallet to check purchases and prizes.';
+      el('entryState').textContent='Connect your wallet to check purchases and prizes.';renderActions();
     };
     drawWallet=liveWallet.mount({config,refresh:refreshReview,display:displayReview,reset,onError:showReviewError});
-    el('review').querySelector('h2').textContent='Win Crypto · Daily ranked run';
-    el('review').querySelector('p').textContent=config.entries?'Connect your wallet and we’ll automatically check for a SUI-to-TREE purchase of $5 or more. One qualifying purchase unlocks one ranked run that UTC day. The daily high score wins the prize shown below. Ties go to the fastest score, then fewest moves, then earliest finish.':'Sign in to claim a previous prize.';
-    el('smallBuy').hidden=el('fullBuy').hidden=true;el('walletControls').hidden=false;el('ranked').hidden=!config.entries;
-    document.querySelector('.roundmeta').textContent='Daily ranked run';
     reset();enableRanked();
   }
-  loadChallenge().catch(()=>{el('status').textContent='Daily Challenge unavailable. Practice is open.';});
-}
+  loadChallenge().catch(()=>{el('entryState').textContent='Ranked entry is temporarily unavailable. Free practice is open.';});
+} else {el('entryState').textContent='Ranked entry is available on tree-token.xyz.';}
 
 if (!localReview && !practicePreview) {
   void refreshBoard();

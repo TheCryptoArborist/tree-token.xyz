@@ -5,8 +5,9 @@ import { pathToFileURL } from 'node:url';
 import { openReviewStore } from './store.mjs';
 
 const assets = new URL('../../dapp/canopy-dash/',import.meta.url);
-const types={html:'text/html',css:'text/css',mjs:'text/javascript',webp:'image/webp'};
-const files=new Set(['index.html','game.mjs','badges.mjs','badges.css','rules.mjs','game.css','hero.webp','forest.webp','shield.webp','wordmark.webp','crest.webp','portrait.webp']);
+const types={html:'text/html',css:'text/css',mjs:'text/javascript',webp:'image/webp',png:'image/png',svg:'image/svg+xml'};
+const files=new Set(['index.html','game.mjs','badges.mjs','badges.css','rules.mjs','game.css','hero.webp','forest.webp','shield.webp','wordmark.webp','crest.webp','portrait.webp','dash-sprinter.webp','dash-starter.webp','dash-sprinter-medal.webp','dash-finisher.webp',
+  ...['sui.svg','usdc.png','wbtc.png','victory.png','suitrump.png','xaum.png'].map(file=>'tokens/'+file)]);
 export function reviewServer(store) {
   return http.createServer(async(req,res)=>{
     const origin='http://127.0.0.1:'+req.socket.localPort;

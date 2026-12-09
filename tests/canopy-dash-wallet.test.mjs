@@ -102,10 +102,15 @@ test('a signed wallet qualifies, plays once and reconciles its winning claim', a
   const page = await post('scan');
   assert.equal(page.eligible, false);
   assert.equal(page.nextCursor, 'older');
+  cents = 499;
+  assert.equal((await post('scan', { cursor: page.nextCursor, day: page.day })).eligible, false);
+  await post('start', {}, 422);
+  cents = 500;
   assert.equal((await post('scan', { cursor: page.nextCursor, day: page.day })).eligible, true);
   let state = await post('start');
   assert(state.open && state.run);
   assert.equal((await post('start')).run.started, state.run.started);
+  assert.equal((await db.query('select count(*) as n from private.canopy_dash_runs where wallet=$1 and day=$2',[wallet,state.day])).rows[0].n, 1);
   await post('move', { day: state.day, seq: 1, direction: 4, wallet: other.toSuiAddress() }, 422);
   const maze = createMaze(state.day);
   const dir = [0, 1, 2, 3].find((d) => step(maze, d, 100));

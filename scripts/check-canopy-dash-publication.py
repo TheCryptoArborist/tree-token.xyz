@@ -38,6 +38,15 @@ with sync_playwright() as p:
         assert page.locator("#buyDigest, #receiptForm, #rescanBuy, #verifyBuy").count() == 0
         assert page.title().startswith("Win Crypto")
         assert page.locator(".app-nav [aria-current=page] b").text_content() == "Win Crypto"
+        page.get_by_role("heading", name="Buy $5 or more of TREE to unlock your ranked run.").wait_for()
+        assert page.locator("#tokens b").all_text_contents() == ["SUI","USDC","wBTC","VICTORY","SUITRUMP","XAUM"]
+        page.wait_for_function("Array.from(document.querySelectorAll('#tokens img')).every(img=>img.complete && img.naturalWidth>0)")
+        assert page.get_by_role("link",name="Explore TREE Earn").first.get_attribute("href")=="/dapp/#earn"
+        assert page.get_by_role("button",name="Share contest").is_enabled()
+        if width == 1280:
+            for desktop_width in [1081,1280,1519]:
+                page.set_viewport_size({"width":desktop_width,"height":850})
+                assert page.locator(".app-nav b").evaluate_all("""labels=>labels.every((b,i)=>!i || b.getBoundingClientRect().left>labels[i-1].getBoundingClientRect().right)""")
         prize = board_response.value.json()["prize"]["label"]
         page.get_by_text(prize, exact=True).first.wait_for()
         timer = page.get_by_role("timer")
@@ -51,7 +60,7 @@ with sync_playwright() as p:
         page.get_by_role("heading", name="Daily leaderboard").wait_for()
         page.locator("#leaderNote").filter(has_text="UTC").wait_for()
         assert page.locator("#dash-badges li").count() == 3
-        page.get_by_role("button", name="Start practice").click()
+        page.locator("#entryPractice").click()
         page.locator("#cover").wait_for(state="hidden")
         page.wait_for_function("Number(document.getElementById('clock').textContent) < 30")
         page.locator("#shift").click()
