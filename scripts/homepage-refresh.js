@@ -15,10 +15,18 @@
         signal: AbortSignal.timeout(8500),
       });
       if (!response.ok) throw new Error('Metric unavailable');
-      const raw = read(await response.json());
+      const metric = read(await response.json());
+      const raw = metric?.value;
       const value = (typeof raw === 'number' || (typeof raw === 'string' && raw.trim())) ? Number(raw) : NaN;
       if (!Number.isFinite(value) || value < 0) throw new Error('Invalid metric');
       node.textContent = format(value);
+      if (metric.verifiedAt) {
+        const note = document.createElement('small');
+        note.className = 'home-market-source';
+        note.textContent = 'Last verified';
+        note.title = 'Verified at ' + new Date(metric.verifiedAt).toISOString();
+        node.after(note);
+      }
     } catch {
       node.textContent = '—';
       node.title = 'Temporarily unavailable';
@@ -63,10 +71,17 @@
     strip.classList.add('homepage-market-links');
 
     void showMarketMetric(volume.querySelector('strong'), '/api/tree-dashboard',
-      payload => payload?.live?.status === 'ok' ? payload.live.data?.volume24h : null,
+      payload => {
+        const live = payload?.live;
+        if (live?.status === 'ok') return { value: live.data?.volume24h };
+        if (live?.status === 'fallback' && Number.isFinite(Date.parse(live.verifiedAt))) {
+          return { value: live.data?.volume24h, verifiedAt: live.verifiedAt };
+        }
+        return null;
+      },
       value => money.format(value));
     void showMarketMetric(supply.querySelector('strong'), '/api/tree-burn-overview',
-      payload => payload?.status === 'ok' && payload.network === 'sui-mainnet' ? payload.zeroAddressBalance : null,
+      payload => payload?.status === 'ok' && payload.network === 'sui-mainnet' ? { value: payload.zeroAddressBalance } : null,
       value => tokenAmount.format(value));
   }
 
