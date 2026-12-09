@@ -1,0 +1,27 @@
+{
+  "baseline": "6b18d55a0aabfef1a68e7503",
+  "published": "6b18d810503576e62a902257",
+  "source": "0e2b2f10c8fa1c9a3b107b0bc577f4700b6f64e9",
+  "githubRun": 48228156069,
+  "previousPackage": "6a73db532e0223918625c99ce03973c818fdaf3b45bb598a745ffd3a3dca8173",
+  "changedFiles": {
+    "/dapp/canopy-dash/index.html": {
+      "previous": "f2e143b962c5cc958a73f3dd7a4bd27f9103e6d7",
+      "published": "66a6d88375f004d48122c798d59a623a67c1776a"
+    },
+    "/dapp/canopy-dash/game.mjs": {
+      "previous": "4feb58d206906f9ffa660b197c3f597e2e5db94c",
+      "published": "7c9537d2b6a091196b9695e46ac0129bbac072c1"
+    },
+    "/dapp/canopy-dash/ranked-wallet.mjs": {
+      "previous": "4e1d6a64d8fc867bc69be8de22ea52f747e52585",
+      "published": "2364136b0fcffe09a9b712526753c50062d468f2"
+    }
+  },
+  "migration": "canopy_dash_multi_run",
+  "checks": [
+    "Passed 53 tests, including cumulative purchases, the three-run cap, repeat requests, a lower-scoring replay, single-wallet standings, the UTC cutoff and prize claims.",
+    "Verified phone and desktop replay and score sharing controls in browser fixtures. Production checks confirmed public files, board, entries and claims.",
+    "Existing 320-point entry preserved as attempt one."
+  ]
+}
