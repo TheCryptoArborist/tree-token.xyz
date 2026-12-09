@@ -1,0 +1,24 @@
+{
+  "baseline": "6b18d32cfeaeac927c672c0a",
+  "published": "6b18d55a0aabfef1a68e7503",
+  "source": "9b3419bf3c3e0ff40bf769e1763db887a0769578",
+  "githubRun": 48226628598,
+  "changedFiles": {
+    "/dapp/canopy-dash/index.html": {
+      "previous": "f854281daa9afede4fdf3667252e1ed44cb8a46e",
+      "published": "f2e143b962c5cc958a73f3dd7a4bd27f9103e6d7"
+    },
+    "/dapp/canopy-dash/game.css": {
+      "previous": "810f95f2dc9950a2b58420fbf9712f7e99977ac6",
+      "published": "37507a69d258c8b0039243cfa60dbdb7b2af38e6"
+    },
+    "/dapp/canopy-dash/game.mjs": {
+      "previous": "584cf85161f60f64087dfaa5829a628126d2568b",
+      "published": "4feb58d206906f9ffa660b197c3f597e2e5db94c"
+    }
+  },
+  "checks": [
+    "Public and staged mobile and desktop sharing checks passed.",
+    "Local 320-point and alternate-prize tests verified clipboard PNG contents, native share file payload and download."
+  ]
+}
