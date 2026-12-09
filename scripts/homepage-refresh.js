@@ -85,6 +85,92 @@
       value => tokenAmount.format(value));
   }
 
+  // Do not set a public start or entry URL until the launch is approved.
+  const arboretumRelease = Object.freeze({ state: 'coming', startsAt: null, entryUrl: null });
+
+  function addArboretum(banner) {
+    const actions = banner.querySelector('.home-nftree-actions');
+    const copy = banner.querySelector('.home-nftree-copy');
+    if (!actions || !copy) return;
+
+    banner.insertAdjacentHTML('beforeend', `<section id="arboretum-home" aria-labelledby="arboretum-home-title" hidden>
+<div class="arb-row"><img class="arb-emblem" src="/assets/arboretum-home/emblem.webp" loading="lazy" alt="Official Arboretum emblem"><div><p class="arb-kicker">Arboretum · Monthly growth cycles</p><h2 id="arboretum-home-title">Put your NFTree to work.</h2>
+<p class="arb-description">An eligible NFTree unlocks a garden slot. Plant a Seed and water daily to earn Growth Points. Use optional arborist tools to boost points or protect your progress, and compete for a share of the Monthly Growth Pool in SUI.</p></div>
+<div class="arb-end"><p class="arb-status" id="arboretum-launch-status">First growth cycle date to be announced.</p></div></div>
+<details class="arb-more"><summary>Preview the Item Shop &amp; Arborist Tools</summary><section class="shop" aria-labelledby="arb-shop"><div class="shop-head"><div><p class="shop-kicker">A look inside Arboretum</p><h4 id="arb-shop">Item Shop preview</h4><p class="shop-desc">Crates and chests offer optional tools. The edge comes from knowing when to use them.</p></div></div><div class="shop-grid"><figure class="shop-item"><img src="/assets/arboretum-home/seedling.webp" loading="lazy" width="430" height="430" alt=""><figcaption><strong>Seedling Crate</strong><span>Starter tools</span></figcaption></figure><figure class="shop-item"><img src="/assets/arboretum-home/boom.webp" loading="lazy" width="430" height="430" alt=""><figcaption><strong>$BOOM Chest</strong><span>Growth Point boosts</span></figcaption></figure><figure class="shop-item"><img src="/assets/arboretum-home/victory.webp" loading="lazy" width="430" height="430" alt=""><figcaption><strong>Victory Chest</strong><span>Progress protection</span></figcaption></figure></div></section><section class="tools-panel" aria-labelledby="arb-tools"><p class="shop-kicker">Your monthly strategy</p><h4 class="tool-heading" id="arb-tools">Arborist Tool Collection</h4><p class="tool-intro">Water daily to earn Growth Points. Use optional tools to make a watering count for more, build your streak, or get a struggling Seed back on track.</p><ul class="tool-spotlist"><li><span class="tool-game-icon" aria-hidden="true">🌻</span><div class="tool-card-text"><span class="tool-purpose">Boost points</span><strong>Fertilizer</strong><span class="tool-effect">Boosts your next three waterings by 50%.</span></div></li><li><span class="tool-game-icon" aria-hidden="true">🌍</span><div class="tool-card-text"><span class="tool-purpose">Build a streak</span><strong>Super Soil</strong><span class="tool-effect">Moves a Seed’s watering streak up by three.</span></div></li><li><span class="tool-game-icon" aria-hidden="true">🛡️</span><div class="tool-card-text"><span class="tool-purpose">Protect a Seed</span><strong>Drought Shield</strong><span class="tool-effect">Protects one Seed through a longer dry spell.</span></div></li><li><span class="tool-game-icon" aria-hidden="true">💫</span><div class="tool-card-text"><span class="tool-purpose">Recover a Seed</span><strong>Revival Kit</strong><span class="tool-effect">Revives a dead Seed from the current season so it can earn points again.</span></div></li></ul><details class="tool-open"><summary>Show all 20 tools</summary><div class="tool-index"><section><h5>Boost Growth Points</h5><ul><li><strong>Fertilizer</strong><span>Boosts your next three waterings by 50%.</span></li><li><strong>Watering Boost</strong><span>Adds 50% to the next watering.</span></li><li><strong>Growth Tonic</strong><span>Gives a live Seed 20 Growth Points right away.</span></li><li><strong>Miracle Grow</strong><span>Doubles points on the next watering.</span></li><li><strong>Sunstone</strong><span>Gives a live Seed 30 Growth Points right away.</span></li><li><strong>Double Dose</strong><span>Loads one double-point watering and two 50% boosts.</span></li><li><strong>Ancient Bark</strong><span>Gives a live Seed 50 Growth Points right away.</span></li><li><strong>Moon Water</strong><span>Loads five future 50% watering boosts.</span></li><li><strong>Earth Core</strong><span>Loads five future 50% watering boosts.</span></li><li><strong>Philosopher’s Soil</strong><span>Loads ten future 50% watering boosts.</span></li><li><strong>Crystal Water</strong><span>Loads one double-point watering and nine 50% boosts.</span></li><li><strong>Forest Heart</strong><span>Adds five base points to future valid waterings on that Seed.</span></li></ul></section><section><h5>Build a streak</h5><ul><li><strong>Compost</strong><span>Moves a Seed’s watering streak up by one.</span></li><li><strong>Super Soil</strong><span>Moves a Seed’s watering streak up by three.</span></li><li><strong>Timeless Seed</strong><span>Adds five to the streak and refreshes the watering timer.</span></li></ul></section><section><h5>Protect a Seed</h5><ul><li><strong>Mulch</strong><span>Gives one Seed a short protection window.</span></li><li><strong>Rain Barrel</strong><span>Resets a live Seed’s time since last watered.</span></li><li><strong>Drought Shield</strong><span>Protects one Seed through a longer dry spell.</span></li><li><strong>Bottomless Can</strong><span>Gives one selected Seed timed protection.</span></li></ul></section><section><h5>Recover a Seed</h5><ul><li><strong>Revival Kit</strong><span>Revives a dead Seed from the current season so it can earn points again.</span></li></ul></section></div></details><p class="tool-fineprint">Tool effects shown are from the the current game design and may change before launch.</p></section></details>
+</section>`);
+    const panel = banner.querySelector('#arboretum-home');
+    const toggle = document.createElement('button');
+    toggle.className = 'arb-nftree-toggle';
+    toggle.type = 'button';
+    toggle.setAttribute('aria-controls', panel.id);
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.innerHTML = '<span></span><svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m4 6 4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    const status = document.createElement('p');
+    status.className = 'arb-launch-status';
+    status.innerHTML = '<strong class="arb-launch-badge"></strong><span></span>';
+    copy.append(status);
+    const clock = document.createElement('div');
+    clock.className = 'arb-launch-countdown';
+    clock.innerHTML = '<strong>First growth cycle</strong><time></time>';
+    panel.before(clock);
+
+    let entryUrl = null;
+    try {
+      const url = new URL(arboretumRelease.entryUrl);
+      if (url.protocol === 'https:' && !url.username && !url.password) entryUrl = url.href;
+    } catch { /* A missing or invalid URL keeps public entry disabled. */ }
+    const isLive = arboretumRelease.state === 'live' && Boolean(entryUrl);
+    const startsAt = typeof arboretumRelease.startsAt === 'string' && /Z$/.test(arboretumRelease.startsAt)
+      ? Date.parse(arboretumRelease.startsAt) : NaN;
+    const hasCountdown = arboretumRelease.state === 'countdown' && startsAt > Date.now();
+    const detailStatus = panel.querySelector('.arb-status');
+    status.dataset.state = isLive ? 'live' : hasCountdown ? 'countdown' : 'coming';
+    status.firstElementChild.textContent = isLive ? 'Live' : hasCountdown ? 'Launch countdown' : 'Coming soon';
+    status.lastElementChild.textContent = isLive ? 'Arboretum · Monthly growth cycles · SUI rewards' : 'Arboretum · NFTree utility';
+    detailStatus.hidden = isLive;
+    clock.hidden = !hasCountdown;
+    const updateToggle = () => {
+      toggle.firstElementChild.textContent = !panel.hidden ? 'Hide Arboretum' : isLive ? 'How it works' : 'Learn about Arboretum';
+    };
+    toggle.addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      toggle.setAttribute('aria-expanded', String(!panel.hidden));
+      updateToggle();
+    });
+    updateToggle();
+
+    if (isLive) {
+      const entry = document.createElement('a');
+      entry.className = 'arb-enter';
+      entry.href = entryUrl;
+      entry.innerHTML = 'Enter Arboretum <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M2.5 9.5l7-7m-5 0h5v5"/></svg>';
+      actions.append(entry);
+    }
+    actions.append(toggle);
+    if (hasCountdown) {
+      const time = clock.querySelector('time');
+      time.dateTime = new Date(startsAt).toISOString();
+      detailStatus.textContent = 'Countdown to the first growth cycle.';
+      const tick = () => {
+        const left = startsAt - Date.now();
+        if (left <= 0) {
+          clock.hidden = true;
+          status.dataset.state = 'coming';
+          status.firstElementChild.textContent = 'Coming soon';
+          detailStatus.textContent = 'Awaiting public opening.';
+          clearInterval(timer);
+          return;
+        }
+        const seconds = Math.ceil(left / 1000);
+        time.textContent = `${Math.floor(seconds / 86400)}d ${Math.floor(seconds / 3600) % 24}h ${Math.floor(seconds / 60) % 60}m ${seconds % 60}s`;
+      };
+      const timer = setInterval(tick, 1000);
+      tick();
+    }
+  }
+
   function refreshHome() {
     const hero = document.querySelector('.simple-hero');
     const nav = document.getElementById('simple-site-nav');
@@ -168,6 +254,7 @@
           <p>Choose the SUI/TREE pool on Kelpie. Once your vault meets the automation minimum, Kelpie adjusts the price range and reinvests trading fees for you.</p></div>
         <a href="https://kelpie.network/earn?ref=crypto-arborist.sui" target="_blank" rel="noopener noreferrer sponsored">Open Kelpie Earn</a>
       </div>`;
+    addArboretum(nftreeBanner);
     hero.after(nftreeBanner, earn, featured);
     linkMarketSummary(hero.querySelector('.simple-stat-strip'));
     const utility = document.querySelector('.simple-utility:not(.home-featured)');
