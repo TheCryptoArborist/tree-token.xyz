@@ -1,5 +1,9 @@
 # Transactional expanded game-result boundary — December 9, 2026
 
+Update: [receipt recovery and score source audit](RECOVERY-AND-SCORE-AUDIT.md)
+adds historical result lookup and corrects the assumption that the existing
+community leaderboard supplies an authoritative verifier.
+
 Implemented an isolated result writer coupled to the existing-auth session
 coordinator. It does not call the live game's score/leaderboard/tournament writers.
 Every response remains review-only with gameplay authorization false.

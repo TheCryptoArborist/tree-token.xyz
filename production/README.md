@@ -1,3 +1,15 @@
+# Expanded result recovery and score audit — December 9, 2026
+
+Added authenticated, read-only recovery for committed review results after a lost
+response. Passed 27 database scenarios and 79 unit/regression tests. Source audit
+found that TREE FORCE's inspected leaderboard intentionally uses client-recorded
+community scores, not an authoritative prize verifier. Preserve that distinction
+in the next community-score adapter; do not reinterpret its validator as stronger
+proof. Details: `docs/multichain/generation-milestone/pass-expansion/sessions/RECOVERY-AND-SCORE-AUDIT.md`.
+No live game, score policy, database or deployment changed.
+
+---
+
 # Expanded transactional game-result boundary — December 9, 2026
 
 Added an isolated verified-result ledger committed atomically with session
