@@ -9,11 +9,28 @@ let sessionClient, walletUiReady=false;
 if(walletMode){
  const bridge=await import('/assets/arcade/arcade-growth-wallet.js');
  let storage,legacyStorage;try{storage=localStorage;legacyStorage=sessionStorage;}catch{}
- sessionClient=createArcadeSessionClient({bridge,storage,legacyStorage});
+ sessionClient=createArcadeSessionClient({bridge,storage,legacyStorage,endpoint:document.querySelector('meta[name="crown-api"]')?.content||'/api/canopy-crown'});
  document.querySelector('label[for="identity"]').hidden=true;$('identity').hidden=true;
- const link=document.createElement('a');link.href='/arcade/';link.textContent='Sign in on Tree Arcade';$('identity').after(link);
+ const link=document.createElement('a');link.href='https://tree-token.xyz/play/';link.textContent='Sign in on Tree Arcade';$('identity').after(link);
  bridge.subscribeWalletState(()=>{sessionClient.invalidate();if(walletUiReady)void restoreWallet();});
  window.addEventListener('storage',()=>{sessionClient.invalidate();if(walletUiReady)void restoreWallet();});
+ // Wallet extensions may register after this module loads. Preserve an existing
+ // connected account and retry restoration only when a provider becomes available.
+ let restoring=false;
+ async function restoreSavedProvider(){
+  if(restoring||bridge.getWalletState()?.connected)return;
+  restoring=true;
+  try{for(const source of [storage,legacyStorage]){
+   let saved;try{saved=JSON.parse(source?.getItem('tree-arcade:daily-growth:session:v1')||'null');}catch{continue;}
+   if(saved?.version!==1||!/^0x[0-9a-f]{64}$/i.test(saved.wallet||'')||!(Date.parse(saved.expiresAt)>Date.now()))continue;
+   const wallets=bridge.getAvailableWallets?.()||[];
+   const matching=wallets.filter(w=>w.name===saved.walletName);
+   const id=saved.walletId||(matching.length===1?matching[0].id:null);
+   if(id&&wallets.some(w=>w.id===id)){await bridge.restoreWallet({id,address:saved.wallet});break;}
+  }}catch{}finally{restoring=false;}
+ }
+ bridge.subscribeWallets?.(()=>void restoreSavedProvider());
+ await restoreSavedProvider();
 }
 const cabinet = mountCrownCabinet($("reward-cabinet"));
 let view,
