@@ -6,7 +6,7 @@ import {settleCanopyDash, availablePrizeRaw} from '../keeper/canopy-dash-awards.
 import {verifyTreeRaffleClaimTransaction} from '../netlify/lib/tree-raffle-sui-draw.ts';
 
 const pkg = '0xf732666a9e373afc1058229a9d6c46cd58ad401471e0c55362b0accca54ae00e';
-test('all five future assets reserve their own balance, settle and verify the exact claim', async () => {
+test('all configured future assets reserve their own balance, settle and verify the exact claim', async () => {
   const db = new PGlite();
   const wallet = '0x' + '5'.repeat(64), digest = '7'.repeat(44);
   const one = async (sql, args=[]) => (await db.query(sql,args)).rows[0]?.v;
@@ -19,7 +19,7 @@ test('all five future assets reserve their own balance, settle and verify the ex
       create table private.tree_knowledge_trial_awards(round_id text);
       create table private.tree_raffle_verified_buys(tx_digest text,buyer text,qualifies boolean,qualifying_usd_cents bigint,finalized_at timestamptz);
       set test.day='2026-12-09T12:00:00Z';`);
-    for (const name of ['20261208131739_canopy_dash_ranked','20261208135105_canopy_dash_scores','20261208234012_canopy_dash_future_prizes']) {
+    for (const name of ['20261208131739_canopy_dash_ranked','20261208135105_canopy_dash_scores','20261208234012_canopy_dash_future_prizes','20261209000055_canopy_dash_usdc_prize']) {
       const sql = await readFile(new URL('../supabase/migrations/' + name + '.sql',import.meta.url),'utf8');
       await db.exec(sql.replaceAll('clock_timestamp()', "current_setting('test.day')::timestamptz")
                        .replaceAll('statement_timestamp()', "current_setting('test.day')::timestamptz"));
@@ -27,7 +27,7 @@ test('all five future assets reserve their own balance, settle and verify the ex
     const baseline = (await scores()).prize;
     assert.equal(baseline.label,'50,000 TREE');
     const assets = (await db.query("select * from private.canopy_dash_assets where symbol <> 'TREE' order by symbol")).rows;
-    assert.deepEqual(assets.map(a => [a.symbol,a.decimals]),[['SUI',9],['SUITRUMP',6],['VICTORY',6],['XAUM',9],['wBTC',8]]);
+    assert.deepEqual(assets.map(a => [a.symbol,a.decimals]),[['SUI',9],['SUITRUMP',6],['USDC',6],['VICTORY',6],['XAUM',9],['wBTC',8]]);
     let index=10;
     for (const {coin_type:type, symbol, decimals} of assets) {
       const day = '2026-12-' + index++;
