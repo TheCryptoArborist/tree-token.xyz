@@ -10,3 +10,7 @@ main{max-width:1230px;margin:auto;padding:22px clamp(14px,3vw,44px) 48px}.toplin
 .dash-badge-list img{width:48px;height:48px;object-fit:contain}.dash-badge-list li span{margin-left:auto;font:600 .8rem var(--mono);color:var(--muted)}.dash-badge-list .earned span{color:var(--green)}
 #leaders{padding-inline-start:1.6rem}#leaders li{padding:.4em;border-bottom:1px solid var(--line)}#leaders strong{float:right}
 @media(max-width:380px){.board #cover h3{font-size:1.35rem}.board #cover p{margin:4px 0}#entryPractice,#ranked,#connectDash{padding-inline:10px}}
+
+.entry .buttons{flex-wrap:wrap}
+#buyTree{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.62rem 1rem;border:1px solid #81bd98;border-radius:8px;background:#183226;color:#d1ffdf;font-weight:700;text-decoration:none}
+#buyTree:hover{text-decoration:underline}

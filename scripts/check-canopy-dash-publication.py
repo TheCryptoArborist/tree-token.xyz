@@ -60,6 +60,15 @@ with sync_playwright() as p:
         page.get_by_role("heading", name="Daily leaderboard").wait_for()
         page.locator("#leaderNote").filter(has_text="UTC").wait_for()
         assert page.locator("#dash-badges li").count() == 3
+        buy_tree = page.locator("#review").get_by_role("link", name="Buy TREE", exact=True)
+        assert buy_tree.is_visible() and buy_tree.get_attribute("href") == "/dapp/#swap"
+        buy_tree.click()
+        page.wait_for_url(origin + "/dapp/#swap")
+        page.locator("#swap #buyDirection").wait_for(state="visible")
+        assert page.locator("#swap #buyDirection").get_attribute("aria-pressed") == "true"
+        assert page.locator("#inputSymbol").inner_text() == "SUI"
+        assert page.locator("#outputSymbol").inner_text() == "TREE"
+        page.locator('.app-nav a[href="/dapp/canopy-dash/"]').click()
         page.locator("#entryPractice").click()
         page.locator("#cover").wait_for(state="hidden")
         page.wait_for_function("Number(document.getElementById('clock').textContent) < 30")
