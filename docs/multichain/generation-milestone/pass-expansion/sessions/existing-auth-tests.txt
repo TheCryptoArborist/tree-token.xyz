@@ -1,0 +1,22 @@
+PASS existing auth RPC session admits without copied credentials
+PASS logout RPC immediately defeats renewal and fresh admission
+PASS logout wins against positive proof waiting for the same auth lock
+PASS forged credential cannot admit or close authenticated record
+PASS actual authentication expiry denies renewal without editing identity rows
+PASS database guard forbids reassignment or unrevocation
+PASS runtime cannot delete sessions and anonymous role cannot read
+PASS host cookie admission and renewal, then logout denial
+{
+  "passed": 9,
+  "checks": [
+    "existing auth RPC session admits without copied credentials",
+    "logout RPC immediately defeats renewal and fresh admission",
+    "logout wins against positive proof waiting for the same auth lock",
+    "forged credential cannot admit or close authenticated record",
+    "actual authentication expiry denies renewal without editing identity rows",
+    "database guard forbids reassignment or unrevocation",
+    "runtime cannot delete sessions and anonymous role cannot read",
+    "host cookie admission and renewal, then logout denial",
+    "existing authentication function bodies and grants unchanged"
+  ]
+}

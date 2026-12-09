@@ -1,5 +1,9 @@
 # Durable expanded review sessions
 
+Update: the [existing-auth adapter and host composition](EXISTING-AUTH.md) now
+provide a same-database alternative to the prototype credential store below.
+Both remain source-only.
+
 Source proposal, not installed in any hosted database. These records remain
 review-only: every response has `gameplayAuthorized:false`. Neither `continue`
 nor `complete` writes a payment, score, tournament result or existing game run.

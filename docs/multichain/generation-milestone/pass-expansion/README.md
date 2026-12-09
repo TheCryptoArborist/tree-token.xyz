@@ -1,3 +1,14 @@
+# Expanded sessions use existing BNB authentication — December 9, 2026
+
+Added a same-database authentication adapter and unpublished cookie-based host
+interface. Existing logout and expanded session transitions lock the same auth
+record; no copied credential is needed. Passed 9 existing-auth database checks,
+18 storage regressions and 77 HTTP/reader/authentication tests. Details:
+`docs/multichain/generation-milestone/pass-expansion/sessions/EXISTING-AUTH.md`.
+No hosted migration, published route or live game/score acceptance changed.
+
+---
+
 # Durable expanded review sessions — December 8, 2026
 
 Added separate exact-allocation session storage and coordinator with transactional

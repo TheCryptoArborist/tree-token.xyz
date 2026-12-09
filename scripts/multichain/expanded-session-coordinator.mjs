@@ -15,9 +15,9 @@ export function expandedSessionBinding(binding){
  }
  return Object.freeze(pin);
 }
-export function createExpandedSessionCoordinator({pool,review,binding}){
+export function createExpandedSessionCoordinator({pool,review,binding,lockCredential=lockPrototypeCredential}){
  const pin=expandedSessionBinding(binding),digest=hash(JSON.stringify(pin));
- if(typeof review?.review!=='function'||typeof pool?.connect!=='function')throw Error('invalid-dependencies');
+ if(typeof review?.review!=='function'||typeof pool?.connect!=='function'||typeof lockCredential!=='function')throw Error('invalid-dependencies');
  return Object.freeze({async operate({sessionToken,origin,action='admit',id,revision}){
   if(origin!==BNB_ORIGIN||typeof sessionToken!=='string'||!/^bnbtest_[a-f0-9]{64}$/.test(sessionToken??'')||!['admit','renew','continue','complete'].includes(action))return denied();
   if(action!=='admit'&&(!/^[0-9a-f-]{36}$/.test(id??'')||!Number.isSafeInteger(revision)||revision<1))return denied();
@@ -29,7 +29,7 @@ export function createExpandedSessionCoordinator({pool,review,binding}){
    db=await pool.connect();await db.query('begin');
    await db.query("set local lock_timeout='2s'; set local statement_timeout='3s'");
    // Every writer locks credential then session. Revocation updates the same credential row.
-   const auth=(await db.query('select * from expanded_review.credentials where session_hash=$1 for update',[sessionHash])).rows[0];
+   const auth=await lockCredential(db,sessionHash);
    let row=(await db.query('select * from expanded_review.sessions where session_hash=$1 and binding_digest=$2 for update',[sessionHash,digest])).rows[0];
    const now=Number((await db.query('select extract(epoch from clock_timestamp())*1000 as now')).rows[0].now);
    const authValid=auth&&!auth.revoked&&+auth.expires_at>now&&+auth.expires_at<=now+3600000&&hex(auth.wallet,40);
@@ -74,3 +74,5 @@ export function createExpandedSessionReader(pool){
   return s?{authenticated:true,revoked:s.revoked,wallet:s.wallet,expiresAt:s.expires_at.toISOString(),chainId:56,origin:BNB_ORIGIN,scope:BNB_IDENTITY_SCOPE}:null;
  };
 }
+
+async function lockPrototypeCredential(db,hash){return (await db.query('select * from expanded_review.credentials where session_hash=$1 for update',[hash])).rows[0];}
