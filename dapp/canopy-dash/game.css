@@ -23,3 +23,7 @@ main{max-width:1230px;margin:auto;padding:22px clamp(14px,3vw,44px) 48px}.toplin
 #copyMsg{overflow-wrap:anywhere;margin-bottom:0}
 #copyMsg:empty{margin:0}
 @media(max-width:540px){#share{width:100%;max-height:95dvh;margin:auto 0 0;border-radius:16px 16px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
+
+#xSteps{margin-top:14px;padding:12px 16px;background:#172e23;border:1px solid var(--line);border-radius:8px}
+#xSteps p{margin:0 0 6px}
+#openX{display:inline-flex;align-items:center;min-height:44px;font-weight:700;text-decoration:underline}

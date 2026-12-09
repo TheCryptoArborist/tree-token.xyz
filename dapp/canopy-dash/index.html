@@ -35,11 +35,12 @@
   <img id="shareArt" src="./canopy-dash-share.jpg" width="1200" height="630" alt="Canopy Dash. The Tree Hero sprints through the grove. Buy $5 or more of TREE to unlock your ranked run.">
   <p id="shareText"></p>
   <div class="sharelinks">
-    <button id="nativeShare" class="primary" hidden>Share…</button>
-    <a id="x" target="_blank" rel="noopener noreferrer">Share on X</a>
+    <button id="nativeShare" class="primary" hidden>Share image…</button>
+    <button id="x" aria-controls="xSteps">Share on X</button>
     <a id="tg" target="_blank" rel="noopener noreferrer">Telegram</a>
     <button id="copy">Copy link</button>
-    <a href="./canopy-dash-share.jpg" download="Canopy-Dash.jpg">Download image</a>
+    <a id="downloadArt" href="./canopy-dash-share.jpg" download="Canopy-Dash.jpg">Download image</a>
   </div>
+  <section id="xSteps" hidden aria-label="Attach the image on X"><p id="xNote" role="status"></p><a id="openX" target="_blank" rel="noopener noreferrer">Open X draft ↗</a></section>
   <p id="copyMsg" role="status"></p>
 </dialog><script type="module" src="./game.mjs"></script></body></html>

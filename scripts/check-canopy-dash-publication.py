@@ -46,17 +46,24 @@ with sync_playwright() as p:
         page.locator("#contest").click()
         sheet = page.get_by_role("dialog", name="Share Canopy Dash")
         assert sheet.is_visible()
-        page.wait_for_function("document.querySelector('#shareArt').naturalWidth === 1200 && document.querySelector('#shareArt').naturalHeight === 630")
+        page.wait_for_function("document.querySelector('#shareArt').naturalWidth === 1200 && document.querySelector('#shareArt').naturalHeight === 722")
         assert "Buy $5 or more of TREE to unlock your ranked run" in sheet.locator("#shareText").inner_text()
         assert sheet.get_by_text("Download image").is_visible()
         card_url = "https://tree-token.xyz/dapp/canopy-dash/canopy-dash-share.jpg"
         assert page.locator('meta[property="og:image"]').get_attribute("content") == card_url
         assert page.locator('meta[name="twitter:image"]').get_attribute("content") == card_url
         assert sheet.evaluate("d => d.scrollWidth <= d.clientWidth")
-        for target in ["#x", "#tg"]:
+        # Keep automatic browser checks independent of OS clipboard permission prompts.
+        page.evaluate("Object.defineProperty(navigator, 'clipboard', {configurable:true, value:undefined})")
+        sheet.locator("#x").click()
+        assert sheet.locator("#xSteps").is_visible()
+        assert "image" in sheet.locator("#xNote").inner_text().lower()
+        assert sheet.locator("#downloadArt").get_attribute("download") == "Canopy-Dash.png"
+        for target in ["#openX", "#tg"]:
             payload = parse_qs(urlsplit(sheet.locator(target).get_attribute("href")).query)
             assert payload["url"] == ["https://tree-token.xyz/dapp/canopy-dash/"]
             assert "Buy $5 or more of TREE" in payload["text"][0]
+            assert board_response.value.json()["prize"]["label"] in payload["text"][0]
         sheet.get_by_role("button", name="Close").click()
         assert not sheet.is_visible()
         if width == 1280:

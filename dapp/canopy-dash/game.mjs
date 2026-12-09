@@ -276,7 +276,9 @@ let liveWallet, drawWallet;
 let startingRanked=false;
 let entriesEnabled=localReview;
 const syncBadges = badgeShelf(el('dash-badges'));
+let sharePrize;
 function drawBoard(board, date, wallet, prize) {
+  sharePrize = prize?.label ? {day:date, label:prize.label} : null;
   const label = prize?.label ?? '50,000 TREE';
   document.querySelector('.prize strong').textContent = label;
   el('leaderNote').textContent = date + ' UTC · ' + (board.length ? 'Top ' + board.length + ' ranked scores' : 'No completed ranked runs yet.');
@@ -437,45 +439,113 @@ function renderActions() {
   el('entryPractice').disabled=el('go').disabled=locked;
 }
 const contestUrl = 'https://tree-token.xyz/dapp/canopy-dash/';
-let contestImage;
-async function prepareContestImage() {
-  const response = await fetch(el('shareArt').src);
-  if (!response.ok) return;
-  const file = new File([await response.blob()], 'Canopy-Dash.jpg', {type:'image/jpeg'});
-  if (navigator.canShare({files:[file]})) contestImage = file;
+const baseCard = new Image();
+baseCard.src = './canopy-dash-share.jpg';
+let shareVersion = 0;
+let cardUrl;
+
+async function renderShareCard(scoreLine, prizeLine) {
+  await baseCard.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = baseCard.naturalWidth;
+  canvas.height = baseCard.naturalHeight + (scoreLine ? 154 : 92);
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#10251c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(baseCard, 0, 0);
+  ctx.fillStyle = '#ffd36c';
+  ctx.font = 'bold 40px system-ui';
+  ctx.fillText(prizeLine, 47, 690, 1106);
+  if (scoreLine) {
+    ctx.fillStyle = '#e6fff0';
+    ctx.fillText(scoreLine, 47, 750, 1106);
+  }
+  const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) throw Error('Image unavailable');
+  return new File([blob], scoreLine ? 'Canopy-Dash-Score.png' : 'Canopy-Dash.png', {type:'image/png'});
 }
-function share(score=null) {
+
+async function share(score=null) {
+  const version = ++shareVersion;
   const earned = score === null ? null : badges.filter(b => score >= b.points).at(-1);
-  const text = score === null
-    ? 'Play Canopy Dash! Buy $5 or more of TREE to unlock your ranked run. Can you clear the grove in 30 seconds and win the daily crypto prize?'
-    : 'I scored '+score+' points in Canopy Dash'+(earned?' and earned '+earned.name:'')+'! Can you beat my run?';
-  const data = {title:'Canopy Dash', text, url:contestUrl};
+  const scoreLine = score === null ? '' : score+' points'+(earned?' · '+earned.name:'');
+  const caption = score === null ? 'Play Canopy Dash!' : 'I scored '+score+' points in Canopy Dash'+(earned?' and earned '+earned.name:'')+'! Can you beat my run?';
+  const sheet = el('share');
+  const art = el('shareArt');
+  const download = el('downloadArt');
+  const x = el('x');
+  const native = el('nativeShare');
   el('shareHeading').textContent = score === null ? 'Share Canopy Dash' : 'Share my score';
-  el('shareText').textContent = text;
   el('copyMsg').textContent = '';
+  el('xSteps').hidden = true;
+  el('shareText').textContent = 'Checking today’s prize…';
+  x.disabled = true;
+  native.hidden = true;
+  el('tg').removeAttribute('href');
+  download.href = baseCard.src;
+  download.download = 'Canopy-Dash.jpg';
+  art.src = baseCard.src;
+  art.height = 630;
+  art.alt = baseCardAlt;
+  sheet.showModal();
+  const today = new Date(Date.now() + serverOffset).toISOString().slice(0,10);
+  if (sharePrize?.day !== today) await refreshBoard();
+  if (version !== shareVersion) return;
+  const prize = sharePrize?.day === today ? sharePrize.label : null;
+  const prizeLine = prize ? 'Daily ranked prize · '+prize : 'See today’s ranked prize in Win Crypto';
+  const text = caption+' Buy $5 or more of TREE to unlock your ranked run. '+(prize?'Today’s highest score wins '+prize+'.':'See today’s prize in Win Crypto.');
+  el('shareText').textContent = text;
   const params = new URLSearchParams({text, url:contestUrl});
-  el('x').href = 'https://twitter.com/intent/tweet?' + params;
+  el('openX').href = 'https://x.com/intent/tweet?' + params;
   el('tg').href = 'https://t.me/share/url?' + params;
-  el('copy').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(contestUrl);
-      el('copyMsg').textContent = 'Contest link copied.';
-    } catch {
-      el('copyMsg').textContent = contestUrl;
+  let file;
+  try {
+    file = await renderShareCard(scoreLine,prizeLine);
+    if (version !== shareVersion) return;
+    cardUrl = URL.createObjectURL(file);
+    art.src = download.href = cardUrl;
+    art.height = scoreLine ? 784 : 722;
+    art.alt = [baseCardAlt,prizeLine,scoreLine].filter(Boolean).join(' ');
+    download.download = file.name;
+  } catch {
+    if (version !== shareVersion) return;
+  }
+  const shareData = file && {title:'Canopy Dash',text,url:contestUrl,files:[file]};
+  native.hidden = !(shareData && navigator.share && navigator.canShare?.(shareData));
+  native.onclick = async () => {
+    try { await navigator.share(shareData); }
+    catch (error) {
+      if (error.name !== 'AbortError') el('copyMsg').textContent = 'Download the image to attach it in your app.';
     }
   };
-  el('nativeShare').hidden = typeof navigator.share !== 'function';
-  el('nativeShare').onclick = async () => {
-    try {
-      const withArt = {...data, files:[contestImage]};
-      await navigator.share(score === null && contestImage && navigator.canShare(withArt) ? withArt : data);
-    } catch (error) {
-      if (error.name !== 'AbortError') el('copyMsg').textContent = 'Choose another sharing option or copy the contest link.';
+  x.disabled = false;
+  x.onclick = async () => {
+    const steps = el('xSteps');
+    steps.hidden = false;
+    const note = el('xNote');
+    note.textContent = 'Download the image, open the X draft, and attach it with the photo button.';
+    if (file && window.ClipboardItem && navigator.clipboard?.write) {
+      try {
+        await navigator.clipboard.write([new ClipboardItem({'image/png':file})]);
+        if (version !== shareVersion) return;
+        note.textContent = 'Image copied. Open the X draft and paste the image into your post.';
+      } catch { /* The download link works without clipboard permission. */ }
     }
+    if (version === shareVersion) el('openX').focus();
   };
-  if (score === null && !contestImage && navigator.canShare) prepareContestImage().catch(() => {});
-  el('share').showModal();
 }
+const baseCardAlt = el('shareArt').alt;
+el('share').addEventListener('close', () => {
+  ++shareVersion;
+  if (cardUrl) URL.revokeObjectURL(cardUrl);
+  cardUrl = null;
+});
+el('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(contestUrl);
+    el('copyMsg').textContent = 'Contest link copied.';
+  } catch { el('copyMsg').textContent = contestUrl; }
+};
 el('contest').onclick=()=>share();
 el('closeShare').onclick=()=>el('share').close();
 el('boardStart').onclick=()=>{if(!localReview&&!liveWallet?.walletReady())el('connectDash').click();else el('ranked').click();};
