@@ -1,6 +1,6 @@
 {
   "date": "2026-12-09",
-  "sourceCommit": "339a018131c9c9ff6fbbb0141100507e8c8809b0",
+  "sourceCommit": "dd1b218f76dab354820b1b8e029b40245b5964a7",
   "scope": "Isolated read-only wallet draft, not a complete release candidate. Real shared-session acceptance requires the canonical domain. No tournament database or organizer acceptance.",
   "baselineId": "6b1976498d9c922714abee89",
   "baselinePaths": 933,
@@ -8,8 +8,8 @@
   "baselineSchedules": 5,
   "productionChanged": false,
   "packageSha256": "b37d7dbee6582b027ba0e5450c4b8bc5f550e3c7878039a94d1989814f9db894",
-  "candidateId": "6b19b1085386bf7914ba50c3",
-  "url": "https://6b19b1085386bf7914ba50c3--tree-token.netlify.app/canopy-wallet-review/",
+  "candidateId": "6b19b1ae9bef14ec554886bd",
+  "url": "https://6b19b1ae9bef14ec554886bd--tree-token.netlify.app/canopy-wallet-review/",
   "staticAssetsVerified": 9,
   "isolatedDraftOnly": true,
   "draftFunctions": 1,
@@ -18,5 +18,5 @@
   "signedOutStatusPassed": true,
   "realWalletSignInTested": false,
   "productionPreserved": true,
-  "workflow": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48390476397"
+  "workflow": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48391084798"
 }

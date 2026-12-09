@@ -36,9 +36,9 @@ Capture a new live baseline and prepare the release again if production changes.
 
 ## Hosted result
 
-Draft: https://6b19b1085386bf7914ba50c3--tree-token.netlify.app/canopy-wallet-review/
+Draft: https://6b19b1ae9bef14ec554886bd--tree-token.netlify.app/canopy-wallet-review/
 
-[Successful workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48390476397).
+[Successful workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48391084798).
 Nine new static files and one read-only function; no scheduled jobs in the draft.
 Production `6b1976498d9c922714abee89` remained locked and unchanged: 933 static
 paths, 64 backend records and five schedules. See
