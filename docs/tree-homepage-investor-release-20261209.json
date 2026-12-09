@@ -1,0 +1,30 @@
+{
+  "baseline": "6b195aaaca92bd35dbfc5eaa",
+  "published": "6b196f2cb97adf29ec7090aa",
+  "publishedAt": "2026-12-09T15:10:05.629Z",
+  "verifiedAt": "2026-12-09T15:10:11.539Z",
+  "source": "aa5c3b6a14045d808f4e6de6f072d5f6c95ff266",
+  "mergedApplication": "cffdd85c52d3a67fcb2b0e92ddbfe44dfc0cbdda",
+  "pullRequest": 381,
+  "githubRun": 48332421128,
+  "locked": true,
+  "staticPaths": 933,
+  "functionsPreserved": 64,
+  "schedulesPreserved": 5,
+  "changedFiles": {
+    "/scripts/homepage-refresh.js": {
+      "previous": "dd3ae1c18bcc681e9f52a7e3268473cdad5c6d11",
+      "published": "c1f97ccf73f8524a6ffb1bdc718b96ac2727b0e1"
+    },
+    "/styles/homepage-refresh.css": {
+      "previous": "251d8738d5ff5a8314742349e9f00fa78efa5b25",
+      "published": "3f680e7c953a7f2b9d8d9e06bf5515ddd6fe96ce"
+    }
+  },
+  "checks": [
+    "The full static inventory and complete backend and schedule records match the locked baseline except for the two allowlisted homepage assets.",
+    "The staged and canonical homepage passed the browser check at 320px, 390px and 1280px.",
+    "Available, last verified, missing and genuine zero market values were tested before publication.",
+    "An independent request to the primary domain confirmed exact hashes for both published assets."
+  ]
+}
