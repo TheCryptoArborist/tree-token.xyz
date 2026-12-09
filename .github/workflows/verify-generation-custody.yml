@@ -9,6 +9,8 @@ on:
       - 'scripts/multichain/expanded-session-coordinator.mjs'
       - 'scripts/multichain/expanded-existing-auth.mjs'
       - 'scripts/multichain/expanded-game-boundary.mjs'
+      - 'scripts/multichain/expanded-community-score.mjs'
+      - 'tests/multichain-expanded-community-score.test.mjs'
       - 'scripts/multichain/expanded-result-recovery.mjs'
       - 'scripts/multichain/expanded-session-http.mjs'
       - 'scripts/multichain/check-expanded-existing-auth-postgres.mjs'
@@ -155,6 +157,8 @@ on:
       - 'scripts/multichain/expanded-session-coordinator.mjs'
       - 'scripts/multichain/expanded-existing-auth.mjs'
       - 'scripts/multichain/expanded-game-boundary.mjs'
+      - 'scripts/multichain/expanded-community-score.mjs'
+      - 'tests/multichain-expanded-community-score.test.mjs'
       - 'scripts/multichain/expanded-result-recovery.mjs'
       - 'scripts/multichain/expanded-session-http.mjs'
       - 'scripts/multichain/check-expanded-existing-auth-postgres.mjs'
@@ -340,7 +344,7 @@ jobs:
           node contracts/nftree-expansion/scripts/security-fixtures.mjs --check
           node contracts/nftree-expansion/scripts/receiver-metadata-fixture.mjs --check
           node --test contracts/nftree-expansion/scripts/security-config.test.mjs
-          node --test tests/multichain-expanded-pass-review.test.mjs tests/multichain-expanded-sui-reader.test.mjs tests/multichain-expanded-session-http.test.mjs
+          node --test tests/multichain-expanded-pass-review.test.mjs tests/multichain-expanded-sui-reader.test.mjs tests/multichain-expanded-session-http.test.mjs tests/multichain-expanded-community-score.test.mjs
           node --test contracts/bnb-generation/expansion/*.test.mjs
       - run: node --test contracts/bnb-generation/test/wallet-preflight.test.mjs contracts/bnb-generation/test/deployment-review.test.mjs contracts/bnb-generation/test/handoff.test.mjs contracts/bnb-generation/test/read-rpc.test.mjs contracts/bnb-generation/test/path-review.test.mjs contracts/bnb-generation/test/configuration-handoff.test.mjs contracts/bnb-generation/test/return-fees.test.mjs contracts/bnb-generation/test/completion-review.test.mjs contracts/bnb-generation/test/generation-access.test.mjs tests/multichain-bnb-run-authorization.test.mjs tests/multichain-bnb-run-http.test.mjs tests/multichain-bnb-run-lifecycle.test.mjs tests/multichain-sui-bnb-continue.test.mjs
       - name: Compile release Solidity

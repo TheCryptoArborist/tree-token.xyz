@@ -59,7 +59,7 @@ export function createExpandedSessionCoordinator({pool,review,binding,lockCreden
      row=(await db.query('update expanded_review.sessions set state=$2,revision=revision+1,lease_until=$3 where id=$1 returning *',[row.id,state,new Date(lease)])).rows[0];
      if(commitEffect){
       // Trusted database-only writer. Never execute external side effects here.
-      await commitEffect(db,Object.freeze({id:row.id,wallet:row.wallet,binding:pin,bindingDigest:digest,revision:row.revision,action}));
+      await commitEffect(db,Object.freeze({id:row.id,wallet:row.wallet,binding:pin,bindingDigest:digest,revision:row.revision,createdAt:row.created_at.toISOString(),action}));
       const end=Number((await db.query('select extract(epoch from clock_timestamp())*1000 as now')).rows[0].now);
       // Slow writes must not commit after the pre-write authorization has expired.
       if(end>=+auth.expires_at||end>=+row.deadline||end>=+new Date(liveLease)||end-at>5000||end<now)throw Error('authorization-expired');

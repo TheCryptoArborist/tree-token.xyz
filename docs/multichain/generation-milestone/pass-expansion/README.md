@@ -1,3 +1,14 @@
+# Expanded community-score adapter — December 9, 2026
+
+Added an isolated BNB community-score adapter using byte-preserved TREE FORCE
+stat/badge rules, exact session-derived run identity, atomic completion and labeled
+receipt recovery. Passed 35 auth/result/community database cases, 18 storage
+regressions and 82 unit tests. Details:
+`docs/multichain/generation-milestone/pass-expansion/community-score/README.md`.
+No live game, leaderboard, payment, reward policy, schema or route changed.
+
+---
+
 # Expanded result recovery and score audit — December 9, 2026
 
 Added authenticated, read-only recovery for committed review results after a lost

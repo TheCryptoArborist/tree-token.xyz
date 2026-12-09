@@ -19,3 +19,10 @@ export function createExpandedGameAssembly({pool,binding,bnbDeployment,suiDeploy
  const review=createExpandedReviewAssembly({binding,bnbDeployment,suiDeployment,requestBnb,querySui,readSession:auth.readSession});
  return createExpandedGameBoundary({pool,binding,review,lockCredential:auth.lockCredential,verifyAction});
 }
+
+import {createExpandedCommunityScore} from '../../../scripts/multichain/expanded-community-score.mjs';
+export function createExpandedCommunityAssembly({pool,binding,bnbDeployment,suiDeployment,requestBnb,querySui}){
+ const auth=createExpandedExistingAuth(pool);
+ const review=createExpandedReviewAssembly({binding,bnbDeployment,suiDeployment,requestBnb,querySui,readSession:auth.readSession});
+ return createExpandedCommunityScore({pool,binding,review,lockCredential:auth.lockCredential});
+}
