@@ -1,0 +1,245 @@
+{
+  "observedAt": "2026-12-09T17:40:19.577Z",
+  "siteId": "aa62f324-b880-47d6-85b8-4ba0700ff5bf",
+  "deployId": "6b1976498d9c922714abee89",
+  "state": "ready",
+  "locked": true,
+  "commit": null,
+  "title": "TREE Earn Rewards subtitle 198ec03838ed9f4ff80e8af295dd17c4f65eba30",
+  "functionCount": 64,
+  "schedules": [
+    {
+      "name": "tree-badges-refresh-scheduled",
+      "cron": "47 */6 * * *"
+    },
+    {
+      "name": "tree-exposure-refresh-scheduled",
+      "cron": "27 */6 * * *"
+    },
+    {
+      "name": "tree-knowledge-trial-resolver",
+      "cron": "5 * * * *"
+    },
+    {
+      "name": "tree-knowledge-trial-rotation-scheduled",
+      "cron": "15 * * * *"
+    },
+    {
+      "name": "tree-leaderboard-refresh-scheduled",
+      "cron": "17 */6 * * *"
+    }
+  ],
+  "functions": [
+    {
+      "n": "treeforce89-dev",
+      "d": "af1bc6f03de12e0ee77b10cd118ab346e8f5fa3c9e92cb05ee8ed8a264532a63",
+      "s": 1753757,
+      "r": "nodejs22.x",
+      "im": "stream",
+      "bd": {
+        "bootstrapVersion": "2.24.0",
+        "runtimeAPIVersion": 2
+      },
+      "rg": "us-east-2",
+      "m": 1024,
+      "ro": [
+        {
+          "p": "/play/treeforce89/api/*",
+          "l": null,
+          "e": "^\\/play\\/treeforce89\\/api(?:\\/(.*))\\/?$",
+          "m": [],
+          "ps": false
+        }
+      ],
+      "tr": {
+        "action": {
+          "type": "rate_limit",
+          "config": {
+            "aggregate": {
+              "keys": [
+                {
+                  "type": "ip"
+                }
+              ]
+            },
+            "rate_limit_config": {
+              "algorithm": "sliding_window",
+              "window_size": 60,
+              "window_limit": 60
+            }
+          }
+        }
+      }
+    },
+    {
+      "n": "treeforce89-scores",
+      "d": "8a1442286cc0d6c006dc99124fc14cb6e7b8a31241fa61a54c4bb331ff915dde",
+      "s": 598871,
+      "r": "nodejs22.x",
+      "im": "stream",
+      "bd": {
+        "bootstrapVersion": "2.24.0",
+        "runtimeAPIVersion": 2
+      },
+      "rg": "us-east-2",
+      "m": 1024,
+      "ro": [
+        {
+          "p": "/api/treeforce89-leaderboard",
+          "l": "/api/treeforce89-leaderboard",
+          "e": null,
+          "m": [],
+          "ps": false
+        }
+      ],
+      "tr": {
+        "action": {
+          "type": "rate_limit",
+          "config": {
+            "rateLimitConfig": {
+              "windowLimit": 60,
+              "windowSize": 60,
+              "algorithm": "sliding_window"
+            },
+            "aggregate": {
+              "keys": [
+                {
+                  "type": "ip"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "n": "treeforce-session-refresh",
+      "d": "ec2d81f416e67a33e42ccd59203ae2b33c5f6490667c373ab5385cba6c5ae718",
+      "s": 890828,
+      "r": "nodejs22.x",
+      "im": "stream",
+      "bd": {
+        "bootstrapVersion": "2.24.0",
+        "runtimeAPIVersion": 2
+      },
+      "rg": "us-east-2",
+      "m": 1024,
+      "ro": [
+        {
+          "p": "/play/treeforce89/session-refresh",
+          "l": "/play/treeforce89/session-refresh",
+          "e": null,
+          "m": [],
+          "ps": false
+        }
+      ],
+      "tr": {
+        "action": {
+          "type": "rate_limit",
+          "config": {
+            "rateLimitConfig": {
+              "windowLimit": 20,
+              "windowSize": 60,
+              "algorithm": "sliding_window"
+            },
+            "aggregate": {
+              "keys": [
+                {
+                  "type": "ip"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "n": "arcade-bnb-test",
+      "d": "47a003fa5e906c48adada91426c4b442a639202cc720e035bf077682216aa2be",
+      "s": 3067050,
+      "r": "nodejs24.x",
+      "im": "stream",
+      "bd": {
+        "bootstrapVersion": "2.24.0",
+        "runtimeAPIVersion": 2
+      },
+      "rg": "us-east-2",
+      "m": 1024,
+      "ro": [
+        {
+          "p": "/api/arcade-bnb-test",
+          "l": "/api/arcade-bnb-test",
+          "e": null,
+          "m": [],
+          "ps": false
+        }
+      ],
+      "tr": {
+        "action": {
+          "type": "rate_limit",
+          "config": {
+            "aggregate": {
+              "keys": [
+                {
+                  "type": "domain"
+                },
+                {
+                  "type": "ip"
+                }
+              ]
+            },
+            "rate_limit_config": {
+              "algorithm": "sliding_window",
+              "window_size": 60,
+              "window_limit": 60
+            }
+          }
+        }
+      }
+    },
+    {
+      "n": "arcade-bnb-run-review",
+      "d": "fb9f5de69404133aeff2db288cc387d8ae37582bcbd077517d58ca6e42732661",
+      "s": 645912,
+      "r": "nodejs24.x",
+      "im": "stream",
+      "bd": {
+        "bootstrapVersion": "2.24.0",
+        "runtimeAPIVersion": 2
+      },
+      "rg": "us-east-2",
+      "m": 1024,
+      "ro": [
+        {
+          "p": "/api/arcade-bnb-test/run-review",
+          "l": "/api/arcade-bnb-test/run-review",
+          "e": null,
+          "m": [],
+          "ps": false
+        }
+      ],
+      "tr": {
+        "action": {
+          "type": "rate_limit",
+          "config": {
+            "rate_limit_config": {
+              "window_limit": 20,
+              "window_size": 60,
+              "algorithm": "sliding_window"
+            },
+            "aggregate": {
+              "keys": [
+                {
+                  "type": "domain"
+                },
+                {
+                  "type": "ip"
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

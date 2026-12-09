@@ -1,0 +1,936 @@
+{
+  "observedAt": "2026-12-09T17:43:03.785562+00:00",
+  "origin": "https://tree-token.xyz",
+  "scope": "HTML and quoted same-origin JS/CSS references only; not full site inventory",
+  "files": [
+    {
+      "path": "/play/treeforce89/",
+      "bytes": 5327,
+      "sha256": "722c48c6f6150075d3a32f65c6bbbbbd5e2a1a361c9c40afe6783d4f00f96983",
+      "contentType": "text/html; charset=UTF-8",
+      "gitBlob": "977810e6a0d0d9264be259a02abdc94783f99a8f",
+      "knownGitPaths": []
+    },
+    {
+      "path": "/play/treeforce89/assets/index-review-r25.js",
+      "bytes": 653814,
+      "sha256": "46906d897fc2c1260bedcfc72a6d4e8a2ff82156f5dc49af46c762f06569a1fc",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "4ea7c2b2156fecb6fee2cbf8d68aeec35491961f",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-title-r25/play/treeforce89/assets/index-review-r25.js",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-title-r25/play/treeforce89/assets/index-review-r25.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/index-Bw7NF3rR.css",
+      "bytes": 29631,
+      "sha256": "96fd9ad080126487bee5f51eca0e70d0584e2ea22967453f57951ad325af4dff",
+      "contentType": "text/css; charset=UTF-8",
+      "gitBlob": "45d80e31ac2c7a34e2515ad2f81903dbddb24ed5",
+      "knownGitPaths": []
+    },
+    {
+      "path": "/play/treeforce89/mobile-review-r5.css",
+      "bytes": 26200,
+      "sha256": "3c03a67551fd382424bc1dd8c0cfcd1a8fec75e811805e76f962b23d1ea0ea90",
+      "contentType": "text/css; charset=UTF-8",
+      "gitBlob": "d7b959532b903b97122598216a6038557c795d24",
+      "knownGitPaths": []
+    },
+    {
+      "path": "/play/treeforce89/pilot-cabinet-r19.css",
+      "bytes": 9775,
+      "sha256": "1ba3ec7ee6839dd254beb706e99049148b66161f7e3be72a6761210b2eb44d92",
+      "contentType": "text/css; charset=UTF-8",
+      "gitBlob": "03220192a6e4650af4cd0e92735d1acbedb48d39",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-pilot-r19/play/treeforce89/pilot-cabinet-r19.css",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "styles/treeforce-pilot-cabinet.css",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-pilot-r19/play/treeforce89/pilot-cabinet-r19.css",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "styles/treeforce-pilot-cabinet.css",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/desktop-r19.css",
+      "bytes": 542,
+      "sha256": "d7a5b22c9bfd57db08ab578a73d8902c85fbd2b35850cdbabe0242553fcff299",
+      "contentType": "text/css; charset=UTF-8",
+      "gitBlob": "d284c1b56aa584ea8c20ce61fae7acec36b40f51",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-pilot-r19/play/treeforce89/desktop-r19.css",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "styles/treeforce-desktop.css",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-pilot-r19/play/treeforce89/desktop-r19.css",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "styles/treeforce-desktop.css",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/title-polish-r25.css",
+      "bytes": 1305,
+      "sha256": "84b51748fb446e6186423909eb5f0a5177547c80dc809a1b4fd9a82ea44f28e5",
+      "contentType": "text/css; charset=UTF-8",
+      "gitBlob": "e6217b9c64951fefb7128a9c6bb0c8aa620231c3",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-title-r25/play/treeforce89/title-polish-r25.css",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/title-polish.css",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-title-r25/play/treeforce89/title-polish-r25.css",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/title-polish.css",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/scripts/arcade-end-share-prompt.js",
+      "bytes": 2672,
+      "sha256": "f84ae85176c6978b1b5f0ab807fbbd5a751f3f7d467dcc03524477ad3501c3e7",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "c6804c8ea14b9cbb6e574c70621674425d13ac41",
+      "knownGitPaths": [
+        {
+          "ref": "origin/feature/arcade-play-then-share",
+          "path": "scripts/arcade-end-share-prompt.js",
+          "commit": "2a8a5dcb413cc7adc9716402f2bfdfd2cc1c5bf9"
+        },
+        {
+          "ref": "origin/feature/arcade-share-production",
+          "path": "scripts/arcade-end-share-prompt.js",
+          "commit": "17d339ddd845b802695f434c62f21d895aee5d41"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/arcade-review-r25.js",
+      "bytes": 1295364,
+      "sha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "82e6b8303aedcf46caf97f45c32f0c3f164c3e58",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-title-r25/play/treeforce89/assets/arcade-review-r25.js",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/arcade-review-r25.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-title-r25/play/treeforce89/assets/arcade-review-r25.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/graphql-review-r25.js",
+      "bytes": 54746,
+      "sha256": "4b8eb91f4233a01506cbbae73a211e834ce8370a0db0d492ccd670df67855389",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "71ceefdf5bcc0cb711b820ff92ef3d7b2681867b",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-title-r25/play/treeforce89/assets/graphql-review-r25.js",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-title-r25/play/treeforce89/assets/graphql-review-r25.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/scripts/arcade-share-handoff.js",
+      "bytes": 2710,
+      "sha256": "75ca64b529aa9ccb9e94fd13b329548067ee026bd08222378b6178b061d8f621",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "4fce83022d442b2cd7cdf0353166219321a923c3",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/arcade-organization-static/runtime/scripts/arcade-share-handoff.js",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "production/arcade-organization-static/runtime/scripts/arcade-share-handoff.js",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/main",
+          "path": "production/arcade-organization-static/runtime/scripts/arcade-share-handoff.js",
+          "commit": "f05687c73e1742a63dd9647f97c612bc1cfc1449"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/arcade-organization-static/runtime/scripts/arcade-share-handoff.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/feature/arcade-share-production",
+          "path": "scripts/arcade-share-handoff.js",
+          "commit": "17d339ddd845b802695f434c62f21d895aee5d41"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "production/arcade-organization-static/runtime/scripts/arcade-share-handoff.js",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/scripts/arcade-result-share-builder.js",
+      "bytes": 12842,
+      "sha256": "c4cca3826b35b853998329f7b242c1d5a98509b1571ba95683debc5d621a412e",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "73707646052f82d56b43e4cde3201df6b93d50eb",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/arcade-organization-static/runtime/scripts/arcade-result-share-builder.js",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "production/arcade-organization-static/runtime/scripts/arcade-result-share-builder.js",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/main",
+          "path": "production/arcade-organization-static/runtime/scripts/arcade-result-share-builder.js",
+          "commit": "f05687c73e1742a63dd9647f97c612bc1cfc1449"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/arcade-organization-static/runtime/scripts/arcade-result-share-builder.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/feature/arcade-play-then-share",
+          "path": "scripts/arcade-result-share-builder.js",
+          "commit": "2a8a5dcb413cc7adc9716402f2bfdfd2cc1c5bf9"
+        },
+        {
+          "ref": "origin/feature/arcade-share-production",
+          "path": "scripts/arcade-result-share-builder.js",
+          "commit": "17d339ddd845b802695f434c62f21d895aee5d41"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "production/arcade-organization-static/runtime/scripts/arcade-result-share-builder.js",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/title-polish-r25.mjs",
+      "bytes": 1922,
+      "sha256": "ccc45c1a75267d48cbc37b6a2a1c2fe9d1e568ab2baf7cfc3aa664a4dc42cfb4",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "4d9e344dc98525a852328b5043280974d38f58c6",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-title-r25/play/treeforce89/assets/title-polish-r25.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/title-polish.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/title-polish-r25.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-title-r25/play/treeforce89/assets/title-polish-r25.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/title-polish.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/arborwing-mounts-r23.mjs",
+      "bytes": 562,
+      "sha256": "476db3da772559d512e398f4bc93b71ccaea3b373cd2d753aca27c424c7253cf",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "bd27044f0ba84e21154385b647a9299cfdf9a87e",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-proportions-r23/play/treeforce89/assets/arborwing-mounts-r23.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/arborwing-mounts.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/arborwing-mounts-r23.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-proportions-r23/play/treeforce89/assets/arborwing-mounts-r23.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/arborwing-mounts.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/desktop-render-review-r24.mjs",
+      "bytes": 3073,
+      "sha256": "f3d9635a5a687083e1d4c22ef60003e303bc9fe3e206917a1ca1206d45751e5c",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "e39afceebea9fee18fa147bd9e5a811bf5bfdf9a",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-main-r24/play/treeforce89/assets/desktop-render-review-r24.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/desktop-render-review-r24.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-main-r24/play/treeforce89/assets/desktop-render-review-r24.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/arborwing-hd-review-r24.mjs",
+      "bytes": 2087,
+      "sha256": "ad635f278c43edeb7b876918081630c495743e7f87cac7e4bcbdd0fda746150e",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "0f296d1add3359b92d25a782490b951961ac07ab",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-main-r24/play/treeforce89/assets/arborwing-hd-review-r24.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/arborwing-hd-review-r24.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-main-r24/play/treeforce89/assets/arborwing-hd-review-r24.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/holiday-mode-r21.js",
+      "bytes": 4718,
+      "sha256": "e90283804080fe03fa056246325aae63664c380fe1d019cb20d173425383ac79",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "c8eec6b4c2ab6aed091a39b8e9cc9c23aacd8542",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-arborwing-r21/play/treeforce89/assets/holiday-mode-r21.js",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-main-r18/play/treeforce89/assets/holiday-mode-r18.js",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-pilot-r19/play/treeforce89/assets/holiday-mode-r19.js",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "production/treeforce-main-r18/play/treeforce89/assets/holiday-mode-r18.js",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/holiday-mode-r21.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-arborwing-r21/play/treeforce89/assets/holiday-mode-r21.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-main-r18/play/treeforce89/assets/holiday-mode-r18.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-pilot-r19/play/treeforce89/assets/holiday-mode-r19.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "production/treeforce-main-r18/play/treeforce89/assets/holiday-mode-r18.js",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/christmas-look-r16.js",
+      "bytes": 2181,
+      "sha256": "0be574d6a5588be14b3a9010e4073f70cae2689ea0c74a02b19cb4e774057528",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "ae09b8821d0fb353ee1096632d168cd892dc675e",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-holiday-review-r16/play/treeforce89/assets/christmas-look-r16.js",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/christmas-look.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "production/treeforce-holiday-review-r16/play/treeforce89/assets/christmas-look-r16.js",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "treeforce89/frontend/game/christmas-look.mjs",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/christmas-look-r16.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-holiday-review-r16/play/treeforce89/assets/christmas-look-r16.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/christmas-look.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "production/treeforce-holiday-review-r16/play/treeforce89/assets/christmas-look-r16.js",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "treeforce89/frontend/game/christmas-look.mjs",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/impact-effects-r15.js",
+      "bytes": 2237,
+      "sha256": "aa4a3e81df82c7c74cd1a585fe11d78ce1d4447689b339aac45ad97336792a1a",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "1d70d0ccb1033f10ad8711542f3d6616ab12bff6",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/impact-effects.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "treeforce89/frontend/game/impact-effects.mjs",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/impact-effects-r15.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/impact-effects.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "treeforce89/frontend/game/impact-effects.mjs",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/touchbar-input-r13.js",
+      "bytes": 1001,
+      "sha256": "c27fade88be3fee5d4bc1b27fff73625c83b194daf4997b4979cc92672b8a1ba",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "28edfae64daabad572b4bac7b7d36e5027ed089c",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/touchbar-input.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "treeforce89/frontend/game/touchbar-input.mjs",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/touchbar-input-r13.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/touchbar-input.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "treeforce89/frontend/game/touchbar-input.mjs",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/round-presentation-r12.js",
+      "bytes": 1007,
+      "sha256": "b4ad61a098912fa66a9825175e95207c4b57a95541431b9e64a43389e6cd3cd0",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "ab42520a09d775f472ae0072f3206fc8dfe21365",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/round-presentation.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "treeforce89/frontend/game/round-presentation.mjs",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/round-presentation-r12.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/round-presentation.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/tournament/r25-round-presentation.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "treeforce89/frontend/game/round-presentation.mjs",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/enemy-animation-r14.js",
+      "bytes": 3433,
+      "sha256": "3139d1390da18ca8774b2246739472ea520c75d5230a05ab611dd578d024437b",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "6134357f2a9c9d16eb52cba530df3e306f5895e7",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/enemy-animation-r14.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/sound-identity-r21.js",
+      "bytes": 4817,
+      "sha256": "e3099896b0990be31be847882a824e24376bbce4bfe0e111fbf0846addc50772",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "34a63ba364295f5ebd7857752c0b26b404ae2cf6",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-arborwing-r21/play/treeforce89/assets/sound-identity-r21.js",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/sound-identity-r21.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-arborwing-r21/play/treeforce89/assets/sound-identity-r21.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/audio-lifecycle-r8.js",
+      "bytes": 4722,
+      "sha256": "849afabe65c40d93fdf38db7270adc7c2b6f05c066484e3d96068eec07594f4a",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "53621df0e028b9500fbb784022c9bbf736d3146b",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/audio-lifecycle.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "treeforce89/frontend/game/audio-lifecycle.mjs",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/audio-lifecycle-r8.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/audio-lifecycle.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "treeforce89/frontend/game/audio-lifecycle.mjs",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/enemy-feedback-r7.js",
+      "bytes": 1565,
+      "sha256": "552eda26f2201d24b3edcd0487be769c47c614f6371f4d21e6c98028d0ea9ebd",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "d32027960aac8964d040beb2126de9af155261b6",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/enemy-feedback.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "treeforce89/frontend/game/enemy-feedback.mjs",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/enemy-feedback-r7.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/enemy-feedback.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "treeforce89/frontend/game/enemy-feedback.mjs",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/combat-feedback-r6.js",
+      "bytes": 6382,
+      "sha256": "94dcc3a48bda486324177ff2e112fda5de2977a3b695987fc4128d0ab8ac2e8a",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "d302383442d2f4bdd66951b202cec27bb4201e14",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/audio-cues.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "treeforce89/frontend/game/audio-cues.mjs",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/combat-feedback-r6.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/audio-cues.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "treeforce89/frontend/game/audio-cues.mjs",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/render-quality-r21.mjs",
+      "bytes": 690,
+      "sha256": "889c07e9c97625a8c05ebd26ef648d378df5bdd7b57871d113cce1c4857c6b59",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "a09e63d4ed6d28117ba1deab92d87acd70801660",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-arborwing-r21/play/treeforce89/assets/render-quality-r21.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/render-quality.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/render-quality-r21.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-arborwing-r21/play/treeforce89/assets/render-quality-r21.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/render-quality.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        }
+      ]
+    },
+    {
+      "path": "/scripts/treeforce-season-r18.mjs",
+      "bytes": 961,
+      "sha256": "2490af1986b844c77df6038a4702ee9a9cdc0ef5936908bd5ded9a724f418265",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "24d62a4eb55c3a2eb908edcd1242336a3019834f",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-festive-emojis/scripts/treeforce-season-r18.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/holiday-season.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/scripts/treeforce-season-r18.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-festive-emojis/scripts/treeforce-season-r18.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/holiday-season.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "production/treeforce-festive-emojis/scripts/treeforce-season-r18.mjs",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "treeforce89/frontend/game/holiday-season.mjs",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/combat-visuals-r11.js",
+      "bytes": 2853,
+      "sha256": "822ee1649b04133e0433cfb644526890935e52b8fbe1ff607a0d42331b5c3447",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "fc15295a7885ad25e41730f92d101d3a49ec4e78",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/combat-visuals.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "treeforce89/frontend/game/combat-visuals.mjs",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/combat-visuals-r11.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/combat-visuals.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "treeforce89/frontend/game/combat-visuals.mjs",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    },
+    {
+      "path": "/play/treeforce89/assets/christmas-audio-r16.js",
+      "bytes": 490,
+      "sha256": "f0d4d5bf426ee09eb777b1620fab6a65919b332061615f8189894bb61bdfa366",
+      "contentType": "application/javascript; charset=UTF-8",
+      "gitBlob": "838d505b8da7b19c8c21ef011b357d7e63bfe678",
+      "knownGitPaths": [
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "production/treeforce-holiday-review-r16/play/treeforce89/assets/christmas-audio-r16.js",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/dev/treeforce-title-polish",
+          "path": "treeforce89/frontend/game/christmas-audio.mjs",
+          "commit": "c5a4e72829716236a6c3896bb7e41cacaef6ff67"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "production/treeforce-holiday-review-r16/play/treeforce89/assets/christmas-audio-r16.js",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/release/treeforce-holiday-main",
+          "path": "treeforce89/frontend/game/christmas-audio.mjs",
+          "commit": "b052f377494d238679525c91c47276c0c588fa33"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/canopy-crown-game-source/play/treeforce89/assets/christmas-audio-r16.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "production/treeforce-holiday-review-r16/play/treeforce89/assets/christmas-audio-r16.js",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/dev/canopy-crown-89",
+          "path": "treeforce89/frontend/game/christmas-audio.mjs",
+          "commit": "f96b80f82a3e7522c0aca006a6cc240d8db297c1"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "production/treeforce-holiday-review-r16/play/treeforce89/assets/christmas-audio-r16.js",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        },
+        {
+          "ref": "origin/release/treeforce-festive-emojis",
+          "path": "treeforce89/frontend/game/christmas-audio.mjs",
+          "commit": "ade51f373946afa4a3c16811b54de15fec99e368"
+        }
+      ]
+    }
+  ],
+  "searchedRefs": {
+    "origin/dev/canopy-crown-89": "f96b80f82a3e7522c0aca006a6cc240d8db297c1",
+    "origin/dev/treeforce-title-polish": "c5a4e72829716236a6c3896bb7e41cacaef6ff67",
+    "origin/feature/arcade-play-then-share": "2a8a5dcb413cc7adc9716402f2bfdfd2cc1c5bf9",
+    "origin/feature/arcade-share-production": "17d339ddd845b802695f434c62f21d895aee5d41",
+    "origin/feature/treeforce89-leaderboard-achievements": "9974d7f0b5c03b9621561d15a8040e8bf558e1db",
+    "origin/fix/treeforce89-mobile-viewport-20261109": "e1f7de58c11cce8067a0083ad8b7ccfd23e3dfd4",
+    "origin/main": "f05687c73e1742a63dd9647f97c612bc1cfc1449",
+    "origin/release/treeforce-festive-emojis": "ade51f373946afa4a3c16811b54de15fec99e368",
+    "origin/release/treeforce-holiday-main": "b052f377494d238679525c91c47276c0c588fa33"
+  },
+  "matchedFiles": 27,
+  "filesWithoutByteMatch": [
+    "/play/treeforce89/",
+    "/play/treeforce89/assets/index-Bw7NF3rR.css",
+    "/play/treeforce89/mobile-review-r5.css"
+  ]
+}

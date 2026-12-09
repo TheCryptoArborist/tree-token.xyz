@@ -1,0 +1,14 @@
+{
+  "observedDeploy": "6b1976498d9c922714abee89",
+  "stableDuringObservation": true,
+  "nativePackageMatches": true,
+  "publicFiles": 30,
+  "gitByteMatches": 27,
+  "unmatched": [
+    "/play/treeforce89/",
+    "/play/treeforce89/assets/index-Bw7NF3rR.css",
+    "/play/treeforce89/mobile-review-r5.css"
+  ],
+  "currentReleaseAuthorized": false,
+  "fullProductionInventory": false
+}

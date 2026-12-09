@@ -1,3 +1,15 @@
+# Read-only expanded integration production comparison — December 9, 2026
+
+Observed stable ready/locked deploy `6b1976498d9c922714abee89` (64 functions,
+five schedules). Native TREE FORCE API ZIP still matches the recovered archive.
+Live frontend uses r25; 27 of 30 observed public JS/CSS/HTML files matched pinned
+Git bytes. Three files need fresh preservation/source resolution. Details:
+`docs/multichain/generation-milestone/pass-expansion/production-comparison/README.md`.
+This is a focused audit, not a full deployment baseline. No live changes. Next:
+run the isolated integration harness against the matched r25 module set.
+
+---
+
 # Combined expanded game/HTTP/database browser verification — December 9, 2026
 
 Passed five Chromium scenarios using the actual preserved Phaser engine, real
