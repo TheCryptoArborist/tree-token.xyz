@@ -1,4 +1,20 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1113"><title>Win Crypto · Canopy Dash</title><link rel="icon" href=".//assets/tree-command-logo-v2-512.png"><link rel="stylesheet" href="./game.css"></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1113"><title>Win Crypto · Canopy Dash</title>
+<meta name="description" content="Buy $5 or more of TREE to unlock your ranked run. Race the Tree Hero through Canopy Dash in 30 seconds for a shot at the daily crypto prize.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TREE Arcade">
+<meta property="og:url" content="https://tree-token.xyz/dapp/canopy-dash/">
+<meta property="og:title" content="Canopy Dash · Race for the daily crypto prize">
+<meta property="og:description" content="Buy $5 or more of TREE to unlock your ranked run. How fast can you clear the grove?">
+<meta property="og:image" content="https://tree-token.xyz/dapp/canopy-dash/canopy-dash-share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Tree Hero sprints through the Canopy Dash grove. Buy $5 or more of TREE to unlock your ranked run.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Canopy Dash · Race for the daily crypto prize">
+<meta name="twitter:description" content="Buy $5 or more of TREE to unlock your ranked run. How fast can you clear the grove?">
+<meta name="twitter:image" content="https://tree-token.xyz/dapp/canopy-dash/canopy-dash-share.jpg">
+<meta name="twitter:image:alt" content="The running Tree Hero on the Canopy Dash contest card.">
+<link rel="icon" href=".//assets/tree-command-logo-v2-512.png"><link rel="stylesheet" href="./game.css"></head><body>
 <header><div class="navwrap"><a class="brand" href="https://tree-token.xyz/dapp/"><img src="/assets/tree-command-logo-v2-512.png" alt=""><span>TREE<small>Command Center</small></span></a>
 <nav class="app-nav" aria-label="Command Center"><a href="/dapp/#swap"><i aria-hidden="true">⇅</i><b>Swap</b></a><a href="/dapp/#earn"><i aria-hidden="true">✦</i><b>Earn</b></a><a href="/dapp/#stats"><i aria-hidden="true">▥</i><b>Stats</b></a><a href="/dapp/#removed"><i aria-hidden="true">♨</i><b>Burn</b></a><a href="/dapp/canopy-dash/" aria-current="page"><i aria-hidden="true">🏆</i><b>Win Crypto</b></a><a href="/dapp/#leaderboard"><i aria-hidden="true">♧</i><b>Top 50 Holders</b></a><a href="/dapp/#documents"><i aria-hidden="true">▤</i><b>Docs</b></a><a href="/play/profile-studio/"><i aria-hidden="true">◉</i><b>Profile Studio</b></a></nav>
 <a class="arcade" href="/play/">Tree Arcade</a></div></header>
@@ -14,4 +30,16 @@
 <section class="panel"><div class="eyebrow">Tree Arcade</div><h2>Running achievements</h2><div id="dash-badges"></div><a href="/play/#badges">My Arcade badges</a></section>
 <section class="panel earn"><div class="eyebrow">TREE Earn</div><h2>Put your TREE to work</h2><p>Add SUI and TREE to the V2 liquidity pool, then stake your pool tokens to earn rewards.</p><a href="/dapp/#earn">Explore TREE Earn</a></section>
 <section class="panel" id="standings"><h2>Daily leaderboard</h2><p id="leaderNote" role="status"></p><ol id="leaders"></ol><p id="previous"></p></section></aside></div>
-<p><a href="/dapp/?challenge=history#canopy-draw">Questionnaire history and previous claims</a></p></main><dialog id="share"><h2 id="shareHeading">Share contest</h2><p id="shareText"></p><div class="sharelinks"><a id="x" target="_blank" rel="noopener noreferrer">Share on X</a><a id="tg" target="_blank" rel="noopener noreferrer">Telegram</a><button id="copy">Copy link</button></div><p id="copyMsg" role="status"></p><button id="closeShare">Close</button></dialog><script type="module" src="./game.mjs"></script></body></html>
+<p><a href="/dapp/?challenge=history#canopy-draw">Questionnaire history and previous claims</a></p></main><dialog id="share" aria-labelledby="shareHeading">
+  <div class="sharehead"><h2 id="shareHeading">Share Canopy Dash</h2><button id="closeShare" type="button" autofocus>Close</button></div>
+  <img id="shareArt" src="./canopy-dash-share.jpg" width="1200" height="630" alt="Canopy Dash. The Tree Hero sprints through the grove. Buy $5 or more of TREE to unlock your ranked run.">
+  <p id="shareText"></p>
+  <div class="sharelinks">
+    <button id="nativeShare" class="primary" hidden>Share…</button>
+    <a id="x" target="_blank" rel="noopener noreferrer">Share on X</a>
+    <a id="tg" target="_blank" rel="noopener noreferrer">Telegram</a>
+    <button id="copy">Copy link</button>
+    <a href="./canopy-dash-share.jpg" download="Canopy-Dash.jpg">Download image</a>
+  </div>
+  <p id="copyMsg" role="status"></p>
+</dialog><script type="module" src="./game.mjs"></script></body></html>

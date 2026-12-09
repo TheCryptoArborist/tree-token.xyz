@@ -14,3 +14,12 @@ main{max-width:1230px;margin:auto;padding:22px clamp(14px,3vw,44px) 48px}.toplin
 .entry .buttons{flex-wrap:wrap}
 #buyTree{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.62rem 1rem;border:1px solid #81bd98;border-radius:8px;background:#183226;color:#d1ffdf;font-weight:700;text-decoration:none}
 #buyTree:hover{text-decoration:underline}
+
+#share{width:min(550px,calc(100% - 24px));max-width:none;max-height:90vh;max-height:90dvh;overflow-y:auto;padding:clamp(16px,3vw,24px);background:#101e19}
+.sharehead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#shareArt{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
+#shareText{line-height:1.45;color:#e2ece6}
+#share .sharelinks a{display:inline-flex;align-items:center;min-height:44px}
+#copyMsg{overflow-wrap:anywhere;margin-bottom:0}
+#copyMsg:empty{margin:0}
+@media(max-width:540px){#share{width:100%;max-height:95dvh;margin:auto 0 0;border-radius:16px 16px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}

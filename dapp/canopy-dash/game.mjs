@@ -436,20 +436,44 @@ function renderActions() {
   el('boardStart').textContent = signed ? label : 'Connect wallet to play ranked';
   el('entryPractice').disabled=el('go').disabled=locked;
 }
-async function share(score=null) {
-  const url='https://tree-token.xyz/dapp/canopy-dash/';
-  const earned=score===null ? null : badges.filter(b=>score>=b.points).at(-1);
-  const text=score===null ? 'Play Canopy Dash in the TREE Arcade! A qualifying $5 TREE purchase unlocks a daily ranked run.' :
-    'I scored '+score+' points in Canopy Dash'+(earned?' and earned '+earned.name:'')+'! Can you beat my run?';
-  if(navigator.share){
-    try{await navigator.share({title:'Canopy Dash',text,url});return;}
-    catch(error){if(error.name==='AbortError')return;}
-  }
-  el('shareHeading').textContent=score===null?'Share contest':'Share my score';
-  el('shareText').textContent=text;el('copyMsg').textContent='';
-  el('x').href='https://twitter.com/intent/tweet?'+new URLSearchParams({text,url});
-  el('tg').href='https://t.me/share/url?'+new URLSearchParams({text,url});
-  el('copy').onclick=async()=>{try{await navigator.clipboard.writeText(url);el('copyMsg').textContent='Contest link copied.';}catch{el('copyMsg').textContent=url;}};
+const contestUrl = 'https://tree-token.xyz/dapp/canopy-dash/';
+let contestImage;
+async function prepareContestImage() {
+  const response = await fetch(el('shareArt').src);
+  if (!response.ok) return;
+  const file = new File([await response.blob()], 'Canopy-Dash.jpg', {type:'image/jpeg'});
+  if (navigator.canShare({files:[file]})) contestImage = file;
+}
+function share(score=null) {
+  const earned = score === null ? null : badges.filter(b => score >= b.points).at(-1);
+  const text = score === null
+    ? 'Play Canopy Dash! Buy $5 or more of TREE to unlock your ranked run. Can you clear the grove in 30 seconds and win the daily crypto prize?'
+    : 'I scored '+score+' points in Canopy Dash'+(earned?' and earned '+earned.name:'')+'! Can you beat my run?';
+  const data = {title:'Canopy Dash', text, url:contestUrl};
+  el('shareHeading').textContent = score === null ? 'Share Canopy Dash' : 'Share my score';
+  el('shareText').textContent = text;
+  el('copyMsg').textContent = '';
+  const params = new URLSearchParams({text, url:contestUrl});
+  el('x').href = 'https://twitter.com/intent/tweet?' + params;
+  el('tg').href = 'https://t.me/share/url?' + params;
+  el('copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(contestUrl);
+      el('copyMsg').textContent = 'Contest link copied.';
+    } catch {
+      el('copyMsg').textContent = contestUrl;
+    }
+  };
+  el('nativeShare').hidden = typeof navigator.share !== 'function';
+  el('nativeShare').onclick = async () => {
+    try {
+      const withArt = {...data, files:[contestImage]};
+      await navigator.share(score === null && contestImage && navigator.canShare(withArt) ? withArt : data);
+    } catch (error) {
+      if (error.name !== 'AbortError') el('copyMsg').textContent = 'Choose another sharing option or copy the contest link.';
+    }
+  };
+  if (score === null && !contestImage && navigator.canShare) prepareContestImage().catch(() => {});
   el('share').showModal();
 }
 el('contest').onclick=()=>share();

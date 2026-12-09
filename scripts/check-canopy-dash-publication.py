@@ -1,4 +1,5 @@
 import sys
+from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright
 
 origin = sys.argv[1]
@@ -43,6 +44,22 @@ with sync_playwright() as p:
         page.wait_for_function("Array.from(document.querySelectorAll('#tokens img')).every(img=>img.complete && img.naturalWidth>0)")
         assert page.get_by_role("link",name="Explore TREE Earn").first.get_attribute("href")=="/dapp/#earn"
         assert page.get_by_role("button",name="Share contest").is_enabled()
+        page.locator("#contest").click()
+        sheet = page.get_by_role("dialog", name="Share Canopy Dash")
+        assert sheet.is_visible()
+        page.wait_for_function("document.querySelector('#shareArt').naturalWidth === 1200 && document.querySelector('#shareArt').naturalHeight === 630")
+        assert "Buy $5 or more of TREE to unlock your ranked run" in sheet.locator("#shareText").inner_text()
+        assert sheet.get_by_text("Download image").is_visible()
+        card_url = "https://tree-token.xyz/dapp/canopy-dash/canopy-dash-share.jpg"
+        assert page.locator('meta[property="og:image"]').get_attribute("content") == card_url
+        assert page.locator('meta[name="twitter:image"]').get_attribute("content") == card_url
+        assert sheet.evaluate("d => d.scrollWidth <= d.clientWidth")
+        for target in ["#x", "#tg"]:
+            payload = parse_qs(urlsplit(sheet.locator(target).get_attribute("href")).query)
+            assert payload["url"] == ["https://tree-token.xyz/dapp/canopy-dash/"]
+            assert "Buy $5 or more of TREE" in payload["text"][0]
+        sheet.get_by_role("button", name="Close").click()
+        assert not sheet.is_visible()
         if width == 1280:
             for desktop_width in [1081,1280,1519]:
                 page.set_viewport_size({"width":desktop_width,"height":850})
