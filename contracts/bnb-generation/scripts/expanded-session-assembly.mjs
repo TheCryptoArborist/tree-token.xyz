@@ -26,3 +26,11 @@ export function createExpandedCommunityAssembly({pool,binding,bnbDeployment,suiD
  const review=createExpandedReviewAssembly({binding,bnbDeployment,suiDeployment,requestBnb,querySui,readSession:auth.readSession});
  return createExpandedCommunityScore({pool,binding,review,lockCredential:auth.lockCredential});
 }
+
+import {createExpandedCommunityHttp} from '../../../scripts/multichain/expanded-community-http.mjs';
+export function createExpandedCommunityHost({pool,binding,bnbDeployment,suiDeployment,requestBnb,querySui,admit}){
+ const auth=createExpandedExistingAuth(pool);
+ const review=createExpandedReviewAssembly({binding,bnbDeployment,suiDeployment,requestBnb,querySui,readSession:auth.readSession});
+ const dependencies={pool,binding,review,lockCredential:auth.lockCredential};
+ return createExpandedCommunityHttp({coordinator:createExpandedSessionCoordinator(dependencies),community:createExpandedCommunityScore(dependencies),admit});
+}

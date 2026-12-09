@@ -1,5 +1,8 @@
 # Expanded BNB community-score adapter — December 9, 2026
 
+Update: [isolated host/client composition](HOST-CLIENT.md) now connects these
+methods through an unpublished HTTP factory and unmounted recovery controller.
+
 Implemented a separate, unpublished community-score adapter for expanded-pass
 sessions. It preserves the inspected TREE FORCE client-recorded score semantics;
 it does not convert client reports into authoritative evidence or prize eligibility.

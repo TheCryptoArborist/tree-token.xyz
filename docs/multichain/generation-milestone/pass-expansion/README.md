@@ -1,3 +1,15 @@
+# Expanded community host/client composition — December 9, 2026
+
+Added an unpublished cookie-authenticated community host and unmounted client
+controller with lease checks and durable lost-response recovery. Passed 37
+PostgreSQL scenarios and 94 unit/regression tests, including client-to-host-to-DB
+recovery after a dropped successful response. Details:
+`docs/multichain/generation-milestone/pass-expansion/community-score/HOST-CLIENT.md`.
+No published game, leaderboard, payment, route or database changed. Actual engine
+pause/renew/finish integration and browser validation remain next.
+
+---
+
 # Expanded community-score adapter — December 9, 2026
 
 Added an isolated BNB community-score adapter using byte-preserved TREE FORCE
