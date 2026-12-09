@@ -85,6 +85,8 @@ with sync_playwright() as p:
         assert page.locator("#dash-badges li").count() == 3
         buy_tree = page.locator("#review").get_by_role("link", name="Buy TREE", exact=True)
         assert buy_tree.is_visible() and buy_tree.get_attribute("href") == "/dapp/#swap"
+        assert buy_tree.get_attribute("aria-describedby") == "nextRunCost"
+        assert page.locator(".buy-progress #nextRunCost").is_hidden()
         buy_tree.click()
         page.wait_for_url(origin + "/dapp/#swap")
         page.locator("#swap #buyDirection").wait_for(state="visible")

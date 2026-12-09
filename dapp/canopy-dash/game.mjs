@@ -321,7 +321,10 @@ function updateRoundClock() {
   clock.parentElement.classList.toggle('closing', !beforeLaunch && remaining <= 3600000);
   const rolledOver = countdownDeadline !== undefined && deadline !== countdownDeadline;
   countdownDeadline = deadline;
-  if (rolledOver) refreshRoundData();
+  if (rolledOver) {
+    showPurchaseProgress(null);
+    refreshRoundData();
+  }
   return rolledOver;
 }
 let boardRequest = 0;
@@ -355,7 +358,30 @@ async function api(name,input={}) {
   if(!response.ok)throw Error(result.error||'Review unavailable.');
   return result;
 }
-function showReviewError(error){el('entryState').textContent=error.message;}
+function showReviewError(error){
+  el('entryState').textContent=error.message;
+  showPurchaseProgress(null);
+}
+function showPurchaseProgress(state) {
+  const note = el('nextRunCost');
+  let message = '';
+  if (state && liveWallet?.walletReady() && entriesEnabled && state.open &&
+      state.day === new Date(Date.now()+serverOffset).toISOString().slice(0,10)) {
+    const {runsEarned, purchaseCents} = state;
+    if (runsEarned === 3) {
+      message = 'All 3 runs unlocked today.';
+    } else if (state.scanRetry || state.nextCursor) {
+      message = 'Checking today’s purchases…';
+    } else if (Number.isInteger(runsEarned) && runsEarned >= 0 && runsEarned < 3 &&
+               Number.isSafeInteger(purchaseCents) && purchaseCents >= 0) {
+      const nextRun = runsEarned + 1;
+      const centsNeeded = nextRun * 500 - purchaseCents;
+      if (centsNeeded > 0) message = '$'+(centsNeeded / 100).toFixed(2)+' more to unlock run '+nextRun+'.';
+    }
+  }
+  if (note.textContent !== message) note.textContent = message;
+  note.hidden = !message;
+}
 function syncRanked(state){
   setup(state.day);
   for(const m of state.run.moves)step(maze,m.direction,m.at);
@@ -368,6 +394,7 @@ function displayReview(state){
   if (Number.isFinite(state.now)) serverOffset = state.now - Date.now();
   updateRoundClock();
   drawWallet?.(state);
+  showPurchaseProgress(state);
   const left=state.run?state.run.started+roundLengthMs-state.now:0;
   const own=state.board.find(row=>row.wallet===state.wallet);
   const cleared = Boolean(state.run && rankedRoundKey(state) === clearedRankedRun?.key);
@@ -602,7 +629,7 @@ else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
     liveWallet=await import('./ranked-wallet.mjs');
     const reset=()=>{
       if(rankedRun){rankedRun=false;running=false;clearInput();el('cover').hidden=false;setup();}
-      reviewState=null;syncBadges(null);void refreshBoard();el('ranked').disabled=true;el('previous').textContent='';
+      reviewState=null;showPurchaseProgress(null);syncBadges(null);void refreshBoard();el('ranked').disabled=true;el('previous').textContent='';
       el('prizes').replaceChildren();el('connectDash').textContent='Connect Sui wallet';
       el('entryState').textContent='Connect your wallet to check purchases and prizes.';renderActions();
     };
