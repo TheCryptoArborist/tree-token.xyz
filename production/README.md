@@ -1,3 +1,14 @@
+# Durable expanded review sessions — December 8, 2026
+
+Added separate exact-allocation session storage and coordinator with transactional
+revocation/freshness checks, bounded leases and terminal closure. Passed 18
+PostgreSQL 18.7 concurrency/failure scenarios and 54 reader/review regressions.
+Details: `docs/multichain/generation-milestone/pass-expansion/sessions/README.md`.
+Source-only: no hosted migration, game integration or production change. Next is
+host/authentication composition and lease/score enforcement, not activation.
+
+---
+
 # Expanded reader assembly — December 8, 2026
 
 Both concrete readers now compose with authenticated exact-allocation review.

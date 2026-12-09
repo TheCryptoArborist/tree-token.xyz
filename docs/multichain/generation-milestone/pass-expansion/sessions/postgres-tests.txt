@@ -1,0 +1,42 @@
+PASS admission persists full exact allocation and redacts credentials
+PASS concurrent and lost-response admissions share one immutable lease
+PASS transfer terminally closes and cannot resurrect
+PASS redemption terminally closes and cannot resurrect
+PASS custody release terminally closes and cannot resurrect
+PASS revoked=true closes existing session
+PASS expires_at=clock_timestamp()-interval '1 second' closes existing session
+PASS renewal revision admits only one concurrent writer
+PASS earlier positive review cannot renew after concurrent negative close
+PASS proof ages out while waiting for credential lock
+PASS revocation committed during lock wait defeats already-positive proof
+PASS other credential or incorrect ID cannot close victim
+PASS completion is terminal and continue requires fresh entitlement
+PASS expired lease closes even with current entitlement
+PASS database failure returns denial and cannot extend persisted lease
+PASS allocation substitution and invalid origin cannot issue records
+PASS actual SQL write error rolls back without extending lease
+PASS continue after redemption fails and closes instead of completing
+{
+  "postgres": "18.7 (Debian 18.7-1.pgdg13+5)",
+  "passed": 18,
+  "checks": [
+    "admission persists full exact allocation and redacts credentials",
+    "concurrent and lost-response admissions share one immutable lease",
+    "transfer terminally closes and cannot resurrect",
+    "redemption terminally closes and cannot resurrect",
+    "custody release terminally closes and cannot resurrect",
+    "revoked=true closes existing session",
+    "expires_at=clock_timestamp()-interval '1 second' closes existing session",
+    "renewal revision admits only one concurrent writer",
+    "earlier positive review cannot renew after concurrent negative close",
+    "proof ages out while waiting for credential lock",
+    "revocation committed during lock wait defeats already-positive proof",
+    "other credential or incorrect ID cannot close victim",
+    "completion is terminal and continue requires fresh entitlement",
+    "expired lease closes even with current entitlement",
+    "database failure returns denial and cannot extend persisted lease",
+    "allocation substitution and invalid origin cannot issue records",
+    "actual SQL write error rolls back without extending lease",
+    "continue after redemption fails and closes instead of completing"
+  ]
+}

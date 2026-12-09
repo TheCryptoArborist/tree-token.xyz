@@ -6,6 +6,8 @@ on:
       - 'contracts/nftree-generation/**'
       - 'contracts/nftree-expansion/**'
       - 'scripts/multichain/expanded-pass-review.mjs'
+      - 'scripts/multichain/expanded-session-coordinator.mjs'
+      - 'scripts/multichain/check-expanded-session-postgres.mjs'
       - 'scripts/multichain/expanded-sui-reader.mjs'
       - 'tests/multichain-expanded-sui-reader.test.mjs'
       - 'tests/multichain-expanded-pass-review.test.mjs'
@@ -144,6 +146,8 @@ on:
       - 'contracts/nftree-generation/**'
       - 'contracts/nftree-expansion/**'
       - 'scripts/multichain/expanded-pass-review.mjs'
+      - 'scripts/multichain/expanded-session-coordinator.mjs'
+      - 'scripts/multichain/check-expanded-session-postgres.mjs'
       - 'scripts/multichain/expanded-sui-reader.mjs'
       - 'tests/multichain-expanded-sui-reader.test.mjs'
       - 'tests/multichain-expanded-pass-review.test.mjs'
@@ -363,6 +367,9 @@ jobs:
           BNB_DELIVERY_PROTOCOL=tree-paid-delivery.v2 BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-sui-bnb-continue-postgres.mjs
           BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-delivery-compatibility-postgres.mjs
           BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-shared-delivery-postgres.mjs
+
+      - name: Disposable PostgreSQL expanded allocation sessions
+        run: BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-expanded-session-postgres.mjs
 
       - name: Verify native backend archive evidence
         run: |
