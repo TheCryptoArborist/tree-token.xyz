@@ -15,6 +15,7 @@ on:
       - 'scripts/multichain/browser/expanded-community-game.mjs'
       - 'scripts/multichain/check-expanded-community-game-browser.mjs'
       - 'scripts/multichain/check-expanded-community-full-browser.mjs'
+      - 'scripts/multichain/load-expanded-r25-assets.mjs'
       - 'tests/multichain-expanded-community-host.test.mjs'
       - 'tests/multichain-expanded-community-score.test.mjs'
       - 'scripts/multichain/expanded-result-recovery.mjs'
@@ -169,6 +170,7 @@ on:
       - 'scripts/multichain/browser/expanded-community-game.mjs'
       - 'scripts/multichain/check-expanded-community-game-browser.mjs'
       - 'scripts/multichain/check-expanded-community-full-browser.mjs'
+      - 'scripts/multichain/load-expanded-r25-assets.mjs'
       - 'tests/multichain-expanded-community-host.test.mjs'
       - 'tests/multichain-expanded-community-score.test.mjs'
       - 'scripts/multichain/expanded-result-recovery.mjs'
@@ -433,6 +435,10 @@ jobs:
           node scripts/multichain/check-native-bnb-mount-browser.mjs
           node scripts/multichain/check-expanded-community-game-browser.mjs
           EXPANDED_FULL_BROWSER=1 BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-expanded-existing-auth-postgres.mjs
+          git fetch --no-tags origin c5a4e72829716236a6c3896bb7e41cacaef6ff67
+          git fetch --no-tags origin 2a8a5dcb413cc7adc9716402f2bfdfd2cc1c5bf9
+          git fetch --no-tags origin f96b80f82a3e7522c0aca006a6cc240d8db297c1
+          EXPANDED_R25=1 EXPANDED_FULL_BROWSER=1 BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-expanded-existing-auth-postgres.mjs
           node scripts/multichain/check-bnb-provider-picker-browser.mjs
           node scripts/multichain/check-bnb-recovery-controls-browser.mjs
           node scripts/multichain/check-interrupted-checkpoint-controls-browser.mjs

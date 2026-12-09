@@ -1,3 +1,15 @@
+# Production-matched r25 browser/database verification — December 9, 2026
+
+Passed five actual r25 engine/HTTP/PostgreSQL scenarios and 37 database checks.
+The harness checks and serves immutable JavaScript bytes matched by the saved
+production audit, with all external traffic blocked. CI retains the older-engine
+check and adds r25. Evidence and setup:
+`docs/multichain/generation-milestone/pass-expansion/community-score/R25-BROWSER.md`.
+No live changes. Next: concrete isolated host runtime/database wiring and
+migration/rollback review against a fresh production inventory.
+
+---
+
 # Read-only expanded integration production comparison — December 9, 2026
 
 Observed stable ready/locked deploy `6b1976498d9c922714abee89` (64 functions,
