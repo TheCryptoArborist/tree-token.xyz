@@ -53,7 +53,7 @@ with sync_playwright() as p:
         timer.wait_for(state="visible")
         page.wait_for_function(r"/^\d{2}:\d{2}:\d{2}$/.test(document.querySelector('#roundClock').textContent)")
         page.wait_for_function("first => document.querySelector('#roundClock').textContent !== first", arg=timer.inner_text(), timeout=5000)
-        page.wait_for_function("document.querySelector('.hero').naturalWidth > 300")
+        page.wait_for_function("document.querySelector('img.runner').naturalWidth > 300")
         page.wait_for_function("document.querySelectorAll('#dash-badges img').length === 3 && [...document.querySelectorAll('#dash-badges img')].every(im => im.naturalWidth > 190)")
         assert page.locator("#dash-badges strong").all_inner_texts() == ["Starting Blocks","Grove Sprinter","Canopy Finisher"]
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
