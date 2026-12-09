@@ -1,0 +1,16 @@
+{
+  "baseline": "6b18dd1f224822298a0ab500",
+  "published": "6b195aaaca92bd35dbfc5eaa",
+  "source": "f0cfd17e9e451e3122e16a66d6e8a839ed4796db",
+  "githubRun": 48315034897,
+  "changedFiles": {
+    "/dapp/canopy-dash/game.mjs": {
+      "previous": "96f56d5578dd7b39d0c5be428c90bc006e31ae89",
+      "published": "f2e8d7ef574b9d2be8080e246d20e94d2d3b0b51"
+    }
+  },
+  "checks": [
+    "Verified contest caption spacing in X and Telegram links on the published page at mobile and desktop sizes.",
+    "Exercised contest and score shares with a prize label containing a literal plus sign."
+  ]
+}
