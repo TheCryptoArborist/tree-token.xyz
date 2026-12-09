@@ -9,3 +9,11 @@ export function createExpandedSessionAssembly({pool,binding,bnbDeployment,suiDep
  const coordinator=createExpandedSessionCoordinator({pool,binding,review,lockCredential:auth.lockCredential});
  return createExpandedSessionHttp({coordinator,admit});
 }
+
+import {createExpandedGameBoundary} from '../../../scripts/multichain/expanded-game-boundary.mjs';
+// Trusted game verifier is deliberately not supplied by the browser/HTTP handler.
+export function createExpandedGameAssembly({pool,binding,bnbDeployment,suiDeployment,requestBnb,querySui,verifyAction}){
+ const auth=createExpandedExistingAuth(pool);
+ const review=createExpandedReviewAssembly({binding,bnbDeployment,suiDeployment,requestBnb,querySui,readSession:auth.readSession});
+ return createExpandedGameBoundary({pool,binding,review,lockCredential:auth.lockCredential,verifyAction});
+}

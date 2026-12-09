@@ -15,7 +15,7 @@ export function expandedSessionBinding(binding){
  }
  return Object.freeze(pin);
 }
-export function createExpandedSessionCoordinator({pool,review,binding,lockCredential=lockPrototypeCredential}){
+export function createExpandedSessionCoordinator({pool,review,binding,lockCredential=lockPrototypeCredential,commitEffect}){
  const pin=expandedSessionBinding(binding),digest=hash(JSON.stringify(pin));
  if(typeof review?.review!=='function'||typeof pool?.connect!=='function'||typeof lockCredential!=='function')throw Error('invalid-dependencies');
  return Object.freeze({async operate({sessionToken,origin,action='admit',id,revision}){
@@ -38,6 +38,7 @@ export function createExpandedSessionCoordinator({pool,review,binding,lockCreden
    const at=Date.parse(proof?.checkedAt);
    let proofValid=false;
    try{proofValid=proof?.backingEligible===true&&proof.reviewOnly===true&&proof.gameplayAuthorized===false&&proof.scope==='expanded-pass-review:v1'&&proof.wallet===auth?.wallet&&hash(JSON.stringify(expandedSessionBinding(proof.binding)))===digest&&Number.isFinite(at)&&at<=now&&now-at<=5000;}catch{}
+   const liveLease=row?.lease_until;
    const live=row?.state==='open'&&+row.lease_until>now&&+row.deadline>now;
    // Same credential and exact allocation only. Invalid caller IDs cannot close anything.
    if(owned&&target&&row?.state==='open'&&(!authValid||!proofValid||!live)){
@@ -55,7 +56,15 @@ export function createExpandedSessionCoordinator({pool,review,binding,lockCreden
     }else if(row&&before.rows[0]?.revision===row.revision&&row.revision===revision){
      const state=action==='complete'?'completed':'open';
      const lease=Math.min(now+(state==='open'?15000:0),+row.deadline,+auth.expires_at);
-     row=(await db.query('update expanded_review.sessions set state=$2,revision=revision+1,lease_until=$3 where id=$1 returning *',[row.id,state,new Date(lease)])).rows[0];result=output(row);
+     row=(await db.query('update expanded_review.sessions set state=$2,revision=revision+1,lease_until=$3 where id=$1 returning *',[row.id,state,new Date(lease)])).rows[0];
+     if(commitEffect){
+      // Trusted database-only writer. Never execute external side effects here.
+      await commitEffect(db,Object.freeze({id:row.id,wallet:row.wallet,binding:pin,bindingDigest:digest,revision:row.revision,action}));
+      const end=Number((await db.query('select extract(epoch from clock_timestamp())*1000 as now')).rows[0].now);
+      // Slow writes must not commit after the pre-write authorization has expired.
+      if(end>=+auth.expires_at||end>=+row.deadline||end>=+new Date(liveLease)||end-at>5000||end<now)throw Error('authorization-expired');
+     }
+     result=output(row);
     }
    }
    await db.query('commit');return result;

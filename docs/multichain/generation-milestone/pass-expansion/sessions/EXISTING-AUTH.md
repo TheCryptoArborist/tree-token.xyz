@@ -1,5 +1,8 @@
 # Existing BNB authentication and isolated host composition
 
+Update: [transactional game-result ledger](GAME-RESULTS.md) implements the next
+source boundary; actual native verifier integration and activation remain pending.
+
 The expanded session coordinator can now lock the actual BNB sign-in record,
 `private.arcade_bnb_test_sessions`, instead of relying on a copied credential.
 `expanded-existing-auth.mjs` reads its wallet, origin, chain, scope, expiry and

@@ -1,3 +1,15 @@
+# Expanded transactional game-result boundary — December 9, 2026
+
+Added an isolated verified-result ledger committed atomically with session
+transitions. Logout, stale revisions, replay, failed writes and expiry during
+writes cannot produce an accepted result. Passed 20 auth/result database cases,
+18 storage regressions and 77 unit/regression tests. Details:
+`docs/multichain/generation-milestone/pass-expansion/sessions/GAME-RESULTS.md`.
+The authoritative game verifier remains an explicit dependency that denies by
+default. No live score, game, payment, migration or route changed.
+
+---
+
 # Expanded sessions use existing BNB authentication — December 9, 2026
 
 Added a same-database authentication adapter and unpublished cookie-based host
