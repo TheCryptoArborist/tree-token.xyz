@@ -1,0 +1,50 @@
+name: Publish investor-focused TREE homepage
+
+on:
+  push:
+    branches: [release/homepage-investor-20261209]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: contains(github.event.head_commit.message, '[publish investor homepage]') && contains(github.event.head_commit.message, '[skip netlify]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify homepage sources
+        run: |
+          node --check scripts/homepage-refresh.js
+          node --test tests/home-market-core.test.mjs
+      - name: Install Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tree-browser"
+          "$RUNNER_TEMP/tree-browser/bin/pip" install 'playwright==1.56.0'
+          "$RUNNER_TEMP/tree-browser/bin/playwright" install --with-deps --only-shell chromium
+      - name: Prepare a candidate from the exact current live inventory
+        id: candidate
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/release-tree-homepage-investor.mjs prepare
+      - name: Check the unpublished homepage
+        env:
+          CANDIDATE_ID: ${{ steps.candidate.outputs.id }}
+        run: '"$RUNNER_TEMP/tree-browser/bin/python" scripts/check-tree-homepage-investor.py "https://${CANDIDATE_ID}--tree-token.netlify.app"'
+      - name: Publish the checked candidate and verify the preserved inventory
+        env:
+          REVIEWED_NAV_CANDIDATE: ${{ steps.candidate.outputs.id }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/release-tree-homepage-investor.mjs publish
+      - name: Check the canonical homepage
+        run: '"$RUNNER_TEMP/tree-browser/bin/python" scripts/check-tree-homepage-investor.py https://tree-token.xyz'
