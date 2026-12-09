@@ -95,6 +95,13 @@
 .home-refreshed .homepage-market-links .home-price-change strong:not(.positive):not(.negative) {
   color:#a9bac5;
 }
+.homepage-market-links .home-market-source {
+  display:block;
+  margin-top:2px;
+  color:#a9bac5;
+  font-size:.72rem;
+  line-height:1.25;
+}
 .homepage-market-links em,.simple-utility-card .home-earn-link {
   display:inline-block;
   font:700 .85rem/1.4 system-ui;
