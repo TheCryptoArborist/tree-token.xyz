@@ -187,8 +187,9 @@ export function createDashHandler({
       if (!entries && ['start', 'move', 'receipt', 'scan'].includes(op))
         return json({ error: 'Ranked play is closed.' }, 403);
       if (op === 'move') {
-        const { day, seq, direction } = input;
-        const run = await store('run', token, { wallet });
+        const { day, seq, direction, attempt = 1 } = input;
+        if (!Number.isInteger(attempt) || attempt < 1 || attempt > 3) throw Error('Invalid move.');
+        const run = await store('run', token, { wallet, attempt });
         if (
           day !== run.day ||
           !Number.isInteger(seq) ||
@@ -208,13 +209,19 @@ export function createDashHandler({
         for (const m of run.moves) if (!step(maze, m.direction, m.at)) throw Error('Run unavailable.');
         const before = maze.points;
         if (!step(maze, direction, Math.max(0, maze.lastAt + 85))) throw Error('Blocked move.');
-        return json(await store('move', token, { wallet, day, seq, direction, delta: maze.points - before }));
+        return json(await store('move', token, { wallet, day, attempt, seq, direction, delta: maze.points - before }));
       }
       const state = await store('status', token, { wallet });
       if (op === 'status') return json(state);
-      if (op === 'start') return json(await store('start', token, { wallet }));
+      if (op === 'start') {
+        const attempt = input.attempt ?? 1;
+        if (!Number.isInteger(attempt) || attempt < 1 || attempt > 3 ||
+            ((input.attempt !== undefined || input.day !== undefined) && input.day !== state.day))
+          throw Error('The round or attempt has changed. Refresh and try again.');
+        return json(await store('start', token, { wallet, attempt, day:state.day }));
+      }
       if (op === 'scan') {
-        if (!state.open || state.eligible || state.run) return json(state);
+        if (!state.open || state.runsEarned >= 3) return json(state);
         const cursor = input.day === state.day ? input.cursor ?? null : null;
         if (cursor !== null && (typeof cursor !== 'string' || cursor.length > 1024)) return json({ error: 'Invalid cursor.' }, 400);
         const { digests, nextCursor } = await recent(wallet, state.day, cursor);
@@ -224,17 +231,18 @@ export function createDashHandler({
             if (!tx || tx.txDigest !== digest || tx.buyer !== wallet || tx.finalizedAt.slice(0, 10) !== state.day)
               return null;
             const cents = qualifyingUsdCentsFromSuiRaw(tx.suiSpentRaw, await quote(tx.finalizedAt));
-            return cents >= 500 ? { wallet, digest, finalized: tx.finalizedAt, cents } : null;
+            return cents > 0 ? { wallet, digest, finalized: tx.finalizedAt, cents } : null;
           }),
         );
+        let checked = state;
         for (const candidate of candidates) {
           if (candidate.status === 'fulfilled' && candidate.value) {
-            const checked = await store('receipt', token, candidate.value);
-            if (checked.eligible) return json(checked);
+            checked = await store('receipt', token, candidate.value);
+            if (checked.runsEarned >= 3) return json(checked);
           }
         }
         const retry = candidates.some(candidate => candidate.status === 'rejected');
-        return json({ ...state, scanRetry: retry, nextCursor: retry ? cursor : nextCursor });
+        return json({ ...checked, scanRetry: retry, nextCursor: retry ? cursor : nextCursor });
       }
       if (op === 'receipt') {
         if (!digestPattern.test(input.digest)) throw Error('Enter the finalized Sui transaction digest.');
@@ -246,7 +254,7 @@ export function createDashHandler({
         )
           throw Error('Purchase must belong to this wallet and UTC round.');
         const cents = qualifyingUsdCentsFromSuiRaw(tx.suiSpentRaw, await quote(tx.finalizedAt));
-        if (cents < 500) throw Error('This purchase is below $5.');
+        if (cents < 1) throw Error('This purchase has no verified cent value.');
         return json(
           await store('receipt', token, { wallet, digest: tx.txDigest, finalized: tx.finalizedAt, cents }),
         );

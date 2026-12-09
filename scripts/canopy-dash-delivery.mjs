@@ -4,15 +4,16 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {packageTrafficRules} from './release-arcade-cutoff.mjs';
 
-const lastRelease=JSON.parse(readFileSync('docs/canopy-dash-sui-prizes-release-20261208.json'));
+const lastRelease=JSON.parse(readFileSync('docs/win-crypto-x-score-release-20261209.json'));
 export const baseline=lastRelease.published;
-export const previousPackage='ca2a87f6321808b6dce73d0210d2f1abaa22a993b37a80fbda6de520dbae9000';
+const walletRelease=JSON.parse(readFileSync('docs/canopy-dash-auto-purchase-release-20261209.json'));
+export const previousPackage=walletRelease.functionPackage;
 export const source=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 export function delivery(){
   const previous = {
     '/dapp/canopy-dash/index.html':lastRelease.changedFiles['/dapp/canopy-dash/index.html'].published,
     '/dapp/canopy-dash/game.mjs':lastRelease.changedFiles['/dapp/canopy-dash/game.mjs'].published,
-    '/dapp/canopy-dash/ranked-wallet.mjs':lastRelease.changedFiles['/dapp/canopy-dash/ranked-wallet.mjs'].published,
+    '/dapp/canopy-dash/ranked-wallet.mjs':walletRelease.changedFiles['/dapp/canopy-dash/ranked-wallet.mjs'].published,
   };
   return Object.entries(previous).map(([path,previous])=>{
     const bytes=readFileSync('.'+path);

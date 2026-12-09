@@ -5,17 +5,17 @@ import { createDashHandler } from '../netlify/canopy-functions/canopy-dash.mjs';
 import { Ed25519Keypair } from '@mysten/sui/keypairs/ed25519';
 import { createMaze, step } from '../dapp/canopy-dash/rules.mjs';
 import test from 'node:test';
-test('a signed wallet qualifies, plays once and reconciles its winning claim', async () => {
+test('a signed wallet accumulates purchases, plays up to three ranked runs, and claims its best result', async () => {
   const db = new PGlite();
   await db.exec(
     'create schema private;create role anon;create role authenticated;create role service_role;create table private.tree_knowledge_trial_rounds(round_id text,prize_amount_raw bigint,state text);create table private.tree_knowledge_trial_awards(round_id text);create table private.tree_raffle_verified_buys(tx_digest text,buyer text,qualifies boolean,qualifying_usd_cents bigint,finalized_at timestamptz);',
   );
-  await db.exec(
-    await readFile(
-      new URL('../supabase/migrations/20261208131739_canopy_dash_ranked.sql', import.meta.url),
-      'utf8',
-    ),
-  );
+  for (const migration of [
+    '20261208131739_canopy_dash_ranked.sql', '20261208135105_canopy_dash_scores.sql',
+    '20261208234012_canopy_dash_future_prizes.sql','20261209042154_canopy_dash_multi_run.sql',
+  ]) {
+    await db.exec(await readFile(new URL('../supabase/migrations/'+migration, import.meta.url),'utf8'));
+  }
   const store = async (op, token, arg = {}) =>
     (
       await db.query('select public.canopy_dash_player_v1($1,$2,$3::jsonb) as v', [
@@ -30,7 +30,7 @@ test('a signed wallet qualifies, plays once and reconciles its winning claim', a
   const key = Ed25519Keypair.generate(),
     wallet = key.toSuiAddress(),
     other = Ed25519Keypair.generate();
-  const digest = '4'.repeat(44),
+  let digest = '4'.repeat(44),
     origin = 'https://tree-token.xyz';
   let cents = 499,
     claimDay,
@@ -88,8 +88,9 @@ test('a signed wallet qualifies, plays once and reconciles its winning claim', a
   await post('login', { ...ch, ...signed });
   await post('login', { ...ch, ...signed }, 422);
   await post('start', {}, 422);
-  await post('receipt', { digest }, 422);
-  cents = 500;
+  assert.equal((await post('receipt', { digest })).runsEarned, 0);
+  digest = '5'.repeat(44);
+  cents = 1;
   assert.equal((await post('receipt', { digest })).eligible, true);
   await keeper('open', { availableRaw: '49999999999' });
   assert.equal((await post('status')).open, false);
@@ -105,7 +106,8 @@ test('a signed wallet qualifies, plays once and reconciles its winning claim', a
   cents = 499;
   assert.equal((await post('scan', { cursor: page.nextCursor, day: page.day })).eligible, false);
   await post('start', {}, 422);
-  cents = 500;
+  cents = 1;
+  digest = '6'.repeat(44);
   assert.equal((await post('scan', { cursor: page.nextCursor, day: page.day })).eligible, true);
   let state = await post('start');
   assert(state.open && state.run);
@@ -118,11 +120,52 @@ test('a signed wallet qualifies, plays once and reconciles its winning claim', a
   assert.deepEqual(await post('move', { day: state.day, seq: 1, direction: dir }), move);
   await db.exec('update private.canopy_dash_runs set started=started-31000');
   await post('move', { day: state.day, seq: 2, direction: 4 }, 422);
+  assert.equal((await post('status')).runsUsed,1);
+  // An indexed receipt also seen by the scanner contributes only once.
+  await db.query('insert into private.tree_raffle_verified_buys values($1,$2,false,1,now())',[digest,wallet]);
+  assert.equal((await post('status')).purchaseCents,500);
+  digest='7'.repeat(44); cents=499;
+  assert.equal((await post('receipt',{digest})).runsEarned,1);
+  digest='8'.repeat(44); cents=1;
+  assert.equal((await post('scan',{cursor:'older',day:state.day})).runsEarned,2);
+  await db.exec('update private.canopy_dash_runs set points=200,score_at=1000 where attempt=1');
+  const second = await post('start',{day:state.day,attempt:2});
+  assert.equal(second.myScore,200);
+  assert.equal(second.run.attempt,2);
+  assert.equal((await post('start',{day:state.day,attempt:2})).runsUsed,2);
+  digest='9'.repeat(44); cents=499;
+  assert.equal((await post('receipt',{digest})).runsEarned,2);
+  digest='A'.repeat(44); cents=1;
+  assert.equal((await post('receipt',{digest})).runsEarned,3);
+  await post('start',{day:state.day,attempt:3},422);
+  await post('move',{day:state.day,seq:2,direction:4,attempt:1},422);
+  await db.exec('update private.canopy_dash_runs set started=started-31000, points=20,score_at=500 where attempt=2');
+  const third=await post('start',{day:state.day,attempt:3});
+  assert.equal(third.runsRemaining,0);
+  assert.equal(third.myScore,200);
+  assert.deepEqual(third.board,[{wallet,score:200}]);
+  assert.equal((await post('start',{day:state.day,attempt:2})).runsUsed,3);
+  digest='B'.repeat(44); cents=5000;
+  assert.equal((await post('receipt',{digest})).runsEarned,3);
+  await post('start',{day:state.day,attempt:4},422);
+  await post('start',{day:'2000-01-01',attempt:3},422);
+  const nextDayWallet = other.toSuiAddress();
+  const secondToken = 'f'.repeat(64);
+  const otherPlayer = (op,arg={}) => store(op,secondToken,{wallet:nextDayWallet,...arg});
+  await otherPlayer('session',{nonce:'single-transaction'});
+  const previousDay = new Date(Date.now()-86400000).toISOString();
+  await db.query('insert into private.canopy_dash_receipts values($1,$2,$3,5000)', ['yesterday',nextDayWallet,previousDay]);
+  assert.equal((await otherPlayer('status')).runsEarned,0);
+  assert.equal((await otherPlayer('receipt',{digest:'single-buy',finalized:new Date().toISOString(),cents:1500})).runsEarned,3);
+  await db.exec('update private.canopy_dash_runs set points=320, score_at=800 where attempt=3');
+  assert.equal((await post('status')).myScore,320);
+  assert.deepEqual((await db.query('select public.canopy_dash_scores_v1(null) as s')).rows[0].s.board,[{wallet,score:320}]);
   await db.exec("insert into private.canopy_dash_rounds(day) values((now() at time zone 'UTC')::date-1);");
   await db.query(
     "insert into private.canopy_dash_runs(day,wallet,receipt,started,points,score_at) values ((now() at time zone 'UTC')::date-1,$1,'prior1',3000,30,500),((now() at time zone 'UTC')::date-1,$2,'prior2',4000,30,500)",
     [wallet, other.toSuiAddress()],
   );
+  await db.query("insert into private.canopy_dash_runs(day,wallet,attempt,receipt,started,points,score_at) values ((now() at time zone 'UTC')::date-1,$1,2,'prior1',4000,10,200)",[wallet]);
   const a = await keeper('next');
   claimDay = a.day;
   assert.equal(a.wallet, wallet);

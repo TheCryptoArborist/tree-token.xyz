@@ -374,6 +374,11 @@ function displayReview(state){
   const score = own?.score ?? state.myScore ?? (cleared ? clearedRankedRun.points : 0);
   el('entryState').textContent=state.run?(left>0 && !cleared?'Ranked run in progress.':'Ranked score recorded: '+score+' points.') :
     state.open===false?'Ranked entries are closed for this UTC round.':state.eligible?'$5 purchase verified. Your ranked run is ready.':state.scanRetry?'The purchase check is delayed. We’ll retry automatically.':state.nextCursor?'Checking earlier purchases from this UTC round…':'Watching your wallet for a TREE purchase of $5 or more.';
+  if (Number.isInteger(state.runsEarned)) {
+    const progress = state.runsRemaining+' available · '+state.runsUsed+' played · '+state.runsEarned+' earned.';
+    const best = state.myScore == null ? '' : ' Best today: '+state.myScore+' points.';
+    el('entryState').textContent = (state.open ? 'Ranked runs: ' : 'Ranked entries closed. Runs: ')+progress+best;
+  }
   renderActions();
   el('smallBuy').disabled=el('fullBuy').disabled=!!state.run;
   ++boardRequest;
@@ -399,14 +404,16 @@ async function refreshReview(){
   const state=liveWallet ? await liveWallet.refreshEligibility(entriesEnabled) : await api('status');
   if(liveWallet && !liveWallet.walletReady())return state;
   displayReview(state);
-  if(!running && state.run && rankedRoundKey(state)!==clearedRankedRun?.key && state.now<state.run.started+roundLengthMs)resumeRanked(state);
+  if(!running && state.run && state.run.points!==320 && rankedRoundKey(state)!==clearedRankedRun?.key && state.now<state.run.started+roundLengthMs)resumeRanked(state);
   return state;
 }
 async function sendRankedMove(direction){
   if(pendingMove)return;
   pendingMove=true;
   try{
-    const result=await api('move',{day,seq:rankedSeq+1,direction});
+    const key=rankedRoundKey(reviewState);
+    const result=await api('move',{day,attempt:reviewState.run.attempt ?? 1,seq:rankedSeq+1,direction});
+    if(key!==rankedRoundKey(reviewState))return;
     if(!rankedRun)return;
     rankedSeq++;
     step(maze,direction,result.at);
@@ -417,8 +424,15 @@ async function sendRankedMove(direction){
     catch{showReviewError(error);}
   }finally{pendingMove=false;}
 }
+function canStartRanked() {
+  if (!entriesEnabled || !reviewState?.open || !reviewState.eligible) return false;
+  const run = reviewState.run;
+  if (!run) return true;
+  return reviewState.runsRemaining > 0 && (run.points === 320 || Date.now()+serverOffset >= run.started+roundLengthMs);
+}
 function recordedScore() {
   if (!reviewState?.run || (!localReview && !liveWallet?.walletReady())) return null;
+  if (reviewState.myScore != null && reviewState.runsEarned != null) return reviewState.myScore;
   const cleared = rankedRoundKey(reviewState) === clearedRankedRun?.key;
   if (!cleared && Date.now()+serverOffset < reviewState.run.started+roundLengthMs) return null;
   return reviewState.myScore ?? reviewState.board.find(row=>row.wallet===reviewState.wallet)?.score ?? (cleared ? clearedRankedRun.points : 0);
@@ -427,8 +441,12 @@ function renderActions() {
   const signed = localReview || liveWallet?.walletReady();
   const score = recordedScore();
   const locked = running || startingRanked;
-  const label = score!==null ? 'Share my score' : 'Start ranked run';
-  const unavailable = locked || (score===null && (!entriesEnabled || !reviewState?.open || !reviewState.eligible || !!reviewState.run));
+  const canStart = canStartRanked();
+  const label = canStart && reviewState.runsUsed ? 'Start ranked run '+(reviewState.runsUsed+1) :
+    score!==null && !canStart ? 'Share my score' : 'Start ranked run';
+  const unavailable = locked || (!canStart && score===null);
+  el('shareBest').hidden = !signed || score===null || !canStart;
+  el('shareBest').disabled = locked;
   el('connectDash').hidden = !liveWallet;
   el('connectDash').classList.toggle('primary', !signed);
   el('ranked').hidden = !signed || (!entriesEnabled && score===null);
@@ -493,7 +511,7 @@ async function share(score=null) {
   if (version !== shareVersion) return;
   const prize = sharePrize?.day === today ? sharePrize.label : null;
   const prizeLine = prize ? 'Daily ranked prize · '+prize : 'See today’s ranked prize in Win Crypto';
-  const text = caption+' Buy $5 or more of TREE to unlock your ranked run. '+(prize?'Today’s highest score wins '+prize+'.':'See today’s prize in Win Crypto.');
+  const text = caption+' Buy $5 or more of TREE to unlock your ranked run. Every $5 earns a run, up to 3 per day. Your best score counts. '+(prize?'Today’s highest score wins '+prize+'.':'See today’s prize in Win Crypto.');
   el('shareText').textContent = text;
   const params = new URLSearchParams({text, url:contestUrl});
   el('openX').href = 'https://x.com/intent/tweet?' + params;
@@ -547,6 +565,7 @@ el('copy').onclick = async () => {
   } catch { el('copyMsg').textContent = contestUrl; }
 };
 el('contest').onclick=()=>share();
+el('shareBest').onclick=()=>share(recordedScore());
 el('closeShare').onclick=()=>el('share').close();
 el('boardStart').onclick=()=>{if(!localReview&&!liveWallet?.walletReady())el('connectDash').click();else el('ranked').click();};
 function enableRanked(){
@@ -557,10 +576,12 @@ function enableRanked(){
   el('ranked').onclick=async()=>{
     if(running||startingRanked)return;
     const score=recordedScore();
-    if(score!==null){await share(score);return;}
-    if(!entriesEnabled||!reviewState?.eligible||!reviewState.open||reviewState.run)return;
+    if(!canStartRanked()){
+      if(score!==null)await share(score);
+      return;
+    }
     startingRanked=true;renderActions();
-    try{const state=await api('start');displayReview(state);if(state.now<state.run.started+roundLengthMs)resumeRanked(state);}
+    try{const state=await api('start',{day:reviewState.day,attempt:(reviewState.runsUsed ?? 0)+1});displayReview(state);if(state.run.points!==320 && state.now<state.run.started+roundLengthMs)resumeRanked(state);}
     catch(error){showReviewError(error);}
     finally{startingRanked=false;renderActions();}
   };

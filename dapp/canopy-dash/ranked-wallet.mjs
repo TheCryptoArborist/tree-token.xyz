@@ -15,11 +15,11 @@ export function refreshEligibility(entries) {
   if (pending && pending.wallet === wallet) return pending.promise;
   const task = async () => {
     const state = await request('status');
-    if (!entries || !state.open || state.run || state.eligible) {
+    if (!entries || !state.open || state.runsEarned >= 3) {
       scanPage = null;
       return state;
     }
-    node('entryState').textContent = 'Checking this wallet for a qualifying TREE purchase…';
+    if (!state.runsEarned) node('entryState').textContent = 'Checking today’s TREE purchases…';
     const cursor = scanPage?.wallet === wallet && scanPage.day === state.day ? scanPage.cursor : null;
     try {
       const result = await request('scan', { cursor, day: state.day });
