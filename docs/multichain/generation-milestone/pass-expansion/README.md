@@ -1,3 +1,15 @@
+# Minimal expanded migration and restricted-role rehearsal — December 9, 2026
+
+Added a source-only atomic two-table migration and dedicated runtime role. Passed
+15 checks on PostgreSQL 17 and 15 on PostgreSQL 18, including failed-DDL rollback,
+default grants, restricted auth locking, logout races and duplicate-score denial.
+Evidence and setup:
+`docs/multichain/generation-milestone/pass-expansion/minimal-migration/README.md`.
+No hosted schema, login, route or game changed. Next: disabled server wrapper and
+protected connection/binding checks; hosted backup and installation review remain.
+
+---
+
 # Expanded runtime/database review — December 9, 2026
 
 Read-only checks confirm the existing Supabase BNB-auth schema and unchanged five

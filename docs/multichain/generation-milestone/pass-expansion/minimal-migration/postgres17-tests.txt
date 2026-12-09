@@ -1,0 +1,38 @@
+PASS late DDL failure rolls back tables, role, auth grants and policies
+PASS existing namespace is preserved and installation fails atomically
+PASS unknown default grantee aborts entire migration
+PASS known broad defaults are removed from new tables
+PASS repeat installation refuses existing objects without changes
+PASS runtime is neither owner nor RLS bypass and cannot escalate
+PASS auth lock succeeds but all auth mutations fail
+PASS minimal schema admits renews finishes and recovers without verified ledger
+PASS concurrent finalizers save exactly one result
+PASS logout while proof is pending prevents score commit
+PASS runtime auth row lock serializes real logout
+PASS expired lease denies score despite positive chain fixture
+PASS result failure rolls back session completion
+PASS runtime cannot mutate native records or delete/change saved results
+{
+  "passed": 15,
+  "checks": [
+    "late DDL failure rolls back tables, role, auth grants and policies",
+    "existing namespace is preserved and installation fails atomically",
+    "unknown default grantee aborts entire migration",
+    "known broad defaults are removed from new tables",
+    "repeat installation refuses existing objects without changes",
+    "runtime is neither owner nor RLS bypass and cannot escalate",
+    "auth lock succeeds but all auth mutations fail",
+    "minimal schema admits renews finishes and recovers without verified ledger",
+    "concurrent finalizers save exactly one result",
+    "logout while proof is pending prevents score commit",
+    "runtime auth row lock serializes real logout",
+    "expired lease denies score despite positive chain fixture",
+    "result failure rolls back session completion",
+    "runtime cannot mutate native records or delete/change saved results",
+    "all existing auth RPC definitions and grants unchanged"
+  ],
+  "postgres": "17.12 (Debian 17.12-0+deb13u1)",
+  "sqlSha256": "fef769c0add170022b50edccddfb841244648200743f7cd0218531a429493540",
+  "localOnly": true,
+  "hostedApplied": false
+}

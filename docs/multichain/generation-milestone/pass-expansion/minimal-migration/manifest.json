@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "sqlSha256": "fef769c0add170022b50edccddfb841244648200743f7cd0218531a429493540",
+  "target": "same Supabase database as existing BNB authentication",
+  "tables": [
+    "expanded_review.sessions",
+    "expanded_review.community_results"
+  ],
+  "runtimeRole": "expanded_community_runtime",
+  "loginCreated": false,
+  "roleMembershipAssigned": false,
+  "hostedApplied": false,
+  "activationAuthorized": false
+}
