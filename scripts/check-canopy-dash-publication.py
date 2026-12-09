@@ -60,7 +60,10 @@ with sync_playwright() as p:
         assert "image" in sheet.locator("#xNote").inner_text().lower()
         assert sheet.locator("#downloadArt").get_attribute("download") == "Canopy-Dash.png"
         for target in ["#openX", "#tg"]:
-            payload = parse_qs(urlsplit(sheet.locator(target).get_attribute("href")).query)
+            query = urlsplit(sheet.locator(target).get_attribute("href")).query
+            assert "+" not in query and "%20" in query
+            payload = parse_qs(query)
+            assert payload["text"] == [sheet.locator("#shareText").inner_text()]
             assert payload["url"] == ["https://tree-token.xyz/dapp/canopy-dash/"]
             assert "Buy $5 or more of TREE" in payload["text"][0]
             assert board_response.value.json()["prize"]["label"] in payload["text"][0]

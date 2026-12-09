@@ -540,7 +540,8 @@ async function share(score=null) {
   const prizeLine = prize ? 'Daily ranked prize · '+prize : 'See today’s ranked prize in Win Crypto';
   const text = caption+' Buy $5 or more of TREE to unlock your ranked run. Every $5 earns a run, up to 3 per day. Your best score counts. '+(prize?'Today’s highest score wins '+prize+'.':'See today’s prize in Win Crypto.');
   el('shareText').textContent = text;
-  const params = new URLSearchParams({text, url:contestUrl});
+  // Some share composers decode percent escapes but leave form-encoded spaces as "+".
+  const params = `text=${encodeURIComponent(text)}&url=${encodeURIComponent(contestUrl)}`;
   el('openX').href = 'https://x.com/intent/tweet?' + params;
   el('tg').href = 'https://t.me/share/url?' + params;
   let file;

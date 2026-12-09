@@ -2,15 +2,11 @@ import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 
-const layout = JSON.parse(readFileSync('docs/win-crypto-x-score-release-20261209.json'));
-const lastRelease = JSON.parse(readFileSync('docs/canopy-dash-multi-run-release-20261209.json'));
-const previousFiles = {...layout.changedFiles, ...lastRelease.changedFiles};
+const lastRelease = JSON.parse(readFileSync('docs/canopy-dash-next-run-cost-release-20261209.json'));
 export const baseline = lastRelease.published;
 export const source = execFileSync('git', ['rev-parse', 'HEAD'], {encoding:'utf8'}).trim();
 export function delivery() {
-  return ['index.html','game.css','game.mjs'].map(name => {
-    const path = '/dapp/canopy-dash/' + name;
-    const bytes = readFileSync('.' + path);
-    return {path, bytes, previous:previousFiles[path].published, next:createHash('sha1').update(bytes).digest('hex')};
-  });
+  const path = '/dapp/canopy-dash/game.mjs';
+  const bytes = readFileSync('.' + path);
+  return [{path, bytes, previous:lastRelease.changedFiles[path].published, next:createHash('sha1').update(bytes).digest('hex')}];
 }
