@@ -1,0 +1,36 @@
+{
+  "baseline": "6b1895edee97be7363387e92",
+  "published": "6b18c9503a967401150ab4b6",
+  "source": "cac44b930097d8b9dbd3cae5a704f65db9057507",
+  "githubRun": 48220163339,
+  "staticPaths": 926,
+  "functions": 64,
+  "schedules": 5,
+  "functionPackage": "6a73db532e0223918625c99ce03973c818fdaf3b45bb598a745ffd3a3dca8173",
+  "changedFiles": {
+    "/dapp/canopy-dash/index.html": {
+      "previous": "3782764ca47daa6521d70456b1c106f95d1e0f18",
+      "published": "f7db65b2994ec3a8b55fedfb458da0524b8589a4"
+    },
+    "/dapp/canopy-dash/game.mjs": {
+      "previous": "2ad713b4b9a84b5f2beac889437ae633855dba9b",
+      "published": "b0600693eb705cffe8992ce2c443241863f637ce"
+    },
+    "/dapp/canopy-dash/ranked-wallet.mjs": {
+      "previous": "492516c406bdd114bd2b2daee8a9ca88a28c555b",
+      "published": "4e1d6a64d8fc867bc69be8de22ea52f747e52585"
+    }
+  },
+  "checks": [
+    "53 regression checks passed, including split-route aggregation, pagination, pricing threshold, and one run per wallet per UTC round.",
+    "The mainnet scanner found the reported four-pool purchase from wallet history, reconciled the full 10 SUI input, and independently valued it above the entry threshold.",
+    "Browser tests with a simulated restored wallet at 390px and 1280px automatically scanned the next history page and enabled ranked play without consuming a run.",
+    "Candidate and canonical mobile and desktop checks passed. The live game has no purchase digest form."
+  ],
+  "suiReferences": [
+    "accessing-data/SKILL.md",
+    "accessing-data/graphql.md",
+    "sui-ts-sdk-backend/SKILL.md",
+    "sui-ts-sdk-backend/transactions.md"
+  ]
+}
