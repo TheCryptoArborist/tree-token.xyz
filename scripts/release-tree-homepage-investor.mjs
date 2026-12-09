@@ -7,22 +7,27 @@ import path from 'node:path';
 import {SITE_ID, ACCOUNT_ID, functionsConfig, validateBackend} from './release-arcade-cutoff.mjs';
 import {compareCompleteBackend, waitForReleaseBuilds} from './release-tree-earn-v2-add.mjs';
 
-const baseline = '6b195aaaca92bd35dbfc5eaa';
+const baseline = '6b196f2cb97adf29ec7090aa';
 const source = execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 const sha = value => createHash('sha1').update(value).digest('hex');
 const previous = {
-  '/scripts/homepage-refresh.js': 'dd3ae1c18bcc681e9f52a7e3268473cdad5c6d11',
-  '/styles/homepage-refresh.css': '251d8738d5ff5a8314742349e9f00fa78efa5b25',
+  '/scripts/homepage-refresh.js': 'c1f97ccf73f8524a6ffb1bdc718b96ac2727b0e1',
 };
 const entries = Object.entries(previous).map(([pathname, digest]) => {
   const bytes = fs.readFileSync('.' + pathname);
+  const updated = 'Liquidity fees &amp; VICTORY reward tokens</small>';
+  const current = bytes.toString('utf8');
+  assert.equal(current.split(updated).length, 2, 'Expected exactly one amended subtitle');
+  assert.equal(sha(current.replace(updated, 'Liquidity fees &amp; VICTORY</small>')), digest,
+    'The homepage asset contains a change other than the approved subtitle');
+
   return {path: pathname, bytes, previous: digest, next: sha(bytes)};
 });
 const mode = process.argv[2];
 assert(['prepare','publish'].includes(mode));
 const statePath = path.join(process.env.RUNNER_TEMP || os.tmpdir(), 'tree-homepage-investor-candidate.json');
 const sitePath = 'sites/' + SITE_ID;
-const title = 'TREE investor homepage PR 381 ' + source;
+const title = 'TREE Earn Rewards subtitle ' + source;
 const token = process.env.NETLIFY_AUTH_TOKEN;
 assert(token);
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));

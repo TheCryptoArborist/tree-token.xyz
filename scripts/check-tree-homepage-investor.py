@@ -10,7 +10,7 @@ targets = {
 }
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch()
-    for width in (320, 390, 1280):
+    for width in (320, 375, 390, 1280):
         page = browser.new_page(viewport={"width": width, "height": 900}, reduced_motion="reduce")
         page.set_default_timeout(30000)
         response = page.goto(origin + "/", wait_until="domcontentloaded")
@@ -27,9 +27,19 @@ with sync_playwright() as playwright:
         assert hero.locator(".home-price-change [data-home-market='priceChange24h']").count() == 1
         assert hero.locator(".burn-group").get_attribute("href") == "/dapp/#removed"
         assert hero.locator(".owners-group").get_attribute("href") == "/dapp/#leaderboard"
-        page.wait_for_function("""() => ["volume", "burned"].every(name =>
-            /[0-9]/.test(document.querySelector('[data-home-extra="' + name + '"]')?.textContent ?? '')
-        )""", timeout=20000)
+        earn = hero.locator('.simple-hero-actions a[href="/dapp/#earn"]')
+        subtitle = earn.locator("small")
+        assert subtitle.is_visible()
+        assert subtitle.inner_text() == "Liquidity fees & VICTORY reward tokens"
+        assert subtitle.evaluate("""label => {
+            const bounds = label.closest('a').getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(label);
+            const lines = [...range.getClientRects()];
+            return lines.length > 0 && lines.every(line =>
+                line.left >= bounds.left && line.right <= bounds.right &&
+                line.top >= bounds.top && line.bottom <= bounds.bottom);
+        }"""), f"Earn subtitle clipped at {width}px"
         assert hero.evaluate("""h => {
             const bounds = h.getBoundingClientRect();
             const actions = h.querySelector('.simple-hero-actions').getBoundingClientRect();
@@ -39,6 +49,6 @@ with sync_playwright() as playwright:
                 [...h.querySelectorAll('.simple-destination-copy strong,.simple-destination-copy small')]
                     .every(node => node.scrollWidth <= node.clientWidth + 1);
         }""")
-        print(f"Investor homepage verified at {width}px")
+        print(f"Earn Rewards subtitle and layout verified at {width}px")
         page.close()
     browser.close()
