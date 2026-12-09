@@ -149,7 +149,7 @@
     },
     {
       "path": "/scripts/tree-knowledge-trial.js",
-      "source": "scripts/tree-knowledge-trial.js",
+      "source": "production/archived-snapshot/scripts/tree-knowledge-trial.js",
       "sha1": "d5aade2ae34b0ca7cae4118ed717b14ddf2dc51d",
       "size": 65307
     },
