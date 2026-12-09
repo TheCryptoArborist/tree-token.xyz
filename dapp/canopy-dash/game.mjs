@@ -362,7 +362,7 @@ function displayReview(state){
   const cleared = Boolean(state.run && rankedRoundKey(state) === clearedRankedRun?.key);
   const score = own?.score ?? state.myScore ?? (cleared ? clearedRankedRun.points : 0);
   el('entryState').textContent=state.run?(left>0 && !cleared?'Ranked run in progress.':'Ranked score recorded: '+score+' points.') :
-    state.open===false?'Ranked entries are closed for this UTC round.':state.eligible?'$5 purchase verified. Your ranked run is ready.':'Waiting for a qualifying purchase of at least $5.';
+    state.open===false?'Ranked entries are closed for this UTC round.':state.eligible?'$5 purchase verified. Your ranked run is ready.':state.scanRetry?'The purchase check is delayed. We’ll retry automatically.':state.nextCursor?'Checking earlier purchases from this UTC round…':'Watching your wallet for a TREE purchase of $5 or more.';
   el('ranked').disabled=running||startingRanked||!!state.run||!state.eligible||state.open===false;
   el('smallBuy').disabled=el('fullBuy').disabled=!!state.run;
   ++boardRequest;
@@ -385,7 +385,8 @@ function resumeRanked(state){
   tick();
 }
 async function refreshReview(){
-  const state=await api('status');
+  const state=liveWallet ? await liveWallet.refreshEligibility(!el('ranked').hidden) : await api('status');
+  if(liveWallet && !liveWallet.walletReady())return state;
   displayReview(state);
   if(!running && state.run && rankedRoundKey(state)!==clearedRankedRun?.key && state.now<state.run.started+roundLengthMs)resumeRanked(state);
   return state;
@@ -434,12 +435,12 @@ else if(['tree-token.xyz','www.tree-token.xyz'].includes(location.hostname)){
     const reset=()=>{
       if(rankedRun){rankedRun=false;running=false;clearInput();el('cover').hidden=false;setup();}
       reviewState=null;syncBadges(null);void refreshBoard();el('ranked').disabled=true;el('previous').textContent='';
-      el('prizes').replaceChildren();el('receiptForm').hidden=true;el('connectDash').textContent='Connect Sui wallet';
+      el('prizes').replaceChildren();el('connectDash').textContent='Connect Sui wallet';
       el('entryState').textContent='Connect your wallet to check purchases and prizes.';
     };
     drawWallet=liveWallet.mount({config,refresh:refreshReview,display:displayReview,reset,onError:showReviewError});
     el('review').querySelector('h2').textContent='Win Crypto · Daily ranked run';
-    el('review').querySelector('p').textContent=config.entries?'Connect to check whether today’s ranked round is open. One eligible SUI swap of at least $5 for TREE unlocks one run that UTC day. The daily high score wins the prize shown below. Ties go to the fastest score, then fewest moves, then earliest finish.':'Sign in to claim a previous prize.';
+    el('review').querySelector('p').textContent=config.entries?'Connect your wallet and we’ll automatically check for a SUI-to-TREE purchase of $5 or more. One qualifying purchase unlocks one ranked run that UTC day. The daily high score wins the prize shown below. Ties go to the fastest score, then fewest moves, then earliest finish.':'Sign in to claim a previous prize.';
     el('smallBuy').hidden=el('fullBuy').hidden=true;el('walletControls').hidden=false;el('ranked').hidden=!config.entries;
     document.querySelector('.roundmeta').textContent='Daily ranked run';
     reset();enableRanked();

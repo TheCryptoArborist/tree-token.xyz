@@ -44,7 +44,7 @@ test('a signed wallet qualifies, plays once and reconciles its winning claim', a
       CANOPY_DASH_CLAIMS_ENABLED: 'true',
     },
     store,
-    recent: async () => [digest],
+    recent: async (_wallet, _day, cursor) => cursor === 'older' ? { digests: [digest], nextCursor: null } : { digests: [], nextCursor: 'older' },
     quote: async () => 100000000n,
     buy: async () => ({
       buyer: wallet,
@@ -99,7 +99,10 @@ test('a signed wallet qualifies, plays once and reconciles its winning claim', a
   await db.exec("insert into private.tree_knowledge_trial_awards values('prior')");
   await keeper('open', { availableRaw: '50000000000' });
   await db.exec('delete from private.canopy_dash_receipts');
-  assert.equal((await post('scan')).eligible, true);
+  const page = await post('scan');
+  assert.equal(page.eligible, false);
+  assert.equal(page.nextCursor, 'older');
+  assert.equal((await post('scan', { cursor: page.nextCursor, day: page.day })).eligible, true);
   let state = await post('start');
   assert(state.open && state.run);
   assert.equal((await post('start')).run.started, state.run.started);

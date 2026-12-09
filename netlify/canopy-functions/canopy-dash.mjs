@@ -2,10 +2,11 @@ import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypt
 import { verifyPersonalMessageSignature } from '@mysten/sui/verify';
 import { SuiGraphQLClient } from '@mysten/sui/graphql';
 import { createMaze, step } from '../../dapp/canopy-dash/rules.mjs';
-import { fetchFinalizedTreeBuy } from '../lib/tree-raffle-buy-verifier.ts';
+import { fetchCanopyBuy } from '../lib/tree-raffle-buy-verifier.ts';
 import { qualifyingUsdCentsFromSuiRaw } from '../lib/tree-raffle-price.ts';
 import { fetchFinalizedTreeRaffleClaim } from '../lib/tree-raffle-claim.ts';
 import { verifyTreeRaffleClaimTransaction } from '../lib/tree-raffle-sui-draw.ts';
+import { CETUS_TREE_POOL_ID } from '../lib/cetus-tree-constants.ts';
 import { SUIDEX_V2_TREE_POOL, SUIDEX_V3_TREE_POOL, TREE_TYPE } from '../lib/tree-swap-route.ts';
 
 const chain = new SuiGraphQLClient({ network: 'mainnet', url: 'https://graphql.mainnet.sui.io/graphql' });
@@ -30,7 +31,7 @@ const messageFor = (origin, wallet, nonce, expires) =>
     'Expires: ' + new Date(expires).toISOString(),
   ].join('\n');
 
-// Value manual receipts at the last complete one-minute SUI/USD candle before
+// Value purchases at the last complete one-minute SUI/USD candle before
 // finalization. A missing historical quote must never be replaced by today's spot.
 export async function purchasePrice(time, fetchImpl = fetch) {
   const bucket = Math.floor(Date.parse(time) / 60000) * 60 - 60;
@@ -48,36 +49,39 @@ export async function purchasePrice(time, fetchImpl = fetch) {
     throw Error('Historical exchange rate unavailable.');
   return BigInt(Math.round(close * 1e8));
 }
-// Limit the automatic search; an older purchase can always be supplied by digest.
-export async function recentPurchases(wallet, day, fetchImpl = fetch) {
+// Walk backward through this wallet's current UTC round, one bounded page per scan.
+export async function recentPurchases(wallet, day, before = null, fetchImpl = fetch) {
   const response = await fetchImpl('https://graphql.mainnet.sui.io/graphql', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     signal: AbortSignal.timeout(7000),
     body: JSON.stringify({
       query:
-        'query($wallet:SuiAddress!){transactions(last:20,filter:{sentAddress:$wallet}){nodes{digest transactionJson effects{timestamp}}}}',
-      variables: { wallet },
+        'query($wallet:SuiAddress!,$before:String){transactions(last:8,before:$before,filter:{sentAddress:$wallet}){pageInfo{hasPreviousPage startCursor} nodes{digest transactionJson effects{timestamp}}}}',
+      variables: { wallet, before },
     }),
   });
   if (!response.ok) throw Error('Recent wallet transactions unavailable.');
   const body = await response.json();
   if (body.errors?.length || !Array.isArray(body.data?.transactions?.nodes))
     throw Error('Recent wallet transactions unavailable.');
+  const page = body.data.transactions;
   const pools = [
+    CETUS_TREE_POOL_ID,
     SUIDEX_V2_TREE_POOL,
     SUIDEX_V3_TREE_POOL,
     '0xaa133ce1f8fd55d85b6fc87c1b3054cb717d83be477ef3635c661c21fbdfa0ee',
   ];
-  return body.data.transactions.nodes
+  const digests = page.nodes
     .filter(
       (tx) =>
         tx.effects?.timestamp?.slice(0, 10) === day &&
         pools.some((pool) => JSON.stringify(tx.transactionJson).includes(pool)),
     )
     .reverse()
-    .slice(0, 4)
     .map((tx) => tx.digest);
+  const more = page.pageInfo?.hasPreviousPage && page.nodes.every(tx => tx.effects?.timestamp?.slice(0,10) >= day);
+  return { digests, nextCursor: more ? page.pageInfo.startCursor : null };
 }
 function storeFor(env) {
   const url = env.TREE_RAFFLE_SUPABASE_URL,
@@ -105,7 +109,7 @@ export function createDashHandler({
   env = process.env,
   now = Date.now,
   store = storeFor(env),
-  buy = fetchFinalizedTreeBuy,
+  buy = fetchCanopyBuy,
   quote = purchasePrice,
   recent = recentPurchases,
   claim = fetchFinalizedTreeRaffleClaim,
@@ -211,11 +215,13 @@ export function createDashHandler({
       if (op === 'start') return json(await store('start', token, { wallet }));
       if (op === 'scan') {
         if (!state.open || state.eligible || state.run) return json(state);
-        const digests = await recent(wallet, state.day);
+        const cursor = input.day === state.day ? input.cursor ?? null : null;
+        if (cursor !== null && (typeof cursor !== 'string' || cursor.length > 1024)) return json({ error: 'Invalid cursor.' }, 400);
+        const { digests, nextCursor } = await recent(wallet, state.day, cursor);
         const candidates = await Promise.allSettled(
           digests.map(async (digest) => {
             const tx = await buy(digest);
-            if (tx.txDigest !== digest || tx.buyer !== wallet || tx.finalizedAt.slice(0, 10) !== state.day)
+            if (!tx || tx.txDigest !== digest || tx.buyer !== wallet || tx.finalizedAt.slice(0, 10) !== state.day)
               return null;
             const cents = qualifyingUsdCentsFromSuiRaw(tx.suiSpentRaw, await quote(tx.finalizedAt));
             return cents >= 500 ? { wallet, digest, finalized: tx.finalizedAt, cents } : null;
@@ -227,13 +233,14 @@ export function createDashHandler({
             if (checked.eligible) return json(checked);
           }
         }
-        return json(state);
+        const retry = candidates.some(candidate => candidate.status === 'rejected');
+        return json({ ...state, scanRetry: retry, nextCursor: retry ? cursor : nextCursor });
       }
       if (op === 'receipt') {
         if (!digestPattern.test(input.digest)) throw Error('Enter the finalized Sui transaction digest.');
         const tx = await buy(input.digest);
         if (
-          tx.buyer !== state.wallet ||
+          !tx || tx.buyer !== state.wallet ||
           tx.txDigest !== input.digest ||
           tx.finalizedAt.slice(0, 10) !== state.day
         )

@@ -5,6 +5,7 @@ import {
   TREE_TYPE,
   normalizeMoveType,
 } from './tree-swap-route.ts';
+import { CETUS_TREE_POOL_ID, CETUS_CLMM_PACKAGE } from './cetus-tree-constants.ts';
 import type { TreeRaffleVerifiedRoute } from './tree-raffle-ledger-core.ts';
 
 const SUI_GRAPHQL_URL = 'https://graphql.mainnet.sui.io/graphql';
@@ -189,6 +190,32 @@ function parseSwapEvent(eventValue: unknown, buyer: string): SwapEvidence | null
   return null;
 }
 
+type DashRoute = TreeRaffleVerifiedRoute | 'cetus';
+type DashLeg = { route: DashRoute; input: bigint; output: bigint };
+
+function dashSwapCall(call: MoveCall): DashRoute | null {
+  if (call.packageId === NORMAL_V2_PACKAGE && call.moduleName === 'router'
+    && call.functionName === 'swap_exact_tokens0_for_tokens1_composable'
+    && exactTypes(call, [NORMAL_SUI, NORMAL_TREE])) return 'suidex-v2';
+  if (call.packageId === NORMAL_TURBOS_PACKAGE && call.moduleName === 'swap_router'
+    && call.functionName === 'swap_b_a_with_return_'
+    && exactTypes(call, [NORMAL_TREE, NORMAL_SUI, NORMAL_FEE])) return 'turbos';
+  if (call.moduleName === 'pool' && call.functionName === 'flash_swap'
+    && exactTypes(call, [NORMAL_TREE, NORMAL_SUI])
+    && [CETUS_CLMM_PACKAGE, '0x276cc3060ce52f746c711627dcc72fb859d75f0f31f6a0ed4cfe0ff32c7fdacd'].includes(call.packageId)) return 'cetus';
+  return recognizedSwapCall(call);
+}
+
+function dashSwapEvent(value: unknown, buyer: string): DashLeg | null {
+  const event = record(value);
+  if (eventType(event) !== CETUS_CLMM_PACKAGE + '::pool::swapevent') return parseSwapEvent(value, buyer);
+  const data = eventJson(event);
+  const input = parseUnsigned(data.amount_in), output = parseUnsigned(data.amount_out);
+  if (normalizeAddress(data.pool) !== CETUS_TREE_POOL_ID || data.atob !== false
+    || normalizeAddress(record(event.sender).address) !== buyer || !input || !output) return null;
+  return { route: 'cetus', input, output };
+}
+
 function newYorkDate(isoTimestamp: string): string {
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit',
@@ -201,7 +228,7 @@ function containsPool(transactionJson: unknown, pool: string): boolean {
   return JSON.stringify(transactionJson).toLowerCase().includes(pool.toLowerCase());
 }
 
-export function verifyFinalizedTreeBuyNode(nodeValue: unknown, expectedDigest?: string): FinalizedTreeBuy {
+function verifyBuy(nodeValue: unknown, expectedDigest: string | undefined, dash: boolean) {
   const node = record(nodeValue);
   const digest = typeof node.digest === 'string' ? node.digest.trim() : '';
   if (!DIGEST_PATTERN.test(digest) || (expectedDigest && digest !== expectedDigest)) throw new Error('Transaction digest did not match the requested Sui transaction.');
@@ -224,14 +251,19 @@ export function verifyFinalizedTreeBuyNode(nodeValue: unknown, expectedDigest?: 
 
   const calls = extractMoveCalls(node.transactionJson);
   if (calls.some(disqualifyingCall)) throw new Error('Liquidity, zap, farm, and position transactions do not earn raffle tickets.');
-  const swapCalls = calls.map(recognizedSwapCall).filter((route): route is TreeRaffleVerifiedRoute => Boolean(route));
-  if (swapCalls.length !== 1) throw new Error('A qualifying buy must contain exactly one allowlisted TREE swap.');
-  const evidence = eventNodes.map((value) => parseSwapEvent(value, buyer)).filter((value): value is SwapEvidence => Boolean(value));
-  if (evidence.length !== 1 || evidence[0].route !== swapCalls[0]) throw new Error('The allowlisted swap event could not be uniquely verified.');
-
-  const requiredPool = evidence[0].route === 'suidex-v2' ? SUIDEX_V2_TREE_POOL
-    : evidence[0].route === 'suidex-v3' ? SUIDEX_V3_TREE_POOL : TURBOS_SUI_TREE_POOL;
-  if (!containsPool(node.transactionJson, requiredPool)) throw new Error('The swap did not use the exact allowlisted SUI/TREE pool.');
+  const swapCalls = calls.map(dash ? dashSwapCall : recognizedSwapCall).filter(Boolean);
+  if (!swapCalls.length || (!dash && swapCalls.length !== 1)) throw new Error('A qualifying buy must contain exactly one allowlisted TREE swap.');
+  const evidence = eventNodes.map(value => dash ? dashSwapEvent(value, buyer) : parseSwapEvent(value, buyer))
+    .filter((leg): leg is DashLeg => leg !== null);
+  if (evidence.length !== swapCalls.length || evidence.map(leg => leg.route).sort().join() !== swapCalls.sort().join())
+    throw new Error('The allowlisted swap event could not be uniquely verified.');
+  const pools = { 'suidex-v2': SUIDEX_V2_TREE_POOL, 'suidex-v3': SUIDEX_V3_TREE_POOL, turbos: TURBOS_SUI_TREE_POOL, cetus: CETUS_TREE_POOL_ID };
+  let input = 0n, output = 0n;
+  for (const leg of evidence) {
+    if (!containsPool(node.transactionJson, pools[leg.route])) throw new Error('The swap did not use the exact allowlisted SUI/TREE pool.');
+    input += leg.input;
+    output += leg.output;
+  }
 
   let suiDelta = 0n;
   let treeDelta = 0n;
@@ -244,26 +276,39 @@ export function verifyFinalizedTreeBuyNode(nodeValue: unknown, expectedDigest?: 
     if (coinType === NORMAL_SUI) suiDelta += amount;
     if (coinType === NORMAL_TREE) treeDelta += amount;
   }
-  if (treeDelta !== evidence[0].output || suiDelta > -evidence[0].input) {
+  if (treeDelta !== output || suiDelta > -input) {
     throw new Error('Sender balance changes do not reconcile with the verified swap event.');
   }
 
   return {
     txDigest: digest,
     buyer,
-    route: evidence[0].route,
-    suiSpentRaw: evidence[0].input.toString(),
-    treeAmountRaw: evidence[0].output.toString(),
+    route: evidence.length > 1 ? 'split' as const : evidence[0].route,
+    suiSpentRaw: input.toString(),
+    treeAmountRaw: output.toString(),
     finalizedCheckpoint: Number(checkpointRaw),
     finalizedAt,
     raffleDate: newYorkDate(finalizedAt),
   };
 }
 
-export async function fetchFinalizedTreeBuy(
+export function verifyFinalizedTreeBuyNode(node: unknown, digest?: string): FinalizedTreeBuy {
+  // Single-route raffle policy only permits the three original routes.
+  return verifyBuy(node, digest, false) as FinalizedTreeBuy;
+}
+
+export function verifyCanopyBuyNode(node: unknown, digest: string) {
+  try {
+    return verifyBuy(node, digest, true);
+  } catch {
+    return null;
+  }
+}
+
+async function fetchFinalizedNode(
   digest: string,
   options: { fetchImpl?: typeof fetch; endpoint?: string; timeoutMs?: number } = {},
-): Promise<FinalizedTreeBuy> {
+) {
   if (!DIGEST_PATTERN.test(digest)) throw new Error('A valid Sui transaction digest is required.');
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 8_000);
@@ -279,8 +324,16 @@ export async function fetchFinalizedTreeBuy(
     if (Array.isArray(payload.errors) && payload.errors.length) throw new Error('Sui transaction verification returned a GraphQL error.');
     const transaction = record(record(payload.data).transaction);
     if (!Object.keys(transaction).length) throw new Error('The Sui transaction was not found or is not finalized.');
-    return verifyFinalizedTreeBuyNode(transaction, digest);
+    return transaction;
   } finally {
     clearTimeout(timeout);
   }
+}
+
+export async function fetchFinalizedTreeBuy(digest: string, options?: Parameters<typeof fetchFinalizedNode>[1]) {
+  return verifyFinalizedTreeBuyNode(await fetchFinalizedNode(digest, options), digest);
+}
+
+export async function fetchCanopyBuy(digest: string) {
+  return verifyCanopyBuyNode(await fetchFinalizedNode(digest), digest);
 }

@@ -4,15 +4,15 @@ import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {packageTrafficRules} from './release-arcade-cutoff.mjs';
 
-const lastRelease=JSON.parse(readFileSync('docs/win-crypto-round-countdown-release-20261208.json'));
+const lastRelease=JSON.parse(readFileSync('docs/canopy-dash-sui-prizes-release-20261208.json'));
 export const baseline=lastRelease.published;
-export const previousPackage='ff0b69c7278b8a44f57e237cd7fd1960999dbe9253cc15889ecc9502f1b8fba7';
+export const previousPackage='ca2a87f6321808b6dce73d0210d2f1abaa22a993b37a80fbda6de520dbae9000';
 export const source=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
 export function delivery(){
   const previous = {
     '/dapp/canopy-dash/index.html':lastRelease.changedFiles['/dapp/canopy-dash/index.html'].published,
     '/dapp/canopy-dash/game.mjs':lastRelease.changedFiles['/dapp/canopy-dash/game.mjs'].published,
-    '/dapp/canopy-dash/ranked-wallet.mjs':'b3fc79a389b345355d669d0434d5f7e664bdaa17',
+    '/dapp/canopy-dash/ranked-wallet.mjs':lastRelease.changedFiles['/dapp/canopy-dash/ranked-wallet.mjs'].published,
   };
   return Object.entries(previous).map(([path,previous])=>{
     const bytes=readFileSync('.'+path);

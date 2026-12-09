@@ -7,6 +7,33 @@ const success = (result) =>
   result?.Transaction?.status?.success === true || result?.effects?.status?.status === 'success';
 let signedWallet;
 let busy = false;
+let scanPage;
+let pending;
+
+export function refreshEligibility(entries) {
+  const wallet = address();
+  if (pending && pending.wallet === wallet) return pending.promise;
+  const task = async () => {
+    const state = await request('status');
+    if (!entries || !state.open || state.run || state.eligible) {
+      scanPage = null;
+      return state;
+    }
+    node('entryState').textContent = 'Checking this wallet for a qualifying TREE purchase…';
+    const cursor = scanPage?.wallet === wallet && scanPage.day === state.day ? scanPage.cursor : null;
+    try {
+      const result = await request('scan', { cursor, day: state.day });
+      scanPage = { wallet, day: result.day, cursor: result.nextCursor ?? null };
+      return result;
+    } catch (error) {
+      if (!walletReady() || address() !== wallet) throw error;
+      return { ...state, scanRetry: true };
+    }
+  };
+  const job = { wallet, promise: task().finally(() => { if (pending === job) pending = null; }) };
+  pending = job;
+  return job.promise;
+}
 
 export function walletReady() {
   return Boolean(signedWallet && signedWallet === address());
@@ -33,6 +60,17 @@ export async function request(action, input = {}) {
 }
 
 export function mount({ config, refresh, display, reset, onError }) {
+  async function restore() {
+    const wallet = address();
+    if (!wallet || busy || walletReady()) return;
+    try {
+      await request('status');
+      if (address() !== wallet || busy) return;
+      signedWallet = wallet;
+      await refresh();
+    } catch { /* A new or expired session requires the player's sign-in. */ }
+  }
+  import('/scripts/wallet.js').then(() => window.initializeWallet()).then(restore).catch(() => {});
   const perform = (fn) => async () => {
     if (busy) return;
     busy = true;
@@ -59,30 +97,19 @@ export function mount({ config, refresh, display, reset, onError }) {
       await request('login', { ...challenge, signature: signed.signature });
     }
     signedWallet = wallet;
-    const state = await refresh();
-    if (config.entries && state.open && !state.eligible && !state.run) {
-      node('entryState').textContent = 'Checking recent Sui purchases…';
-      try {
-        display(await request('scan'));
-      } catch {
-        if (walletReady()) node('entryState').textContent = 'Enter a purchase digest to check your swap.';
-      }
-    }
-  });
-  node('rescanBuy').onclick = perform(async () => display(await request('scan')));
-  node('verifyBuy').onclick = perform(async () => {
-    display(await request('receipt', { digest: node('buyDigest').value.trim() }));
+    await refresh();
   });
   window.addEventListener('tree:wallet-changed', () => {
     if (signedWallet && !walletReady()) {
       signedWallet = null;
+      scanPage = null;
       reset();
     }
+    void restore();
   });
   return function drawWallet(state) {
     node('connectDash').textContent =
       state.wallet.slice(0, 8) + '…' + state.wallet.slice(-4) + ' · Connected';
-    node('receiptForm').hidden = !config.entries || !state.open || state.eligible;
     node('prizes').replaceChildren();
     for (const award of state.awards) {
       const row = document.createElement('div');

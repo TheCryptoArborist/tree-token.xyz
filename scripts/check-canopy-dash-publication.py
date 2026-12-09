@@ -35,6 +35,7 @@ with sync_playwright() as p:
                     return rows.size === 2 && [...rows.values()].every(count => count === 4);
                 }"""), f"Overlapping or clipped mobile tabs at {mobile_width}px"
             page.set_viewport_size({"width": width, "height": 850})
+        assert page.locator("#buyDigest, #receiptForm, #rescanBuy, #verifyBuy").count() == 0
         assert page.title().startswith("Win Crypto")
         assert page.locator(".app-nav [aria-current=page] b").text_content() == "Win Crypto"
         prize = board_response.value.json()["prize"]["label"]

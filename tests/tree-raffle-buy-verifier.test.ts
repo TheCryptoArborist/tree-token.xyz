@@ -4,7 +4,7 @@ import {
   SUI_TYPE, SUIDEX_V2_TREE_POOL, SUIDEX_V3_TREE_POOL, TREE_TYPE,
   TURBOS_SUI_TREE_FEE_TYPE, TURBOS_SUI_TREE_POOL,
 } from '../netlify/lib/tree-swap-route.ts';
-import { fetchFinalizedTreeBuy, verifyFinalizedTreeBuyNode } from '../netlify/lib/tree-raffle-buy-verifier.ts';
+import { fetchFinalizedTreeBuy, verifyCanopyBuyNode, verifyFinalizedTreeBuyNode } from '../netlify/lib/tree-raffle-buy-verifier.ts';
 
 const DIGEST = '8tpE6r1DwhuNztu48WmZu8GjLH3kDCXuruWbBbxsvc5';
 const BUYER = `0x${'18'.repeat(32)}`;
@@ -95,4 +95,28 @@ test('fetcher sends only the digest and verifies the independently fetched trans
   }) as typeof fetch });
   assert.equal(JSON.parse(body).variables.digest, DIGEST);
   assert.equal(result.route, 'suidex-v3');
+});
+
+test('Canopy Dash counts all four direct pools as one purchase and reconciles the total', () => {
+  const tx = node('suidex-v3');
+  const v2 = node('suidex-v2'), turbos = node('turbos');
+  v2.transactionJson.commands[0].MoveCall.function = 'swap_exact_tokens0_for_tokens1_composable';
+  turbos.transactionJson.commands[0].MoveCall.function = 'swap_b_a_with_return_';
+  const cetusPool = '0x2ebaff75b8745896404085babb9ef3a77ccbb6c7d3f4db31626cefff04f7f355';
+  const cetusCall = { package: '0x276cc3060ce52f746c711627dcc72fb859d75f0f31f6a0ed4cfe0ff32c7fdacd',
+    module: 'pool', function: 'flash_swap', typeArguments: [TREE_TYPE, SUI_TYPE] };
+  tx.transactionJson.inputs.push(...v2.transactionJson.inputs, ...turbos.transactionJson.inputs, cetusPool);
+  tx.transactionJson.commands.push(...v2.transactionJson.commands, ...turbos.transactionJson.commands, { MoveCall: cetusCall });
+  tx.effects.events.nodes.push(...v2.effects.events.nodes, ...turbos.effects.events.nodes, {
+    sender: { address: BUYER }, contents: {
+      type: { repr: '0x1eabed72c53feb3805120a081dc15963c204dc8d091542592abaf7a35689b2fb::pool::SwapEvent' },
+      json: { pool: cetusPool, atob: false, amount_in: '2500000000', amount_out: '88412615496' },
+    },
+  });
+  tx.effects.balanceChanges.nodes[0].amount = '-10006364708';
+  tx.effects.balanceChanges.nodes[1].amount = String(4n * 88412615496n);
+  assert.equal(verifyCanopyBuyNode(tx, DIGEST)?.suiSpentRaw, '10000000000');
+  assert.throws(() => verifyFinalizedTreeBuyNode(tx, DIGEST));
+  tx.effects.balanceChanges.nodes[1].amount = '1';
+  assert.equal(verifyCanopyBuyNode(tx, DIGEST), null);
 });
