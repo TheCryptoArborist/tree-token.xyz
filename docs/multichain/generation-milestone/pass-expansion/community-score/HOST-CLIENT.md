@@ -1,5 +1,8 @@
 # Isolated community-score host and client — December 9, 2026
 
+Update: [actual Phaser lifecycle integration](GAME-LIFECYCLE.md) now supplies an
+isolated engine adapter and browser tests; it remains unmounted in production.
+
 Added `expanded-community-http.mjs` and browser-compatible
 `browser/expanded-community-controller.mjs`. Neither is imported by a published
 handler, lobby or game bundle. This is testable host/client source, not an activated

@@ -1,3 +1,15 @@
+# Expanded community Phaser lifecycle — December 9, 2026
+
+Added an isolated lifecycle adapter using preserved TREE FORCE engine hooks.
+Actual Chromium/Phaser checks cover lease pause, renewal, native completion,
+lost-response receipt recovery and teardown races. Passed 10 browser scenarios
+and 94 unit/regression tests. Details:
+`docs/multichain/generation-milestone/pass-expansion/community-score/GAME-LIFECYCLE.md`.
+The browser API is synthetic in this suite; current live package parity and a
+combined browser/HTTP/database run remain next. No published game or route changed.
+
+---
+
 # Expanded community host/client composition — December 9, 2026
 
 Added an unpublished cookie-authenticated community host and unmounted client

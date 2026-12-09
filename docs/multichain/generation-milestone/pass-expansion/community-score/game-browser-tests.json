@@ -1,0 +1,20 @@
+{
+  "passed": 10,
+  "checks": [
+    "real pinned Phaser game starts with expanded server run ID",
+    "renewal pauses actual scene clock and resumes only after positive response",
+    "expired lease pauses actual scene and cannot be renewed into resumed gameplay",
+    "visibility loss pauses; returning requires explicit fresh renewal",
+    "denied renewal leaves engine paused",
+    "actual native endRun event submits once and recovers lost response without resubmission",
+    "destroy removes actual game canvas and lifecycle subscriptions",
+    "destroy during admission prevents late game creation",
+    "foreign native run-ended events cannot finish the expanded session",
+    "late positive renewal cannot resurrect a destroyed scene"
+  ],
+  "sourceCommit": "9974d7f0b5c03b9621561d15a8040e8bf558e1db",
+  "browser": "156.0.8078.79",
+  "localOnly": true,
+  "liveRequests": 0,
+  "evidence": "actual pinned Phaser engine; synthetic API and visibility; no wallet or deployment"
+}
