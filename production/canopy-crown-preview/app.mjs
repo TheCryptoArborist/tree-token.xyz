@@ -85,6 +85,13 @@ async function refresh() {
   if (d) {
     view = d;
     render();
+    if(view.review?.readOnly){
+     $('phase').textContent='Read-only review · tournament not open';
+     $('entry-status').textContent=view.review.sessionVerified?'Arcade sign-in verified. Registration is closed.':'Sign-in has not been verified. Registration is closed.';
+     $('registration-end').textContent='To be confirmed';$('competition-end').textContent='To be confirmed';
+     $('standings-state').textContent='Review only';
+     $('admin-lock').textContent='Organizer access will be tested separately after the management wallet is chosen.';
+    }
   }
 }
 async function mutate(action, b) {
@@ -476,7 +483,7 @@ if(walletMode){
 }
 await refresh();
 notice(
-  walletMode?"Wallet review ready. Sign in on Tree Arcade, then return here. Payments and official scores remain disabled.":"Review preview ready. Start with Alice or Birch; switch to Organizer to review results.",
+  view?.review?.canonicalLoginRequired?"Hosted preview ready. Real wallet sign-in can be tested after this review is placed on the official website.":walletMode?"Wallet review ready. Sign in on Tree Arcade, then return here. Payments and official scores remain disabled.":"Review preview ready. Start with Alice or Birch; switch to Organizer to review results.",
 );
 
 // Refresh only the entry display so open forms and equipment choices stay intact.

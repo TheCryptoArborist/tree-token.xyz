@@ -31,7 +31,7 @@ try{
  for(const old of baseline.functions){const next=d.available_functions.find(f=>f.n===old.n);assert(next);for(const key of Object.keys(old))assert.deepEqual(next[key],old[key],'Backend field changed: '+old.n+'.'+key);}
  const actualFiles={};for(let page=1;page<100;page++){const rows=await get(`deploys/${candidateId}/files?per_page=100&page=${page}`);for(const row of rows)actualFiles[row.path]=row.sha;if(rows.length<100)break;}assert.deepEqual(actualFiles,files);
  const origin=`https://${candidateId}--tree-token.netlify.app`;report.url=origin+'/canopy-wallet-review/';
- const response=await fetch(origin+'/.netlify/functions/'+pkg.name+'?action=status');assert.equal(response.status,200);const view=await response.json();assert.equal(view.review.sessionVerified,false);assert.equal(view.review.canonicalLoginRequired,true);assert(Object.values(view.capabilities).every(v=>v===false));
+ const response=await fetch(origin+'/.netlify/functions/'+pkg.name+'?action=status');assert.equal(response.status,200);const view=await response.json();assert.equal(view.review.readOnly,true);assert.equal(view.review.sessionVerified,false);assert.equal(view.review.canonicalLoginRequired,true);assert(Object.values(view.capabilities).every(v=>v===false));
  assert.equal((await fetch(origin+'/.netlify/functions/'+pkg.name,{method:'POST'})).status,405);
  const html=await fetch(report.url);assert.equal(html.status,200);assert((await html.text()).includes('READ-ONLY REVIEW'));
  for(const file of Object.keys(changes)){const r=await fetch(origin+file);assert.equal(r.status,200,file);const bytes=Buffer.from(await r.arrayBuffer());if(!file.endsWith('.html'))assert.equal(createHash('sha1').update(bytes).digest('hex'),files[file],file);}
