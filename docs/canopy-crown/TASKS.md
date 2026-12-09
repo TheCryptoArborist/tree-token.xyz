@@ -21,7 +21,9 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [ ] Perform final physical-device/controller and gameplay acceptance.
 - [x] Rehearse stored-attempt receipt, verification and retrieval on an unpublished Netlify deploy with the existing preview database (11,945 points matched).
 - [x] Implement shared Arcade wallet-session and server organizer checks in review source; mocked-wallet browser checks and package build pass.
-- [ ] Assemble complete hosted wallet review with same-origin login/RPCs; perform actual wallet sign-in and organizer acceptance (hosted rehearsal still uses fixture identities).
+- [x] Host an isolated, read-only wallet review on existing Netlify; signed-out status and blocked writes verified. No new hosting or database migration.
+- [ ] Place the read-only review on the canonical website for actual shared Arcade sign-in acceptance; draft origins cannot reuse the official login.
+- [ ] Complete organizer and saved-tournament-record acceptance after the management wallet and event integration are ready. The read-only review grants no organizer access.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
 Official scoring remains disabled. The completed local review is a diagnostic;

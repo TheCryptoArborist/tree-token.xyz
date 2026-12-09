@@ -5,6 +5,7 @@ let html=fs.readFileSync(source+'index.html','utf8')
  .replace('<head>','<head><meta name="robots" content="noindex,nofollow"><meta name="crown-auth" content="arcade"><meta name="crown-api" content="/.netlify/functions/canopy-wallet-review">')
  .replace(/<div class="review-bar">[\s\S]*?<\/div>/,'<div class="review-bar">READ-ONLY REVIEW · No entries or payments · Dates and funding await approval. Real Arcade sign-in requires this page on tree-token.xyz; draft links show the signed-out preview.</div>')
  .replace('Target competition: December 7–13 · Central Time','Competition dates to be confirmed · Central Time')
+ .replace('Dec 6 · noon CST','To be confirmed').replace('Dec 7 · midnight CST','To be confirmed')
  .replaceAll('/crown/',prefix).replace('src="'+prefix+'game.html"','src="about:blank"');
 fs.writeFileSync(out+'/index.html',html);
 fs.writeFileSync(out+'/style.css',fs.readFileSync(source+'style.css','utf8').replaceAll('/crown/',prefix));

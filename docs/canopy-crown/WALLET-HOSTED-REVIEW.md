@@ -33,3 +33,26 @@ After reviewing the draft, the next action is a preservation release of this
 read-only page on the canonical domain, followed by the user's existing Arcade
 sign-in and return to the page. This publishes a review, not a tournament launch.
 Capture a new live baseline and prepare the release again if production changes.
+
+## Hosted result
+
+Draft: https://6b19b1085386bf7914ba50c3--tree-token.netlify.app/canopy-wallet-review/
+
+[Successful workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48390476397).
+Nine new static files and one read-only function; no scheduled jobs in the draft.
+Production `6b1976498d9c922714abee89` remained locked and unchanged: 933 static
+paths, 64 backend records and five schedules. See
+`netlify-wallet-review-20261209.json` for the recorded source/package identity.
+
+Two earlier draft attempts stopped before uploads because Netlify requested
+existing backend packages across contexts. The revised draft intentionally
+includes only the new function. Neither attempt published or changed production.
+
+Read-only inspection confirmed the existing main-database session RPC accepts
+`p_token_sha256 text, p_origin text`, allows `service_role` execution and denies
+`anon` and `authenticated`. No database rows or schema were changed.
+
+The local Chromium trust store does not trust this workspace's HTTPS proxy.
+Curl verified HTTPS normally with HTTP 200; the headless layout checks use an
+explicit browser-only TLS bypass, recorded in their report. This does not change
+the website's TLS configuration or the user's browser.

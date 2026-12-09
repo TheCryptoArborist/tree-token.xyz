@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/canopy-wallet-review.yml'
       - 'scripts/canopy-crown/deploy-wallet-review.mjs'
+      - 'scripts/canopy-crown/build-hosted-wallet-review.mjs'
 permissions:
   contents: read
 concurrency:
