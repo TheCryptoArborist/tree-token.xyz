@@ -1,0 +1,12 @@
+{
+  "passed": true,
+  "authRpcDefinitionsMatched": 5,
+  "authRpcAclsMatched": 5,
+  "authPrimaryKeyAndGuardPresent": true,
+  "expandedSchemaAbsent": true,
+  "expandedExactFunctionRouteAbsent": true,
+  "nativePackageUnchanged": true,
+  "functions": 64,
+  "schedules": 5,
+  "scope": "Saved read-only metadata assertions; not a live runtime connection or migration test"
+}

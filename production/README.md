@@ -1,3 +1,15 @@
+# Expanded runtime/database review — December 9, 2026
+
+Read-only checks confirm the existing Supabase BNB-auth schema and unchanged five
+RPC definitions; expanded storage is not installed. The live Netlify deployment
+still has 64 functions and five schedules. The session coordinator requires a
+server-only PostgreSQL connection to the same auth database; current hosted SQL
+connection/role readiness remains unverified. Migration and rollback proposal:
+`docs/multichain/generation-milestone/pass-expansion/runtime-review/README.md`.
+Next: minimal atomic migration and restricted-role local rehearsal. No live change.
+
+---
+
 # Production-matched r25 browser/database verification — December 9, 2026
 
 Passed five actual r25 engine/HTTP/PostgreSQL scenarios and 37 database checks.

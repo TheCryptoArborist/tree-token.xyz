@@ -1,0 +1,102 @@
+{
+  "projectId": "lehswszuekjqottolmsf",
+  "readOnly": true,
+  "applicationRowsRead": false,
+  "database": "postgres",
+  "auth_rpcs": [
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "arcade_bnb_test_consume_session_v1",
+      "arguments": "p_nonce text, p_wallet text, p_message_hash text, p_token_sha256 text, p_expires_at timestamp with time zone",
+      "definition_md5": "7e5253c9df5e73c74f7d3df56b0ec451",
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "arcade_bnb_test_create_challenge_v1",
+      "arguments": "p_nonce text, p_wallet text, p_address text, p_issued_at timestamp with time zone, p_expires_at timestamp with time zone, p_message_hash text",
+      "definition_md5": "8358dae5001f2278852de3127940973d",
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "arcade_bnb_test_read_challenge_v1",
+      "arguments": "p_nonce text",
+      "definition_md5": "6dfcb017baa9925eb964c93ea911a8eb",
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "arcade_bnb_test_read_session_v1",
+      "arguments": "p_token_sha256 text",
+      "definition_md5": "4e5aabb4f7d1150b85178bd067cccf81",
+      "security_definer": false
+    },
+    {
+      "acl": "{postgres=X/postgres,service_role=X/postgres}",
+      "name": "arcade_bnb_test_revoke_session_v1",
+      "arguments": "p_token_sha256 text",
+      "definition_md5": "fc0c19e2a3f897e2b53bdc02bef898f8",
+      "security_definer": false
+    }
+  ],
+  "auth_table": "private.arcade_bnb_test_sessions",
+  "observed_at": "2026-12-09T18:24:31.728962+00:00",
+  "auth_columns": [
+    {
+      "name": "token_sha256",
+      "type": "text",
+      "nullable": "NO"
+    },
+    {
+      "name": "challenge_nonce",
+      "type": "text",
+      "nullable": "NO"
+    },
+    {
+      "name": "wallet",
+      "type": "text",
+      "nullable": "NO"
+    },
+    {
+      "name": "origin",
+      "type": "text",
+      "nullable": "NO"
+    },
+    {
+      "name": "chain_id",
+      "type": "integer",
+      "nullable": "NO"
+    },
+    {
+      "name": "scope",
+      "type": "text",
+      "nullable": "NO"
+    },
+    {
+      "name": "issued_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "name": "expires_at",
+      "type": "timestamp with time zone",
+      "nullable": "NO"
+    },
+    {
+      "name": "revoked_at",
+      "type": "timestamp with time zone",
+      "nullable": "YES"
+    }
+  ],
+  "service_role": {
+    "login": false,
+    "bypass_rls": true
+  },
+  "server_version": "17.6",
+  "auth_table_security": {
+    "acl": "{postgres=arwdDxtm/postgres,service_role=arw/postgres}",
+    "rls": true
+  },
+  "expanded_schema_exists": false
+}

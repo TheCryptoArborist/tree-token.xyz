@@ -1,0 +1,73 @@
+{
+  "triggers": [
+    {
+      "name": "arcade_bnb_test_session_guard",
+      "enabled": "O",
+      "definition": "CREATE TRIGGER arcade_bnb_test_session_guard BEFORE INSERT OR DELETE OR UPDATE ON private.arcade_bnb_test_sessions FOR EACH ROW EXECUTE FUNCTION private.arcade_bnb_test_session_guard_v1()"
+    }
+  ],
+  "auth_rpcs": [
+    {
+      "name": "arcade_bnb_test_consume_session_v1",
+      "definition_sha256": "bdd209956e77afb18d69051abc79fc5bdcadd54528f2c6c07b40636396492370"
+    },
+    {
+      "name": "arcade_bnb_test_create_challenge_v1",
+      "definition_sha256": "0ecaab9087f7408d6d401d36056e3147c841421ae0f211cc7d21bcdf5d735a47"
+    },
+    {
+      "name": "arcade_bnb_test_read_challenge_v1",
+      "definition_sha256": "b84ed3aa4a673a7393cb9bd2fe5bfade66e5a5cce7b99c6afd565b9783b4fb4f"
+    },
+    {
+      "name": "arcade_bnb_test_read_session_v1",
+      "definition_sha256": "05a3e8b06f2dfe9c1cd05f2b2b92db805abd9b0ad16554b376e2fc0663ec0b98"
+    },
+    {
+      "name": "arcade_bnb_test_revoke_session_v1",
+      "definition_sha256": "1f820c7b7246ee44b8cfd7684563b061bb6aa9fa0fe8ec535b42cc9f7ce1c9e4"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "arcade_bnb_test_sessions_chain_id_check",
+      "definition": "CHECK ((chain_id = 56))"
+    },
+    {
+      "name": "arcade_bnb_test_sessions_challenge_nonce_fkey",
+      "definition": "FOREIGN KEY (challenge_nonce) REFERENCES private.arcade_bnb_test_challenges(nonce)"
+    },
+    {
+      "name": "arcade_bnb_test_sessions_challenge_nonce_key",
+      "definition": "UNIQUE (challenge_nonce)"
+    },
+    {
+      "name": "arcade_bnb_test_sessions_check",
+      "definition": "CHECK ((isfinite(issued_at) AND isfinite(expires_at) AND (expires_at > issued_at) AND (expires_at <= (issued_at + '01:00:00'::interval))))"
+    },
+    {
+      "name": "arcade_bnb_test_sessions_check1",
+      "definition": "CHECK (((revoked_at IS NULL) OR (isfinite(revoked_at) AND (revoked_at >= issued_at))))"
+    },
+    {
+      "name": "arcade_bnb_test_sessions_origin_check",
+      "definition": "CHECK ((origin = 'https://tree-token.xyz'::text))"
+    },
+    {
+      "name": "arcade_bnb_test_sessions_pkey",
+      "definition": "PRIMARY KEY (token_sha256)"
+    },
+    {
+      "name": "arcade_bnb_test_sessions_scope_check",
+      "definition": "CHECK ((scope = 'eip155:56:treeforce89-test:v1'::text))"
+    },
+    {
+      "name": "arcade_bnb_test_sessions_token_sha256_check",
+      "definition": "CHECK ((token_sha256 ~ '^[a-f0-9]{64}$'::text))"
+    },
+    {
+      "name": "arcade_bnb_test_sessions_wallet_check",
+      "definition": "CHECK ((wallet ~ '^0x[0-9a-f]{40}$'::text))"
+    }
+  ]
+}
