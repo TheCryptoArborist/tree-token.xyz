@@ -1,0 +1,29 @@
+{
+  "baseline": "6b18d1d76806bb0a9d5a0c30",
+  "published": "6b18d32cfeaeac927c672c0a",
+  "source": "292a7a50d8c336d142088a5b8a38e7de91a09f7a",
+  "githubRun": 48225452866,
+  "changedFiles": {
+    "/dapp/canopy-dash/index.html": {
+      "previous": "880f7060ad55beeab488f49b5c352553a70609ba",
+      "published": "f854281daa9afede4fdf3667252e1ed44cb8a46e"
+    },
+    "/dapp/canopy-dash/game.css": {
+      "previous": "a46d674c9963fb049b1cc60c0fe339362bec0f32",
+      "published": "810f95f2dc9950a2b58420fbf9712f7e99977ac6"
+    },
+    "/dapp/canopy-dash/game.mjs": {
+      "previous": "3a5a05953c0fcbe4356bbbc8c1623d301d3e9dc7",
+      "published": "584cf85161f60f64087dfaa5829a628126d2568b"
+    },
+    "/dapp/canopy-dash/canopy-dash-share.jpg": {
+      "previous": null,
+      "published": "6b9948010ffac5387d6a8cc1bceba414d1d9b331"
+    }
+  },
+  "checks": [
+    "Verified the Buy TREE link, practice, and the branded share dialog on the candidate and public site at mobile and desktop widths.",
+    "Verified the public JPEG and social tags for Twitterbot and TelegramBot user agents.",
+    "Exercised native share file data, image download, and ranked score messaging with browser fixtures."
+  ]
+}
