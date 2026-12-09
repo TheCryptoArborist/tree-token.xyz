@@ -17,8 +17,10 @@ empty event is a review model, not the live tournament. Dates/funding remain
 unconfirmed. No database migration is needed for this acceptance step.
 
 The draft workflow captures fresh production inventory and adds a separate path
-and function. It preserves every existing static path, backend package record,
-schedule and live configuration. It has no publish, lock, settings or database
+and function. The draft contains existing static assets plus the review, but only
+the new read-only function and no schedules; it is not a full-site release candidate.
+Every production static path, backend record, schedule and configuration is checked
+unchanged after the draft operation. It has no publish, lock, settings or database
 mutation operation. A draft is not authorization to publish the canonical page.
 
 Validation: 216 automated tests passed. Chromium with a mocked wallet and session
