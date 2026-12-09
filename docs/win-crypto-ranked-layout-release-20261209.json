@@ -1,0 +1,59 @@
+{
+  "baseline": "6b18c9503a967401150ab4b6",
+  "published": "6b18d0b770582cbf0403d8cb",
+  "source": "e62177284f2b898011c8ab9968fc3b9c1881324c",
+  "githubRun": 48224126777,
+  "staticPaths": 932,
+  "functions": 64,
+  "schedules": 5,
+  "changedFiles": {
+    "/dapp/canopy-dash/index.html": {
+      "previous": "f7db65b2994ec3a8b55fedfb458da0524b8589a4",
+      "published": "38803e1e3f50a4bb230981c1eeb370930c6d4f52"
+    },
+    "/dapp/canopy-dash/game.mjs": {
+      "previous": "b0600693eb705cffe8992ce2c443241863f637ce",
+      "published": "3a5a05953c0fcbe4356bbbc8c1623d301d3e9dc7"
+    },
+    "/dapp/canopy-dash/game.css": {
+      "previous": "f6fbe63f5a74750fe03bda91be6fe2ee4865ec16",
+      "published": "3f8e3d198019fc6185cabee3c275b044a2b5a940"
+    },
+    "/dapp/canopy-dash/tokens/sui.svg": {
+      "previous": null,
+      "published": "6dc36bc04b869215cb2ff084a6fe9c2c50acb96e"
+    },
+    "/dapp/canopy-dash/tokens/usdc.png": {
+      "previous": null,
+      "published": "6025637dc741c5549f127f385ae3860857c79036"
+    },
+    "/dapp/canopy-dash/tokens/wbtc.png": {
+      "previous": null,
+      "published": "d27bf39e7431baadab159c9049f448c0354155f3"
+    },
+    "/dapp/canopy-dash/tokens/victory.png": {
+      "previous": null,
+      "published": "2aec218a813e63e57e1a38fe2bfd85ec8cf08436"
+    },
+    "/dapp/canopy-dash/tokens/suitrump.png": {
+      "previous": null,
+      "published": "a0a1e864ac619d1c0ea3a02a077d8fc5e7309b72"
+    },
+    "/dapp/canopy-dash/tokens/xaum.png": {
+      "previous": null,
+      "published": "52c8d8d48574fd27be87ad9a79e46bc4a5d79391"
+    }
+  },
+  "checks": [
+    "Mobile and desktop browser checks on the staged and canonical Win Crypto tab.",
+    "All 53 targeted tests passed. The automatic purchase scan rejected $4.99 and accepted $5.00, and repeated start returned one persisted run. Independently replayed the boundary against the current player and prize SQL in an isolated database.",
+    "Read-only mainnet scan recovered the four-pool purchase for 10 SUI, valued at 591 cents. The production receipt was associated with exactly one 320-point run.",
+    "Checked all nine changed canonical files against the release and verified ranked entries and prize claims are enabled."
+  ],
+  "suiReferences": [
+    "frontend-apps/SKILL.md",
+    "frontend-apps/non-react.md",
+    "accessing-data/SKILL.md",
+    "accessing-data/graphql.md"
+  ]
+}
