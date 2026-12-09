@@ -120,7 +120,7 @@
         <span class="simple-destination-copy"><strong>Buy / Swap TREE</strong><small>Become a TREE holder</small></span></a>
       <a class="simple-button secondary home-hero-earn simple-destination-button" href="/dapp/#earn">
         <span class="simple-destination-icon home-hero-earn-icon"><img src="/assets/victory-token.png" alt=""></span>
-        <span class="simple-destination-copy"><strong>Earn Rewards</strong><small>Liquidity fees &amp; VICTORY</small></span></a>
+        <span class="simple-destination-copy"><strong>Earn Rewards</strong><small>Liquidity fees &amp; VICTORY reward tokens</small></span></a>
       <a class="simple-button arcade-button simple-destination-button" href="/play/">
         <span class="simple-arcade-pixel" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
         <span class="simple-destination-copy"><strong>TREE Arcade</strong><small>Explore blockchain games</small></span></a>

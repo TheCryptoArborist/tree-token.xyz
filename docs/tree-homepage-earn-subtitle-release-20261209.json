@@ -1,0 +1,24 @@
+{
+  "baseline": "6b196f2cb97adf29ec7090aa",
+  "published": "6b1976498d9c922714abee89",
+  "publishedAt": "2026-12-09T15:40:26.017Z",
+  "source": "198ec03838ed9f4ff80e8af295dd17c4f65eba30",
+  "githubRun": 48338893067,
+  "locked": true,
+  "staticPaths": 933,
+  "functionsPreserved": 64,
+  "schedulesPreserved": 5,
+  "checkedWidths": [
+    320,
+    375,
+    390,
+    1280
+  ],
+  "changedFiles": {
+    "/scripts/homepage-refresh.js": {
+      "previous": "c1f97ccf73f8524a6ffb1bdc718b96ac2727b0e1",
+      "published": "b353325cd2279c8bb5c4771dc74d2031d9ad1b3b"
+    }
+  },
+  "change": "Earn Rewards subtitle: Liquidity fees & VICTORY reward tokens."
+}
