@@ -53,3 +53,18 @@ or API requests and no browser storage writes. Mobile render visually inspected.
 Revision published successfully: deploy `6b1b070c67298a179cf893c0`, workflow
 `48636567700`, source `53ae18d`. Four demo asset checks and complete unrelated
 site/backend/settings preservation passed.
+
+## Bottom-rim championship belt revision
+
+At Peter's request, restored wrestling identity as a compact curved belt within
+the bottom rim, replacing TREE TOKEN • SUI there with CHAMPION and two small green
+tree side plates. The portrait aperture remains clear. Gold laurels, the top
+crown and purple gems remain. New demo-only asset: champion-belt-rim.png.
+
+Desktop 1440/mobile 390 checks passed for tier switching, optional smaller badges,
+photo/frame PNG export, no wallet/grant requests, no storage writes and no overflow.
+Mobile composition visually inspected. Image center and lower portrait region
+have zero alpha. Official reward artwork remains unchanged pending approval.
+
+Bottom-rim belt published: `6b1b08ba9463b0190d322016`, workflow `48637971667`,
+source `360a0d8`. Live asset and full site preservation checks passed.

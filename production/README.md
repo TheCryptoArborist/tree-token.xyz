@@ -1,3 +1,20 @@
+# Current production — Champion bottom-rim belt, December 10, 2026
+
+Locked deploy `6b1b08ba9463b0190d322016`: **1,015 static paths, 67 functions,
+five schedules**. Source `360a0d8`; successful workflow `48637971667`.
+Demo Champion frame now uses `champion-belt-rim.png`: compact CHAMPION belt and
+small green tree side plates integrated into the bottom rim, with clear portrait
+opening. Smaller optional badges still default off. Official art, Contender,
+main Studio, all functions and schedules remain unchanged. Desktop/mobile and
+PNG export checks passed; complete unrelated site preservation verified.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-belt-rim-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-belt-rim-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
 # Current production — open Champion frame and optional badges, December 10, 2026
 
 Locked deploy `6b1b070c67298a179cf893c0`: **1,014 static paths, 67 functions,
