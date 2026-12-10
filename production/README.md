@@ -1,3 +1,25 @@
+# Current production — controlled Crown artwork demo, December 10, 2026
+
+Locked deploy `6b1b0336dad4fa4947fed88f`: **1,013 static paths, 67 functions,
+five schedules**. Source `80d96ce`; workflow `48633356241`.
+Added only three files under `/canopy-artwork-demo/`. All prior 1,010 static files,
+67 backend/provider records, five schedules and settings were preserved.
+No database, grant, wallet, environment or backend changes.
+
+Demo: https://tree-token.xyz/canopy-artwork-demo/
+Static Contender/Champion buttons select their artwork in a copy of the v20
+Studio. No wallet connects, session reads, API calls or browser storage writes.
+Photo and frame PNG downloads passed at 1440 and 390 pixels. Main Profile Studio
+and the authenticated reward reader remain unchanged. Peter's empty-reward
+acceptance on the authenticated preview is complete; demo art acceptance pending.
+
+[Release](../docs/canopy-crown/artwork-demo-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-demo-inventory-20261210.json),
+[verification](../docs/canopy-crown/ARTWORK-DEMO-20261210.md).
+Capture a fresh full live inventory before the next release.
+
+---
+
 # Current production — isolated Crown Profile Studio preview, December 10, 2026
 
 Locked deploy `6b1b000b68cc4855e8aeca32`: **1,010 static paths, 67 functions,
