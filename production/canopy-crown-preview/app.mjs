@@ -93,7 +93,13 @@ async function refresh() {
      $('admin-lock').textContent='Organizer access is restricted to the approved management wallet.';
      const verified=view.review.organizerVerified===true;
      $('organizer-access-status').hidden=!verified;
-     $('organizer-access-status').textContent=verified?'Organizer access verified. This panel is read-only; tournament records are not connected yet.':'';
+     $('organizer-access-status').textContent=verified
+      ? view.review.recordsConnected
+       ? view.review.recordsInitialized
+        ? `Organizer access verified. Staging records loaded · version ${view.review.recordsVersion}. Test records only; all actions remain disabled.`
+        : 'Organizer access verified. Staging database connected. No tournament records have been saved yet. All actions remain disabled.'
+       : 'Organizer access verified. This panel is read-only; tournament records are not connected yet.'
+      : '';
      for(const control of $('admin').querySelectorAll('button,input,select,textarea'))control.disabled=true;
     }
   }
@@ -234,8 +240,9 @@ function render() {
       $(id).replaceChildren();
     return;
   }
+  const adminEconomics=admin.economics||e;
   $("accounting").textContent =
-    `${e.entries} paid entries · ${money(e.revenueUnits)} USDC fees · ${money(e.prizePoolUnits)} pool · ${money(e.guaranteeTopUpUnits)} reserve contribution · ${money(e.organizerNetBeforeCostsUnits)} organizer net before costs`;
+    `${adminEconomics.entries} paid entries · ${money(adminEconomics.revenueUnits)} USDC fees · ${money(adminEconomics.prizePoolUnits)} pool · ${money(adminEconomics.guaranteeTopUpUnits)} reserve contribution · ${money(adminEconomics.organizerNetBeforeCostsUnits)} organizer net before costs`;
   $("reviews").replaceChildren();
   for (const r of admin.runs.filter((r) => r.status === "received")) {
     const box = el("div", undefined, "record");

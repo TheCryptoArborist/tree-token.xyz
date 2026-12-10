@@ -2,8 +2,9 @@ import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} fro
 const root=path.resolve('.netlify/canopy-wallet-review');fs.mkdirSync(root,{recursive:true});
 const entry=path.join(root,'canopy-wallet-review.mjs');
 fs.writeFileSync(entry,`import {createWalletReadReview} from ${JSON.stringify(path.resolve('scripts/canopy-crown/wallet-read-review.mjs'))};
+import {createStagingRecordReader} from ${JSON.stringify(path.resolve('scripts/canopy-crown/staging-record-reader.mjs'))};
 const env=k=>globalThis.Netlify?.env?.get(k)??process.env[k];
-export default createWalletReadReview({rpc:async(name,args)=>{
+export default createWalletReadReview({readRecords:createStagingRecordReader({env}),rpc:async(name,args)=>{
  if(!['arcade_growth_read_session_v1','canopy_crown_organizer_v1'].includes(name))throw Error('Read-only session lookup');
  const url=env('ARCADE_GROWTH_SUPABASE_URL')||env('TREE_KNOWLEDGE_TRIAL_SUPABASE_URL');
  const key=env('ARCADE_GROWTH_SUPABASE_SECRET_KEY')||env('TREE_KNOWLEDGE_TRIAL_SUPABASE_SECRET_KEY');
