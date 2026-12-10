@@ -58,10 +58,16 @@ async function verifyCandidate(id,published=false){
  compareCompleteBackend(d,before);
  assert.deepEqual(await inventory(id),files,'Candidate differs from base plus 8 paths');
 }
+async function deliveryRead(url) {
+ for(let i=0;i<3;i++){
+   try{return await fetch(url,{redirect:'error',signal:AbortSignal.timeout(30000)})}
+   catch(e){if(i===2)throw new Error('Could not fetch reviewed delivery URL '+url,{cause:e});await sleep(800*(i+1));}
+ }
+}
 async function delivery(origin,expected){
  await Promise.all(rows.map(async row=>{
  const p=row.path.replace(/index\.html$/,'');
- const response=await fetch(origin+p,{redirect:'error',signal:AbortSignal.timeout(30000)});
+ const response=await deliveryRead(origin+p);
  const digest=expected?row.afterSha1:row.beforeSha1;
  if(digest===null){assert.equal(response.status,404,p);return}
  assert.equal(response.status,200,p);
@@ -73,10 +79,14 @@ async function delivery(origin,expected){
  } else assert.equal(sha(bytes),digest,'Unexpected HTTP delivery bytes: '+p);
  }));
 }
+console.log('Stored inventory matches all eight approved path expectations.');
 await delivery('https://tree-token.xyz',false);
 if(mode==='stage'){
  await waitForReleaseBuilds(api,undefined,{attempts:19});await siteIs(baselineID);
  assert.deepEqual(await inventory(baselineID),baseFiles);
+ const recent=await api(sitePath+'/deploys?per_page=100');
+ assert(Array.isArray(recent));
+ assert(!recent.some(d=>d.title===tag),'A candidate from a previous attempt exists; inspect it before retrying.');
  const d=await api(sitePath+'/deploys?title='+encodeURIComponent(tag),'POST',{
   files,functions:Object.fromEntries(before.available_functions.map(f=>[f.n,f.d])),
   functions_config:functionsConfig(before),function_schedules:before.function_schedules,draft:false,async:false,branch:before.branch,commit_ref:approvedHead,
