@@ -4,6 +4,7 @@ function mountWalletPanel(){
  const entry=byId('arcade-signin-entry'),root=byId('arcade-daily-growth');
  if(!entry||!root||entry.dataset.ready)return;
  entry.dataset.ready='true';
+ mountHolidayLights(entry);
  const actions=entry.querySelector('.arcade-signin-actions');
  const copy=entry.firstElementChild;
  byId('arcade-signin-title').textContent='Your Arcade wallet';
@@ -38,3 +39,27 @@ function mountWalletPanel(){
  }
 }
 if(document.readyState==='complete')mountWalletPanel();else window.addEventListener('load',mountWalletPanel,{once:true});
+
+// One seasonal decoration, ending at midnight America/Chicago (CST), Jan 1, 2027.
+function mountHolidayLights(panel){
+ const endsAt=Date.parse('2027-01-01T06:00:00Z');
+ if(Date.now()>=endsAt)return;
+ const lights=document.createElement('div');
+ lights.className='arcade-holiday-lights';lights.setAttribute('aria-hidden','true');
+ for(const edge of ['top','right','bottom','left']){
+  const strand=document.createElement('span');strand.className='holiday-strand holiday-'+edge;
+  for(let i=0;i<(['top','bottom'].includes(edge)?24:3);i++){
+   const bulb=document.createElement('i');bulb.className='holiday-bulb '+(i%2?'holiday-green':'holiday-red');strand.append(bulb);
+  }
+  lights.append(strand);
+ }
+ panel.append(lights);
+ let timer;
+ function update(){
+  clearTimeout(timer);
+  const remaining=endsAt-Date.now();
+  if(remaining<=0){lights.remove();document.removeEventListener('visibilitychange',update);window.removeEventListener('pageshow',update);return;}
+  timer=setTimeout(update,Math.min(remaining,3600000));
+ }
+ document.addEventListener('visibilitychange',update);window.addEventListener('pageshow',update);update();
+}
