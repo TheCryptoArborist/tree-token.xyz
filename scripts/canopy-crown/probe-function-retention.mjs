@@ -13,8 +13,8 @@ const changed=[];
 const endpoint=key=>`accounts/${ACCOUNT_ID}/env/${key}?site_id=${SITE_ID}`;
 const metadata=e=>({key:e.key,is_secret:e.is_secret,values:e.values.map(v=>({id:v.id,context:v.context,context_parameter:v.context_parameter}))});
 async function scopeOnly(key,scopes){
- const r=await fetch('https://api.netlify.com/api/v1/'+endpoint(key),{method:'PUT',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({scopes}),signal:AbortSignal.timeout(30000)});
- assert(r.ok,'Scope-only update HTTP '+r.status);return r.json();
+ const r=await fetch('https://api.netlify.com/api/v1/'+endpoint(key),{method:'PUT',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({key,scopes}),signal:AbortSignal.timeout(30000)});
+ if(!r.ok){const data=await r.json();throw Error('Scope-only update HTTP '+r.status+': '+String(data.message||data.error||'rejected').slice(0,200));}return r.json();
 }
 async function settingMetadata(key){
  assert(['CROWN_STAGING_SUPABASE_URL','CROWN_STAGING_SUPABASE_SECRET_KEY'].includes(key));
@@ -24,8 +24,8 @@ async function settingMetadata(key){
 try{
  for(const key of ['CROWN_STAGING_SUPABASE_URL','CROWN_STAGING_SUPABASE_SECRET_KEY']){
   const before=await settingMetadata(key);assert(before.scopes.includes('functions'));
-  changed.push({key,scopes:before.scopes,metadata:metadata(before)});
   const after=await scopeOnly(key,['builds']);
+  changed.push({key,scopes:before.scopes,metadata:metadata(before)});
   assert.deepEqual(metadata(after),metadata(before),'Value metadata changed during scope-only update');
   if(key.endsWith('_URL'))assert.deepEqual(after.values,before.values,'URL value not preserved; secret scope change forbidden');
  }
