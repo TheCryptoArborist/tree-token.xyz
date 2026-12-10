@@ -14,12 +14,24 @@ remains 6b1abcb4f3db0ba3ad8f632f: 951 static paths, 65 backend records, five sch
 Do not claim the real organizer staging connection has passed: the old reader is
 still deployed.
 
-Recovery investigation:
+Latest recovery result: **54 of 64 unchanged packages verified**. Read-only
+[run 48585142297](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48585142297)
+inspected 449 release artifacts with zero download errors and retained 50 exact
+packages in artifact 16424113031. Historical Git blobs supplied four additional
+matches: arcade-growth, canopy-access, arcade-social and arcade-campaign.
+Machine-readable provenance and the ten remaining names/digests are in
+[package-recovery/summary.json](package-recovery/summary.json),
+[artifact-scan.json](package-recovery/artifact-scan.json) and
+[git-archive-matches.json](package-recovery/git-archive-matches.json).
+No deployment or authenticated organizer verification has occurred since this
+recovery. Repeating the same archive scan is unlikely to resolve the remaining gap.
+
+Earlier recovery investigation:
 - 38 existing function ZIPs in this workspace match the live SHA256 digests.
 - GitHub artifact 14956633077 (recovered-live-function-packages) contains ten more
   matching ZIPs. They were hash-checked and saved only in ignored local
   .netlify/preserved-functions. No package was executed or uploaded.
-- Sixteen unchanged packages remain unavailable in those archives, plus the
+- At that stage, sixteen unchanged packages remained unavailable in those archives, plus the
   intentionally replaced tournament reader. The new reader package is available.
 - The repository's main tree also lacks those remaining ZIPs. The repository's
   artifact catalog was inspected; the earlier recovery artifact itself records

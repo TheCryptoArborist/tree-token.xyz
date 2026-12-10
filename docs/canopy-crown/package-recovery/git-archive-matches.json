@@ -1,0 +1,212 @@
+{
+  "tree-v3-overview": {
+    "sha256": "3223f1ca23947a9c1a86a4cd59d4a26fba36297d79fba21b94c7b84be6e8db3f",
+    "gitBlob": "447666d1ea72a2bff4f73c44be754b7ed41d1ead",
+    "path": "candidate-v3/functions/tree-v3-overview.zip"
+  },
+  "arcade-wallet-link": {
+    "sha256": "cf04ba346ffdb6b0f65e096016f7a12314a3822ab2ba4c3464a67111da85a8cf",
+    "gitBlob": "a89ebcfa4595e92a9a4b6df462613c35a11e6ba8",
+    "path": "production/functions/arcade-wallet-link.zip"
+  },
+  "nftree-wallet": {
+    "sha256": "7d833b105a7a23c1b19932030c3a5658a7b26a77fb62d188bceb003ed9808ca1",
+    "gitBlob": "b5058b1516e07d777ae9089918c74e81f34f57f0",
+    "path": "production/functions/nftree-wallet.zip"
+  },
+  "tree-badges-on-deploy": {
+    "sha256": "bbe5138646aeb0158bffb1b0a4423b9635c1910423bdce2b6ce719e4cb8c995c",
+    "gitBlob": "46608c141a1a7c0a29b23079d9ba0a1ae92c34d6",
+    "path": "production/functions/tree-badges-on-deploy.zip"
+  },
+  "tree-badges-preview": {
+    "sha256": "272a0e60ad6b64371f4aec9f172ea48522dfbf473981e9e8739d91a10342b016",
+    "gitBlob": "436249a50dea26032d0db4c26850aff1034ef4a4",
+    "path": "production/functions/tree-badges-preview.zip"
+  },
+  "tree-badges-refresh-background": {
+    "sha256": "092dc834f95cd17244205828c581179e649c679bb263e5805e37c322e86e4469",
+    "gitBlob": "a88c2215c64ed02718e009e1e0b60e0ebc9901a9",
+    "path": "production/functions/tree-badges-refresh-background.zip"
+  },
+  "tree-badges-refresh-scheduled": {
+    "sha256": "8543b6349164e36c137e3f1cd1297b10a150004f0b6f556f2e5d6ec3fec9e459",
+    "gitBlob": "77ca9c0f28b7c4209c9aa7b89a0f499d6df37692",
+    "path": "production/functions/tree-badges-refresh-scheduled.zip"
+  },
+  "tree-badges": {
+    "sha256": "23c2c5f14a44a4a7139c9f0de6e89baf2b94e9e5feb64e1bfebbfbcc286c025f",
+    "gitBlob": "11d3a6ac53f2df3eaafb75e11b67da3d6cb570a6",
+    "path": "production/functions/tree-badges.zip"
+  },
+  "tree-burn-overview": {
+    "sha256": "48cabca12664dc178ce1f3f6e2681a216944168e61c5988ce8b6dede5723a681",
+    "gitBlob": "1464e31acb278961d3da17b624600b0065176b32",
+    "path": "production/functions/tree-burn-overview.zip"
+  },
+  "tree-chart": {
+    "sha256": "65ad24a2df39e42edd8cd5225dbe125152c38ac6d1078969c8b9da4103b976f7",
+    "gitBlob": "a8a2997dc7d6a42ac19fcffcfea98ef4d8402d45",
+    "path": "production/functions/tree-chart.zip"
+  },
+  "tree-dashboard": {
+    "sha256": "e1f8b352db9d6dfca8500b6c4475f05e31d58bdf90661f22151867399094f810",
+    "gitBlob": "7e05e5e42b216e5a4fcdaa5673bc8a79fa708139",
+    "path": "production/functions/tree-dashboard.zip"
+  },
+  "tree-exposure-on-deploy": {
+    "sha256": "63edb9dd7d4ca1ff1e9d4ee680f898dd03284c747f2d262bd77cd4219d7d3ce7",
+    "gitBlob": "35644d749d79275c454a7c6037f1b232abb0aa50",
+    "path": "production/functions/tree-exposure-on-deploy.zip"
+  },
+  "tree-exposure-preview": {
+    "sha256": "e0dfaaf32ada22bea619133f768a948e505803ea19d602ccb2b0316f346851a7",
+    "gitBlob": "236acf98b6dfa638d274ee1c12d19212025c3653",
+    "path": "production/functions/tree-exposure-preview.zip"
+  },
+  "tree-exposure-refresh-background": {
+    "sha256": "08e309d96b93089f447e93ab33e7bb972c5a2972b3f64d09130bf0d04d9b726e",
+    "gitBlob": "19f587849141f08e72bf7dadae79bcbf3b7da366",
+    "path": "production/functions/tree-exposure-refresh-background.zip"
+  },
+  "tree-exposure-refresh-scheduled": {
+    "sha256": "be72ccf2d3bcb3a463a2c8aa09eefd0e12d3a1f9c47dde899ad54c1337066f92",
+    "gitBlob": "ab326c4684ac60e48a3efccfe2fa4c51247cd0a0",
+    "path": "production/functions/tree-exposure-refresh-scheduled.zip"
+  },
+  "tree-exposure": {
+    "sha256": "0ea62d8290ce1e922e5e87914f1d00f9777843b7a25c03e61625b2a9eca622bf",
+    "gitBlob": "99c2975b44f3958bd6e551cbd1d930ef772a603a",
+    "path": "production/functions/tree-exposure.zip"
+  },
+  "tree-knowledge-trial-admin": {
+    "sha256": "f100a9bbd2b42ce0dec661810d1cecf6d87f7d0a073fad65531c2e05742811f1",
+    "gitBlob": "bf4d9e9922a1dad6b29ceb01433ea9d8457a420d",
+    "path": "production/functions/tree-knowledge-trial-admin.zip"
+  },
+  "tree-knowledge-trial-claim-test": {
+    "sha256": "00ecd5c0368615e267abcfe4b9cabc22fba7f457a3546a255169b612945329b2",
+    "gitBlob": "20a6cb78632371ba5e6c02d83252c6e0d02e2cc8",
+    "path": "production/functions/tree-knowledge-trial-claim-test.zip"
+  },
+  "tree-knowledge-trial-claim": {
+    "sha256": "6fd0f4534b29efcd00f2aa0f633ae88a1bbd260649ca1ba8aa169f456350efb3",
+    "gitBlob": "88ba31425ce9b5f7a6d7cd37f0235c8b5822a03e",
+    "path": "production/functions/tree-knowledge-trial-claim.zip"
+  },
+  "tree-knowledge-trial-correction": {
+    "sha256": "bb9f177839931c33a3da6012b66090ae74edd324ba3e1f3ced1d37947e7044c8",
+    "gitBlob": "7564c03ec3b22c3fa3ca13495b47d2d0861d4897",
+    "path": "production/functions/tree-knowledge-trial-correction.zip"
+  },
+  "tree-knowledge-trial-resolver": {
+    "sha256": "cd754a9ff9e97f04d7fdc6f0030ada24a54f1aa5042a557c6976e1a9315735db",
+    "gitBlob": "97966776376c555b5348473dbf9aa5578036ac80",
+    "path": "production/functions/tree-knowledge-trial-resolver.zip"
+  },
+  "tree-knowledge-trial-rotation-on-deploy": {
+    "sha256": "d97fd3ed830eb5c8a2a0bdc06203486f7808a4932298e780eca81f4c14bf5b4b",
+    "gitBlob": "40b41d9f9a663e4b49f79a1d0d221ceaf037d95d",
+    "path": "production/functions/tree-knowledge-trial-rotation-on-deploy.zip"
+  },
+  "tree-knowledge-trial-rotation-scheduled": {
+    "sha256": "242abd2bffd71a4553758656c5e1b7434e97f3e2c3a9a465490be161897a5605",
+    "gitBlob": "c51d874adc03041134429cae266e1dafa42ad936",
+    "path": "production/functions/tree-knowledge-trial-rotation-scheduled.zip"
+  },
+  "tree-knowledge-trial-test": {
+    "sha256": "dac3d74ac9a156c2dd41db9132468080c8f5989eda4d67c40b9ae1464d87b799",
+    "gitBlob": "af6975e767e90270aa10d4f06709fe8576dd22e9",
+    "path": "production/functions/tree-knowledge-trial-test.zip"
+  },
+  "tree-knowledge-trial": {
+    "sha256": "ffc443359d3e2e4cdfc48e3fa1bb938910ac3a328270ffc5d5b25b3bf6434813",
+    "gitBlob": "4a0fd4b0af2ec0e3307f2a98d319850db7d79ce4",
+    "path": "production/functions/tree-knowledge-trial.zip"
+  },
+  "tree-leaderboard-preview": {
+    "sha256": "42e6d26997f1a2793b796c14fba92e3dc0951f086c2f617724ae8b800a2edbbc",
+    "gitBlob": "3eb1efb57b8c0c7f728dc25eeae30da34976c965",
+    "path": "production/functions/tree-leaderboard-preview.zip"
+  },
+  "tree-leaderboard-refresh-background": {
+    "sha256": "3a17e4af2f83cf71d6b9e23fcb64af62383483ae48992f25fe6d6b60861a4ac9",
+    "gitBlob": "97505a171ba49d734222f34a1498a1f367cb0bed",
+    "path": "production/functions/tree-leaderboard-refresh-background.zip"
+  },
+  "tree-leaderboard-refresh-scheduled": {
+    "sha256": "49ee439cd6bd7d7899c6cc27081bdc7191d578b78a051f5ece03c73c0d14195f",
+    "gitBlob": "224e3094337c626f8a18560e82eeaf2f62c7d9c8",
+    "path": "production/functions/tree-leaderboard-refresh-scheduled.zip"
+  },
+  "tree-leaderboard": {
+    "sha256": "6a96b47975107c1f94d221342397a4bc70cc7f2c78914d341db96355f51ee27f",
+    "gitBlob": "827b01d2f1cd49284e5011764958cce364ed6e27",
+    "path": "production/functions/tree-leaderboard.zip"
+  },
+  "tree-limit-orders": {
+    "sha256": "c137e6443ddabcf4020ead936c7e05fc88efca549e87e5ce97a16d758c941a5d",
+    "gitBlob": "72af15face877b70f79ec8200b046ae81a18844e",
+    "path": "production/functions/tree-limit-orders.zip"
+  },
+  "tree-liquidity": {
+    "sha256": "0d63883ef7d84e050d9477c51e06e57b7218997b7376e449fbbdde767f505c87",
+    "gitBlob": "e9d6db688175cd2d57f738dbd17f305ee6c191cb",
+    "path": "production/functions/tree-liquidity.zip"
+  },
+  "tree-market": {
+    "sha256": "a0646406b77c2128eedeb5c8691759c3c68c2bf02ac62c0eaa68ea2f36e1cb44",
+    "gitBlob": "c9e913302b590c0da1ccf38aa2c51dcc98934722",
+    "path": "production/functions/tree-market.zip"
+  },
+  "tree-nftree": {
+    "sha256": "c7569656a25c94414e8a14971860030a30f8457c5746d0163a72e0e8f3c622d3",
+    "gitBlob": "568eef974efc6bfab05c08ceddc5b06baa4a3698",
+    "path": "production/functions/tree-nftree.zip"
+  },
+  "tree-raffle-claim": {
+    "sha256": "515604875d1b1864ad669dcf2ff845ce1db78ab243caf5d318ee23e28b60da88",
+    "gitBlob": "7cb095aa9c17c1d3db6cbbf1affc31002fb4d521",
+    "path": "production/functions/tree-raffle-claim.zip"
+  },
+  "tree-raffle-ingest-buy": {
+    "sha256": "a6ecaaf9878391b72c82cd8938009e3f316bf40b66f74f937c367ca9b723bba9",
+    "gitBlob": "95597bd8c075a7bd50aad1a6c93861f9856cdb67",
+    "path": "production/functions/tree-raffle-ingest-buy.zip"
+  },
+  "tree-raffle-status": {
+    "sha256": "5e425ca24d184053a6efc3d63c577189cc619e0cc4368d7c3adac579bc40c168",
+    "gitBlob": "3fd368ba59a1ccc358e2808944e3b1f47eed4a87",
+    "path": "production/functions/tree-raffle-status.zip"
+  },
+  "tree-swap-quote": {
+    "sha256": "23d98a34cf8248b06f069976d37d635a7b93217c660db35f24c4fbaba810ce30",
+    "gitBlob": "c4bb6361781d5abb5012d09c792b4aab650218a6",
+    "path": "production/functions/tree-swap-quote.zip"
+  },
+  "tree-volume": {
+    "sha256": "57f085fecd6597c85b00ffed5a00cfd3127561b4c6a65542cec110e97f4b2601",
+    "gitBlob": "fbb71fe500f302c3d15a25d3d90fe332bf4a66b7",
+    "path": "production/functions/tree-volume.zip"
+  },
+  "arcade-campaign": {
+    "sha256": "60c0c8039aaef863f5380b731176e13d4d93084dcd13da5b873c0b2b89dc5822",
+    "gitBlob": "0091962a856cc17c88b335ff0afe0e77e6a591a1",
+    "path": "production/arcade-quest-functions/arcade-campaign.zip"
+  },
+  "arcade-social": {
+    "sha256": "f94a10175609fb4e6e54dd7ade78d94bece40edb90bc336fd0a6b6a4d6a0853e",
+    "gitBlob": "026f6535e02c1ef78e245f29d58a0e2d3f8a1ed1",
+    "path": "production/arcade-quest-functions/arcade-social.zip"
+  },
+  "arcade-growth": {
+    "sha256": "2bc510db550e019f388c8a7f5eb8cda7360205000eff6c73745d05c978b2573c",
+    "gitBlob": "de81c2638b6e8654f0749e5c3ebb476c0f4c69d5",
+    "path": "production/arcade-session-return-functions/arcade-growth.zip"
+  },
+  "canopy-access": {
+    "sha256": "8bca11eb41ca6657102b82ff28ff927e5fc529687af4a6f002152ff3384b3e4a",
+    "gitBlob": "f39cb0106cd91bbe1a684ffcd19b1945be4c0ba1",
+    "path": "production/arcade-session-return-functions/canopy-access.zip"
+  }
+}
