@@ -1,30 +1,29 @@
-name: Recover exact existing function archives for Canopy release
+name: Probe Canopy function retention without publication
 on:
   workflow_dispatch:
-  push:
-    branches: [dev/canopy-crown-89]
-    paths: ['.github/workflows/canopy-connection-check.yml']
 permissions:
   contents: read
-  actions: read
 concurrency:
-  group: canopy-read-only-package-recovery
-  cancel-in-progress: true
+  group: tree-production-preservation-release
+  cancel-in-progress: false
 jobs:
-  recover:
+  probe:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 scripts/canopy-crown/recover-function-archives.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/canopy-crown/probe-function-retention.mjs
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: canopy-preserved-function-archives
-          path: .netlify/canopy-package-recovery/
+          name: canopy-retention-probe
+          path: .netlify/canopy-retention-probe/report.json
           include-hidden-files: true
           if-no-files-found: error
