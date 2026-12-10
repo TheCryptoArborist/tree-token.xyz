@@ -1,0 +1,25 @@
+name: Recover exact existing function archives for Canopy release
+on:
+  push:
+    branches: [dev/canopy-crown-89]
+    paths: ['.github/workflows/canopy-recover-function-archives.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  recover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/canopy-crown/recover-function-archives.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: canopy-preserved-function-archives
+          path: .netlify/canopy-package-recovery/
+          include-hidden-files: true
+          if-no-files-found: error
