@@ -1,3 +1,9 @@
+# Canopy wallet menu clarity — December 10, 2026 UTC
+
+Published locked deploy `6b1abaf8f13d218ff1c6c253`: **951 static paths, 65 backend records, five schedules**. An active session shows Signed in, Switch wallet/account, and Sign out. Account choices open explicitly; the sign-in action is hidden and guarded for an active session, and returns for an unsigned account or expired session. Only the review app bundle changed from fresh baseline `6b1ab99e78ec57534574eca5`; all other files, backend packages and configuration were preserved. Source `5e5b9cf`; [release evidence](../docs/canopy-crown/wallet-menu-release-20261210.json), [live desktop/mobile checks](../docs/canopy-crown/wallet-menu-browser-20261210.json). Eleven targeted tests passed; browser checks use mocked wallet/auth responses. Capture fresh inventory before future releases.
+
+---
+
 # Canopy wallet sign-out — December 10, 2026 UTC
 
 Published locked deploy `6b1ab99e78ec57534574eca5`: **951 static paths, 65 backend records, five schedules**. The top-right wallet menu now includes explicit Sign out. It immediately clears shared local and legacy session storage, invalidates pending private reads, removes organizer access, and calls the existing Arcade logout endpoint. Storage failure and server-revocation failure have distinct messages; progress is preserved. Only `/canopy-wallet-review/app.mjs` changed from fresh baseline `6b1ab636c48c0981f398be14`; all other site files and backend/configuration records were preserved. Source `d756a76`; [release evidence](../docs/canopy-crown/signout-release-20261210.json), [live desktop/mobile checks](../docs/canopy-crown/signout-browser-20261210.json). Eleven targeted tests passed. Browser wallet/auth responses are mocked; no owner session was signed out by the checks. Capture fresh inventory before future releases.

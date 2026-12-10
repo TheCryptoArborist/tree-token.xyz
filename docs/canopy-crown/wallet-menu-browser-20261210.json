@@ -1,5 +1,5 @@
 {
-  "live": false,
+  "live": true,
   "scope": "Actual tournament UI with mocked wallet and shared authentication service; no real signature",
   "viewports": [
     {

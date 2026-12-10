@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "5e5b9cf38813eac7c85efd066ae1d922eb4446e8",
+  "scope": "Clear signed-in wallet menu with explicit account switching and no redundant sign-in; all backend packages preserved.",
+  "baselineId": "6b1ab99e78ec57534574eca5",
+  "baselinePaths": 951,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1abaf8f13d218ff1c6c253",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 1,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "changedPaths": [
+    "/canopy-wallet-review/app.mjs"
+  ],
+  "addedPaths": [],
+  "existingSitePreserved": true
+}
