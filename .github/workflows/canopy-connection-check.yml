@@ -1,4 +1,4 @@
-name: Check Canopy primary and fallback URL contexts
+name: Inspect existing function preservation metadata
 on:
   push:
     branches: [dev/canopy-crown-89]
@@ -16,6 +16,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/canopy-crown/check-hosted-connection.mjs
+      - run: node scripts/canopy-crown/inspect-function-preservation.mjs
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
