@@ -1,3 +1,9 @@
+# Canopy staging-record review — December 10, 2026 UTC
+
+Published locked deploy `6b1ab1610b8b540c27aa1124`: **950 static paths, 65 backend records, five schedules**. The read-only organizer desk now reads the existing preview tournament ledger after server session/role checks, and rechecks authorization after reading. Only review JavaScript and the isolated `canopy-wallet-review` package changed. All other paths, backend packages, schedules and settings were preserved. No migration, record write or action enablement. Source `48070f5`; [evidence](../docs/canopy-crown/staging-record-review-release-20261210.json), [verification and remaining acceptance](../docs/canopy-crown/STAGING-RECORD-REVIEW-20261210.md). Capture fresh inventory before future releases.
+
+---
+
 # Homepage holiday decorations — December 10, 2026 UTC
 
 Published locked deploy `6b1aaf7f8c2e832b3177ddbe`: **950 static paths, 65 backend records, five schedules**. Main homepage panels have decorative red/green neon strings and holly accents. The isolated overlay is noninteractive, respects reduced motion and removes itself at January 1, 2027 00:00 Central (`06:00 UTC`), including open/resumed pages. One freshly captured homepage HTML received two asset references; two assets were added. All 947 other existing static paths, backend packages, schedules and site settings were preserved. Source `c8bf1d3`; [release evidence](../docs/homepage-holiday-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48561741997). Capture fresh inventory before future releases.
