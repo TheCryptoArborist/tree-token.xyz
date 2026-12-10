@@ -1,3 +1,9 @@
+# Canopy on-page wallet sign-in — December 10, 2026 UTC
+
+Published locked deploy `6b1ab42d386767d709ebd7ca`: **950 static paths, 65 backend records, five schedules**. The tournament sign-in button opens a local dialog with installed Sui wallets, explicit account selection and a message-signing action using the existing Arcade API and unmodified wallet adapter. No redirect to Arcade. Validated sessions reuse the established shared storage key and original server expiry; cancellation/account changes do not replace existing saved login. Only review app/style changed; all other static files and all backends/configuration were preserved. Source `c7d2f42`; [release evidence](../docs/canopy-crown/inline-signin-release-20261210.json), [browser evidence](../docs/canopy-crown/inline-signin-browser-20261210.json). Eight targeted tests passed. Browser wallet/auth responses are mocked; owner real-wallet approval remains pending. Tournament actions remain disabled. Capture fresh inventory before future releases.
+
+---
+
 # Canopy staging-record review — December 10, 2026 UTC
 
 Published locked deploy `6b1ab1610b8b540c27aa1124`: **950 static paths, 65 backend records, five schedules**. The read-only organizer desk now reads the existing preview tournament ledger after server session/role checks, and rechecks authorization after reading. Only review JavaScript and the isolated `canopy-wallet-review` package changed. All other paths, backend packages, schedules and settings were preserved. No migration, record write or action enablement. Source `48070f5`; [evidence](../docs/canopy-crown/staging-record-review-release-20261210.json), [verification and remaining acceptance](../docs/canopy-crown/STAGING-RECORD-REVIEW-20261210.md). Capture fresh inventory before future releases.
