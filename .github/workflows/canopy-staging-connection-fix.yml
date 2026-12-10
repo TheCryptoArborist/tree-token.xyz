@@ -1,4 +1,4 @@
-name: Fix published Canopy staging connection
+name: Fix published Canopy staging connection settings
 on:
   push:
     branches: [dev/canopy-crown-89]
