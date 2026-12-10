@@ -11,8 +11,9 @@ const report={baseline:baseline.deployId,productionChanged:false,siteSettingsCha
 const save=()=>fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2)+'\n');
 const changed=[];
 const endpoint=key=>`accounts/${ACCOUNT_ID}/env/${key}?site_id=${SITE_ID}`;
-const metadata=e=>({key:e.key,is_secret:e.is_secret,values:e.values.map(v=>({context:v.context,context_parameter:v.context_parameter}))});
-const withoutIds=values=>values.map(({id,...v})=>v);
+const ordered=values=>values.toSorted((a,b)=>JSON.stringify([a.context,a.context_parameter]).localeCompare(JSON.stringify([b.context,b.context_parameter])));
+const metadata=e=>({key:e.key,is_secret:e.is_secret,values:ordered(e.values.map(v=>({context:v.context,context_parameter:v.context_parameter})))});
+const withoutIds=values=>ordered(values.map(({id,...v})=>v));
 async function scopeOnly(existing,scopes){
  // Follow Netlify CLI env-set.ts's scope-only path: preserve the returned
  // value records and is_secret flag. Never log or interpolate their values.
@@ -26,6 +27,13 @@ async function settingMetadata(key){
  assert(r.ok,'Dedicated setting metadata HTTP '+r.status);return r.json();
 }
 try{
+ // Finish restoration from the prior metadata-order assertion before probing.
+ const urlSetting=await settingMetadata('CROWN_STAGING_SUPABASE_URL');
+ if(JSON.stringify(urlSetting.scopes)==='["builds"]'){
+  assert(urlSetting.values.some(v=>v.context==='production'&&v.value==='https://charuqbsxmrirpxciljn.supabase.co'));
+  const repaired=await scopeOnly(urlSetting,['functions']);assert.deepEqual(repaired.scopes,['functions']);
+  report.priorUrlScopeRestored=true;
+ }
  for(const key of ['CROWN_STAGING_SUPABASE_URL','CROWN_STAGING_SUPABASE_SECRET_KEY']){
   const before=await settingMetadata(key);assert(before.scopes.includes('functions'));
   const after=await scopeOnly(before,['builds']);
@@ -48,11 +56,15 @@ try{
  }
 }catch(e){report.error=e.message;throw e;}
 finally{
+ const restorationErrors=[];
  for(const entry of changed.reverse()){
-  const restored=await scopeOnly(await settingMetadata(entry.before.key),entry.before.scopes);
-  assert.deepEqual(restored.scopes,entry.before.scopes);assert.deepEqual(metadata(restored),entry.metadata);
+  try{
+   const restored=await scopeOnly(await settingMetadata(entry.before.key),entry.before.scopes);
+   assert.deepEqual(restored.scopes,entry.before.scopes);assert.deepEqual(metadata(restored),entry.metadata);
+  }catch(e){restorationErrors.push({key:entry.before.key,error:e.message});}
  }
- report.stagingScopesRestored=true;
+ report.stagingScopesRestored=!restorationErrors.length;report.restorationErrors=restorationErrors;
  assertPreserved(await captureCurrent(get,baseline.deployId,{readEnvironment:false}),baseline);
  report.liveInventoryPreserved=true;save();console.log(JSON.stringify(report));
+ assert.equal(restorationErrors.length,0,'Staging scopes require restoration');
 }
