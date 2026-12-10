@@ -37,6 +37,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Publish the isolated [organizer score test](https://tree-token.xyz/canopy-score-test/) with full-site preservation; closes December 11, 11:33 AM Central.
 - [x] Diagnose and fix the real-wallet Auto Fire replay rejection; two fresh automated Auto Fire attempts matched. See [recorder fix](AUTO-FIRE-RECORDER-FIX-20261210.md).
 - [x] Real organizer gameplay acceptance: fresh 43,099-point attempt saved and independently matched in the hosted test ledger. See [saved results](RESULTS-CLARITY-20261210.md).
+- [x] Implement isolated test approval/rejection with reasons and history; 21 targeted tests and desktop/mobile UI checks passed. See [test review](TEST-REVIEW-20261210.md).
+- [ ] Peter: approve the matched test attempt and reject the earlier mismatch; refresh to confirm both decisions.
 - [ ] Complete remaining organizer action acceptance; official result approval, payouts and rewards are still closed.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 

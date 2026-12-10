@@ -33,6 +33,24 @@ function render(){
   const verify=node('button',check?.status==='pending'?'Retry score check':'Verify score');verify.disabled=run.status!=='received'||['matched','rejected'].includes(check?.status);
   verify.onclick=async()=>{verify.disabled=true;$('result-status').textContent=`Checking Attempt ${number}…`;try{const data=await client.request('verify-score',{runId:run.id,expectedVersion:view.version});if(data){view=data.view;render();$('result-status').textContent=`Attempt ${number}: verification saved to the test database. No rewards or payouts were issued.`;}}catch(error){$('result-status').textContent=error.message;verify.disabled=false;}};
   if(!['matched','rejected'].includes(check?.status))label.after(verify);
+  if(run.status==='received'){
+   if(run.testReview){const d=run.testReview;box.append(node('p',`Test decision: ${d.decision==='approved'?'Approved':'Rejected'} · ${formatTime(d.reviewedAt)}`),node('p','Reason: '+d.reason));}
+   const review=node('details','');review.className='test-review';review.open=!run.testReview;
+   review.append(node('summary',run.testReview?'Change test decision':'Organizer test decision'),node('p','This records a test review only. It does not approve an official score or issue rewards or payouts.'));
+   const reason=document.createElement('textarea');reason.maxLength=1000;reason.rows=2;reason.placeholder='Enter a reason (at least 5 characters)';reason.setAttribute('aria-label',`Review reason for Attempt ${number}`);review.append(reason);
+   for(const [decision,labelText] of [['approved','Approve test run'],['rejected','Reject test run']]){
+    const button=node('button',labelText);button.disabled=decision==='approved'&&check?.status!=='matched';
+    button.onclick=async()=>{
+     if(reason.value.trim().length<5){$('result-status').textContent='Enter a review reason of at least 5 characters.';reason.focus();return;}
+     const buttons=[...review.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+     try{const data=await client.request('review-test',{runId:run.id,decision,reason:reason.value.trim(),expectedVersion:view.version});if(data){view=data.view;render();$('result-status').textContent=`Attempt ${number}: test decision saved. No official score, reward or payout was changed.`;}}
+     catch(error){$('result-status').textContent=error.message==='version-conflict'?'Records changed. Refresh test records before reviewing again.':error.message;buttons.forEach((b,i)=>b.disabled=i===0&&check?.status!=='matched');}
+    };review.append(button);
+   }
+   if(check?.status!=='matched')review.append(node('p','Approval requires a matching score check.'));
+   box.append(review);
+   if(run.testReviewHistory?.length){const history=node('details','');history.append(node('summary','Test decision history'));for(const d of [...run.testReviewHistory].reverse())history.append(node('p',`${d.decision==='approved'?'Approved':'Rejected'} · ${formatTime(d.reviewedAt)} · ${d.reason}`),node('p','Organizer: '+d.reviewedBy));box.append(history);}
+  }
   if(latest)$('runs').append(box);
   else {let history=$('attempt-history');if(!history){history=node('details','');history.id='attempt-history';history.append(node('summary',`Earlier attempts (${runs.length-1})`));$('runs').append(history);}history.append(box);}
  }

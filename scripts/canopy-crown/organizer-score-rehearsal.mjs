@@ -1,4 +1,5 @@
 // Isolated owner rehearsal adapter. Not imported by the published review handler.
+import {decideTestReview} from './test-review.mjs';
 import {createService} from './service.mjs';
 import {initialState} from './domain.mjs';
 import {createSessionAccess} from './session-access.mjs';
@@ -13,13 +14,27 @@ export function createOrganizerScoreRehearsal({rpc,storeForOwner,profile,opensAt
     const url=new URL(req.url),origin=req.headers.get('origin')||url.origin,action=url.searchParams.get('action')||'status';
     if (!origins.includes(url.origin)||origin!==url.origin||req.headers.get('sec-fetch-site')==='cross-site') return reply(403,'origin-not-allowed');
     if (clock()<opensAt||clock()>=expiresAt) return reply(403,'rehearsal-closed');
-    if (!['status','start','evidence','verify-score'].includes(action)) return reply(409,'action-closed');
+    if (!['status','start','evidence','verify-score','review-test'].includes(action)) return reply(409,'action-closed');
     if (req.method!==(action==='status'?'GET':'POST')) return reply(405,'method-not-allowed');
     try {
       const auth=await access.authenticate(req,origin);
       if (!await access.isOrganizer(auth,origin)) return reply(403,'organizer-required');
       // Caller supplies a dedicated rehearsal store, never the official event ledger.
       const store=storeForOwner(auth.wallet);
+      if(action==='review-test'){
+        if(!req.headers.get('content-type')?.startsWith('application/json'))return reply(400,'json-required');
+        const reader=req.body?.getReader();if(!reader)return reply(400,'invalid-json');let size=0,chunks=[];
+        for(;;){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>8192){await reader.cancel();return reply(413,'request-too-large');}chunks.push(value);}
+        let body;try{body=JSON.parse(Buffer.concat(chunks).toString());}catch{return reply(400,'invalid-json');}
+        const state=await store.read();
+        if(!state||state.rehearsal?.expiresAt!==expiresAt)return reply(409,'saved-attempt-required');
+        const result=decideTestReview(state,body,{wallet:auth.wallet,now:clock()});
+        const current=await access.authenticate(req,origin);
+        if(clock()>=expiresAt)return reply(403,'rehearsal-closed');
+        if(current.wallet!==auth.wallet||!await access.isOrganizer(current,origin))return reply(403,'organizer-required');
+        await store.commit(state,result.state,[],auth.wallet,'review-test');
+        return Response.json({view:result.view,rehearsal:true,officialEntry:false},{headers:{'Cache-Control':'no-store'}});
+      }
       const service=createService({
         origins,clock,preview:true,replayProfile:profile,winnerVerifier,
         capabilities:{payments:false,scoring:true,awards:false,winnerVerification:true},
@@ -51,7 +66,7 @@ export function createOrganizerScoreRehearsal({rpc,storeForOwner,profile,opensAt
       if(response.status>=500)return reply(503,'rehearsal-unavailable');
       return Response.json({...body,rehearsal:true,officialEntry:false},{status:response.status,headers:{'Cache-Control':'no-store'}});
     } catch(error) {
-      return reply([401,403].includes(error.status)?error.status:503,[401,403].includes(error.status)?error.code:'rehearsal-unavailable');
+      return reply([400,401,403,409,413].includes(error.status)?error.status:503,[400,401,403,409,413].includes(error.status)?error.code:'rehearsal-unavailable');
     }
   };
 }

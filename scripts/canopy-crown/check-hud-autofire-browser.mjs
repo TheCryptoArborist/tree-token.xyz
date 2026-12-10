@@ -5,11 +5,11 @@ import {createOrganizerScoreRehearsal} from './organizer-score-rehearsal.mjs';
 import {organizerScoreStores} from './organizer-score-storage.mjs';
 import {BUILD} from './domain.mjs';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
-const db=new PGlite();await db.exec('create schema private;create role anon;create role authenticated;create role service_role bypassrls;');await db.exec(fs.readFileSync('docs/canopy-crown/organizer-score-ledger.sql','utf8'));
+const db=new PGlite();await db.exec('create schema private;create role anon;create role authenticated;create role service_role bypassrls;');await db.exec(fs.readFileSync('docs/canopy-crown/organizer-score-ledger.sql','utf8'));await db.exec(fs.readFileSync('docs/canopy-crown/organizer-test-review.sql','utf8'));
 const origin='https://tree-token.xyz',wallet='0x'+'a'.repeat(64),token='b'.repeat(64),opensAt=Date.now()-1000,expiresAt=Date.now()+3600000;
 const rpc=async(name,a)=>{
  if(name==='arcade_growth_read_session_v1')return {wallet,origin,revoked:false,expiresAt:new Date(expiresAt).toISOString()};if(name==='canopy_crown_organizer_v1')return true;
- return (await db.query(name.endsWith('read_v1')?'select public.canopy_crown_owner_rehearsal_read_v1($1,$2) as value':'select public.canopy_crown_owner_rehearsal_commit_v1($1,$2,$3,$4,$5) as value',name.endsWith('read_v1')?[a.p_owner,a.p_expires_at]:[a.p_owner,a.p_expires_at,a.p_expected_version,JSON.stringify(a.p_state),a.p_action])).rows[0].value;
+ return (await db.query(name.endsWith('read_v1')?'select public.canopy_crown_owner_rehearsal_read_v1($1,$2) as value':'select public.canopy_crown_owner_rehearsal_commit_v2($1,$2,$3,$4,$5) as value',name.endsWith('read_v1')?[a.p_owner,a.p_expires_at]:[a.p_owner,a.p_expires_at,a.p_expected_version,JSON.stringify(a.p_state),a.p_action])).rows[0].value;
 };
 const service=createOrganizerScoreRehearsal({rpc,storeForOwner:organizerScoreStores(rpc,expiresAt),opensAt,expiresAt,profile:{protocol:'canopy-ordered-input-candidate-1',engineSha256:BUILD.engine,packageSha256:'a'.repeat(64)}});
 const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});

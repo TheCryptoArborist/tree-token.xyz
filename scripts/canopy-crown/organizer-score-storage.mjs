@@ -3,11 +3,11 @@ export function organizerScoreStores(rpc,expiresAt){
  return owner=>({read:()=>rpc('canopy_crown_owner_rehearsal_read_v1',{p_owner:owner,p_expires_at:expiresAt}),
  commit:(old,next,receipts,actor,action)=>{
   if(actor!==owner||receipts.length)throw new CrownError('invalid-rehearsal-write',403);
-  return rpc('canopy_crown_owner_rehearsal_commit_v1',{p_owner:owner,p_expires_at:expiresAt,p_expected_version:old.version,p_state:next,p_action:action});
+  return rpc('canopy_crown_owner_rehearsal_commit_v2',{p_owner:owner,p_expires_at:expiresAt,p_expected_version:old.version,p_state:next,p_action:action});
  }});
 }
 export function scoreTestRpc({env=k=>globalThis.Netlify?.env?.get(k)??process.env[k],fetchImpl=fetch}={}){
- const allowed=['arcade_growth_read_session_v1','canopy_crown_organizer_v1','canopy_crown_owner_rehearsal_read_v1','canopy_crown_owner_rehearsal_commit_v1'];
+ const allowed=['arcade_growth_read_session_v1','canopy_crown_organizer_v1','canopy_crown_owner_rehearsal_read_v1','canopy_crown_owner_rehearsal_commit_v2'];
  return async(name,args)=>{
   if(!allowed.includes(name))throw Error('RPC not allowed');
   const url=env('ARCADE_GROWTH_SUPABASE_URL')||env('TREE_KNOWLEDGE_TRIAL_SUPABASE_URL');

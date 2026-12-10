@@ -5,9 +5,9 @@ import {organizerScoreStores} from '../scripts/canopy-crown/organizer-score-stor
 test('isolated SQL ledger denies browsers, persists versions and refuses money writes',async()=>{
  const db=new PGlite();try{
  await db.exec('create schema private; create role anon; create role authenticated; create role service_role bypassrls; grant usage on schema private to service_role;');
- await db.exec(fs.readFileSync('docs/canopy-crown/organizer-score-ledger.sql','utf8'));
+ await db.exec(fs.readFileSync('docs/canopy-crown/organizer-score-ledger.sql','utf8'));await db.exec(fs.readFileSync('docs/canopy-crown/organizer-test-review.sql','utf8'));
  const owner='0x'+'a'.repeat(64),expiry=Date.now()+3600000;
- const rpc=async(name,a)=>{const result=await db.query(name.endsWith('read_v1')?'select public.canopy_crown_owner_rehearsal_read_v1($1,$2) as value':'select public.canopy_crown_owner_rehearsal_commit_v1($1,$2,$3,$4,$5) as value',name.endsWith('read_v1')?[a.p_owner,a.p_expires_at]:[a.p_owner,a.p_expires_at,a.p_expected_version,JSON.stringify(a.p_state),a.p_action]);return result.rows[0].value;};
+ const rpc=async(name,a)=>{const result=await db.query(name.endsWith('read_v1')?'select public.canopy_crown_owner_rehearsal_read_v1($1,$2) as value':'select public.canopy_crown_owner_rehearsal_commit_v2($1,$2,$3,$4,$5) as value',name.endsWith('read_v1')?[a.p_owner,a.p_expires_at]:[a.p_owner,a.p_expires_at,a.p_expected_version,JSON.stringify(a.p_state),a.p_action]);return result.rows[0].value;};
  const store=organizerScoreStores(rpc,expiry)(owner),s=initialState();s.rehearsal={owner,expiresAt:expiry};s.version=1;
  assert.equal(await store.read(),null);await store.commit({version:0},s,[],owner,'start');assert.deepEqual(await store.read(),s);
  await assert.rejects(store.commit({version:0},s,[],owner,'start'),/version-conflict/);
