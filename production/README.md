@@ -1,3 +1,20 @@
+# Current production — Contender ship/boss ribbons, December 10, 2026
+
+Locked deploy `6b1b1ae0de3ddf7ec32f0453`: **1,016 static paths, 67 functions,
+five schedules**. Source `0d75964`; successful workflow `48652761034`.
+Demo ribbon has curved ends over the lower leaves, final Arborwing ship crop
+on the left and exact Canopy Tyrant drawing geometry from r25-game.mjs on the
+right. All six ribbon styles checked at 1440 and 390 pixels, PNG exports and
+Champion exclusion passed. Only demo ribbons.mjs changed; unrelated site
+files, all functions, schedules and settings preserved.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-contour-ribbon-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-contour-ribbon-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
 # Current production — TreeForce ’89 ribbon artwork, December 10, 2026
 
 Locked deploy `6b1b176b8ff0c5aec3ba0973`: **1,016 static paths, 67 functions,
