@@ -296,8 +296,7 @@ Owner: Codex investigates and models; Peter confirms account/budget choices.
 Collect these together once concrete options/evidence are ready. They need not
 interrupt independent engineering work.
 
-- [ ] **P1 — Choose the organizer/management wallet.** Receiving funds does not
-  automatically grant organizer access.
+- [x] **P1 — Choose and authorize the organizer wallet.** Peter explicitly approved the tested Sui wallet `0x18d72fc2…f48d35d6`. Its existing organizer allowlist entry is enabled and verified in production and preview. End-to-end organizer UI acceptance remains under O1.
 - [ ] **P2 — Verify recipient control and the 25 USDC guarantee funding.** Record
   evidence before making the guarantee live.
 - [ ] **P3 — Approve unresolved policy defaults.** No eligible scores, unfilled
