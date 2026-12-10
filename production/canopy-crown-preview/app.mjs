@@ -90,7 +90,11 @@ async function refresh() {
      $('entry-status').textContent=view.review.sessionVerified?'Arcade sign-in verified. Registration is closed.':'Sign-in has not been verified. Registration is closed.';
      $('registration-end').textContent='To be confirmed';$('competition-end').textContent='To be confirmed';
      $('standings-state').textContent='Review only';
-     $('admin-lock').textContent='Organizer access will be tested separately after the management wallet is chosen.';
+     $('admin-lock').textContent='Organizer access is restricted to the approved management wallet.';
+     const verified=view.review.organizerVerified===true;
+     $('organizer-access-status').hidden=!verified;
+     $('organizer-access-status').textContent=verified?'Organizer access verified. This panel is read-only; tournament records are not connected yet.':'';
+     for(const control of $('admin').querySelectorAll('button,input,select,textarea'))control.disabled=true;
     }
   }
 }
@@ -343,7 +347,7 @@ function render() {
 }
 async function restoreWallet() {
   epoch++;
-  $("admin").hidden=true;$("play-panel").hidden=true;$("wallet").textContent="Checking wallet session…";
+  $("admin").hidden=true;$("organizer-access-status").hidden=true;$("play-panel").hidden=true;$("wallet").textContent="Checking wallet session…";
   cabinet.clear();
   gameReview.clear();
   identity = $("identity").value;

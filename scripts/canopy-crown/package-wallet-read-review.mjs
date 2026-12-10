@@ -4,7 +4,7 @@ const entry=path.join(root,'canopy-wallet-review.mjs');
 fs.writeFileSync(entry,`import {createWalletReadReview} from ${JSON.stringify(path.resolve('scripts/canopy-crown/wallet-read-review.mjs'))};
 const env=k=>globalThis.Netlify?.env?.get(k)??process.env[k];
 export default createWalletReadReview({rpc:async(name,args)=>{
- if(name!=='arcade_growth_read_session_v1')throw Error('Read-only session lookup');
+ if(!['arcade_growth_read_session_v1','canopy_crown_organizer_v1'].includes(name))throw Error('Read-only session lookup');
  const url=env('ARCADE_GROWTH_SUPABASE_URL')||env('TREE_KNOWLEDGE_TRIAL_SUPABASE_URL');
  const key=env('ARCADE_GROWTH_SUPABASE_SECRET_KEY')||env('TREE_KNOWLEDGE_TRIAL_SUPABASE_SECRET_KEY');
  if(!/^https:\\/\\/[a-z0-9-]+\\.supabase\\.co\\/?$/.test(url||'')||!key)throw Error('Unavailable');

@@ -12,12 +12,13 @@ export function createWalletReadReview({rpc,clock=Date.now}){
    const draft=/^https:\/\/[a-f0-9]{24}--tree-token\.netlify\.app$/.test(origin);
    if((!official&&!draft)||req.headers.get('sec-fetch-site')==='cross-site')return json({error:'origin-not-allowed'},403);
    if(req.method!=='GET'||(url.searchParams.get('action')||'status')!=='status')return json({error:'read-only-review'},405);
-   let auth=null;
+   let auth=null,organizer=false;
    if(req.headers.has('authorization')){
     if(!official)return json({error:'Use the official website for the Arcade sign-in test.'},403);
     auth=await access.authenticate(req,origin);
+    organizer=await access.isOrganizer(auth,origin);
    }
-   return json({preview:true,capabilities:{payments:false,scoring:false,awards:false,winnerVerification:false},review:{readOnly:true,canonicalLoginRequired:!official,sessionVerified:!!auth,organizerAcceptancePending:true},...publicView(initialState(),clock(),auth?.wallet,false)});
+   return json({preview:true,capabilities:{payments:false,scoring:false,awards:false,winnerVerification:false},review:{readOnly:true,canonicalLoginRequired:!official,sessionVerified:!!auth,organizerVerified:organizer,recordsConnected:false},...publicView(initialState(),clock(),auth?.wallet,organizer)});
   }catch(error){return json({error:error.status===401?'invalid-session':'service-unavailable'},error.status===401?401:503);}
  };
 }
