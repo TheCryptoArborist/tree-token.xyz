@@ -1,5 +1,5 @@
 """Read-only recovery of exact live ZIPs from this repository's release artifacts."""
-import os,json,hashlib,zipfile,io,re,urllib.request,urllib.error
+import os,json,hashlib,zipfile,io,re,time,urllib.request,urllib.error
 from pathlib import Path
 repo='TheCryptoArborist/tree-token.xyz'
 base='https://api.github.com/repos/'+repo
@@ -11,7 +11,12 @@ class Redirect(urllib.request.HTTPRedirectHandler):
 opener=urllib.request.build_opener(Redirect())
 def get(path):
  req=urllib.request.Request(base+path,headers={'Authorization':'Bearer '+os.environ['GITHUB_TOKEN'],'Accept':'application/vnd.github+json','User-Agent':'Canopy-package-recovery'})
- with opener.open(req,timeout=60) as r:return r.read()
+ for attempt in range(4):
+  try:
+   with opener.open(req,timeout=60) as r:return r.read()
+  except urllib.error.HTTPError as e:
+   if e.code not in [429,500,502,503,504] or attempt==3:raise
+   time.sleep(2**attempt)
 functions=json.loads(Path('docs/canopy-crown/package-recovery/baseline-functions.json').read_text())
 wanted={f['d']:f['n'] for f in functions if f['n']!='canopy-wallet-review'}
 out=Path('.netlify/canopy-package-recovery');out.mkdir(parents=True,exist_ok=True)
