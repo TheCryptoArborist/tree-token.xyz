@@ -40,7 +40,8 @@ try{for(const width of [1440,390]){
  await page.click('#edit-ribbon');await page.selectOption('#ribbon-design','website');
  assert.equal(await page.locator('#ribbon-bottom').getAttribute('aria-pressed'),'true');
  assert.equal(await page.locator('#ribbon-size').inputValue(),'820');
- for (const style of ['christmas','thanksgiving','holidays','website','buy-tree','nftrees']) {
+ assert.equal(await page.locator('#ribbon-design option[value=thanksgiving]').count(),0);
+ for (const style of ['christmas','new-year','holidays','website','buy-tree','nftrees']) {
   await page.selectOption('#ribbon-design',style);
   await page.locator('#profile-canvas').screenshot({path:'/tmp/crown-ribbon-'+style+'-'+width+'.png'});
  }

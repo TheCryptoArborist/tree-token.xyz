@@ -10,7 +10,7 @@ const DEFAULT_WIDTH = 820;
 
 export const RIBBONS = Object.freeze([
   Object.freeze({ id: 'christmas', label: 'Merry Christmas', colors: ['#852633', '#bd4049', '#581b29'] }),
-  Object.freeze({ id: 'thanksgiving', label: 'Happy Thanksgiving', colors: ['#824618', '#bb792d', '#663617'] }),
+  Object.freeze({ id: 'new-year', label: 'Happy New Year', colors: ['#252052', '#6653a2', '#171431'] }),
   Object.freeze({ id: 'holidays', label: 'Happy Holidays', colors: ['#164e49', '#2f7b6d', '#103d3b'] }),
   Object.freeze({ id: 'website', label: 'Tree-Token.xyz', colors: ['#153e2e', '#397c4b', '#102e25'] }),
   Object.freeze({ id: 'buy-tree', label: 'Buy Tree', colors: ['#28512f', '#578f44', '#173b29'] }),
@@ -159,6 +159,15 @@ function drawTyrant(ctx) {
   };
   t.fillStyle(1051415).fillTriangle(56, 2, 5, 40, 21, 90).fillTriangle(56, 2, 107, 40, 91, 90), t.fillStyle(2429742).fillEllipse(56, 48, 62, 78), t.lineStyle(4, 10114853).beginPath().moveTo(24, 86).lineTo(12, 94).moveTo(39, 88).lineTo(30, 95).moveTo(73, 88).lineTo(82, 95).moveTo(88, 86).lineTo(100, 94).strokePath(), t.lineStyle(3, 15911244).strokeTriangle(56, 4, 7, 40, 22, 89).strokeTriangle(56, 4, 105, 40, 90, 89), t.fillStyle(5052478).fillEllipse(56, 49, 44, 58), t.fillStyle(733211).fillTriangle(56, 20, 35, 47, 77, 47).fillTriangle(56, 88, 31, 58, 81, 58), t.fillStyle(16739170).fillTriangle(56, 27, 42, 47, 70, 47), t.fillStyle(16769131).fillCircle(43, 45, 6).fillCircle(69, 45, 6), t.fillStyle(461578).fillCircle(43, 45, 2).fillCircle(69, 45, 2), t.fillStyle(15911244).fillCircle(56, 66, 10), t.fillStyle('#fff7df').fillRect(53, 60, 6, 12), t.lineStyle(2, 10119423).strokeCircle(56, 66, 15), t.lineStyle(2, 6369910).beginPath().moveTo(21, 34).lineTo(35, 24).lineTo(38, 12).moveTo(91, 34).lineTo(77, 24).lineTo(74, 12).strokePath();
 }
+function seasonalRibbonArt(ctx, degrees, direction, icon) {
+  const [x,topY]=arcPoint(494,degrees);
+  const y=direction==='bottom'?DESIGN_HEIGHT-topY:topY;
+  ctx.save();
+  ctx.font='90px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillText(icon,x,y);
+  ctx.restore();
+}
 function gameRibbonArt(ctx,degrees,direction) {
   const [x,topY]=arcPoint(494,degrees);
   const y=direction==='bottom'?DESIGN_HEIGHT-topY:topY;
@@ -235,7 +244,13 @@ export function drawRibbon(ctx, id, placement, { direction = 'top' } = {}) {
     ribbonBody(ctx, style);
 
     ctx.restore();
-    gameRibbonArt(ctx, -43, direction); gameRibbonArt(ctx, 43, direction);
+    if (style.id === 'christmas') {
+      seasonalRibbonArt(ctx,-43,direction,'🎄'); seasonalRibbonArt(ctx,43,direction,'🎁');
+    } else if (style.id === 'new-year') {
+      seasonalRibbonArt(ctx,-43,direction,'🎆'); seasonalRibbonArt(ctx,43,direction,'🎉');
+    } else {
+      gameRibbonArt(ctx, -43, direction); gameRibbonArt(ctx, 43, direction);
+    }
     ribbonText(ctx, style, direction);
   } finally {
     ctx.restore();
