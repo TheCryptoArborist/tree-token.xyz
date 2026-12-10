@@ -1,3 +1,19 @@
+# Current production — TreeForce ’89 ribbon artwork, December 10, 2026
+
+Locked deploy `6b1b176b8ff0c5aec3ba0973`: **1,016 static paths, 67 functions,
+five schedules**. Source `3ae8911`; successful workflow `48649940641`.
+The demo ribbon ends now display the Tree Hero cropped at render time from
+/assets/tree-force-89-logo-black.webp. Original artwork bytes unchanged.
+Desktop/mobile, PNG export and Champion ribbon exclusion checks passed.
+Only demo ribbons.mjs changed; full unrelated site preservation verified.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-treeforce-ribbon-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-treeforce-ribbon-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
 # Current production — website artwork on Contender ribbons, December 10, 2026
 
 Locked deploy `6b1b10956e418c15157aed81`: **1,016 static paths, 67 functions,
