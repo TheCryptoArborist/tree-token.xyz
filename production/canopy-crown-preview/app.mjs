@@ -16,7 +16,10 @@ if(walletMode){
  const link=$('crown-signin');link.disabled=false;
  mountWalletSignIn({button:link,bridge,sessionClient,storage,legacyStorage,onSignedIn:()=>restoreWallet()});
  bridge.subscribeWalletState(()=>{sessionClient.invalidate();if(walletUiReady)void restoreWallet();});
- window.addEventListener('storage',()=>{sessionClient.invalidate();if(walletUiReady)void restoreWallet();});
+ window.addEventListener('storage',event=>{
+  if(event.key==='tree-arcade:daily-growth:session:v1'&&event.newValue===null)try{legacyStorage?.removeItem(event.key);}catch{}
+  sessionClient.invalidate();if(walletUiReady)void restoreWallet();
+ });
  // Wallet extensions may register after this module loads. Preserve an existing
  // connected account and retry restoration only when a provider becomes available.
  let restoring=false;

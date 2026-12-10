@@ -20,13 +20,31 @@ export async function signInHere({bridge,storage,legacyStorage,fetchImpl=fetch,n
  if(!persisted)throw Error('Your browser could not save the sign-in. Allow site storage and try again.');
  return saved;
 }
-export function mountWalletSignIn({button,bridge,sessionClient,storage,legacyStorage,onSignedIn,doc=document}){
+// Explicit sign-out clears both shared stores before waiting on server revocation.
+export async function signOutHere({storage,legacyStorage,sessionClient,onSignedOut=()=>{},fetchImpl=fetch}){
+ const tokens=new Set();let storageFailed=false;
+ for(const source of [storage,legacyStorage])if(source){
+  try{const saved=JSON.parse(source.getItem(ARCADE_SESSION_KEY)||'null');if(/^[a-f0-9]{64}$/.test(saved?.token||''))tokens.add(saved.token);}catch{}
+  try{source.removeItem(ARCADE_SESSION_KEY);}catch{storageFailed=true;}
+ }
+ sessionClient.invalidate();onSignedOut();
+ const results=await Promise.allSettled([...tokens].map(async token=>{
+  const response=await fetchImpl('/api/arcade-growth?action=logout',{method:'POST',cache:'no-store',credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:'{}',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)throw Error('Server sign-out unavailable');
+ }));
+ if(storageFailed)throw Error('Your browser could not clear saved sign-in. Clear this site’s storage to finish signing out.');
+ return {revoked:results.every(result=>result.status==='fulfilled')};
+}
+export function mountWalletSignIn({button,bridge,sessionClient,storage,legacyStorage,onSignedIn,onSignedOut=onSignedIn,doc=document}){
  const dialog=doc.createElement('dialog');dialog.className='crown-wallet-dialog';dialog.id='crown-wallet-dialog';dialog.setAttribute('aria-labelledby','crown-wallet-title');
- dialog.innerHTML='<div class="crown-wallet-heading"><h2 id="crown-wallet-title">Sign in to Canopy Crown ’89</h2><button type="button" id="crown-wallet-close" aria-label="Close wallet sign-in">×</button></div><p>Use your Sui wallet. Approve the shared Tree Arcade sign-in message—no payment or gas fee.</p><div id="crown-wallet-options"></div><div id="crown-wallet-account"></div><button type="button" id="crown-wallet-confirm" class="crown-signin" hidden>Sign in with this account</button><p id="crown-wallet-notice" role="status" aria-live="polite"></p>';
+ dialog.innerHTML='<div class="crown-wallet-heading"><h2 id="crown-wallet-title">Sign in to Canopy Crown ’89</h2><button type="button" id="crown-wallet-close" aria-label="Close wallet sign-in">×</button></div><p id="crown-wallet-description">Use your Sui wallet. Approve the shared Tree Arcade sign-in message—no payment or gas fee.</p><button type="button" id="crown-wallet-signout" class="crown-signin" hidden>Sign out</button><div id="crown-wallet-options"></div><div id="crown-wallet-account"></div><button type="button" id="crown-wallet-confirm" class="crown-signin" hidden>Sign in with this account</button><p id="crown-wallet-notice" role="status" aria-live="polite"></p>';
  doc.body.append(dialog);const el=id=>dialog.querySelector('#crown-wallet-'+id);let busy=false,generation=0,lastAddress=bridge.getWalletState()?.address;
  const note=text=>el('notice').textContent=text;
  function render(){
   const signed=sessionClient.session();button.textContent=signed?`${signed.wallet.slice(0,6)}…${signed.wallet.slice(-4)}`:'Sign in';button.setAttribute('aria-label',signed?'Wallet settings for '+signed.wallet:'Sign in with your wallet');button.title=signed?signed.wallet:'Sign in without leaving this page';
+  el('title').textContent=signed?'Your Arcade wallet':'Sign in to Canopy Crown ’89';
+  el('description').textContent=signed?'Manage your shared Tree Arcade sign-in. Signing out keeps your earned progress and rewards.':'Use your Sui wallet. Approve the shared Tree Arcade sign-in message—no payment or gas fee.';
+  el('signout').hidden=!signed;
   el('options').replaceChildren();
   for(const wallet of bridge.getAvailableWallets?.()||[]){
    const choice=doc.createElement('button');choice.type='button';choice.textContent=wallet.name;choice.disabled=busy;
@@ -42,7 +60,12 @@ export function mountWalletSignIn({button,bridge,sessionClient,storage,legacySto
    el('confirm').textContent=sessionClient.session()?'Sign in again':'Sign in with this account';
   }
  }
- button.onclick=()=>{if(!['https://tree-token.xyz','https://www.tree-token.xyz'].includes(location.origin)){note('Wallet sign-in is available on tree-token.xyz.');}else note(sessionClient.session()?'You are already signed in. You can switch wallet or account here.':'Choose your wallet to continue without leaving this page.');render();dialog.showModal();};
+ button.onclick=()=>{if(!['https://tree-token.xyz','https://www.tree-token.xyz'].includes(location.origin)){note('Wallet sign-in is available on tree-token.xyz.');}else note(sessionClient.session()?'You are already signed in. You can sign out or switch wallet or account here.':'Choose your wallet to continue without leaving this page.');render();dialog.showModal();};
+ el('signout').onclick=async()=>{
+  generation++;busy=true;render();note('Signing out…');
+  try{const result=await signOutHere({storage,legacyStorage,sessionClient,onSignedOut:()=>{render();void onSignedOut();}});note(result.revoked?'Signed out of Tree Arcade. Your progress and rewards stay with your wallet.':'Signed out on this browser. Server sign-out could not be confirmed; the old session expires automatically.');}
+  catch(e){note(e.message);}finally{busy=false;render();}
+ };
  el('close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{generation++;});
  el('confirm').onclick=async()=>{
   if(busy||!['https://tree-token.xyz','https://www.tree-token.xyz'].includes(location.origin))return;
