@@ -1,0 +1,45 @@
+import * as bridge from '/assets/arcade/arcade-growth-wallet.js';
+import {createArcadeSessionClient,ARCADE_SESSION_KEY} from '../canopy-crown-preview/arcade-session.mjs';
+import {mountWalletSignIn} from '../canopy-crown-preview/wallet-signin.mjs';
+import {mountGameReview} from '../canopy-crown-preview/game-bridge.mjs';
+const $=id=>document.getElementById(id);
+let storage,legacyStorage;try{storage=localStorage;legacyStorage=sessionStorage;}catch{}
+const client=createArcadeSessionClient({bridge,storage,legacyStorage,endpoint:'/.netlify/functions/canopy-score-test'});
+let epoch=0,view;
+const game=mountGameReview({frame:$('game'),button:$('play'),status:$('game-status'),getEpoch:()=>epoch,
+ start:async()=>{const data=await client.request('start',{build:view.build.engine});if(data){view=data.view;render();}return data;},
+ submit:async body=>{const data=await client.request('evidence',body);if(data){view=data.view;render();}return data;},
+});
+function render(){
+ $('play').disabled=!view?.windows?.competition;
+ $('runs').replaceChildren();
+ for(const run of view?.me?.runs||[]){
+  const box=document.createElement('article'),label=document.createElement('p'),verify=document.createElement('button');
+  const check=run.winnerCheck;
+  label.textContent=check?.status==='matched'?`Score matched: ${check.computedScore.toLocaleString()} points. Test only.`:check?.status==='rejected'?'Score did not match. This attempt cannot be accepted.':run.status==='received'?'Attempt saved. Ready to verify.':'Attempt started. Finish the game to save it.';
+  verify.textContent=check?.status==='pending'?'Retry score check':'Verify score';verify.disabled=run.status!=='received'||['matched','rejected'].includes(check?.status);
+  verify.onclick=async()=>{verify.disabled=true;$('result-status').textContent='Checking saved score…';try{const data=await client.request('verify-score',{runId:run.id,expectedVersion:view.version});if(data){view=data.view;render();$('result-status').textContent='Score check saved. No rewards or payouts were issued.';}}catch(error){$('result-status').textContent=error.message;verify.disabled=false;}};
+  box.append(label,verify);$('runs').append(box);
+ }
+ if(!view?.me?.runs?.length)$('runs').textContent='No test attempts saved yet.';
+}
+async function refresh(){
+ const current=epoch;
+ try{
+  if(!client.session())throw Error('Sign in above with the approved organizer wallet.');
+  const data=await client.request('status');if(!data||current!==epoch)return;
+  view=data;$('access').textContent='Organizer access verified. Test records are separate from the tournament.';
+  $('expiry').textContent='Test closes: '+new Date(view.endsAt).toLocaleString('en-US',{timeZone:'America/Chicago',dateStyle:'medium',timeStyle:'short'})+' Central Time';render();
+ }catch(error){if(current!==epoch)return;view=null;$('play').disabled=true;$('runs').textContent='Test records unavailable.';$('access').textContent=error.message;}
+}
+function changed(){epoch++;client.invalidate();game.clear();view=null;$('play').disabled=true;$('runs').replaceChildren();$('result-status').textContent='';void refresh();}
+mountWalletSignIn({button:$('wallet-menu'),bridge,sessionClient:client,storage,legacyStorage,onSignedIn:changed,onSignedOut:changed});
+bridge.subscribeWalletState(changed);
+window.addEventListener('storage',event=>{if(event.key===ARCADE_SESSION_KEY){if(event.newValue===null)try{legacyStorage?.removeItem(ARCADE_SESSION_KEY);}catch{}changed();}});
+$('refresh').onclick=()=>void refresh();
+let restoring=false;
+async function restore(){
+ if(restoring||bridge.getWalletState()?.connected)return;restoring=true;
+ try{for(const source of [storage,legacyStorage]){let saved;try{saved=JSON.parse(source?.getItem(ARCADE_SESSION_KEY)||'null');}catch{continue;}if(saved?.version!==1||Date.parse(saved.expiresAt)<=Date.now())continue;const wallets=bridge.getAvailableWallets?.()||[],matches=wallets.filter(w=>w.name===saved.walletName),id=saved.walletId||(matches.length===1?matches[0].id:null);if(id&&wallets.some(w=>w.id===id)){await bridge.restoreWallet({id,address:saved.wallet});break;}}}finally{restoring=false;}
+}
+bridge.subscribeWallets?.(()=>void restore());await restore();await refresh();

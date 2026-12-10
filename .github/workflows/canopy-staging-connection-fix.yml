@@ -1,4 +1,4 @@
-name: Deploy isolated Canopy reader with existing site connection
+name: Publish isolated Canopy organizer score test
 on:
   workflow_dispatch:
 permissions:
@@ -18,27 +18,25 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
-      - run: node --test tests/canopy-crown-site-records.test.mjs tests/canopy-crown-staging-records.test.mjs tests/canopy-crown-wallet-read.test.mjs tests/canopy-crown-session.test.mjs
-      - run: node scripts/canopy-crown/build-hosted-wallet-review.mjs
-      - run: node scripts/canopy-crown/package-wallet-read-review.mjs
-      - name: Publish authorized review and verify preservation
+      - run: node --test tests/canopy-crown-organizer-score-rehearsal.test.mjs tests/canopy-crown-winner-verification.test.mjs tests/canopy-crown-session.test.mjs tests/canopy-crown-service.test.mjs
+      - run: node scripts/canopy-crown/prepare-playable.mjs > /tmp/playable-report.json
+      - run: node scripts/canopy-crown/prepare-recorded-game.mjs
+      - run: node scripts/canopy-crown/build-score-test.mjs
+      - run: node scripts/canopy-crown/package-score-test.mjs
+      - name: Publish isolated test and verify full preservation
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          CANOPY_PUBLISH_STAGING_CONNECTION_FIX: approved
-        run: node scripts/canopy-crown/release-staging-connection-fix.mjs
-      - name: Print sanitized report
-        if: always()
-        run: |
-          if test -f .netlify/canopy-wallet-review/report.json; then cat .netlify/canopy-wallet-review/report.json; fi
+          CANOPY_PUBLISH_SCORE_TEST: approved
+        run: node scripts/canopy-crown/release-score-test.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: canopy-staging-record-review
+          name: canopy-organizer-score-test
           path: |
-            .netlify/canopy-wallet-review/report.json
-            .netlify/canopy-wallet-review/package.json
-            .netlify/canopy-wallet-review/canopy-wallet-review.zip
-            .netlify/canopy-wallet-review/baseline.json
-            .netlify/canopy-wallet-review/published-inventory.json
+            .netlify/canopy-score-test/report.json
+            .netlify/canopy-score-test/package.json
+            .netlify/canopy-score-test/canopy-score-test.zip
+            .netlify/canopy-score-test/baseline.json
+            .netlify/canopy-score-test/published-inventory.json
           include-hidden-files: true
           if-no-files-found: ignore

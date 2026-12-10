@@ -65,3 +65,6 @@ Thumbs.db
 /release/canopy-wallet-review/
 
 /release/canopy-wallet-hosted/
+
+# Isolated Canopy organizer score-test build output
+/release/canopy-score-test/

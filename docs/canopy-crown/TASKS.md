@@ -28,11 +28,12 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Replace the tournament-to-Arcade sign-in redirect with an on-page wallet/account dialog using the existing adapter and shared session API; cancellation, wallet changes and reload covered by automated tests.
 - [x] Move wallet access into the desktop/mobile header, brighten panels, add seasonal accents and USDC marks, and replace stale scheduled/date defaults with safe read-only/retry states.
 - [x] Add explicit Sign out to the header wallet dialog, clear shared login and organizer access, and verify signed-out reload on desktop/mobile. Published December 10; eleven targeted tests passed.
-- [ ] Peter: confirm header sign-in with the real wallet, then “Organizer access verified” in the Organizer section.
+- [x] Peter confirmed real-wallet organizer access in the supplied screenshot (December 10).
 - [x] Connect organizer-only read access to the existing staging ledger, with explicit empty/loaded/error states; hosted SQL and mocked-session browser checks passed. See [staging record review](STAGING-RECORD-REVIEW-20261210.md).
 - [x] Resolve the reader deployment without support: use the existing Arcade database connection and an isolated read-only tournament table. Published with all 64 other functions, five schedules and 950 unrelated paths preserved. [Release evidence](site-connection-release-20261210.json).
-- [ ] Peter: confirm “Tournament database connected” in the canonical Organizer panel. No event records have been saved yet.
+- [x] Peter confirmed “Tournament database connected” and the empty tournament ledger in the canonical Organizer panel (December 10 screenshot).
 - [x] Integrate the actual session/organizer SQL with saved evidence and persistent verification locally; 11,945 points matched after database reopen. Fix session revocation during replay before saving. Synthetic sessions only; [14 passing tests](SESSION-LEDGER-REHEARSAL-20261210.md).
+- [x] Build the isolated organizer score-test page and adapter, add separate server-only test storage, and pass local browser/SQL verification; real-wallet gameplay acceptance remains pending. See [rehearsal preparation](ORGANIZER-SCORE-TEST-20261210.md).
 - [ ] Rehearse a fresh saved attempt and organizer verification using real sessions; then complete organizer action acceptance.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
