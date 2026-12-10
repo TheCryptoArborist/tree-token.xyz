@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
-import { SITE_ID, ACCOUNT_ID, functionsConfig, validateBackend } from './release-arcade-cutoff.mjs';
+import { SITE_ID, ACCOUNT_ID, functionsConfig, validateBackend, storedPlayHTML } from './release-arcade-cutoff.mjs';
 import { compareCompleteBackend, waitForReleaseBuilds } from './release-tree-earn-v2-add.mjs';
 
 const baselineID='6b1976498d9c922714abee89';
@@ -42,8 +42,14 @@ await siteIs(baselineID);
 const before=await readDeploy(baselineID);assert.equal(before.state,'ready');validateBackend(before);
 assert.equal(before.available_functions.length,64);assert.equal(before.function_schedules.length,5);
 const baseFiles=await inventory(baselineID);
+// The approved capture was of HTTP-served bytes. Keep both independent
+// hash pins. Only the repository's exact, terminal delivery snippet may differ.
+const storedHTMLBefore={
+ '/index.html':'b25042794e15d443028959f993edab4e059fac64',
+ '/play/index.html':'9348e927c9f3458c2c25960979256a573eace283',
+};
 const files={...baseFiles};
-for(const row of rows){assert.equal(files[row.path]??null,row.beforeSha1,'Unexpected live inventory digest '+row.path);files[row.path]=row.afterSha1}
+for(const row of rows){assert.equal(files[row.path]??null,storedHTMLBefore[row.path]??row.beforeSha1,'Unexpected live inventory digest '+row.path);files[row.path]=row.afterSha1}
 const aid=id=>'https://'+id+'--tree-token.netlify.app';
 async function verifyCandidate(id,published=false){
  const d=await readDeploy(id);assert.equal(d.id,id);assert.equal(d.title,tag);assert.equal(d.state,'ready');
@@ -59,7 +65,12 @@ async function delivery(origin,expected){
  const digest=expected?row.afterSha1:row.beforeSha1;
  if(digest===null){assert.equal(response.status,404,p);return}
  assert.equal(response.status,200,p);
- assert.equal(sha(Buffer.from(await response.arrayBuffer())),digest,'Unexpected HTTP delivery bytes: '+p);
+ const bytes=Buffer.from(await response.arrayBuffer());
+ if(storedHTMLBefore[row.path]) {
+   if(!expected) assert.equal(sha(bytes),digest,'Captured HTTP delivery changed: '+p);
+   const stored=expected?digest:storedHTMLBefore[row.path];
+   assert.equal(sha(storedPlayHTML(bytes,stored)),stored,'Unexpected stored HTML: '+p);
+ } else assert.equal(sha(bytes),digest,'Unexpected HTTP delivery bytes: '+p);
  }));
 }
 await delivery('https://tree-token.xyz',false);
