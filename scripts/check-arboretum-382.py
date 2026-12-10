@@ -26,7 +26,9 @@ with sync_playwright() as p:
         assert page.locator(".game-poster").count()>1
         assert page.goto(origin+"/dapp/canopy-dash/",wait_until="domcontentloaded").ok
         assert page.goto(origin+"/dapp/#swap",wait_until="domcontentloaded").ok
-        assert page.goto(origin+"/dapp/#earn",wait_until="domcontentloaded").ok
+        page.goto(origin+"/dapp/#earn",wait_until="domcontentloaded")
+        assert page.url==origin+"/dapp/#earn"
+        expect(page.locator("body")).to_be_visible()
         print("Homepage, disclosure, catalog and routes verified at",width)
         page.close()
     browser.close()

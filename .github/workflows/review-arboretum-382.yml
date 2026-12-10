@@ -1,0 +1,26 @@
+name: Review the existing Arboretum PR 382 candidate
+on:
+  push:
+    branches: [release/arboretum-382-review]
+permissions:
+  contents: read
+jobs:
+  review:
+    if: contains(github.event.head_commit.message, '[review arboretum 382]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tree-browser"
+          "$RUNNER_TEMP/tree-browser/bin/pip" install 'playwright==1.56.0'
+          "$RUNNER_TEMP/tree-browser/bin/playwright" install --with-deps --only-shell chromium
+      - name: Review the original unpublished candidate
+        env:
+          ORIGIN: https://6b1a01c3ce2aa9ed717aa43d--tree-token.netlify.app
+        run: |
+          "$RUNNER_TEMP/tree-browser/bin/python" scripts/check-tree-homepage-investor.py "$ORIGIN"
+          "$RUNNER_TEMP/tree-browser/bin/python" scripts/check-arboretum-382.py "$ORIGIN"
