@@ -37,7 +37,7 @@ try{for(const width of [1440,390]){
  await page.setInputFiles('#profile-photo',{name:'sample.webp',mimeType:'image/webp',buffer:await fs.readFile('assets/tree-token-logo-official.webp')});
  await page.waitForFunction(()=>!document.querySelector('#download-profile').disabled);
  await page.click('[data-demo-tier=contender]');
- await page.click('#edit-ribbon');await page.selectOption('#ribbon-design','buy-tree');
+ await page.click('#edit-ribbon');await page.selectOption('#ribbon-design','website');
  assert.equal(await page.locator('#ribbon-bottom').getAttribute('aria-pressed'),'true');
  assert.equal(await page.locator('#ribbon-size').inputValue(),'820');
  await page.locator('#profile-canvas').screenshot({path:'/tmp/crown-contender-ribbon-'+width+'.png'});

@@ -152,28 +152,15 @@ function node(ctx, x, y, radius = 4.5) {
   ctx.fillStyle = '#315d35'; ctx.fill();
 }
 
-function cryptoLeaf(ctx, degrees, inward) {
-  const [x, y] = arcPoint(525, degrees);
-  ctx.save(); ctx.translate(x, y); ctx.rotate(degrees * Math.PI / 180);
-  ctx.scale(inward, 1);
-  const green = ctx.createLinearGradient(-64, -32, 62, 29);
-  green.addColorStop(0, '#8fb94e'); green.addColorStop(.34, '#2f8752');
-  green.addColorStop(.68, '#13583b'); green.addColorStop(1, '#0b352c');
-  ctx.beginPath(); ctx.moveTo(-66, 3);
-  ctx.bezierCurveTo(-42, -40, 25, -43, 68, -3);
-  ctx.bezierCurveTo(31, 34, -24, 42, -66, 3); ctx.closePath();
-  ctx.fillStyle = '#092e26'; ctx.lineWidth = 7; ctx.strokeStyle = '#102b22'; ctx.stroke();
-  ctx.fillStyle = green; ctx.fill(); ctx.strokeStyle = '#ebcf7b'; ctx.lineWidth = 3.2; ctx.stroke();
-  // Angular, branching traces and terminal nodes make these branded crypto
-  // leaves recognizably different from the previous generic tree drawings.
-  line(ctx, [[-64, 3], [-27, 3], [-15, -3], [52, -3]], '#f4d889', 3.3);
-  line(ctx, [[-30, 3], [-30, -10], [-15, -23]], '#e6cd7d', 2.6);
-  line(ctx, [[-5, -3], [8, -16], [28, -16]], '#e6cd7d', 2.6);
-  line(ctx, [[-13, 3], [0, 18], [20, 18]], '#e6cd7d', 2.6);
-  line(ctx, [[27, -3], [38, 8]], '#e6cd7d', 2.6);
-  for (const [nx, ny] of [[-15, -23], [28, -16], [20, 18], [38, 8]]) node(ctx, nx, ny, 4.3);
-  node(ctx, -36, 3, 5.2);
-  ctx.restore();
+// Reuse the published Arboretum medallion without redrawing its artwork.
+const siteEmblem = new Image();
+siteEmblem.src = '/assets/arboretum-home/emblem.webp';
+await siteEmblem.decode();
+function siteRibbonEmblem(ctx, degrees, direction) {
+  const [x, topY] = arcPoint(496, degrees);
+  const y = direction === 'bottom' ? DESIGN_HEIGHT - topY : topY;
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, 54, 0, Math.PI * 2); ctx.clip();
+  ctx.drawImage(siteEmblem, x - 58, y - 58, 116, 116); ctx.restore();
 }
 
 function curvedText(ctx, text, { radius, size, direction, secondary = false, maxAngle = 34 }) {
@@ -214,10 +201,10 @@ function curvedText(ctx, text, { radius, size, direction, secondary = false, max
 function ribbonText(ctx, style, direction) {
   const bottom = direction === 'bottom';
   if (style.secondary) {
-    curvedText(ctx, style.label, { radius: bottom ? 485 : 524, size: 58, direction });
-    curvedText(ctx, style.secondary, { radius: bottom ? 540 : 490, size: 36, direction, secondary: true });
+    curvedText(ctx, style.label, { radius: bottom ? 475 : 524, size: 58, direction });
+    curvedText(ctx, style.secondary, { radius: bottom ? 525 : 490, size: 36, direction, secondary: true });
   } else {
-    curvedText(ctx, style.label, { radius: bottom ? 520 : 511, size: 70, direction });
+    curvedText(ctx, style.label, { radius: bottom ? 505 : 511, size: 70, direction });
   }
 }
 
@@ -241,8 +228,9 @@ export function drawRibbon(ctx, id, placement, { direction = 'top' } = {}) {
     ctx.save();
     if (direction === 'bottom') { ctx.translate(0, DESIGN_HEIGHT); ctx.scale(1, -1); }
     ribbonBody(ctx, style);
-    cryptoLeaf(ctx, -43, 1); cryptoLeaf(ctx, 43, -1);
+
     ctx.restore();
+    siteRibbonEmblem(ctx, -43, direction); siteRibbonEmblem(ctx, 43, direction);
     ribbonText(ctx, style, direction);
   } finally {
     ctx.restore();
