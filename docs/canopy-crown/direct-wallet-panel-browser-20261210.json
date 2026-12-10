@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-10",
+  "candidate": false,
+  "scope": "Direct wallet panel, existing picker, single Daily attendance card; no wallet signatures",
+  "viewports": [
+    {
+      "width": 390,
+      "directWalletControls": true,
+      "pickerOpenedWithoutDaily": true,
+      "singleDailyCard": true,
+      "tournamentRoundTrip": true,
+      "legacyLinkCorrected": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "directWalletControls": true,
+      "pickerOpenedWithoutDaily": true,
+      "singleDailyCard": true,
+      "tournamentRoundTrip": true,
+      "legacyLinkCorrected": true,
+      "noOverflow": true,
+      "errors": []
+    }
+  ]
+}

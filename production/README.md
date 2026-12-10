@@ -1,3 +1,9 @@
+# Direct Arcade wallet panel — December 10, 2026 UTC
+
+Published locked deploy `6b1aa6147996d6a01bb4d8f1`: **948 static paths, 65 backend records, five schedules**. The original wallet controls, identity and status now sit in a shared panel above Arcade tabs. Connecting opens the existing picker without switching to Daily; Daily has one attendance card. Canopy sign-in targets the wallet panel, with a return link; old `?canopy=signin#daily` links are redirected within the page to the wallet panel. Existing wallet/session handlers and automatic free attendance behavior are unchanged. Only three static files changed; every other path and all backend/configuration records were preserved. Source `b587ee5`; [release evidence](../docs/canopy-crown/direct-wallet-panel-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48554185327). Tournament remains read-only. Capture fresh inventory before future releases.
+
+---
+
 # Arcade and Canopy sign-in navigation — December 10, 2026 UTC
 
 Published locked deploy `6b1aa0efd3f6d193548ce798`: **948 static paths, 65 backend records, five schedules**. Tree Arcade now has a prominent Wallet sign-in panel; the Canopy review has a large gold sign-in link that opens the existing Arcade Daily wallet controls and provides a return link. No wallet or backend code changed. Three existing static paths changed, two were added, and every other path, backend record, schedule and site setting was preserved. Source `de8db4d`; [release evidence](../docs/canopy-crown/signin-navigation-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48550323375). Tournament remains read-only. Capture fresh inventory before future releases.
