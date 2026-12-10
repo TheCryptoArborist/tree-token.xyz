@@ -1,0 +1,23 @@
+{
+  "archivedSourceParity": {
+    "functions": 38,
+    "routesMatch": true,
+    "schedules": 5,
+    "passed": true,
+    "baseline": "6ac58a83cdbea77d7a4a7336"
+  },
+  "reconstruction": {
+    "function": "canopy-dash",
+    "sourceCommit": "0e2b2f10c8fa1c9a3b107b0bc577f4700b6f64e9",
+    "nodeVersion": "24.22.3",
+    "firstSha256": "195ba7dad60e704c129ef785df30071712e36ed6c345b777254a7af4579025aa",
+    "secondSha256": "a7245ba45c98cc53b978750bd26d0e5d0fb05e37bd9e574735adb9d5a16d7670",
+    "differentPayloads": [
+      "netlify/canopy-functions/canopy-dash.mjs"
+    ],
+    "equalAfterNormalizingTemporaryFolder": true,
+    "matchesLivePackage": false,
+    "uploaded": false
+  },
+  "productionChanged": false
+}

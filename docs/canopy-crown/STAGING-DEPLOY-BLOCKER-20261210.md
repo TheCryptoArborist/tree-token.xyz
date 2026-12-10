@@ -49,3 +49,24 @@ and verify all runtime/configuration/schedule records before publication.
 
 A real authenticated organizer check remains pending after successful publication.
 No entries, payments, official scores, payouts, or rewards were enabled.
+
+## Follow-up: source recovery exhausted for the current evidence
+
+An expanded read-only Git scan checked 156 relevant historical references and 82
+unique ZIP objects; none matched the remaining ten digests. The archived source
+parity check now passes for all 38 archived executable payloads, public routes,
+and five schedules after installing locked dependencies and making the existing
+vendor TypeScript peer available locally. No dependency manifests were changed.
+
+Two isolated Canopy Dash builds from its recorded release commit, using the same
+Node 24.22.3 and locked vendor dependencies, produce different hashes. Their only
+different payload is the handler; normalizing the random temporary build-folder
+name makes the payloads equal. Neither ZIP matches the live digest. Neither was
+uploaded. This demonstrates a reproducibility problem, not proof of parity with
+the inaccessible live ZIP.
+
+The next actionable prerequisite is a supported Netlify preservation mechanism
+or export of the ten original packages. A [support request](NETLIFY-PRESERVATION-SUPPORT-REQUEST.md)
+is prepared but has not been sent. Repeating the same scan or blindly rebuilding
+unrelated handlers is not a resolution. Production and real organizer connection
+verification remain pending; the owner's secret does not need to be entered again.
