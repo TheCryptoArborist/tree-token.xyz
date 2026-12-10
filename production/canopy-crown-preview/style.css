@@ -556,3 +556,9 @@ input, select { background: #071b12; border-color: #93b78c88; color: #edf5df; bo
 @media (max-width: 1000px) { .pool-progress .meter-milestones { grid-template-columns: repeat(2,minmax(0,1fr)); } .event-intro { width: 100%; } }
 @media (max-width: 600px) { .pool-progress { padding: 18px; } .pool-progress .meter-milestones { gap: 8px; } .pool-progress .meter-milestones li { padding: 10px; } .game-brand-art { width: min(100%,190px); } }
 @media (max-width: 380px) { .pool-progress .meter-milestones { grid-template-columns: 1fr; } }
+
+/* Clear entry to the existing shared Arcade login. */
+.crown-signin { display:inline-flex; align-items:center; justify-content:center; min-height:52px; max-width:100%; padding:12px 20px; margin:8px 0 12px; border:2px solid #f1d472; border-radius:8px; background:#f1d472; color:#102018; font:800 18px/1.35 var(--arcade-sans); text-decoration:none; text-align:center; }
+.crown-signin:hover { background:#fff0b5; color:#102018; }
+.crown-signin:focus-visible { outline:3px solid #fff; outline-offset:4px; }
+@media(max-width:600px) { .crown-signin { width:100%; } }

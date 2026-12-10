@@ -1,0 +1,10 @@
+.arcade-signin-entry { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:18px; padding:20px 24px; margin:0 0 22px; border:1px solid #b59b52; border-radius:12px; background:#14291f; color:#f5f4dc; }
+.arcade-signin-entry h2 { margin:0 0 6px; font:800 24px/1.2 system-ui,sans-serif; color:#fff0b5; }
+.arcade-signin-entry p { margin:0; max-width:650px; font:16px/1.5 system-ui,sans-serif; color:#e0e8d6; }
+.arcade-signin-entry .arcade-signin-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.arcade-signin-entry #arcade-signin-open { display:inline-flex; align-items:center; justify-content:center; min-height:52px; padding:12px 22px; border:2px solid #f1d472; border-radius:8px; background:#f1d472; color:#102018; font:800 18px/1.35 system-ui,sans-serif; cursor:pointer; }
+.arcade-signin-entry #arcade-signin-open:hover { background:#fff0b5; }
+.arcade-canopy-return { display:inline-block; padding:10px 12px; color:#fff0b5!important; border:1px solid #b59b52; border-radius:6px; font:700 16px/1.4 system-ui,sans-serif; text-underline-offset:3px; }
+.arcade-canopy-return[hidden] { display:none!important; }
+#arcade-signin-open:focus-visible,.arcade-canopy-return:focus-visible { outline:3px solid white; outline-offset:4px; }
+@media(max-width:600px) { .arcade-signin-entry { padding:18px; } .arcade-signin-entry .arcade-signin-actions,.arcade-signin-entry #arcade-signin-open { width:100%; } }
