@@ -152,15 +152,16 @@ function node(ctx, x, y, radius = 4.5) {
   ctx.fillStyle = '#315d35'; ctx.fill();
 }
 
-// Reuse the published Arboretum medallion without redrawing its artwork.
+// Reuse the published TreeForce ’89 hero artwork without redrawing its artwork.
 const siteEmblem = new Image();
-siteEmblem.src = '/assets/arboretum-home/emblem.webp';
+siteEmblem.src = '/assets/tree-force-89-logo-black.webp';
 await siteEmblem.decode();
 function siteRibbonEmblem(ctx, degrees, direction) {
   const [x, topY] = arcPoint(496, degrees);
   const y = direction === 'bottom' ? DESIGN_HEIGHT - topY : topY;
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, 54, 0, Math.PI * 2); ctx.clip();
-  ctx.drawImage(siteEmblem, x - 58, y - 58, 116, 116); ctx.restore();
+  ctx.drawImage(siteEmblem, 460, 25, 420, 450, x - 58, y - 62, 116, 124); ctx.restore();
+  ctx.beginPath(); ctx.arc(x, y, 54, 0, Math.PI * 2); ctx.strokeStyle = "#edcf87"; ctx.lineWidth = 2; ctx.stroke();
 }
 
 function curvedText(ctx, text, { radius, size, direction, secondary = false, maxAngle = 34 }) {
