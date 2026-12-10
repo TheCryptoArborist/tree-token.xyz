@@ -96,3 +96,16 @@ test("transactional ledger rolls back receipt conflicts, rejects stale versions,
     await db.close();
   }
 });
+
+test("minimal staging prerequisites create empty service-only storage without legacy event changes", async()=>{
+ const db=new PGlite();try{
+  await db.exec("create role anon;create role authenticated;create role service_role bypassrls;");
+  for(const file of ['tests/fixtures/arcade-monthly/growth.sql','docs/canopy-crown/staging-prerequisites.sql','docs/canopy-crown/schema-candidate.sql'])await db.exec(fs.readFileSync(file,'utf8'));
+  assert.equal((await db.query('select count(*)::int n from private.arcade_event_organizers')).rows[0].n,0);
+  await db.exec('set role service_role');
+  assert.equal((await db.query('select public.canopy_crown_read_v1() v')).rows[0].v,null);
+  assert.deepEqual((await db.query('select private.arcade_event_terms_v2() v')).rows[0].v,initialState().terms);
+  await db.exec('reset role');
+  for(const role of ['anon','authenticated'])for(const name of ['canopy_crown_read_v1()','canopy_crown_organizer_v1(text,text)','canopy_crown_commit_v1(integer,jsonb,jsonb,text,text)'])assert.equal((await db.query("select has_function_privilege($1,$2,'EXECUTE') ok",[role,'public.'+name])).rows[0].ok,false);
+ }finally{await db.close();}
+});

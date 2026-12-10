@@ -1,5 +1,9 @@
 # Canonical review is live
 
+**Acceptance update:** Peter confirmed real sign-in and refresh persistence: the
+same wallet and “Arcade sign-in verified” remain after reload. Organizer access
+and tournament-record integration remain separate checks.
+
 https://tree-token.xyz/canopy-wallet-review/
 
 Owner approved the visual preview and authorized the next step of placing the

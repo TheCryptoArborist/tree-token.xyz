@@ -1,6 +1,6 @@
 # Canopy Crown ’89 — remaining task list
 
-Updated December 7, 2026 (Central Time). This is the working checklist; update
+Updated December 10, 2026. This is the working checklist; update
 statuses and attach verification evidence as tasks finish. An unchecked task is
 not complete even when supporting code or fixture tests exist.
 
@@ -23,7 +23,7 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Implement shared Arcade wallet-session and server organizer checks in review source; mocked-wallet browser checks and package build pass.
 - [x] Host an isolated, read-only wallet review on existing Netlify; signed-out status and blocked writes verified. No new hosting or database migration.
 - [x] Publish the approved read-only review at https://tree-token.xyz/canopy-wallet-review/ with full site preservation; desktop/mobile and invalid-session checks pass.
-- [ ] Peter: sign in through the existing Arcade page, return to the canonical review and confirm the same wallet is recognized, including after reload. No payment needed.
+- [x] Peter confirmed real Arcade sign-in and refresh persistence: the same wallet and “Arcade sign-in verified” remain after reload. User-reported acceptance; no payment performed.
 - [ ] Complete organizer and saved-tournament-record acceptance after the management wallet and event integration are ready. The read-only review grants no organizer access.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
@@ -227,8 +227,7 @@ Owner: Codex. Required before official scoring can open.
 
 Owner: Codex; Peter supplies wallet approvals where actual signing is needed.
 
-- [ ] **R1 — Stage the additive database changes.** Verify access controls,
-  organizer permissions, transactions and concurrency without changing live data.
+- [ ] **R1 — Finish staged database acceptance.** Additive schema is now applied to the existing preview project. Hosted access-control, stale-version, duplicate-receipt rollback and unauthorized-organizer checks passed; all synthetic rows rolled back. Multi-client concurrency and chosen-organizer acceptance remain. See [staging evidence](STAGING-STORAGE-20261210.md).
 - [ ] **R2 — Connect the existing wallet/session bridge.** Verify NFTree eligibility
   at the required entry/attempt checks, session expiry during play and returning
   wallets. Preserve the working wallet integration and pinned SDK.
