@@ -1,3 +1,31 @@
+# Current production — Auto Fire recorder fix, December 10, 2026
+
+Locked deploy `6b1ae61e585fd3adcfe32f59`: **1,003 static paths, 66 functions,
+five schedules**. Source `6718221`. Only the isolated score-test app and recorder
+changed, with one new HUD recorder module and the updated score-test handler.
+All other files, 65 function/provider records and five schedules were preserved.
+The existing test window and database records are retained.
+
+Canvas Auto Fire, Fire and Shield now use recorded ordered actions. Two local
+fresh Auto Fire attempts matched 600 and 500 points. Fourteen focused tests
+passed. Peter's original 4,739-point recording is preserved, with its original
+mismatch; missing Auto Fire input cannot be guessed into the record.
+
+Workflow `48608636945` published and captured the full live inventory, then its
+last invalid-session probe timed out. Independent follow-up probes passed:
+page 200, signed-out and invalid-session 401, forbidden finalize 409. This is
+recorded as a failed workflow with completed publication and passed follow-up,
+not a fully green CI run. No restoration or second deployment was performed.
+
+[Release and follow-up](../docs/canopy-crown/hud-fix-release-20261210.json),
+[full inventory](../docs/canopy-crown/hud-fix-inventory-20261210.json),
+[regression](../docs/canopy-crown/hud-autofire-browser-20261210.json).
+Exact deployed ZIP remains `production/canopy-crown-functions/canopy-score-test.zip`,
+SHA256 `510868847106524a88c3d0100318f72fd78855001cc159247967981eabb38f02`.
+Capture a fresh live inventory before any subsequent release.
+
+---
+
 # Current production — organizer score test, December 10, 2026
 
 Locked deploy `6b1ae2672506ead911decb9e`: **1,002 static paths, 66 backend functions,

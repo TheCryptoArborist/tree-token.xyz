@@ -35,6 +35,7 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Integrate the actual session/organizer SQL with saved evidence and persistent verification locally; 11,945 points matched after database reopen. Fix session revocation during replay before saving. Synthetic sessions only; [14 passing tests](SESSION-LEDGER-REHEARSAL-20261210.md).
 - [x] Build the isolated organizer score-test page and adapter, add separate server-only test storage, and pass local browser/SQL verification; real-wallet gameplay acceptance remains pending. See [rehearsal preparation](ORGANIZER-SCORE-TEST-20261210.md).
 - [x] Publish the isolated [organizer score test](https://tree-token.xyz/canopy-score-test/) with full-site preservation; closes December 11, 11:33 AM Central.
+- [x] Diagnose and fix the real-wallet Auto Fire replay rejection; two fresh automated Auto Fire attempts matched. See [recorder fix](AUTO-FIRE-RECORDER-FIX-20261210.md).
 - [ ] Rehearse a fresh saved attempt and organizer verification using real sessions; then complete organizer action acceptance.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 

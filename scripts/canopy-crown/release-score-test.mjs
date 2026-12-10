@@ -64,7 +64,7 @@ try{
  const page=await fetch(report.url);assert.equal(page.status,200);assert((await page.text()).includes('Organizer score test'));
  const status=await fetch('https://tree-token.xyz/.netlify/functions/'+pkg.name);assert.equal(status.status,401);
  const denied=await fetch('https://tree-token.xyz/.netlify/functions/'+pkg.name+'?action=finalize',{method:'POST'});assert.equal(denied.status,409);
- assert.equal((await fetch('https://tree-token.xyz/.netlify/functions/'+pkg.name,{headers:{Authorization:'Bearer '+'0'.repeat(64)}})).status,401);
+ assert.equal((await fetch('https://tree-token.xyz/.netlify/functions/'+pkg.name,{signal:AbortSignal.timeout(20000),headers:{Authorization:'Bearer '+'0'.repeat(64)}})).status,401);
  report.changedPaths=Object.keys(changes);report.updatedFunction=pkg.name;report.publishedLocked=true;report.liveSignedOutCheckPassed=true;report.expiresAt=pkg.expiresAt;report.existingSitePreserved=true;save();
 }catch(error){
  if(!report.productionChanged){assertPreserved(await captureCurrent(get,baseline.deployId,{readEnvironment:false}),baseline);report.productionPreserved=true;}
