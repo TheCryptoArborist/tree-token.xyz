@@ -32,3 +32,24 @@ Published: https://tree-token.xyz/canopy-artwork-demo/
 Locked deploy `6b1b0336dad4fa4947fed88f`, source `80d96ce`, workflow
 `48633356241`. Release verification passed for all three added files and complete
 existing static/backend/schedule/settings preservation.
+
+## Champion opening and optional badge revision
+
+At Peter's request, edited the original Champion frame using image generation to
+remove the belt and its embedded medallions. Gold laurels and purple accents stay;
+a small gold crown sits at the top. New alpha PNG is demo-only `champion-open.png`;
+the official reward asset has not been replaced. Verified transparent center and
+lower portrait opening.
+
+Both demo tiers default to no badge. The visible Show badge checkbox enables a
+180-pixel badge (previous default 280) near the lower-right rim. The size control
+can shrink to 120 pixels. Gallery selection also enables the checkbox. Toggling
+it off removes the badge and leaves photo/frame controls available.
+
+Desktop 1440 and mobile 390 browser checks passed: default-off, optional toggles,
+180-pixel size, tier switching, photo and frame downloads, no overflow, no wallet
+or API requests and no browser storage writes. Mobile render visually inspected.
+
+Revision published successfully: deploy `6b1b070c67298a179cf893c0`, workflow
+`48636567700`, source `53ae18d`. Four demo asset checks and complete unrelated
+site/backend/settings preservation passed.

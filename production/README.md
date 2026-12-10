@@ -1,3 +1,20 @@
+# Current production — open Champion frame and optional badges, December 10, 2026
+
+Locked deploy `6b1b070c67298a179cf893c0`: **1,014 static paths, 67 functions,
+five schedules**. Source `53ae18d`; successful workflow `48636567700`.
+Updated three demo files and added demo-only `champion-open.png`. The Champion
+belt is removed; gold laurels, purple accents and a small crown remain. Both
+tiers default to no badge; Show badge adds a smaller 180-pixel movable badge.
+Official reward artwork, main Profile Studio, all functions and schedules are
+unchanged. Desktop/mobile toggles and exports passed.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-open-frame-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-open-frame-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
 # Current production — controlled Crown artwork demo, December 10, 2026
 
 Locked deploy `6b1b0336dad4fa4947fed88f`: **1,013 static paths, 67 functions,
