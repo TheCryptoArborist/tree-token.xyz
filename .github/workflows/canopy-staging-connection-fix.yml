@@ -1,4 +1,4 @@
-name: Publish isolated Crown Profile Studio preview
+name: Publish isolated Crown artwork demo
 on:
   workflow_dispatch:
 permissions:
@@ -17,25 +17,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
-      - run: npm ci --prefix vendor/arcade-events --ignore-scripts
-      - run: node --test tests/canopy-crown-profile-reader.test.mjs tests/canopy-crown-studio-integration.test.mjs tests/canopy-crown-session.test.mjs
-      - run: node scripts/canopy-crown/build-profile-preview.mjs
-      - run: node scripts/canopy-crown/package-profile-reward-reader.mjs
+      - run: node scripts/canopy-crown/build-artwork-demo.mjs
+      - run: node --check production/canopy-artwork-demo/studio.mjs
       - name: Publish isolated test and verify full preservation
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          CANOPY_PUBLISH_PROFILE_REVIEW: approved
-        run: node scripts/canopy-crown/release-profile-review.mjs
+          CANOPY_PUBLISH_ARTWORK_DEMO: approved
+        run: node scripts/canopy-crown/release-artwork-demo.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: canopy-profile-review
+          name: canopy-artwork-demo
           path: |
-            .netlify/canopy-crown-rewards/package.json
-            .netlify/canopy-crown-rewards/canopy-crown-rewards.zip
-            .netlify/canopy-crown-rewards/report.json
-            .netlify/canopy-crown-rewards/baseline.json
-            .netlify/canopy-crown-rewards/published-inventory.json
+            .netlify/canopy-artwork-demo/report.json
+            .netlify/canopy-artwork-demo/baseline.json
+            .netlify/canopy-artwork-demo/published-inventory.json
           include-hidden-files: true
           if-no-files-found: ignore
