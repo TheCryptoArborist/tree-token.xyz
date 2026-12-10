@@ -1,3 +1,22 @@
+# Current production — Contender title frame, December 10, 2026
+
+Locked deploy `6b1b1da6153712dc15fe8853`: **1,017 static paths, 67 functions,
+five schedules**. Source `7b18bd6`; workflow `48654922183`.
+Demo Contender frame now reads CANOPY CROWN ’89 CONTENDER across the top.
+Separate Contender badge removed from demo catalog and controls; Champion
+optional badge preserved. Optional bottom ribbons preserved. Image edit:
+generated_images/exec-d76179c6-5ba7-4626-a5a7-d1f25bbaad7a.png copied to demo
+contender-title.png, transparent RGBA 1254-square. Desktop/mobile, all six
+ribbons, exports and tier switching passed. Unrelated site inventory preserved.
+This approval demo does not yet change the official earned reward artwork.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-contender-title-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-contender-title-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
 # Current production — Christmas and New Year ribbons, December 10, 2026
 
 Locked deploy `6b1b1c072cab760c82e0f2b7`: **1,016 static paths, 67 functions,
