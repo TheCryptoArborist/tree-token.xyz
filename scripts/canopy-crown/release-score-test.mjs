@@ -23,8 +23,8 @@ await waitForGitBuilds();
 const site=await get('sites/'+SITE_ID),baseline=await captureCurrent(get,site.published_deploy.id,{readEnvironment:false});
 fs.writeFileSync(dir+'/baseline.json',JSON.stringify(baseline,null,2));
 const files={...baseline.files},changes={};
-assert(!baseline.functions.some(f=>f.n===pkg.name),'Test handler already exists; inspect before updating');
-function add(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const local=path.join(dir,e.name);if(e.isDirectory())add(local);else{const target='/canopy-score-test/'+path.relative('release/canopy-score-test',local);assert(!Object.hasOwn(files,target),'Existing path overwrite forbidden');const bytes=fs.readFileSync(local);changes[target]=bytes;files[target]=createHash('sha1').update(bytes).digest('hex');}}}
+assert.equal(baseline.functions.find(f=>f.n===pkg.name)?.d,'1f15aa9e636eaa1340cc3709c556e6c9d9940ef06ef6e7af30fbdd33d0ec08bf','Unexpected score-test baseline');
+function add(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const local=path.join(dir,e.name);if(e.isDirectory())add(local);else{const target='/canopy-score-test/'+path.relative('release/canopy-score-test',local);const bytes=fs.readFileSync(local),hash=createHash('sha1').update(bytes).digest('hex');if(files[target]!==hash){changes[target]=bytes;files[target]=hash;}}}}
 add('release/canopy-score-test');
 const zip=fs.readFileSync(pkg.path);assert.equal(createHash('sha256').update(zip).digest('hex'),pkg.sha256);
 async function write(endpoint,method,body){
@@ -44,15 +44,15 @@ try{
  for(const hash of d.required){const file=Object.keys(changes).find(p=>files[p]===hash);assert(file,'Existing static upload forbidden');await write(`deploys/${candidateId}/files/${file.slice(1)}`,'PUT',changes[file]);}
  if(d.required_functions.length)await write(`deploys/${candidateId}/functions/${pkg.name}?runtime=${pkg.runtimeVersion}&invocation_mode=${pkg.invocationMode}`,'PUT',zip);
  for(let i=0;i<120;i++){d=await get('deploys/'+candidateId);if(d.state==='ready')break;assert(!['error','rejected','canceled'].includes(d.state));await new Promise(r=>setTimeout(r,1000));}
- assert.equal(d.state,'ready');assert.equal(d.context,'production');assert.equal(d.available_functions.length,baseline.functions.length+1);assert.deepEqual(d.function_schedules,baseline.schedules);assert.equal(d.available_functions.find(f=>f.n===pkg.name).d,pkg.sha256);
- for(const old of baseline.functions){const f={...d.available_functions.find(f=>f.n===old.n)};for(const [override,effective] of [['mo','m'],['rgo','rg']])if(!Object.hasOwn(old,override)&&f[override]===old[effective])delete f[override];assert.deepEqual(f,old,'Existing backend changed: '+old.n);}
+ assert.equal(d.state,'ready');assert.equal(d.context,'production');assert.equal(d.available_functions.length,baseline.functions.length);assert.deepEqual(d.function_schedules,baseline.schedules);assert.equal(d.available_functions.find(f=>f.n===pkg.name).d,pkg.sha256);
+ for(const old of baseline.functions.filter(f=>f.n!==pkg.name)){const f={...d.available_functions.find(f=>f.n===old.n)};for(const [override,effective] of [['mo','m'],['rgo','rg']])if(!Object.hasOwn(old,override)&&f[override]===old[effective])delete f[override];assert.deepEqual(f,old,'Existing backend changed: '+old.n);}
  for(const [key,value] of Object.entries(baseline.runtime))assert.deepEqual(d[key],value,'Runtime changed: '+key);
  const actualFiles={};for(let page=1;page<100;page++){const rows=await get(`deploys/${candidateId}/files?per_page=100&page=${page}`);for(const row of rows)actualFiles[row.path]=row.sha;if(rows.length<100)break;}assert.deepEqual(actualFiles,files);
  const origin=`https://${candidateId}--tree-token.netlify.app`;report.url=origin+'/canopy-score-test/';
  const response=await fetch(origin+'/.netlify/functions/'+pkg.name+'?action=status');assert.equal(response.status,403);report.draftAccessBlocked=true;
  const html=await fetch(report.url);assert.equal(html.status,200);assert((await html.text()).includes('Organizer score test'));
  for(const file of Object.keys(changes)){const r=await fetch(origin+file);assert.equal(r.status,200,file);const bytes=Buffer.from(await r.arrayBuffer());if(!file.endsWith('.html'))assert.equal(createHash('sha1').update(bytes).digest('hex'),files[file],file);}
- report.staticAssetsVerified=Object.keys(changes).length;report.existingFunctionsPreserved=baseline.functions.length;report.schedulesPreserved=baseline.schedules.length;report.officialActionsBlocked=true;report.signedOutStatusPassed=true;report.realWalletSignInTested=false;save();
+ report.staticAssetsVerified=Object.keys(changes).length;report.existingFunctionsPreserved=baseline.functions.length-1;report.schedulesPreserved=baseline.schedules.length;report.officialActionsBlocked=true;report.signedOutStatusPassed=true;report.realWalletSignInTested=false;save();
  await waitForGitBuilds();assertPreserved(await captureCurrent(get,baseline.deployId,{readEnvironment:false}),baseline);
  await write(`deploys/${candidateId}/lock`,'POST',{});
  report.productionChanged=true;save();

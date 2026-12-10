@@ -16,5 +16,5 @@ for(const [a,b] of [
  ['if(s?.firePointerId===0){s.fireHeld=false;s.firePointerId=-1}','if(s?.firePointerId===0){s.mobileActionProbe?.enqueue("up")}']])replace(a,b);
 engine='import {installRecordedGameplay} from "./recorded-gameplay.mjs";\n'+engine;
 fs.writeFileSync(asset+'arcade-recorded-r25.js',engine);
-for(const name of ['recorded-gameplay','attempt-recorder','browser-fixed-probe','fixed-scheduler','phaser-motion','browser-keyboard-probe','browser-pointer-probe','touchbar-action-probe','browser-controller-probe'])fs.copyFileSync('treeforce89/frontend/tournament/'+name+'.mjs',asset+name+'.mjs');
+for(const name of ['recorded-gameplay','recorded-hud-controls','attempt-recorder','browser-fixed-probe','fixed-scheduler','phaser-motion','browser-keyboard-probe','browser-pointer-probe','touchbar-action-probe','browser-controller-probe'])fs.copyFileSync('treeforce89/frontend/tournament/'+name+'.mjs',asset+name+'.mjs');
 console.log('Prepared isolated recorded gameplay candidate');

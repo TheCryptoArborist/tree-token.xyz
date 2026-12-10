@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
-      - run: node --test tests/canopy-crown-organizer-score-rehearsal.test.mjs tests/canopy-crown-winner-verification.test.mjs tests/canopy-crown-session.test.mjs tests/canopy-crown-service.test.mjs
+      - run: node --test tests/canopy-crown-recorded-hud.test.mjs tests/canopy-crown-organizer-score-rehearsal.test.mjs tests/canopy-crown-winner-verification.test.mjs tests/canopy-crown-session.test.mjs tests/canopy-crown-service.test.mjs
       - run: node scripts/canopy-crown/prepare-playable.mjs > /tmp/playable-report.json
       - run: node scripts/canopy-crown/prepare-recorded-game.mjs
       - run: node scripts/canopy-crown/build-score-test.mjs

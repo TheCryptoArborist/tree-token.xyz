@@ -16,7 +16,7 @@ function render(){
  for(const run of view?.me?.runs||[]){
   const box=document.createElement('article'),label=document.createElement('p'),verify=document.createElement('button');
   const check=run.winnerCheck;
-  label.textContent=check?.status==='matched'?`Score matched: ${check.computedScore.toLocaleString()} points. Test only.`:check?.status==='rejected'?'Score did not match. This attempt cannot be accepted.':run.status==='received'?'Attempt saved. Ready to verify.':'Attempt started. Finish the game to save it.';
+  label.textContent=check?.status==='matched'?`Score matched: ${check.computedScore.toLocaleString()} points. Test only.`:check?.status==='rejected'?'Replay did not match this attempt. Keep it for diagnosis and start a fresh test after any recorder update.':run.status==='received'?'Attempt saved. Ready to verify.':'Attempt started. Finish the game to save it.';
   verify.textContent=check?.status==='pending'?'Retry score check':'Verify score';verify.disabled=run.status!=='received'||['matched','rejected'].includes(check?.status);
   verify.onclick=async()=>{verify.disabled=true;$('result-status').textContent='Checking saved score…';try{const data=await client.request('verify-score',{runId:run.id,expectedVersion:view.version});if(data){view=data.view;render();$('result-status').textContent='Score check saved. No rewards or payouts were issued.';}}catch(error){$('result-status').textContent=error.message;verify.disabled=false;}};
   box.append(label,verify);$('runs').append(box);

@@ -1,4 +1,5 @@
 // Candidate gameplay wiring; official scoring remains disabled.
+import {installRecordedHudControls} from './recorded-hud-controls.mjs';
 import {createAttemptRecorder} from './attempt-recorder.mjs';
 import {installBrowserFixedProbe} from './browser-fixed-probe.mjs';
 import {installBrowserKeyboardProbe} from './browser-keyboard-probe.mjs';
@@ -15,6 +16,7 @@ export function installRecordedGameplay(scene){
  keyboard=installBrowserKeyboardProbe(scene,scheduler,{onApplied,onPause:()=>{pointer?.cancel();scene.mobileActionProbe?.cancel();scene.controllerProbe?.cancel();}});
  pointer=installBrowserPointerProbe(scene,scheduler,{onApplied});
  scene.mobileActionProbe=createTouchbarActionProbe(scene,{onApplied});
+ installRecordedHudControls(scene);
  scene.controllerProbe=createBrowserControllerProbe(scene,{onApplied});
  scene.game.registry.set('finishRecording',score=>recorder.finish({ticks:scheduler.tick,score}));
 }
