@@ -1,22 +1,40 @@
-// Navigation only: reuse existing wallet controls. Never signs, checks in, or reads/writes session storage.
-const byId=id=>document.getElementById(id);
-const entry=byId('arcade-signin-entry');
-if(entry){
+// Presentation only. Move the original controls; keep wallet/session handlers intact.
+function mountWalletPanel(){
+ const byId=id=>document.getElementById(id);
+ const entry=byId('arcade-signin-entry'),root=byId('arcade-daily-growth');
+ if(!entry||!root||entry.dataset.ready)return;
+ entry.dataset.ready='true';
+ const actions=entry.querySelector('.arcade-signin-actions');
+ const copy=entry.firstElementChild;
+ byId('arcade-signin-title').textContent='Your Arcade wallet';
+ copy.querySelector('p').textContent='Sign in once for games, saved progress and tournaments. No gas fee. Free daily attendance is saved automatically.';
+ byId('arcade-signin-open').remove();
+ for(const id of ['growth-connect','growth-sign-in','growth-sign-out'])actions.append(byId(id));
+ copy.append(byId('growth-wallet-identity'));
+ entry.append(byId('growth-status'));
+ root.prepend(entry);
+ root.classList.add('arcade-wallet-panel-ready');
+ const back=byId('arcade-canopy-return');
  const fromCanopy=new URL(location.href).searchParams.get('canopy')==='signin';
- const returnLink=byId('arcade-canopy-return');returnLink.hidden=!fromCanopy;
- function showSignIn(){
-  byId('growth-today-tab')?.click();
-  requestAnimationFrame(()=>{
-   const strip=document.querySelector('#arcade-daily-growth .growth-strip');
-   strip?.scrollIntoView({block:'center',behavior:'auto'});
-   const control=['growth-sign-in','growth-connect','growth-sign-out'].map(byId).find(n=>n&&!n.hidden&&!n.disabled&&n.getClientRects().length);
-   control?.focus({preventScroll:true});
-  });
+ back.hidden=!fromCanopy;
+ actions.append(back);
+ function labels(){
+  const connect=byId('growth-connect'),signIn=byId('growth-sign-in');
+  if(connect.textContent==='Connect to check in')connect.textContent='Connect wallet';
+  if(signIn.textContent==='Sign in to check in')signIn.textContent='Sign in';
  }
- byId('arcade-signin-open').addEventListener('click',showSignIn);
+ const observer=new MutationObserver(labels);
+ for(const id of ['growth-connect','growth-sign-in'])observer.observe(byId(id),{childList:true,characterData:true,subtree:true});
+ labels();
+ // Replace old sign-in directions with a direct route to this shared wallet panel.
+ for(const link of document.querySelectorAll('.arcade-signin-help a')){
+  link.textContent='Go to wallet sign-in';link.href='#arcade-signin-entry';link.removeAttribute('data-arcade-route');
+ }
  if(fromCanopy){
-  const back=returnLink.cloneNode(true);back.removeAttribute('id');back.hidden=false;
-  document.querySelector('.growth-strip-actions')?.append(back);
-  if(document.readyState==='complete')showSignIn();else window.addEventListener('load',showSignIn,{once:true});
+  // Older tournament links included #daily. Keep these working without opening tasks.
+  if(location.hash==='#daily')byId('growth-games-tab').click();
+  history.replaceState(null,'',location.pathname+location.search+'#arcade-signin-entry');
+  entry.scrollIntoView({block:'start'});
  }
 }
+if(document.readyState==='complete')mountWalletPanel();else window.addEventListener('load',mountWalletPanel,{once:true});

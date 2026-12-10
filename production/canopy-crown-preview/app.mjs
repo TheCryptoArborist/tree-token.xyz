@@ -11,7 +11,7 @@ if(walletMode){
  let storage,legacyStorage;try{storage=localStorage;legacyStorage=sessionStorage;}catch{}
  sessionClient=createArcadeSessionClient({bridge,storage,legacyStorage,endpoint:document.querySelector('meta[name="crown-api"]')?.content||'/api/canopy-crown'});
  document.querySelector('label[for="identity"]').hidden=true;$('identity').hidden=true;
- const link=document.createElement('a');link.href='https://tree-token.xyz/play/?canopy=signin#daily';link.id='crown-signin';link.className='crown-signin';link.textContent='Sign in with your wallet →';$('identity').after(link);
+ const link=document.createElement('a');link.href='https://tree-token.xyz/play/?canopy=signin#arcade-signin-entry';link.id='crown-signin';link.className='crown-signin';link.textContent='Sign in with your wallet →';$('identity').after(link);
  bridge.subscribeWalletState(()=>{sessionClient.invalidate();if(walletUiReady)void restoreWallet();});
  window.addEventListener('storage',()=>{sessionClient.invalidate();if(walletUiReady)void restoreWallet();});
  // Wallet extensions may register after this module loads. Preserve an existing

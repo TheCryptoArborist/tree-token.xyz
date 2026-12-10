@@ -13,7 +13,7 @@ try{
   assert.equal(await page.locator('#phase').textContent(),'Read-only review · tournament not open');
   assert(await page.locator('#identity').isHidden());assert(await page.locator('#admin').isHidden());assert(await page.locator('#register').isHidden());
   assert.deepEqual(await page.locator('.schedule dd').allTextContents(),Array(4).fill('To be confirmed'));
-  assert.equal(await page.locator('#crown-signin').getAttribute('href'),'https://tree-token.xyz/play/?canopy=signin#daily');
+  assert.equal(await page.locator('#crown-signin').getAttribute('href'),'https://tree-token.xyz/play/?canopy=signin#arcade-signin-entry');
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(await page.locator('img').evaluateAll(images=>images.filter(i=>i.getAttribute('src')&&(!i.complete||!i.naturalWidth)).map(i=>({src:i.src,loading:i.loading,visible:!!i.getClientRects().length}))),[]);
   assert.deepEqual(failed,[]);fs.mkdirSync('.netlify/canopy-wallet-review',{recursive:true});await page.screenshot({path:`.netlify/canopy-wallet-review/${viewport.width}.png`,fullPage:true});
