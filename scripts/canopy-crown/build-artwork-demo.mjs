@@ -9,15 +9,19 @@ html=html.replace('Your photo. Your border. Your Tree.','Compare the Contender a
 // The demo never loads the wallet/navigation bridge or touches shared sessions.
 html=html.replace('<script defer src="/scripts/profile-site-nav.js"></script>','');
 html=html.replace('id="badge-size" type="range" min="200" max="340" value="280"','id="badge-size" type="range" min="120" max="340" value="180"');
+html=html.replace('id="ribbon-size" type="range" min="420" max="820" value="760"','id="ribbon-size" type="range" min="420" max="820" value="820"').replace('id="ribbon-top"','hidden id="ribbon-top"');
+html=html.replace('Add a ribbon to make it yours.','Add a bottom ribbon to the Contender; the Champion keeps its championship belt.').replace('Choose a top or bottom position, then drag or fine-tune with the sliders.','Contender ribbons sit along the bottom rim, leaving the tournament name clear above.').replace('<div class="preview-tool-switch"', '<p id="demo-ribbon-note" class="small" hidden>The Champion keeps its championship belt clear. Ribbons are available on the Contender.</p><div class="preview-tool-switch"');
 fs.writeFileSync(out+'/index.html',html);
 let js=fs.readFileSync('production/canopy-profile-review/studio.mjs','utf8').replace("'/scripts/canopy-crown/profile-studio-access.mjs'","'/canopy-artwork-demo/access.mjs'").replace("small.textContent='Earned'","small.textContent='Artwork preview'").replace("?'tree-profile-frame.png':'tree-profile-picture.png'","?'canopy-artwork-demo-frame.png':'canopy-artwork-demo-picture.png'");
+js=js.replace("'/scripts/profile-ribbons-v2.js'","'/canopy-artwork-demo/ribbons.mjs'").replace("ribbonDirection='top'","ribbonDirection='bottom'").replace("ribbonDirection=direction;ribbonPosition=null", "ribbonDirection='bottom';ribbonPosition=null").replace("Curved ribbon added. Choose Along top or Along bottom, then adjust its position.","Ribbon added along the bottom rim. The tournament title stays clear above.");
 js=js.replace("b.addEventListener('click',()=>selectArt(choice,b));gallery.append(b)","b.addEventListener('click',()=>{$('demo-show-badge').checked=true;$('badge-size').value='180';badgePosition={x:230,y:270};void selectArt(choice,b);});gallery.append(b)");
 js+=`
 let demoTier='contender';
 async function applyDemoBadge(){if(!$('demo-show-badge').checked){await selectArt({name:'No badge',url:null},null);badgePosition=null;draw();return;}const badge=[...choiceButtons].find(([c])=>c.crownId==='demo:'+demoTier+'Badge');$('badge-size').value='180';badgePosition={x:230,y:270};if(badge)await selectArt(...badge);draw();}
-async function applyDemo(tier){demoTier=tier;await access.setTier(tier);for(const b of document.querySelectorAll('[data-demo-tier]'))b.setAttribute('aria-pressed',String(b.dataset.demoTier===tier));const frameId='demo:'+tier+'Frame';$('border-theme').value=frameId;$('border-theme').dispatchEvent(new Event('change'));await applyDemoBadge();}
+async function applyDemo(tier){demoTier=tier;selectedRibbon=null;ribbonPosition=null;ribbonAlpha=null;$('ribbon-design').value='none';$('edit-ribbon').hidden=tier==='champion';$('demo-ribbon-note').hidden=tier!=='champion';showTools('photo');await access.setTier(tier);for(const b of document.querySelectorAll('[data-demo-tier]'))b.setAttribute('aria-pressed',String(b.dataset.demoTier===tier));const frameId='demo:'+tier+'Frame';$('border-theme').value=frameId;$('border-theme').dispatchEvent(new Event('change'));await applyDemoBadge();}
 $('demo-show-badge').addEventListener('change',()=>void applyDemoBadge());for(const b of document.querySelectorAll('[data-demo-tier]'))b.addEventListener('click',()=>void applyDemo(b.dataset.demoTier));void applyDemo('contender');
 `;
 fs.writeFileSync(out+'/studio.mjs',js);
+fs.copyFileSync('scripts/canopy-crown/demo-ribbons.mjs',out+'/ribbons.mjs');
 fs.copyFileSync('scripts/canopy-crown/artwork-demo-access.mjs',out+'/access.mjs');
 console.log('Built static artwork demo; no authentication or grant APIs.');

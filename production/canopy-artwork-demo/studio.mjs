@@ -1,5 +1,5 @@
 import {badges as dashBadges} from '../dapp/canopy-dash/badges.mjs';
-import {RIBBONS,ribbonDimensions,defaultRibbonPosition,constrainRibbonPosition,drawRibbon} from '/scripts/profile-ribbons-v2.js';
+import {RIBBONS,ribbonDimensions,defaultRibbonPosition,constrainRibbonPosition,drawRibbon} from '/canopy-artwork-demo/ribbons.mjs';
 import {badgeDimensions,defaultBadgePosition,constrainBadgePosition} from '/scripts/profile-badge-position.js';
 import {photoDimensions,photoFillScale,fitFullPhoto,photoPanLimits,frameOpeningRadius,photoBackdropColors} from '/scripts/profile-photo-fit.js';
 import {framePhotoOutline} from '/scripts/profile-border-fit.js';
@@ -13,7 +13,7 @@ const status=$('studio-status'),download=$('download-profile'),frame=$('download
 let artReady=false,borderReady=true;
 let fitMode=true,openingRadius=449,backdropColors=null;
 let badgePosition=null,badgeAlpha=null;
-let selectedRibbon=null,ribbonPosition=null,ribbonAlpha=null,ribbonDirection='top';
+let selectedRibbon=null,ribbonPosition=null,ribbonAlpha=null,ribbonDirection='bottom';
 let artShape=null,selectedChoice=null;const choiceButtons=new Map();
 function availability(choice,b){const available=access.allowed(choice);b.disabled=!available;b.classList.toggle('is-locked',!available);const small=b.querySelector('small');small.textContent=choice.dashPoints?(available?'Earned ✓':choice.dashPoints+' ranked points'):choice.monthKey?(available?'Earned ✓':'Locked · Earn this monthly badge'):choice.nftId?choice.rarityLabel:'';small.hidden=!small.textContent;b.title=available?choice.name:choice.dashPoints?'Score '+choice.dashPoints+' points in a ranked Canopy Dash run.':'Earn this monthly badge with your signed-in Arcade wallet.';}
 const access=createStudioAccess({onChange:state=>{$('studio-access-status').textContent=state.busy==='signing-in'?state.message:state.wallet?(state.signedIn?'Signed in · Earned badges loaded.':'Wallet connected · Sign in to use earned badges.'):'Connect your wallet to load NFT badges.';$('studio-connect-wallet').textContent=state.wallet?'Change wallet':'Connect wallet';$('studio-nft-connect').hidden=!!state.wallet;$('studio-wallet-identity').textContent=state.wallet?`${state.wallet.slice(0,8)}…${state.wallet.slice(-6)} · ${state.signedIn?'Arcade signed in':'Wallet connected'}`:'No wallet connected';$('studio-wallet-identity').title=state.wallet||'';$('studio-signin').hidden=state.signedIn;$('studio-signin').disabled=state.busy==='signing-in';$('studio-signin').textContent=state.busy==='signing-in'?'Waiting for wallet…':'Sign in · No gas fee';for(const [choice,b]of choiceButtons)availability(choice,b);renderNFTrees(state);renderCrown(state);if(selectedChoice&&!access.allowed(selectedChoice)){artVersion++;art=null;artReady=false;selectedChoice=null;draw();controls();}}});
@@ -107,7 +107,7 @@ $('ribbon-design').addEventListener('change',()=>{
  selectedRibbon=RIBBONS.find(design=>design.id===$('ribbon-design').value)||null;
  ribbonAlpha=null;
  updateRibbonMask();
- draw();controls();status.textContent=selectedRibbon?'Curved ribbon added. Choose Along top or Along bottom, then adjust its position.':'Ribbon removed. Your photo and badge are unchanged.';
+ draw();controls();status.textContent=selectedRibbon?'Ribbon added along the bottom rim. The tournament title stays clear above.':'Ribbon removed. Your photo and badge are unchanged.';
 });
 for(const id of ['ribbon-x','ribbon-y'])$(id).addEventListener('input',()=>moveRibbon(Number($('ribbon-x').value),Number($('ribbon-y').value)));
 $('ribbon-size').addEventListener('input',()=>draw());
@@ -120,7 +120,7 @@ function updateRibbonMask(){
 }
 function placeRibbon(direction){
  if(!selectedRibbon||exporting)return;
- ribbonDirection=direction;ribbonPosition=null;updateRibbonMask();draw();
+ ribbonDirection='bottom';ribbonPosition=null;updateRibbonMask();draw();
  status.textContent='Ribbon follows the '+direction+' of the frame. Drag it to fine-tune its position.';
 }
 for(const direction of ['top','bottom'])$('ribbon-'+direction).addEventListener('click',()=>placeRibbon(direction));
@@ -259,5 +259,5 @@ function renderCrown(state){
 
 let demoTier='contender';
 async function applyDemoBadge(){if(!$('demo-show-badge').checked){await selectArt({name:'No badge',url:null},null);badgePosition=null;draw();return;}const badge=[...choiceButtons].find(([c])=>c.crownId==='demo:'+demoTier+'Badge');$('badge-size').value='180';badgePosition={x:230,y:270};if(badge)await selectArt(...badge);draw();}
-async function applyDemo(tier){demoTier=tier;await access.setTier(tier);for(const b of document.querySelectorAll('[data-demo-tier]'))b.setAttribute('aria-pressed',String(b.dataset.demoTier===tier));const frameId='demo:'+tier+'Frame';$('border-theme').value=frameId;$('border-theme').dispatchEvent(new Event('change'));await applyDemoBadge();}
+async function applyDemo(tier){demoTier=tier;selectedRibbon=null;ribbonPosition=null;ribbonAlpha=null;$('ribbon-design').value='none';$('edit-ribbon').hidden=tier==='champion';$('demo-ribbon-note').hidden=tier!=='champion';showTools('photo');await access.setTier(tier);for(const b of document.querySelectorAll('[data-demo-tier]'))b.setAttribute('aria-pressed',String(b.dataset.demoTier===tier));const frameId='demo:'+tier+'Frame';$('border-theme').value=frameId;$('border-theme').dispatchEvent(new Event('change'));await applyDemoBadge();}
 $('demo-show-badge').addEventListener('change',()=>void applyDemoBadge());for(const b of document.querySelectorAll('[data-demo-tier]'))b.addEventListener('click',()=>void applyDemo(b.dataset.demoTier));void applyDemo('contender');

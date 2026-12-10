@@ -36,11 +36,25 @@ try{for(const width of [1440,390]){
  }
  await page.setInputFiles('#profile-photo',{name:'sample.webp',mimeType:'image/webp',buffer:await fs.readFile('assets/tree-token-logo-official.webp')});
  await page.waitForFunction(()=>!document.querySelector('#download-profile').disabled);
+ await page.click('[data-demo-tier=contender]');
+ await page.click('#edit-ribbon');await page.selectOption('#ribbon-design','website');
+ assert.equal(await page.locator('#ribbon-bottom').getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('#ribbon-size').inputValue(),'820');
+ await page.locator('#profile-canvas').screenshot({path:'/tmp/crown-contender-ribbon-'+width+'.png'});
+ await page.click('[data-demo-tier=champion]');
+ await page.waitForFunction(()=>document.querySelector('#border-theme').value==='demo:championFrame'&&!document.querySelector('#download-frame').disabled);
+ assert.equal(await page.locator('#edit-ribbon').isVisible(),false);
+ assert.equal(await page.locator('#ribbon-tools').isVisible(),false);
+ assert.equal(await page.locator('#ribbon-design').inputValue(),'none');
+ await page.locator('#profile-canvas').screenshot({path:'/tmp/crown-champion-clear-'+width+'.png'});
+ await page.click('[data-demo-tier=contender]');
+ await page.waitForFunction(()=>document.querySelector('#border-theme').value==='demo:contenderFrame'&&!document.querySelector('#download-frame').disabled);
+ assert.equal(await page.locator('#edit-ribbon').isVisible(),true);
  const download=page.waitForEvent('download');await page.click('#download-profile');assert.equal((await download).suggestedFilename(),'canopy-artwork-demo-picture.png');
  assert.equal(await page.evaluate(()=>localStorage.length),0);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
  await page.locator('h1').scrollIntoViewIfNeeded();await page.screenshot({path:'/tmp/crown-artwork-demo-'+width+'.png',fullPage:true});
  assert.deepEqual(errors,[]);
- results.push({width,tierSwitching:true,photoAndFrameExport:true,noWalletOrGrantRequests:true,noStorageWrites:true,noOverflow:true});await context.close();
+ results.push({width,tierSwitching:true,contenderBottomRibbon:true,championRibbonCleared:true,photoAndFrameExport:true,noWalletOrGrantRequests:true,noStorageWrites:true,noOverflow:true});await context.close();
 }}finally{await browser.close();}
 console.log(JSON.stringify({staticDemo:true,liveDelivery:false,results},null,2));
