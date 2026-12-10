@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "439f26bb1b6e41b890f58e5e6e5eeb37737a0ff1",
+  "scope": "Decorative red/green wallet-panel lights; automatic removal at Jan 1 2027 midnight Central; no wallet behavior changes.",
+  "baselineId": "6b1aa6147996d6a01bb4d8f1",
+  "baselinePaths": 948,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1aada05946900014e25cfc",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 2,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "changedPaths": [
+    "/scripts/arcade-signin-entry.mjs",
+    "/styles/arcade-signin-entry.css"
+  ],
+  "addedPaths": [],
+  "existingSitePreserved": true
+}

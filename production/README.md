@@ -1,3 +1,9 @@
+# Seasonal wallet-panel lights — December 10, 2026 UTC
+
+Published locked deploy `6b1aada05946900014e25cfc`: **948 static paths, 65 backend records, five schedules**. Red and green decorative lights frame the Arcade wallet panel with a gentle alternating glow. Reduced-motion users see steady lights. Decorations remove themselves at January 1, 2027 00:00 Central (`06:00 UTC`), including already-open tabs and resumed pages. Only the wallet-panel presentation module and stylesheet changed; wallet/session behavior, other static paths and all backend/configuration records were preserved. Source `439f26b`; [release evidence](../docs/canopy-crown/holiday-lights-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48560182244). Capture fresh inventory before future releases.
+
+---
+
 # Direct Arcade wallet panel — December 10, 2026 UTC
 
 Published locked deploy `6b1aa6147996d6a01bb4d8f1`: **948 static paths, 65 backend records, five schedules**. The original wallet controls, identity and status now sit in a shared panel above Arcade tabs. Connecting opens the existing picker without switching to Daily; Daily has one attendance card. Canopy sign-in targets the wallet panel, with a return link; old `?canopy=signin#daily` links are redirected within the page to the wallet panel. Existing wallet/session handlers and automatic free attendance behavior are unchanged. Only three static files changed; every other path and all backend/configuration records were preserved. Source `b587ee5`; [release evidence](../docs/canopy-crown/direct-wallet-panel-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48554185327). Tournament remains read-only. Capture fresh inventory before future releases.
