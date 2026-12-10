@@ -1,3 +1,29 @@
+# Current production — earned Crown cosmetics in Profile Studio, December 10, 2026
+
+Locked deploy `6b1b2219adbec6b008fe884a`: **1,019 static paths, 67 functions,
+five schedules**. Source `4d010d3`; successful workflow `48658401734`.
+Main Studio now uses tree-profile-studio-v21.js, built from verified v20 plus
+the authenticated Crown adapter. Approved canonical frame assets published.
+Contender badge hidden from Studio presentation; legacy grant records retained.
+Contender gets approved bottom ribbons; Champion gets its belt, no ribbons,
+and an optional small badge. Other Studio cosmetics use their original ribbon
+module and wallet bridge. No grants, backend, environment or schedule changes.
+
+26 targeted tests passed (official reader, persisted lifecycle, selection,
+wallet rules, existing Studio access). Desktop/mobile fixtures passed including
+NFT badge, Crown frame/badge export, frame switching, service failure/sign-out.
+Live fresh signed-out Chromium: no Crown choices, ordinary ribbon controls work,
+no page errors/overflow. Workspace browser needed ignoreHTTPSErrors for its
+certificate trust; canonical fetch checks passed in release.
+
+Studio: https://tree-token.xyz/play/profile-studio/
+[Release](../docs/canopy-crown/profile-live-release-20261210.json),
+[inventory](../docs/canopy-crown/profile-live-inventory-20261210.json).
+Capture a fresh full live inventory before the next release. The v20 baseline is
+historical; future builds must preserve v21 and any newer published changes.
+
+---
+
 # Current production — Contender title frame, December 10, 2026
 
 Locked deploy `6b1b1da6153712dc15fe8853`: **1,017 static paths, 67 functions,

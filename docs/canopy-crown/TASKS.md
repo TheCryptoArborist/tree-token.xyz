@@ -46,7 +46,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Build and package an authenticated, read-only official reward endpoint; nine access checks and desktop/mobile fixtures passed. Hosted inspection confirms the main database has no official ledger yet. [Reader evidence](PROFILE-READER-20261210.md).
 - [x] Add the empty official ledger to the existing main database and publish the isolated GET reward reader/Profile Studio preview with full preservation. See [release](profile-review-release-20261210.json).
 - [x] Peter confirmed “No Canopy Crown rewards earned yet” on the hosted Profile Studio review (December 10). Test approvals did not appear as official rewards. User-reported empty-state acceptance.
-- [ ] Peter: review the controlled Contender/Champion artwork demo and confirm appearance and downloads. It does not issue rewards.
+- [x] Peter approved the final Contender/Champion designs and authorized Profile Studio integration. Automated frame/photo downloads passed; no real rewards issued.
+- [x] Publish approved cosmetics into main Profile Studio with authenticated earned-only choices; desktop/mobile fixtures and live signed-out checks passed. See [integration evidence](PROFILE-LIVE-20261210.md).
 - [ ] Complete remaining organizer action acceptance; official result approval, payouts and rewards are still closed.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
@@ -275,6 +276,9 @@ Owner: Codex. Depends on real validated runs and staging integration.
 - [ ] **O3 — Connect permanent rewards to Profile Studio.** Persist Contender and
   Champion grants; verify earned-only access, frame/badge selection, restoration
   across devices, and retry-safe delivery. Browser-local preferences are not grants.
+  Main Studio integration is published and fixture/persistent-SQL checks pass.
+  O3 remains open for real earned-wallet/cross-device delivery acceptance; no
+  production grant has been issued to simulate winning.
 
 ## 4. Player experience and discovery
 
