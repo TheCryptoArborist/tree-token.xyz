@@ -86,8 +86,18 @@ async function api(action, b) {
   if (!r.ok) throw Error(data.message || data.error);
   return data;
 }
+function organizerAccessMessage(message,{signIn=false,retry=false}={}){
+ if(!walletMode)return;
+ $('admin').hidden=true;$('admin-lock').hidden=true;
+ $('organizer-access-status').hidden=false;$('organizer-access-status').textContent=message;
+ $('organizer-signin').hidden=!signIn;$('organizer-recheck').hidden=!retry;
+}
 async function refresh() {
-  const d = await api("status");
+  let d;
+  try{d=await api("status");}catch(error){
+   organizerAccessMessage('Organizer access could not be checked. '+error.message,{signIn:!sessionClient?.session()||/sign-in expired/i.test(error.message),retry:true});
+   throw error;
+  }
   if (d) {
     view = d;
     render();
@@ -96,16 +106,19 @@ async function refresh() {
      $('entry-status').textContent=view.review.sessionVerified?'Arcade sign-in verified. Registration is closed.':'Sign-in has not been verified. Registration is closed.';
      $('registration-end').textContent='To be confirmed';$('competition-end').textContent='To be confirmed';
      $('standings-state').textContent='Review only';
-     $('admin-lock').textContent='Organizer access is restricted to the approved management wallet.';
      const verified=view.review.organizerVerified===true;
-     $('organizer-access-status').hidden=!verified;
+     $('admin-lock').hidden=true;$('organizer-access-status').hidden=false;
+     $('organizer-signin').hidden=verified||view.review.sessionVerified;
+     $('organizer-recheck').hidden=verified;
      $('organizer-access-status').textContent=verified
       ? view.review.recordsConnected
        ? view.review.recordsInitialized
         ? `Organizer access verified. Staging records loaded · version ${view.review.recordsVersion}. Test records only; all actions remain disabled.`
         : 'Organizer access verified. Staging database connected. No tournament records have been saved yet. All actions remain disabled.'
        : 'Organizer access verified. This panel is read-only; tournament records are not connected yet.'
-      : '';
+      : view.review.sessionVerified
+       ? `Signed in as ${view.me?.wallet||'your wallet'}. This account does not have organizer access. Use the wallet menu to switch to the approved management account.`
+       : 'Wallet sign-in is required, or your previous session has expired. A connected wallet alone does not grant organizer access. Sign in here to check your permissions.';
      for(const control of $('admin').querySelectorAll('button,input,select,textarea'))control.disabled=true;
     }
   }
@@ -361,6 +374,7 @@ function render() {
 async function restoreWallet() {
   epoch++;
   $("admin").hidden=true;$("organizer-access-status").hidden=true;$("play-panel").hidden=true;$("wallet").textContent="Checking wallet session…";
+  organizerAccessMessage('Checking wallet session and organizer access…');
   cabinet.clear();
   gameReview.clear();
   identity = $("identity").value;
@@ -488,6 +502,16 @@ $("export").onclick = () => {
   a.href = $("portrait").toDataURL("image/png");
   a.click();
 };
+if(walletMode){
+ const controls=document.createElement('div');
+ for(const [id,label] of [['organizer-signin','Sign in'],['organizer-recheck','Check access again']]){
+  const button=document.createElement('button');button.id=id;button.type='button';button.textContent=label;button.hidden=true;controls.append(button);
+ }
+ $('organizer-access-status').after(controls);
+ $('organizer-signin').onclick=()=>$('crown-signin').click();
+ $('organizer-recheck').onclick=async()=>{const button=$('organizer-recheck');button.disabled=true;try{await refresh();}catch{}finally{button.disabled=false;}};
+ organizerAccessMessage('Checking wallet session and organizer access…');
+}
 walletUiReady=true;
 if(sessionClient){
  let previous=sessionClient.session()?.token;
