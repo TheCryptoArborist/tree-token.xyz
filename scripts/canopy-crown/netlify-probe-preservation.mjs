@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {SITE_ID,ACCOUNT_ID,readOnlyApi,readToken,fingerprint,filesFromRows,runtimeFor,environmentFor} from '../treeforce-local/capture-production-inventory.mjs';
 export {SITE_ID,readOnlyApi,readToken};
-export async function captureCurrent(api,expectedDeployId){
+export async function captureCurrent(api,expectedDeployId,{readEnvironment=true}={}){
  const site=await api('sites/'+SITE_ID);assert.equal(site.account_id,ACCOUNT_ID);assert.equal(site.published_deploy?.id,expectedDeployId);assert.equal(site.published_deploy.locked,true);
  const deploy=await api('deploys/'+expectedDeployId),runtime=runtimeFor(deploy);
  assert(Array.isArray(deploy.available_functions)&&deploy.available_functions.length>0);
@@ -14,8 +14,12 @@ export async function captureCurrent(api,expectedDeployId){
  for(let page=1;page<=100;page++){const batch=await api(`deploys/${expectedDeployId}/files?per_page=100&page=${page}`);assert(Array.isArray(batch));rows.push(...batch);if(batch.length<100){complete=true;break;}}
  assert(complete);const files=filesFromRows(rows);
  const base='accounts/'+ACCOUNT_ID+'/env',query='?site_id='+SITE_ID;
- const [allSite,siteFunctions,shared,sharedFunctions,snippets]=await Promise.all([api(base+query),api(base+query+'&scope=functions'),api(base),api(base+'?scope=functions'),api(`sites/${SITE_ID}/snippets`)]);
- const environment=environmentFor({site:allSite,siteFunctions,shared,sharedFunctions,buildSettings:site.build_settings});
+ const snippets=await api(`sites/${SITE_ID}/snippets`);
+ let environment={verification:'No environment listing; release performs no existing-variable mutations.'};
+ if(readEnvironment){
+  const [allSite,siteFunctions,shared,sharedFunctions]=await Promise.all([api(base+query),api(base+query+'&scope=functions'),api(base),api(base+'?scope=functions')]);
+  environment=environmentFor({site:allSite,siteFunctions,shared,sharedFunctions,buildSettings:site.build_settings});
+ }
  const protectedKeys=['custom_domain','domain_aliases','force_ssl','password','password_context','sso_login','sso_login_context','processing_settings','repo','account_id','managed_dns','ssl','functions_config'];
  const settings=Object.fromEntries(protectedKeys.map(k=>[k,site[k]??null]));
  const end=await api('sites/'+SITE_ID);assert.equal(end.published_deploy?.id,expectedDeployId);assert.equal(end.published_deploy.locked,true);

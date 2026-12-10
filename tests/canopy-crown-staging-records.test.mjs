@@ -28,7 +28,7 @@ test('failed or malformed storage is unavailable, never misreported as an empty 
  }
 });
 test('reader pins preview project and calls only existing read RPC with server credentials',async()=>{
- let calls=0;const env=k=>k.endsWith('_URL')?'https://charuqbsxmrirpxciljn.supabase.co':'server-test-key';
+ let calls=0;const env=k=>({CROWN_STAGING_SUPABASE_URL:'https://charuqbsxmrirpxciljn.supabase.co',CROWN_STAGING_SUPABASE_SECRET_KEY:'server-test-key',TREE_KNOWLEDGE_TRIAL_SUPABASE_URL:'https://lehswszuekjqottolmsf.supabase.co',TREE_KNOWLEDGE_TRIAL_SUPABASE_SECRET_KEY:'main-database-key'})[k];
  const read=createStagingRecordReader({env,fetchImpl:async(url,opts)=>{calls++;assert(url.endsWith('/rpc/canopy_crown_read_v1'));assert.equal(opts.method,'POST');assert.equal(opts.body,'{}');assert.equal(opts.headers.Authorization,'Bearer server-test-key');return Response.json(null);}});
  assert.equal(await read(),null);assert.equal(calls,1);
  await assert.rejects(createStagingRecordReader({env:()=> 'https://lehswszuekjqottolmsf.supabase.co',fetchImpl:()=>assert.fail('must not reach production')})(),/unavailable/);
