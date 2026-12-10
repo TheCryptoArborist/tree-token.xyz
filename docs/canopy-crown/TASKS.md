@@ -38,7 +38,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Diagnose and fix the real-wallet Auto Fire replay rejection; two fresh automated Auto Fire attempts matched. See [recorder fix](AUTO-FIRE-RECORDER-FIX-20261210.md).
 - [x] Real organizer gameplay acceptance: fresh 43,099-point attempt saved and independently matched in the hosted test ledger. See [saved results](RESULTS-CLARITY-20261210.md).
 - [x] Implement isolated test approval/rejection with reasons and history; 21 targeted tests and desktop/mobile UI checks passed. See [test review](TEST-REVIEW-20261210.md).
-- [ ] Peter: approve the matched test attempt and reject the earlier mismatch; refresh to confirm both decisions.
+- [x] Peter approved the matched test attempt and rejected the earlier mismatch; confirmed both decisions persisted after refresh (December 10, user-reported acceptance).
+- [x] Local persistent-SQL results rehearsal: test approval cannot become official validation; tie ordering, disqualification, unfinished-review blocking and immutable finalization passed. See [results lifecycle](RESULTS-LIFECYCLE-20261210.md).
 - [ ] Complete remaining organizer action acceptance; official result approval, payouts and rewards are still closed.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 

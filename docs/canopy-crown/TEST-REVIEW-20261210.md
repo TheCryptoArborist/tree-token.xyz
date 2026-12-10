@@ -39,3 +39,9 @@ preserved 65 other functions and five schedules, signed-out denial and official
 action blocking. The exact deployed function archive was downloaded and its
 SHA256 checked against the package manifest before archival. Owner acceptance
 above is still pending; real-wallet decisions were not executed by automation.
+
+Owner acceptance completed December 10: Peter supplied a screenshot showing the
+43,099-point attempt approved with reason “Replay matched”, organizer wallet and
+audit timestamp. He subsequently confirmed both approval and rejection remained
+saved after refresh. This is user-reported browser acceptance; no assistant
+review decisions or new hosted writes were performed.
