@@ -24,12 +24,12 @@ await waitForGitBuilds();
 const site=await get('sites/'+SITE_ID),baseline=await captureCurrent(get,site.published_deploy.id,{readEnvironment:false});
 fs.writeFileSync(dir+'/baseline.json',JSON.stringify(baseline,null,2));
 const files={...baseline.files},changes={};
-assert.equal(baseline.files['/assets/arborwing-r23/proportions-hd.png'],JSON.parse(fs.readFileSync('docs/canopy-crown/artwork-contour-ribbon-inventory-20261210.json')).files['/assets/arborwing-r23/proportions-hd.png'],'Published emblem changed');
+assert.equal(baseline.files['/assets/arborwing-r23/proportions-hd.png'],JSON.parse(fs.readFileSync('docs/canopy-crown/artwork-holiday-ribbon-inventory-20261210.json')).files['/assets/arborwing-r23/proportions-hd.png'],'Published emblem changed');
 
-const sources=Object.fromEntries(['ribbons.mjs'].map(name=>['/canopy-artwork-demo/'+name,'production/canopy-artwork-demo/'+name]));
+const sources=Object.fromEntries(['index.html','studio.mjs','access.mjs','contender-title.png'].map(name=>['/canopy-artwork-demo/'+name,'production/canopy-artwork-demo/'+name]));
 for(const [target,source] of Object.entries(sources)){
- const expected=JSON.parse(fs.readFileSync('docs/canopy-crown/artwork-contour-ribbon-inventory-20261210.json'));
- assert.equal(baseline.files[target],expected.files[target],'Demo changed since approved baseline');
+ const expected=JSON.parse(fs.readFileSync('docs/canopy-crown/artwork-holiday-ribbon-inventory-20261210.json'));
+ if(target.endsWith('/contender-title.png'))assert(!Object.hasOwn(baseline.files,target),'New frame path exists');else assert.equal(baseline.files[target],expected.files[target],'Demo changed since approved baseline');
  const bytes=fs.readFileSync(source);changes[target]=bytes;files[target]=createHash('sha1').update(bytes).digest('hex');
 }
 for(const target of ['/scripts/arcade-events/core.mjs','/scripts/profile-studio-access-v4.js'])assert.equal(createHash('sha1').update(fs.readFileSync(target.includes('profile-studio-access')?'production/canopy-profile-baseline/access.mjs':target.slice(1))).digest('hex'),baseline.files[target],'Existing dependency differs');
