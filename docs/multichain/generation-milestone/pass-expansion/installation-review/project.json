@@ -1,0 +1,11 @@
+{
+  "id": "lehswszuekjqottolmsf",
+  "status": "ACTIVE_HEALTHY",
+  "region": "us-east-2",
+  "database": {
+    "host": "db.lehswszuekjqottolmsf.supabase.co",
+    "version": "17.6.1.127",
+    "postgres_engine": "17",
+    "release_channel": "ga"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "reviewDate": "2026-12-10",
+  "targetProject": "lehswszuekjqottolmsf",
+  "scope": "inactive additive schema only; no login or host deployment",
+  "status": "blocked-on-backup-and-provider-evidence",
+  "readyForInstallationApproval": false,
+  "applied": false,
+  "files": [
+    {
+      "path": "docs/multichain/generation-milestone/pass-expansion/minimal-migration/proposal.sql",
+      "sha256": "fef769c0add170022b50edccddfb841244648200743f7cd0218531a429493540"
+    },
+    {
+      "path": "scripts/multichain/expanded-disabled-server.mjs",
+      "sha256": "90189faed7e1755f0c9cedd2b1425f42e46f8744754b8a189f37b7678e6201bb"
+    },
+    {
+      "path": "scripts/multichain/check-expanded-minimal-migration.mjs",
+      "sha256": "1867541b9e88e39f509c3dd0bc05fbac9f892b9f9309890f0f9fb01f6035d25c"
+    }
+  ],
+  "unknown": [
+    "project backup identifier and timestamp",
+    "project backup mode and retention",
+    "isolated restore capability and cost",
+    "verified restore result and operator",
+    "provider login/pooler/TLS configuration",
+    "non-superuser installer rehearsal",
+    "approved installation window"
+  ]
+}

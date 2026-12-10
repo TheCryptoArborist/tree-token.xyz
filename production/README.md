@@ -1,3 +1,13 @@
+# Expanded hosted installation packet — December 10, 2026
+
+Prepared the pinned schema-only installation/rollback packet and refreshed project,
+installer and default-ACL metadata. Installation is not yet ready for approval:
+actual backup/isolated-restore evidence, provider connection policy and a matching
+non-superuser installer rehearsal remain. No hosted changes or secrets retrieved.
+Packet: `docs/multichain/generation-milestone/pass-expansion/installation-review/README.md`.
+
+---
+
 # Disabled expanded server and database diagnostic — December 10, 2026
 
 Added a source-only wrapper that always denies HTTP access and a private catalog
