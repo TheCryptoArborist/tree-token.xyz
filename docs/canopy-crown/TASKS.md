@@ -24,7 +24,9 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Host an isolated, read-only wallet review on existing Netlify; signed-out status and blocked writes verified. No new hosting or database migration.
 - [x] Publish the approved read-only review at https://tree-token.xyz/canopy-wallet-review/ with full site preservation; desktop/mobile and invalid-session checks pass.
 - [x] Peter confirmed real Arcade sign-in and refresh persistence: the same wallet and “Arcade sign-in verified” remain after reload. User-reported acceptance; no payment performed.
-- [ ] Complete organizer and saved-tournament-record acceptance after the management wallet and event integration are ready. The read-only review grants no organizer access.
+- [x] Connect the owner-approved organizer allowlist to the canonical read-only panel. Server-only RPC and strict session checks are deployed; actions remain disabled.
+- [ ] Peter: refresh while signed in and confirm “Organizer access verified” in the Organizer section.
+- [ ] Connect saved tournament records and complete organizer action acceptance; current panel explicitly contains no connected tournament records.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
 Official scoring remains disabled. The completed local review is a diagnostic;

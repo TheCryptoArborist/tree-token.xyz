@@ -1,3 +1,9 @@
+# Canopy organizer read-only panel — December 10, 2026 UTC
+
+Published locked deploy `6b1a3d67bb0547f806668794`: **946 static paths, 65 backend records, five schedules**. https://tree-token.xyz/canopy-wallet-review/ now checks the existing organizer allowlist through a session-bound, server-only RPC. Authorized wallets see the read-only desk; every tournament action remains disabled and stored tournament records are explicitly not connected. Only review HTML, bundled review JavaScript and `canopy-wallet-review` were updated; all 944 other static paths and 64 other backend records, schedules and site configuration were preserved. Source `f1e0bf3`; [release evidence](../docs/canopy-crown/organizer-review-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48482388631). 218 tests and mocked-wallet access/disconnect/reload browser checks passed. Actual owner organizer-panel acceptance is pending. Capture fresh inventory before future releases.
+
+---
+
 # Canopy entry-label readability — December 10, 2026 UTC
 
 Published locked deploy `6b1a312fce112780e9d93ee4`: **946 static paths, 65 backend records, five schedules**. On https://tree-token.xyz/canopy-wallet-review/ the three entry facts now use bold 18px type, higher contrast, 48px panels and full-width mobile stacking. Only `/canopy-wallet-review/style.css` changed; the other 945 paths and all backend/runtime/configuration were preserved. [Release evidence](../docs/canopy-crown/entry-label-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48475752745). Source `10b5fe4`. Capture a fresh inventory before later releases.
