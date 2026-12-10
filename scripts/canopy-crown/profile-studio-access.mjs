@@ -25,7 +25,7 @@ export function createStudioAccess({ view = window, fetchImpl = fetch, now = () 
     if (!s) return;
     pending = (async () => {
       try {
-        const r = await fetchImpl('/api/canopy-crown-rewards', { headers: { Authorization: 'Bearer ' + s.token }, cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(15000) });
+        const r = await fetchImpl('/.netlify/functions/canopy-crown-rewards', { headers: { Authorization: 'Bearer ' + s.token }, cache: 'no-store', credentials: 'omit', signal: AbortSignal.timeout(15000) });
         const data = await r.json();
         if (ticket !== generation || session()?.token !== s.token || session()?.wallet !== s.wallet) return;
         if (!r.ok || data?.me?.wallet !== s.wallet) throw Error('unavailable');

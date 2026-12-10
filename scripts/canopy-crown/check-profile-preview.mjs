@@ -12,7 +12,7 @@ try{for(const width of [1440,390]){
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));let fail=false;
  await page.route('**/*',async route=>{
   const url=new URL(route.request().url());
-  if(url.pathname==='/api/canopy-crown-rewards')return route.fulfill({status:fail?503:200,contentType:'application/json',body:JSON.stringify({id,me:{wallet,rewards:Object.entries(REWARDS).map(([key,r])=>({...r,id:id+':'+key+':'+wallet,key,eventId:id,wallet,status:'granted'}))}})});
+  if(url.pathname==='/.netlify/functions/canopy-crown-rewards')return route.fulfill({status:fail?503:200,contentType:'application/json',body:JSON.stringify({id,me:{wallet,rewards:Object.entries(REWARDS).map(([key,r])=>({...r,id:id+':'+key+':'+wallet,key,eventId:id,wallet,status:'granted'}))}})});
   if(url.pathname==='/scripts/profile-studio-access-v4.js')return route.fulfill({contentType:'text/javascript',body:`export function createStudioAccess({onChange}){let state={wallet:'${wallet}',signedIn:true,nfts:[],monthly:new Set()};window.testSignOut=()=>{localStorage.clear();state={...state,wallet:null,signedIn:false};onChange(state);};return {get state(){return state;},allowed:()=>true,refresh:async()=>onChange(state),signIn:async()=>{},destroy(){},wallets:async()=>[]};}`});
   if(url.pathname==='/scripts/profile-site-nav.js')return route.fulfill({contentType:'text/javascript',body:''});
   let file=path.join(root,url.pathname.startsWith('/canopy-profile-review/')?'production'+url.pathname:url.pathname);
