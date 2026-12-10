@@ -1,4 +1,5 @@
 // Owner-authorized publication of the read-only review only. Fresh full-site preservation release.
+import {parkStagingSettings} from './park-staging-settings.mjs';
 import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';import {createHash} from 'node:crypto';
 import {SITE_ID,readToken,readOnlyApi,captureCurrent,assertPreserved,configurations} from './netlify-probe-preservation.mjs';
 assert.equal(process.env.CANOPY_PUBLISH_STAGING_CONNECTION_FIX,'approved');
@@ -23,7 +24,7 @@ await waitForGitBuilds();
 const site=await get('sites/'+SITE_ID),baseline=await captureCurrent(get,site.published_deploy.id,{readEnvironment:false});
 fs.writeFileSync(dir+'/baseline.json',JSON.stringify(baseline,null,2));
 const files={...baseline.files},changes={};
-const expectedAssets={};
+const expectedAssets={'/canopy-wallet-review/app.mjs':'c409f06898c9b7713002b1c7a111378bd3875ddc'};
 for(const [target,oldHash] of Object.entries(expectedAssets)){
  assert.equal(baseline.files[target],oldHash,'Review asset changed; inspect before release');
  const bytes=fs.readFileSync('release/canopy-wallet-hosted/'+target.split('/').at(-1));changes[target]=bytes;files[target]=createHash('sha1').update(bytes).digest('hex');
@@ -37,10 +38,12 @@ async function write(endpoint,method,body){
  assert((method==='POST'&&endpoint===create&&!candidateId)||(method==='PUT'&&candidateId&&(endpoint===upload||Object.hasOwn(changes,file)))||(method==='POST'&&candidateId&&endpoint===`deploys/${candidateId}/lock`));
  const r=await fetch('https://api.netlify.com/api/v1/'+endpoint,{method,redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':method==='POST'?'application/json':'application/octet-stream'},body:method==='POST'?JSON.stringify(body):body,signal:AbortSignal.timeout(60000)});assert(r.ok,'Draft operation HTTP '+r.status);return r.json();
 }
-const report={date:'2026-12-10',sourceCommit:process.env.GITHUB_SHA||null,scope:'Dedicated production staging-reader settings; existing shared authentication settings unchanged. No database writes.',environmentVerification:'Existing variables not listed or modified; only two dedicated staging settings created before capture.',baselineId:baseline.deployId,baselinePaths:Object.keys(baseline.files).length,baselineFunctions:baseline.functions.length,baselineSchedules:baseline.schedules.length,productionChanged:false,packageSha256:pkg.sha256};
+const report={date:'2026-12-10',sourceCommit:process.env.GITHUB_SHA||null,scope:'Read-only isolated tournament ledger uses existing Arcade database connection; shared settings and all other backend packages preserved.',environmentVerification:'No broad environment listing. Only two unused CROWN staging settings move from Functions to Builds; values and secret protection preserved. Shared settings untouched.',baselineId:baseline.deployId,baselinePaths:Object.keys(baseline.files).length,baselineFunctions:baseline.functions.length,baselineSchedules:baseline.schedules.length,productionChanged:false,packageSha256:pkg.sha256};
 const save=()=>fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2)+'\n');
+let parked;
 try{
- let d=await write(`sites/${SITE_ID}/deploys?title=Canopy-staging-connection-fix`,'POST',{draft:false,async:false,branch:baseline.runtime.branch,commit_ref:process.env.GITHUB_SHA,files,functions:{...Object.fromEntries(baseline.functions.map(f=>[f.n,f.d])),[pkg.name]:pkg.sha256},functions_config:{...configurations(baseline),[pkg.name]:{build_data:pkg.buildData}},function_schedules:baseline.schedules});
+ parked=await parkStagingSettings(token);report.stagingSettings=parked.report;save();
+ let d=await write(`sites/${SITE_ID}/deploys?title=Canopy-staging-connection-fix`,'POST',{draft:false,async:false,branch:baseline.runtime.branch,commit_ref:process.env.GITHUB_SHA,files,functions:{...Object.fromEntries(baseline.functions.map(f=>[f.n,f.d])),[pkg.name]:pkg.sha256},functions_config:{...configurations(baseline),[pkg.name]:{...configurations(baseline)[pkg.name],build_data:pkg.buildData}},function_schedules:baseline.schedules});
  assert(/^[a-f0-9]{24}$/.test(d.id)&&d.id!==baseline.deployId&&d.site_id===SITE_ID);candidateId=d.id;report.candidateId=d.id;save();
  assert.equal(d.required_edge_functions.length,0);assert.equal(d.required_server.length,0);
  assert(d.required_functions.every(hash=>hash===pkg.sha256),'Existing function upload forbidden');
@@ -73,7 +76,7 @@ try{
  assert.equal((await fetch('https://tree-token.xyz/.netlify/functions/'+pkg.name,{headers:{Authorization:'Bearer '+'0'.repeat(64)}})).status,401);
  report.changedPaths=Object.keys(changes);report.updatedFunction=pkg.name;report.publishedLocked=true;report.liveSignedOutCheckPassed=true;report.existingSessionRpcReachable=true;report.existingSitePreserved=true;save();
 }catch(error){
- if(!report.productionChanged){assertPreserved(await captureCurrent(get,baseline.deployId,{readEnvironment:false}),baseline);report.productionPreserved=true;}
+ if(!report.productionChanged){if(parked){await parked.restore();report.stagingScopesRestored=true;}assertPreserved(await captureCurrent(get,baseline.deployId,{readEnvironment:false}),baseline);report.productionPreserved=true;}
  report.failure=error.message;save();throw error;
 }
 console.log(JSON.stringify(report));

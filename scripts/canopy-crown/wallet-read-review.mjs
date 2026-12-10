@@ -2,7 +2,7 @@
 import {createSessionAccess} from './session-access.mjs';
 import {initialState,publicView} from './domain.mjs';
 const canonical=['https://tree-token.xyz','https://www.tree-token.xyz'];
-export function createWalletReadReview({rpc,clock=Date.now,readRecords}){
+export function createWalletReadReview({rpc,clock=Date.now,readRecords,recordSource='staging'}){
  const access=createSessionAccess({rpc,clock});
  return async req=>{
   const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store','X-Robots-Tag':'noindex'}});
@@ -33,7 +33,7 @@ export function createWalletReadReview({rpc,clock=Date.now,readRecords}){
      recordsConnected=true;
     }
    }
-   return json({preview:true,capabilities:{payments:false,scoring:false,awards:false,winnerVerification:false},review:{readOnly:true,canonicalLoginRequired:!official,sessionVerified:!!auth,organizerVerified:organizer,recordsConnected,recordsInitialized,recordsVersion,recordSource:recordsConnected?'staging':null},...publicView(initialState(),clock(),auth?.wallet,organizer),...(savedOrganizer?{organizer:savedOrganizer}:{})});
+   return json({preview:true,capabilities:{payments:false,scoring:false,awards:false,winnerVerification:false},review:{readOnly:true,canonicalLoginRequired:!official,sessionVerified:!!auth,organizerVerified:organizer,recordsConnected,recordsInitialized,recordsVersion,recordSource:recordsConnected?recordSource:null},...publicView(initialState(),clock(),auth?.wallet,organizer),...(savedOrganizer?{organizer:savedOrganizer}:{})});
   }catch(error){return json({error:error.status===401?'invalid-session':'service-unavailable'},error.status===401?401:503);}
  };
 }

@@ -113,8 +113,8 @@ async function refresh() {
      $('organizer-access-status').textContent=verified
       ? view.review.recordsConnected
        ? view.review.recordsInitialized
-        ? `Organizer access verified. Staging records loaded · version ${view.review.recordsVersion}. Test records only; all actions remain disabled.`
-        : 'Organizer access verified. Staging database connected. No tournament records have been saved yet. All actions remain disabled.'
+        ? `Organizer access verified. Tournament records loaded · version ${view.review.recordsVersion}. Read-only review; all actions remain disabled.`
+        : 'Organizer access verified. Tournament database connected. No tournament records have been saved yet. All actions remain disabled.'
        : 'Organizer access verified. This panel is read-only; tournament records are not connected yet.'
       : view.review.sessionVerified
        ? `Signed in as ${view.me?.wallet||'your wallet'}. This account does not have organizer access. Use the wallet menu to switch to the approved management account.`

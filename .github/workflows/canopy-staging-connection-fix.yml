@@ -1,5 +1,6 @@
-name: Deploy Canopy staging connection after owner key setup
+name: Deploy isolated Canopy reader with existing site connection
 on:
+  workflow_dispatch:
   push:
     branches: [dev/canopy-crown-89]
     paths:
@@ -21,13 +22,9 @@ jobs:
         with:
           node-version: 22
       - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
-      - run: node --test tests/canopy-crown-staging-records.test.mjs tests/canopy-crown-wallet-read.test.mjs tests/canopy-crown-session.test.mjs
+      - run: node --test tests/canopy-crown-site-records.test.mjs tests/canopy-crown-staging-records.test.mjs tests/canopy-crown-wallet-read.test.mjs tests/canopy-crown-session.test.mjs
       - run: node scripts/canopy-crown/build-hosted-wallet-review.mjs
       - run: node scripts/canopy-crown/package-wallet-read-review.mjs
-      - name: Configure only dedicated staging reader settings
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-        run: node scripts/canopy-crown/configure-staging-reader.mjs
       - name: Publish authorized review and verify preservation
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
