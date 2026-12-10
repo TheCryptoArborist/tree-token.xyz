@@ -16,9 +16,14 @@ async function scopeOnly(key,scopes){
  const r=await fetch('https://api.netlify.com/api/v1/'+endpoint(key),{method:'PUT',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({scopes}),signal:AbortSignal.timeout(30000)});
  assert(r.ok,'Scope-only update HTTP '+r.status);return r.json();
 }
+async function settingMetadata(key){
+ assert(['CROWN_STAGING_SUPABASE_URL','CROWN_STAGING_SUPABASE_SECRET_KEY'].includes(key));
+ const r=await fetch('https://api.netlify.com/api/v1/'+endpoint(key),{headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(30000)});
+ assert(r.ok,'Dedicated setting metadata HTTP '+r.status);return r.json();
+}
 try{
  for(const key of ['CROWN_STAGING_SUPABASE_URL','CROWN_STAGING_SUPABASE_SECRET_KEY']){
-  const before=await get(endpoint(key));assert(before.scopes.includes('functions'));
+  const before=await settingMetadata(key);assert(before.scopes.includes('functions'));
   changed.push({key,scopes:before.scopes,metadata:metadata(before)});
   const after=await scopeOnly(key,['builds']);
   assert.deepEqual(metadata(after),metadata(before),'Value metadata changed during scope-only update');
