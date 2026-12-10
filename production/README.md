@@ -1,3 +1,14 @@
+# Disabled expanded server and database diagnostic — December 10, 2026
+
+Added a source-only wrapper that always denies HTTP access and a private catalog
+probe with fixed TLS/pool limits and server-pinned connection configuration.
+Passed 8 unit tests and 21 PostgreSQL scenarios each on versions 17 and 18.
+Evidence: `docs/multichain/generation-milestone/pass-expansion/disabled-server/README.md`.
+No hosted route, schema or credentials changed. Next: concrete hosted installation
+packet with backup/restore and provider connection/role evidence before approval.
+
+---
+
 # Minimal expanded migration and restricted-role rehearsal — December 9, 2026
 
 Added a source-only atomic two-table migration and dedicated runtime role. Passed

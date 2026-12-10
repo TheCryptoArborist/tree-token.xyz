@@ -17,6 +17,8 @@ on:
       - 'scripts/multichain/check-expanded-community-full-browser.mjs'
       - 'scripts/multichain/load-expanded-r25-assets.mjs'
       - 'scripts/multichain/check-expanded-minimal-migration.mjs'
+      - 'scripts/multichain/expanded-disabled-server.mjs'
+      - 'tests/multichain-expanded-disabled-server.test.mjs'
       - 'tests/multichain-expanded-community-host.test.mjs'
       - 'tests/multichain-expanded-community-score.test.mjs'
       - 'scripts/multichain/expanded-result-recovery.mjs'
@@ -173,6 +175,8 @@ on:
       - 'scripts/multichain/check-expanded-community-full-browser.mjs'
       - 'scripts/multichain/load-expanded-r25-assets.mjs'
       - 'scripts/multichain/check-expanded-minimal-migration.mjs'
+      - 'scripts/multichain/expanded-disabled-server.mjs'
+      - 'tests/multichain-expanded-disabled-server.test.mjs'
       - 'tests/multichain-expanded-community-host.test.mjs'
       - 'tests/multichain-expanded-community-score.test.mjs'
       - 'scripts/multichain/expanded-result-recovery.mjs'
@@ -436,6 +440,7 @@ jobs:
           node --test tests/multichain-native-bnb-entry.test.mjs tests/multichain-bnb-native-host-options.test.mjs
           node scripts/multichain/check-native-bnb-mount-browser.mjs
           node scripts/multichain/check-expanded-community-game-browser.mjs
+          node --test tests/multichain-expanded-disabled-server.test.mjs
           BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-expanded-minimal-migration.mjs
           EXPANDED_FULL_BROWSER=1 BNB_PG_BIN="$(pg_config --bindir)" node scripts/multichain/check-expanded-existing-auth-postgres.mjs
           git fetch --no-tags origin c5a4e72829716236a6c3896bb7e41cacaef6ff67

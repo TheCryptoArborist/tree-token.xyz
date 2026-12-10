@@ -1,0 +1,16 @@
+✔ disabled handler never constructs a pool or inspects request bodies (44.103465ms)
+✔ configuration pins host port user database and project (0.585765ms)
+✔ missing secrets and TLS override or connection-string injection rejected (0.399573ms)
+✔ pool and TLS limits are fixed by source (0.187824ms)
+✔ failed connection returns no credentials or database diagnostics (0.580306ms)
+✔ inspection requires expected database identity before connecting (0.224139ms)
+✔ unconfigured diagnostic never constructs a pool (0.179542ms)
+✔ catalog failure rolls back and releases the checked-out connection (0.346924ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.289137
