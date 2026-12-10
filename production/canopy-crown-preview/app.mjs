@@ -1,3 +1,4 @@
+import {mountWalletSignIn} from '/crown/wallet-signin.mjs';
 import {createArcadeSessionClient} from "/crown/arcade-session.mjs";
 import { mountGameReview } from "/crown/game-bridge.mjs";
 import { renderPrizeMeter } from "/scripts/canopy-crown/prize-meter.mjs";
@@ -11,7 +12,8 @@ if(walletMode){
  let storage,legacyStorage;try{storage=localStorage;legacyStorage=sessionStorage;}catch{}
  sessionClient=createArcadeSessionClient({bridge,storage,legacyStorage,endpoint:document.querySelector('meta[name="crown-api"]')?.content||'/api/canopy-crown'});
  document.querySelector('label[for="identity"]').hidden=true;$('identity').hidden=true;
- const link=document.createElement('a');link.href='https://tree-token.xyz/play/?canopy=signin#arcade-signin-entry';link.id='crown-signin';link.className='crown-signin';link.textContent='Sign in with your wallet →';$('identity').after(link);
+ const link=document.createElement('button');link.type='button';link.id='crown-signin';link.className='crown-signin';link.textContent='Sign in with your wallet →';$('identity').after(link);
+ mountWalletSignIn({button:link,bridge,sessionClient,storage,legacyStorage,onSignedIn:()=>restoreWallet()});
  bridge.subscribeWalletState(()=>{sessionClient.invalidate();if(walletUiReady)void restoreWallet();});
  window.addEventListener('storage',()=>{sessionClient.invalidate();if(walletUiReady)void restoreWallet();});
  // Wallet extensions may register after this module loads. Preserve an existing
@@ -494,7 +496,7 @@ if(walletMode){
 }
 await refresh();
 notice(
-  view?.review?.canonicalLoginRequired?"Hosted preview ready. Real wallet sign-in can be tested after this review is placed on the official website.":walletMode?"Wallet review ready. Sign in on Tree Arcade, then return here. Payments and official scores remain disabled.":"Review preview ready. Start with Alice or Birch; switch to Organizer to review results.",
+  view?.review?.canonicalLoginRequired?"Hosted preview ready. Real wallet sign-in can be tested after this review is placed on the official website.":walletMode?"Wallet review ready. Sign in here with your wallet. Payments and official scores remain disabled.":"Review preview ready. Start with Alice or Birch; switch to Organizer to review results.",
 );
 
 // Refresh only the entry display so open forms and equipment choices stay intact.

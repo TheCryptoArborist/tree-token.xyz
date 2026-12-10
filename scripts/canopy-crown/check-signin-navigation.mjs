@@ -27,14 +27,10 @@ try{
   await page.screenshot({path:`.netlify/canopy-wallet-panel/${candidate?'candidate':'live'}-daily-${width}.png`,fullPage:false});
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.goto('https://tree-token.xyz/canopy-wallet-review/',{waitUntil:'networkidle'});
-  await page.locator('#crown-signin').click();await page.waitForURL('**/play/?canopy=signin#arcade-signin-entry');
-  await page.locator('#arcade-signin-entry[data-ready]').waitFor();
-  assert.equal(await page.locator('#growth-games-tab').getAttribute('aria-selected'),'true');
-  assert(await page.locator('#growth-connect').isVisible());assert(await page.locator('#growth-today-panel').isHidden());
-  await page.locator('#arcade-canopy-return').click();await page.waitForURL('**/canopy-wallet-review/');await page.locator('#crown-signin').waitFor({state:'visible'});
+  await page.locator('#crown-signin').click();await page.locator('#crown-wallet-dialog').waitFor({state:'visible'});assert.equal(new URL(page.url()).pathname,'/canopy-wallet-review/');await page.locator('#crown-wallet-close').click();
   await page.goto('https://tree-token.xyz/play/?canopy=signin#daily',{waitUntil:'networkidle'});
   assert.equal(await page.locator('#growth-games-tab').getAttribute('aria-selected'),'true');
-  assert.deepEqual(errors,[]);report.viewports.push({width,directWalletControls:true,pickerOpenedWithoutDaily:true,singleDailyCard:true,tournamentRoundTrip:true,legacyLinkCorrected:true,noOverflow:true,errors});await page.close();
+  assert.deepEqual(errors,[]);report.viewports.push({width,directWalletControls:true,pickerOpenedWithoutDaily:true,singleDailyCard:true,tournamentInlinePicker:true,legacyLinkCorrected:true,noOverflow:true,errors});await page.close();
  }
  if(!candidate)fs.writeFileSync('docs/canopy-crown/direct-wallet-panel-browser-20261210.json',JSON.stringify(report,null,2)+'\n');console.log(report);
 }finally{await browser.close();}
