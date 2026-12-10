@@ -209,6 +209,11 @@ export function createService(deps) {
             cached.packageSha256 === deps.winnerVerifier.profile.packageSha256 && ["matched","rejected"].includes(cached.status))
           return json({runId:run.id, cached:true, view:publicView(state,now,auth.wallet,organizer),preview:deps.preview===true});
         ctx.winnerCheck = await deps.winnerVerifier.verify(structuredClone(run));
+        // Replay can outlast the shared session or an organizer grant. Recheck
+        // both after the slow work, before persisting its result.
+        const currentAuth = await deps.authenticate(req, origin);
+        requireThat(currentAuth?.wallet === auth.wallet, "invalid-session", 401);
+        requireThat(await deps.isOrganizer(currentAuth, origin), "organizer-required", 403);
       }
       if (action === "settle") {
         const p = state.settlements.find((p) => p.id === b.obligationId);

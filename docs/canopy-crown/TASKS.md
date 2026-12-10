@@ -30,6 +30,7 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [ ] Peter: confirm header sign-in with the real wallet, then “Organizer access verified” in the Organizer section.
 - [x] Connect organizer-only read access to the existing staging ledger, with explicit empty/loaded/error states; hosted SQL and mocked-session browser checks passed. See [staging record review](STAGING-RECORD-REVIEW-20261210.md).
 - [ ] Peter: confirm “Staging database connected” in the canonical Organizer panel. No event records have been saved yet.
+- [x] Integrate the actual session/organizer SQL with saved evidence and persistent verification locally; 11,945 points matched after database reopen. Fix session revocation during replay before saving. Synthetic sessions only; [14 passing tests](SESSION-LEDGER-REHEARSAL-20261210.md).
 - [ ] Rehearse a fresh saved attempt and organizer verification using real sessions; then complete organizer action acceptance.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
