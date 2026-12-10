@@ -37,30 +37,33 @@ export async function signOutHere({storage,legacyStorage,sessionClient,onSignedO
 }
 export function mountWalletSignIn({button,bridge,sessionClient,storage,legacyStorage,onSignedIn,onSignedOut=onSignedIn,doc=document}){
  const dialog=doc.createElement('dialog');dialog.className='crown-wallet-dialog';dialog.id='crown-wallet-dialog';dialog.setAttribute('aria-labelledby','crown-wallet-title');
- dialog.innerHTML='<div class="crown-wallet-heading"><h2 id="crown-wallet-title">Sign in to Canopy Crown ’89</h2><button type="button" id="crown-wallet-close" aria-label="Close wallet sign-in">×</button></div><p id="crown-wallet-description">Use your Sui wallet. Approve the shared Tree Arcade sign-in message—no payment or gas fee.</p><button type="button" id="crown-wallet-signout" class="crown-signin" hidden>Sign out</button><div id="crown-wallet-options"></div><div id="crown-wallet-account"></div><button type="button" id="crown-wallet-confirm" class="crown-signin" hidden>Sign in with this account</button><p id="crown-wallet-notice" role="status" aria-live="polite"></p>';
- doc.body.append(dialog);const el=id=>dialog.querySelector('#crown-wallet-'+id);let busy=false,generation=0,lastAddress=bridge.getWalletState()?.address;
+ dialog.innerHTML='<div class="crown-wallet-heading"><h2 id="crown-wallet-title">Sign in to Canopy Crown ’89</h2><button type="button" id="crown-wallet-close" aria-label="Close wallet sign-in">×</button></div><p id="crown-wallet-description">Use your Sui wallet. Approve the shared Tree Arcade sign-in message—no payment or gas fee.</p><p id="crown-wallet-status" role="status" hidden>Signed in</p><button type="button" id="crown-wallet-switch" hidden>Switch wallet/account</button><button type="button" id="crown-wallet-signout" class="crown-signin" hidden>Sign out</button><div id="crown-wallet-options"></div><div id="crown-wallet-account"></div><button type="button" id="crown-wallet-confirm" class="crown-signin" hidden>Sign in with this account</button><p id="crown-wallet-notice" role="status" aria-live="polite"></p>';
+ doc.body.append(dialog);const el=id=>dialog.querySelector('#crown-wallet-'+id);let busy=false,switching=false,lastSessionToken=null,generation=0,lastAddress=bridge.getWalletState()?.address;
  const note=text=>el('notice').textContent=text;
  function render(){
-  const signed=sessionClient.session();button.textContent=signed?`${signed.wallet.slice(0,6)}…${signed.wallet.slice(-4)}`:'Sign in';button.setAttribute('aria-label',signed?'Wallet settings for '+signed.wallet:'Sign in with your wallet');button.title=signed?signed.wallet:'Sign in without leaving this page';
+  const signed=sessionClient.session();lastSessionToken=signed?.token||null;button.textContent=signed?`${signed.wallet.slice(0,6)}…${signed.wallet.slice(-4)}`:'Sign in';button.setAttribute('aria-label',signed?'Wallet settings for '+signed.wallet:'Sign in with your wallet');button.title=signed?signed.wallet:'Sign in without leaving this page';
   el('title').textContent=signed?'Your Arcade wallet':'Sign in to Canopy Crown ’89';
   el('description').textContent=signed?'Manage your shared Tree Arcade sign-in. Signing out keeps your earned progress and rewards.':'Use your Sui wallet. Approve the shared Tree Arcade sign-in message—no payment or gas fee.';
   el('signout').hidden=!signed;
+  el('status').hidden=!signed;el('switch').hidden=!signed;el('switch').disabled=busy;
+  el('options').hidden=!!signed&&!switching;el('account').hidden=!!signed&&!switching;
   el('options').replaceChildren();
   for(const wallet of bridge.getAvailableWallets?.()||[]){
    const choice=doc.createElement('button');choice.type='button';choice.textContent=wallet.name;choice.disabled=busy;
    choice.onclick=async()=>{if(busy)return;busy=true;render();note('Connect in your wallet, then choose your account below.');try{await bridge.connectWallet(wallet.id);}catch(e){note(e.message||'Connection cancelled. Try again when ready.');}finally{busy=false;render();}};el('options').append(choice);
   }
   if(!el('options').children.length)el('options').textContent='No Sui wallet detected. Open this page in your wallet’s browser or enable your Sui wallet extension.';
-  const state=bridge.getWalletState();el('account').replaceChildren();el('confirm').hidden=!state?.connected;el('confirm').disabled=busy;
+  const state=bridge.getWalletState();el('account').replaceChildren();el('confirm').hidden=!!signed||!state?.connected;el('confirm').disabled=busy;
   if(state?.connected){
    const label=doc.createElement('label');label.textContent='Wallet account';const select=doc.createElement('select');select.setAttribute('aria-label','Wallet account');select.disabled=busy;
    const accounts=bridge.getAvailableAccounts?.(state.walletId)||[];
    for(const a of accounts.length?accounts:[{address:state.address}]){const option=doc.createElement('option');option.value=a.address;option.textContent=a.label?`${a.label} · ${a.address}`:a.address;select.append(option);}select.value=state.address;
    select.onchange=()=>{bridge.selectAccount({walletId:state.walletId,address:select.value});note('Account selected. Sign in to continue.');};label.append(select);el('account').append(label);
-   el('confirm').textContent=sessionClient.session()?'Sign in again':'Sign in with this account';
+   el('confirm').textContent='Sign in with this account';
   }
  }
- button.onclick=()=>{if(!['https://tree-token.xyz','https://www.tree-token.xyz'].includes(location.origin)){note('Wallet sign-in is available on tree-token.xyz.');}else note(sessionClient.session()?'You are already signed in. You can sign out or switch wallet or account here.':'Choose your wallet to continue without leaving this page.');render();dialog.showModal();};
+ el('switch').onclick=()=>{switching=true;render();note('Choose a wallet or account below. A different account needs its own sign-in.');};
+ button.onclick=()=>{switching=false;if(!['https://tree-token.xyz','https://www.tree-token.xyz'].includes(location.origin)){note('Wallet sign-in is available on tree-token.xyz.');}else note(sessionClient.session()?'You are already signed in. You can sign out or switch wallet or account here.':'Choose your wallet to continue without leaving this page.');render();dialog.showModal();};
  el('signout').onclick=async()=>{
   generation++;busy=true;render();note('Signing out…');
   try{const result=await signOutHere({storage,legacyStorage,sessionClient,onSignedOut:()=>{render();void onSignedOut();}});note(result.revoked?'Signed out of Tree Arcade. Your progress and rewards stay with your wallet.':'Signed out on this browser. Server sign-out could not be confirmed; the old session expires automatically.');}
@@ -68,12 +71,14 @@ export function mountWalletSignIn({button,bridge,sessionClient,storage,legacySto
  };
  el('close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{generation++;});
  el('confirm').onclick=async()=>{
-  if(busy||!['https://tree-token.xyz','https://www.tree-token.xyz'].includes(location.origin))return;
+  if(busy||sessionClient.session()||!['https://tree-token.xyz','https://www.tree-token.xyz'].includes(location.origin))return;
   busy=true;const ticket=generation;render();note('Approve the sign-in message in your wallet. No transaction will be submitted.');
   try{await signInHere({bridge,storage,legacyStorage,isCurrent:()=>ticket===generation&&dialog.open});sessionClient.invalidate();await onSignedIn();dialog.close();}
   catch(e){note(/reject|declin|cancel/i.test(e.message)?'Sign-in cancelled. You can try again; your saved session was not cleared.':e.message);}
   finally{busy=false;render();}
  };
  bridge.subscribeWallets?.(render);bridge.subscribeWalletState(()=>{const address=bridge.getWalletState()?.address;if(address!==lastAddress){generation++;lastAddress=address;}render();});
- window.addEventListener('storage',render);render();return {render};
+ window.addEventListener('storage',render);
+ // Refresh an open menu when the existing session expires; never prompt automatically.
+ window.setInterval(()=>{if((sessionClient.session()?.token||null)!==lastSessionToken)render();},1000);render();return {render};
 }
