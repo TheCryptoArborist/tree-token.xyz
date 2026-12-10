@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "5474ead443fb3aeb85c7654a6448ff86662da02d",
+  "scope": "Isolated test approval and rejection with decision history; official and financial actions remain closed.",
+  "environmentVerification": "No environment changes or secret reads.",
+  "baselineId": "6b1aef2f88e5a5cb564ee3b5",
+  "baselinePaths": 1003,
+  "baselineFunctions": 66,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "packageSha256": "e245918a2fdb4133a02698f5b4ebf79f189a5166fc49bdbac648840e0f2120b4",
+  "candidateId": "6b1af227e5f07c23dd0713d0",
+  "url": "https://tree-token.xyz/canopy-score-test/",
+  "draftAccessBlocked": true,
+  "staticAssetsVerified": 2,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "officialActionsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "changedPaths": [
+    "/canopy-score-test/app.mjs",
+    "/canopy-score-test/style.css"
+  ],
+  "updatedFunction": "canopy-score-test",
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "expiresAt": 1797010390710,
+  "existingSitePreserved": true
+}

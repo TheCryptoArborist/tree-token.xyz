@@ -32,3 +32,10 @@ Owner acceptance after deployment:
 3. Expand Earlier attempts. For the earlier mismatch, enter “Auto Fire recording
    was missing” and select Reject test run. Refresh and confirm the saved reason.
 4. Inspect Test decision history. Payments, payouts and rewards remain disabled.
+
+Published successfully via workflow `48618867716`, source `5474ead`, locked deploy
+`6b1af227e5f07c23dd0713d0`. Release checks confirmed both changed static assets,
+preserved 65 other functions and five schedules, signed-out denial and official
+action blocking. The exact deployed function archive was downloaded and its
+SHA256 checked against the package manifest before archival. Owner acceptance
+above is still pending; real-wallet decisions were not executed by automation.

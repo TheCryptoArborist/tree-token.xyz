@@ -1,3 +1,30 @@
+# Current production — isolated test decisions, December 10, 2026
+
+Locked deploy `6b1af227e5f07c23dd0713d0`: **1,003 static paths, 66 functions,
+five schedules**. Source `5474ead`; successful workflow `48618867716`.
+Only the score-test app, stylesheet and isolated score-test function changed.
+All other static files, 65 function/provider records, schedules and settings were
+preserved. No environment changes or secret reads.
+
+Organizers can approve matched test runs or reject test attempts with a required
+reason and saved decision history. These are isolated test decisions; official
+results, registration, payments, payouts and rewards remain closed. Existing
+attempts and the December 11, 11:33 AM Central test expiry are preserved.
+The additive server-only rehearsal writer v2 was applied without changing v1.
+Owner review acceptance remains pending; the assistant made no review decisions.
+
+21 targeted tests and desktop/mobile browser fixtures passed. Published asset,
+signed-out access and forbidden official-action checks passed. Exact deployed
+ZIP: `production/canopy-crown-functions/canopy-score-test.zip`, SHA256
+`e245918a2fdb4133a02698f5b4ebf79f189a5166fc49bdbac648840e0f2120b4`.
+
+[Release](../docs/canopy-crown/test-review-release-20261210.json),
+[inventory](../docs/canopy-crown/test-review-inventory-20261210.json),
+[verification and owner steps](../docs/canopy-crown/TEST-REVIEW-20261210.md).
+Capture a fresh live inventory before the next release.
+
+---
+
 # Current production — saved test results and navigation, December 10, 2026
 
 Locked deploy `6b1aef2f88e5a5cb564ee3b5`: **1,003 static paths, 66 functions,
