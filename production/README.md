@@ -1,3 +1,20 @@
+# Current production — Christmas and New Year ribbons, December 10, 2026
+
+Locked deploy `6b1b1c072cab760c82e0f2b7`: **1,016 static paths, 67 functions,
+five schedules**. Source `c29791f`; workflow `48653647510`.
+Removed Thanksgiving from the demo and added Happy New Year. Christmas uses
+tree/gift emoji ends; New Year uses fireworks/party-popper ends. Other ribbons
+retain the Arborwing/Canopy Tyrant. All six styles checked at desktop/mobile,
+PNG exports and Champion exclusion passed. Emoji appearance follows platform fonts.
+Only demo ribbons.mjs changed; all unrelated site inventory preserved.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-holiday-ribbon-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-holiday-ribbon-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
 # Current production — Contender ship/boss ribbons, December 10, 2026
 
 Locked deploy `6b1b1ae0de3ddf7ec32f0453`: **1,016 static paths, 67 functions,
