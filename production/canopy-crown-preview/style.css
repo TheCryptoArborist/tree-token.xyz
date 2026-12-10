@@ -486,7 +486,9 @@ h1 span { color: #e9c761; }
 h2 { font: 800 clamp(26px,3vw,36px)/1.15 var(--arcade-sans); letter-spacing: -.025em; color: #f1e4b2; }
 h3 { color: #ecf5ee; }
 .intro { font-size: 15px; color: #bec8ac; }
-.tags span, .chip { border-radius: 4px; border-color: #d4de8c33; background: #07140e77; font: 10px/1.5 var(--arcade-mono); color: #d8df9b; }
+.chip { border-radius: 4px; border-color: #d4de8c33; background: #07140e77; font: 10px/1.5 var(--arcade-mono); color: #d8df9b; }
+.tags { gap: 10px; margin: 20px 0 14px; }
+.tags span { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 14px; border: 1px solid #b59b52; border-radius: 8px; background: #182b20; color: #fff0b5; font: 700 18px/1.35 var(--arcade-sans); }
 .target { font-size: 12px; }
 .prize { background: radial-gradient(ellipse at 100% 0,#745b1e55,transparent 65%),linear-gradient(125deg,#182a23,#111c1d); border: 1px solid #e1c47055; border-radius: 12px; padding: 26px; }
 .prize strong { font: 900 clamp(44px,5vw,68px)/1.2 var(--arcade-sans); color: var(--gold); letter-spacing: -.04em; }
@@ -509,7 +511,7 @@ input, select { background: #071b12; border-color: #93b78c88; color: #edf5df; bo
   .event-intro { grid-template-columns: 1fr; gap: 18px; text-align: center; }
   .game-brand-art { width: min(100%,240px); margin: auto; }
   h1 { font-size: 44px; }
-  .tags { justify-content: center; }
+  .tags { display: grid; grid-template-columns: 1fr; width: 100%; }
   .prize { padding: 22px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
