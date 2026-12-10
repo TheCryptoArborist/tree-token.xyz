@@ -41,6 +41,7 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Peter approved the matched test attempt and rejected the earlier mismatch; confirmed both decisions persisted after refresh (December 10, user-reported acceptance).
 - [x] Local persistent-SQL results rehearsal: test approval cannot become official validation; tie ordering, disqualification, unfinished-review blocking and immutable finalization passed. See [results lifecycle](RESULTS-LIFECYCLE-20261210.md).
 - [x] Local persistent-SQL payout/refund record rehearsal passed: wrong transfer facts, reused transactions, retry safety, audit persistence and access changes during lookup. Source fix pending future release; [evidence](SETTLEMENT-RECORDS-20261210.md).
+- [x] Local reward persistence and retry rehearsal: SQL-restored ownership, partial delivery, retry without duplicate grants, wallet isolation, and fresh-device reward choices passed. Profile Studio delivery remains open; [evidence](REWARD-PERSISTENCE-20261210.md).
 - [ ] Complete remaining organizer action acceptance; official result approval, payouts and rewards are still closed.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 

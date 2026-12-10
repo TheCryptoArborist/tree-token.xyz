@@ -2,7 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { PGlite } from '../vendor/arcade-events/node_modules/@electric-sql/pglite/dist/index.js';
-import { initialState, transition, rankings, BUILD } from '../scripts/canopy-crown/domain.mjs';
+import { initialState, transition, rankings, publicView, BUILD } from '../scripts/canopy-crown/domain.mjs';
+
+import { earnedCrownChoices } from '../scripts/canopy-crown/profile-entitlements.mjs';
+import { createCrownSelectionStore } from '../scripts/canopy-crown/profile-selection.mjs';
 
 // Synthetic validation/payment facts exercise results/storage, not live chain or replay acceptance.
 test('persisted results lifecycle: test decisions cannot finalize; ties, disqualification and immutable payout snapshot', async () => {
@@ -70,5 +73,35 @@ test('persisted results lifecycle: test decisions cannot finalize; ties, disqual
     const audits = (await db.query('select action from private.canopy_crown_audit order by version')).rows.map(r => r.action);
     assert.equal(audits.filter(a => a === 'finalize').length, 1);
     assert.equal(audits.filter(a => a === 'review').length, 2);
+    // Permanent ownership is restored from SQL, not a device's preferences.
+    const winnerGrants = final.grants.filter(g => g.wallet === bob);
+    assert.equal(winnerGrants.length, 4);
+    assert.equal(final.grants.filter(g => g.wallet === alice).length, 2);
+    await act('retry-awards', {}, { now: end + 2, delivered: [winnerGrants[0].id] });
+    const partial = await read();
+    assert.equal(partial.grants.filter(g => g.status === 'granted').length, 1);
+    await act('retry-awards', {}, { now: end + 3, delivered: [] });
+    const interrupted = await read();
+    assert.equal(interrupted.grants.find(g => g.id === winnerGrants[0].id).attempts, 1);
+    await act('retry-awards', {}, { now: end + 4, delivered: interrupted.grants.map(g => g.id) });
+    const delivered = await read();
+    assert.equal(new Set(delivered.grants.map(g => g.id)).size, 6);
+    assert(delivered.grants.every(g => g.status === 'granted'));
+    await act('retry-awards', {}, { now: end + 5, delivered: delivered.grants.map(g => g.id) });
+    assert.deepEqual((await read()).grants, delivered.grants);
+    assert.deepEqual((await read()).final, final.final);
+    const view = publicView(await read(), end + 6, bob, false);
+    const choices = earnedCrownChoices(view, bob);
+    assert.equal(choices.length, 4);
+    assert.equal(earnedCrownChoices(view, alice).length, 0);
+    const data = new Map(), storage = { getItem: k => data.get(k), setItem: (k,v) => data.set(k,v) };
+    const frame = choices.find(c => c.id.includes(':championFrame:'));
+    createCrownSelectionStore(storage).save(view, bob, { frame: frame.id });
+    assert.equal(createCrownSelectionStore(storage).read(view, bob).frame.id, frame.id);
+    const newDevice = createCrownSelectionStore({ getItem: () => null, setItem: () => {} });
+    assert.equal(newDevice.read(view, bob).choices.length, 4);
+    assert.equal(newDevice.read(view, bob).frame, null);
+    assert.equal(createCrownSelectionStore(storage).read({ ...view, me: { wallet: bob, rewards: [] } }, bob).frame, null);
+
   } finally { await db.close(); }
 });
