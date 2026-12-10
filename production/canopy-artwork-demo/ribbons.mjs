@@ -130,9 +130,9 @@ function ribbonBody(ctx, style) {
   for (const sign of [-1, 1]) {
     // The tails continue tangentially around the same circle. Their inward
     // notch and contrasting fold make the ribbon ends legible at small size.
-    const tail = [[481, 46], [568, 46], [568, 54.7], [526, 51.2], [482, 54.7]].map(([r, a]) => arcPoint(r, sign * a));
+    const tail = [[481, 45], [548, 45], [548, 50.5], [516, 48], [482, 50.5]].map(([r, a]) => arcPoint(r, sign * a));
     polygon(ctx, tail, dark, '#d2ad60', 2.5);
-    polygon(ctx, [[482, 45], [523, 49], [482, 52]].map(([r, a]) => arcPoint(r, sign * a)), deepest, '#b18b49', 1.6);
+    polygon(ctx, [[482, 44], [515, 47], [482, 49]].map(([r, a]) => arcPoint(r, sign * a)), deepest, '#b18b49', 1.6);
   }
 
   sectorPath(ctx, INNER_RADIUS + 2, 568, -49, 49);
@@ -141,7 +141,7 @@ function ribbonBody(ctx, style) {
   strokeArc(ctx, INNER_RADIUS + 9, -48.2, 48.2, '#e9cb7c6e', 1.3);
   strokeArc(ctx, 555, -30, 30, '#fff0be30', 1.1);
   for (const sign of [-1, 1]) {
-    polygon(ctx, [[483, 46.5], [515, 49], [483, 51]].map(([r, a]) => arcPoint(r, sign * a)), deepest, '#d1a959', 1.1);
+    polygon(ctx, [[483, 45], [509, 47], [483, 49]].map(([r, a]) => arcPoint(r, sign * a)), deepest, '#d1a959', 1.1);
   }
 }
 
@@ -214,10 +214,10 @@ function curvedText(ctx, text, { radius, size, direction, secondary = false, max
 function ribbonText(ctx, style, direction) {
   const bottom = direction === 'bottom';
   if (style.secondary) {
-    curvedText(ctx, style.label, { radius: bottom ? 485 : 524, size: 52, direction });
-    curvedText(ctx, style.secondary, { radius: bottom ? 540 : 490, size: 32, direction, secondary: true });
+    curvedText(ctx, style.label, { radius: bottom ? 485 : 524, size: 58, direction });
+    curvedText(ctx, style.secondary, { radius: bottom ? 540 : 490, size: 36, direction, secondary: true });
   } else {
-    curvedText(ctx, style.label, { radius: bottom ? 520 : 511, size: 60, direction });
+    curvedText(ctx, style.label, { radius: bottom ? 520 : 511, size: 70, direction });
   }
 }
 
