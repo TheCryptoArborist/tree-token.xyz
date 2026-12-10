@@ -1,4 +1,4 @@
-name: Check exact Canopy database URL contexts
+name: Check Canopy primary and fallback URL contexts
 on:
   push:
     branches: [dev/canopy-crown-89]
