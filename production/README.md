@@ -1,3 +1,9 @@
+# Arcade and Canopy sign-in navigation — December 10, 2026 UTC
+
+Published locked deploy `6b1aa0efd3f6d193548ce798`: **948 static paths, 65 backend records, five schedules**. Tree Arcade now has a prominent Wallet sign-in panel; the Canopy review has a large gold sign-in link that opens the existing Arcade Daily wallet controls and provides a return link. No wallet or backend code changed. Three existing static paths changed, two were added, and every other path, backend record, schedule and site setting was preserved. Source `de8db4d`; [release evidence](../docs/canopy-crown/signin-navigation-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48550323375). Tournament remains read-only. Capture fresh inventory before future releases.
+
+---
+
 # Canopy organizer read-only panel — December 10, 2026 UTC
 
 Published locked deploy `6b1a3d67bb0547f806668794`: **946 static paths, 65 backend records, five schedules**. https://tree-token.xyz/canopy-wallet-review/ now checks the existing organizer allowlist through a session-bound, server-only RPC. Authorized wallets see the read-only desk; every tournament action remains disabled and stored tournament records are explicitly not connected. Only review HTML, bundled review JavaScript and `canopy-wallet-review` were updated; all 944 other static paths and 64 other backend records, schedules and site configuration were preserved. Source `f1e0bf3`; [release evidence](../docs/canopy-crown/organizer-review-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48482388631). 218 tests and mocked-wallet access/disconnect/reload browser checks passed. Actual owner organizer-panel acceptance is pending. Capture fresh inventory before future releases.

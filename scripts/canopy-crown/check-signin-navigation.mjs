@@ -20,7 +20,7 @@ try{
   assert.equal(await page.locator('#growth-today-tab').getAttribute('aria-selected'),'true');
   const back=page.locator('.growth-strip-actions .arcade-canopy-return');assert(await back.isVisible());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await back.click();await page.waitForURL('**/canopy-wallet-review/');assert(await page.locator('#crown-signin').isVisible());
+  await back.click();await page.waitForURL('**/canopy-wallet-review/');await page.locator('#crown-signin').waitFor({state:'visible'});
   assert.deepEqual(errors,[]);report.viewports.push({width,homepageSignInVisible:true,existingControlsReached:true,tournamentRoundTrip:true,noOverflow:true,errors});await page.close();
  }
  if(!candidate)fs.writeFileSync('docs/canopy-crown/signin-navigation-browser-20261210.json',JSON.stringify(report,null,2)+'\n');console.log(report);
