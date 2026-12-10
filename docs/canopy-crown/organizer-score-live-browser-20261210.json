@@ -1,0 +1,21 @@
+{
+  "scope": "Published page, signed out; no real wallet signature, writes or gameplay. Cloud browser ignores its local proxy certificate errors.",
+  "results": [
+    {
+      "width": 1440,
+      "signedOut": true,
+      "playDisabled": true,
+      "onPageWalletMenu": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "signedOut": true,
+      "playDisabled": true,
+      "onPageWalletMenu": true,
+      "noOverflow": true,
+      "errors": []
+    }
+  ]
+}

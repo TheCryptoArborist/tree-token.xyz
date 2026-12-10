@@ -1,3 +1,27 @@
+# Current production — organizer score test, December 10, 2026
+
+Locked deploy `6b1ae2672506ead911decb9e`: **1,002 static paths, 66 backend functions,
+five schedules**. Source `fb58d5a`; workflow run `48605456475`. Added only the
+isolated https://tree-token.xyz/canopy-score-test/ route and owner-only test handler.
+All 951 existing files, 65 backend/provider records, schedules and settings were
+preserved. No environment changes. The canonical wallet review stays read-only.
+
+The handler closes December 11 at 11:33 AM Central (17:33:10 UTC). It uses the
+existing Arcade session/organizer checks and a separate server-only rehearsal
+ledger in the existing main Supabase project. Official registration, payments,
+results approval, payouts and awards remain disabled. Actual owner gameplay
+acceptance is pending; local browser/SQL verification and 21 tests passed.
+
+[Release](../docs/canopy-crown/organizer-score-release-20261210.json),
+[full inventory](../docs/canopy-crown/organizer-score-inventory-20261210.json),
+[database checks](../docs/canopy-crown/organizer-score-database-20261210.json).
+Exact deployed ZIP: `production/canopy-crown-functions/canopy-score-test.zip`,
+SHA256 `1f15aa9e636eaa1340cc3709c556e6c9d9940ef06ef6e7af30fbdd33d0ec08bf`.
+Capture a fresh inventory before any subsequent release; never restore an older
+deploy or broadly rebuild the other games.
+
+---
+
 # Canopy existing-site database connection — December 10, 2026
 
 Published locked deploy `6b1ad934aa9c6a6325c3ae79`: **951 static paths, 65 backend records, five schedules**. The organizer reader now uses the existing Arcade database connection and the isolated, empty, server-read-only `private.canopy_crown_site_review_ledger`. The two unused CROWN staging settings retain their values and secret protection with Builds-only scope; existing shared settings were untouched. This avoids invalidating every existing function. Only the tournament reader and `/canopy-wallet-review/app.mjs` changed; all 64 other backend/provider/runtime records, all five schedules and all 950 other static paths were verified unchanged. Source `b0380ca`; [release evidence](../docs/canopy-crown/site-connection-release-20261210.json), [full inventory](../docs/canopy-crown/site-connection-inventory-20261210.json), [database checks](../docs/canopy-crown/site-review-database-check-20261210.json), [live UI checks](../docs/canopy-crown/site-connection-live-browser-20261210.json). Thirteen tests passed. The exact deployed reader ZIP is archived in `production/canopy-crown-functions/canopy-wallet-review.zip`; [final read-only checks](../docs/canopy-crown/site-connection-final-check-20261210.json) confirm the archive hash, locked release, protected unused secret, blocked writes and rejected invalid sessions. UI checks use mocked wallet sessions; owner real-wallet organizer acceptance remains pending. Registration, payments, scoring, payouts and rewards remain disabled. No support contact or new hosting service was needed. Capture fresh inventory before future releases.

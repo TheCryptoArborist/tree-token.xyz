@@ -34,4 +34,7 @@ start and finish one fresh attempt, wait for Attempt saved, then select Verify
 score. Reload to confirm the result persists. No payment is requested. Official
 registration, approvals, payouts and permanent rewards remain closed.
 
-Publication evidence is recorded separately after full-site preservation checks.
+Published at https://tree-token.xyz/canopy-score-test/ as locked deploy
+`6b1ae2672506ead911decb9e`. The test closes December 11, 11:33 AM Central.
+All 951 existing files, 65 handlers and five schedules were preserved; 51 isolated
+assets and one function were added. See `organizer-score-release-20261210.json`.
