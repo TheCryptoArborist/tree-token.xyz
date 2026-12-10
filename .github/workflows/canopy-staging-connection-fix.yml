@@ -1,10 +1,6 @@
 name: Deploy isolated Canopy reader with existing site connection
 on:
   workflow_dispatch:
-  push:
-    branches: [dev/canopy-crown-89]
-    paths:
-      - '.github/workflows/canopy-staging-connection-fix.yml'
 permissions:
   contents: read
 concurrency:
@@ -40,6 +36,8 @@ jobs:
           name: canopy-staging-record-review
           path: |
             .netlify/canopy-wallet-review/report.json
+            .netlify/canopy-wallet-review/package.json
+            .netlify/canopy-wallet-review/canopy-wallet-review.zip
             .netlify/canopy-wallet-review/baseline.json
             .netlify/canopy-wallet-review/published-inventory.json
           include-hidden-files: true

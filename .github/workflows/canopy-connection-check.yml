@@ -1,4 +1,4 @@
-name: Probe Canopy function retention without publication
+name: Check deployed Canopy connection and archive its package
 on:
   workflow_dispatch:
 permissions:
@@ -17,13 +17,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/canopy-crown/probe-function-retention.mjs
+      - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
+      - run: node scripts/canopy-crown/package-wallet-read-review.mjs
+      - run: node scripts/canopy-crown/check-site-connection.mjs
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: canopy-retention-probe
-          path: .netlify/canopy-retention-probe/report.json
+          name: canopy-site-connection-package
+          path: |
+            .netlify/canopy-wallet-review/connection-check.json
+            .netlify/canopy-wallet-review/package.json
+            .netlify/canopy-wallet-review/canopy-wallet-review.zip
           include-hidden-files: true
           if-no-files-found: error

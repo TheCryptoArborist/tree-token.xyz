@@ -30,8 +30,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Add explicit Sign out to the header wallet dialog, clear shared login and organizer access, and verify signed-out reload on desktop/mobile. Published December 10; eleven targeted tests passed.
 - [ ] Peter: confirm header sign-in with the real wallet, then “Organizer access verified” in the Organizer section.
 - [x] Connect organizer-only read access to the existing staging ledger, with explicit empty/loaded/error states; hosted SQL and mocked-session browser checks passed. See [staging record review](STAGING-RECORD-REVIEW-20261210.md).
-- [ ] Publish the staging reader fix: owner key setup and ten tests passed. Netlify requests all function uploads; preservation guard stopped publication. 54/64 unchanged packages recovered; expanded archive/source scans are exhausted. Obtain the ten original ZIPs or a supported retention method from Netlify before retrying. [Unsent support request](NETLIFY-PRESERVATION-SUPPORT-REQUEST.md). [Deployment blocker](STAGING-DEPLOY-BLOCKER-20261210.md).
-- [ ] Peter: confirm “Staging database connected” in the canonical Organizer panel. No event records have been saved yet.
+- [x] Resolve the reader deployment without support: use the existing Arcade database connection and an isolated read-only tournament table. Published with all 64 other functions, five schedules and 950 unrelated paths preserved. [Release evidence](site-connection-release-20261210.json).
+- [ ] Peter: confirm “Tournament database connected” in the canonical Organizer panel. No event records have been saved yet.
 - [x] Integrate the actual session/organizer SQL with saved evidence and persistent verification locally; 11,945 points matched after database reopen. Fix session revocation during replay before saving. Synthetic sessions only; [14 passing tests](SESSION-LEDGER-REHEARSAL-20261210.md).
 - [ ] Rehearse a fresh saved attempt and organizer verification using real sessions; then complete organizer action acceptance.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.

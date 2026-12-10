@@ -1,3 +1,10 @@
+> **Resolved December 10, 2026 — support request not sent and no longer needed.**
+> Published `6b1ad934aa9c6a6325c3ae79` using the existing site database connection
+> with a separate server-read-only review table. Removing only the two unused
+> staging settings from Functions scope allowed exact reuse of every other backend.
+> Values remain saved with Builds-only scope. See [release evidence](site-connection-release-20261210.json).
+> The material below records the earlier investigation; it is not the next action.
+
 # Netlify support request — ready to send, not sent
 
 Subject: Preserve existing Functions when deploying one function after adding environment variables
