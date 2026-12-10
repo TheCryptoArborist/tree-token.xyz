@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {chromium} from '/tmp/npm-cache/_npx/d537ee5ee2a13f03/node_modules/playwright/index.mjs';
@@ -18,7 +19,7 @@ try{for(const width of [1440,390]){
   let file=path.join(root,url.pathname.startsWith('/canopy-profile-review/')?'production'+url.pathname:url.pathname);
   if(url.pathname==='/canopy-profile-review/')file+='index.html';
   if(url.pathname.startsWith('/crown/'))file=path.join(root,'production/canopy-crown-preview',path.basename(url.pathname));
-  try{const body=await fs.readFile(file);const ext=path.extname(file);await route.fulfill({body,contentType:({'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'})[ext]||'application/octet-stream'});}catch{await route.fulfill({status:404,body:'missing'});}
+  try{const body=await fs.readFile(file);const ext=path.extname(file);await route.fulfill({body,contentType:({'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp'})[ext]||'application/octet-stream'});}catch{try{const body=execFileSync('curl',['-fsSL','--max-time','15','https://tree-token.xyz'+url.pathname],{maxBuffer:20*1024*1024});await route.fulfill({body,contentType:({'.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.webp':'image/webp','.png':'image/png'})[path.extname(url.pathname)]||'application/octet-stream'});}catch{await route.fulfill({status:404,body:'Unavailable fixture asset'});}}
  });
  await page.goto('http://crown.test/canopy-profile-review/');
  await page.getByText('Your earned Canopy Crown rewards are ready.').waitFor();

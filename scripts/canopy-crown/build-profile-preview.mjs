@@ -1,10 +1,10 @@
 import fs from 'node:fs';
 const out = 'production/canopy-profile-review';
 fs.mkdirSync(out, { recursive: true });
-let html = fs.readFileSync('production/profile-border-fit-static/index.html', 'utf8');
-html = html.replace('/scripts/tree-profile-studio-v16.js', '/canopy-profile-review/studio.mjs').replace('<main>', '<main><p role="note">Canopy Crown integration preview · no rewards issued</p>');
+let html = fs.readFileSync('production/canopy-profile-baseline/index.html', 'utf8');
+html = html.replace('/scripts/tree-profile-studio-v20.js', '/canopy-profile-review/studio.mjs').replace('<main>', '<main><p role="note">Canopy Crown integration preview · no rewards issued</p>');
 fs.writeFileSync(out + '/index.html', html);
-let js = fs.readFileSync('scripts/tree-profile-studio-v16.js', 'utf8');
+let js = fs.readFileSync('production/canopy-profile-baseline/studio.mjs', 'utf8');
 js = js.replaceAll("from './", "from '/scripts/").replace("'/scripts/profile-studio-access-v4.js'", "'/scripts/canopy-crown/profile-studio-access.mjs'");
 js = js.replace('renderNFTrees(state);if', 'renderNFTrees(state);renderCrown(state);if');
 js = js.replace("if(choice?.monthKey||choice?.nftId)await access.refresh();", "if(choice?.monthKey||choice?.nftId||choice?.crownId||$('border-theme').selectedOptions[0]?.dataset.crownId)await access.refresh();");
@@ -30,4 +30,4 @@ function renderCrown(state){
 }
 `;
 fs.writeFileSync(out + '/studio.mjs', js);
-console.log('Built isolated /canopy-profile-review/ using current v16 Profile Studio.');
+console.log('Built isolated /canopy-profile-review/ using published v20 Profile Studio.');

@@ -38,7 +38,8 @@ for(const [target,source] of Object.entries(sources)){
  assert(!Object.hasOwn(baseline.files,target),'Existing path replacement forbidden: '+target);
  const bytes=fs.readFileSync(source);changes[target]=bytes;files[target]=createHash('sha1').update(bytes).digest('hex');
 }
-for(const target of ['/scripts/arcade-events/core.mjs','/scripts/profile-studio-access-v4.js'])assert.equal(createHash('sha1').update(fs.readFileSync(target.slice(1))).digest('hex'),baseline.files[target],'Existing dependency differs');
+for(const target of ['/scripts/arcade-events/core.mjs','/scripts/profile-studio-access-v4.js'])assert.equal(createHash('sha1').update(fs.readFileSync(target.includes('profile-studio-access')?'production/canopy-profile-baseline/access.mjs':target.slice(1))).digest('hex'),baseline.files[target],'Existing dependency differs');
+for(const [target,local] of [['/scripts/tree-profile-studio-v20.js','production/canopy-profile-baseline/studio.mjs'],['/play/profile-studio/index.html','production/canopy-profile-baseline/index.html']])assert.equal(createHash('sha1').update(fs.readFileSync(local)).digest('hex'),baseline.files[target],'Published Studio baseline changed');
 const zip=fs.readFileSync(pkg.path);assert.equal(createHash('sha256').update(zip).digest('hex'),pkg.sha256);
 async function write(endpoint,method,body){
  const create=`sites/${SITE_ID}/deploys?title=Canopy-profile-reward-review`;
