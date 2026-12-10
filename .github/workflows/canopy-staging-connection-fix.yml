@@ -1,4 +1,4 @@
-name: Publish isolated Canopy test review controls
+name: Publish isolated Crown Profile Studio preview
 on:
   workflow_dispatch:
 permissions:
@@ -19,25 +19,23 @@ jobs:
           node-version: 22
       - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
       - run: npm ci --prefix vendor/arcade-events --ignore-scripts
-      - run: node --test tests/canopy-crown-test-review.test.mjs tests/canopy-crown-organizer-score-storage.test.mjs tests/canopy-crown-recorded-hud.test.mjs tests/canopy-crown-organizer-score-rehearsal.test.mjs tests/canopy-crown-winner-verification.test.mjs tests/canopy-crown-session.test.mjs tests/canopy-crown-service.test.mjs
-      - run: node scripts/canopy-crown/prepare-playable.mjs > /tmp/playable-report.json
-      - run: node scripts/canopy-crown/prepare-recorded-game.mjs
-      - run: node scripts/canopy-crown/build-score-test.mjs
-      - run: node scripts/canopy-crown/package-score-test.mjs
+      - run: node --test tests/canopy-crown-profile-reader.test.mjs tests/canopy-crown-studio-integration.test.mjs tests/canopy-crown-session.test.mjs
+      - run: node scripts/canopy-crown/build-profile-preview.mjs
+      - run: node scripts/canopy-crown/package-profile-reward-reader.mjs
       - name: Publish isolated test and verify full preservation
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          CANOPY_PUBLISH_TEST_REVIEW: approved
-        run: node scripts/canopy-crown/release-test-review.mjs
+          CANOPY_PUBLISH_PROFILE_REVIEW: approved
+        run: node scripts/canopy-crown/release-profile-review.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: canopy-test-review
+          name: canopy-profile-review
           path: |
-            .netlify/canopy-score-test/package.json
-            .netlify/canopy-score-test/canopy-score-test.zip
-            .netlify/canopy-score-test/report.json
-            .netlify/canopy-score-test/baseline.json
-            .netlify/canopy-score-test/published-inventory.json
+            .netlify/canopy-crown-rewards/package.json
+            .netlify/canopy-crown-rewards/canopy-crown-rewards.zip
+            .netlify/canopy-crown-rewards/report.json
+            .netlify/canopy-crown-rewards/baseline.json
+            .netlify/canopy-crown-rewards/published-inventory.json
           include-hidden-files: true
           if-no-files-found: ignore
