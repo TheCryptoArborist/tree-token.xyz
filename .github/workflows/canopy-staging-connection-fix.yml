@@ -1,4 +1,4 @@
-name: Publish isolated Canopy organizer score test
+name: Publish Canopy result clarity and organizer shortcut
 on:
   workflow_dispatch:
 permissions:
@@ -22,21 +22,19 @@ jobs:
       - run: node scripts/canopy-crown/prepare-playable.mjs > /tmp/playable-report.json
       - run: node scripts/canopy-crown/prepare-recorded-game.mjs
       - run: node scripts/canopy-crown/build-score-test.mjs
-      - run: node scripts/canopy-crown/package-score-test.mjs
+      - run: node scripts/canopy-crown/build-hosted-wallet-review.mjs
       - name: Publish isolated test and verify full preservation
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          CANOPY_PUBLISH_SCORE_TEST: approved
-        run: node scripts/canopy-crown/release-score-test.mjs
+          CANOPY_PUBLISH_RESULTS_UI: approved
+        run: node scripts/canopy-crown/release-results-ui.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: canopy-organizer-score-test
+          name: canopy-results-ui
           path: |
-            .netlify/canopy-score-test/report.json
-            .netlify/canopy-score-test/package.json
-            .netlify/canopy-score-test/canopy-score-test.zip
-            .netlify/canopy-score-test/baseline.json
-            .netlify/canopy-score-test/published-inventory.json
+            .netlify/canopy-results-ui/report.json
+            .netlify/canopy-results-ui/baseline.json
+            .netlify/canopy-results-ui/published-inventory.json
           include-hidden-files: true
           if-no-files-found: ignore

@@ -88,6 +88,7 @@ async function api(action, b) {
 }
 function organizerAccessMessage(message,{signIn=false,retry=false}={}){
  if(!walletMode)return;
+ $('organizer-score-test')?.setAttribute('hidden','');
  $('admin').hidden=true;$('admin-lock').hidden=true;
  $('organizer-access-status').hidden=false;$('organizer-access-status').textContent=message;
  $('organizer-signin').hidden=!signIn;$('organizer-recheck').hidden=!retry;
@@ -109,7 +110,7 @@ async function refresh() {
      const verified=view.review.organizerVerified===true;
      $('admin-lock').hidden=true;$('organizer-access-status').hidden=false;
      $('organizer-signin').hidden=verified||view.review.sessionVerified;
-     $('organizer-recheck').hidden=verified;
+     $('organizer-recheck').hidden=verified;$('organizer-score-test').hidden=!verified;
      $('organizer-access-status').textContent=verified
       ? view.review.recordsConnected
        ? view.review.recordsInitialized
@@ -507,6 +508,7 @@ if(walletMode){
  for(const [id,label] of [['organizer-signin','Sign in'],['organizer-recheck','Check access again']]){
   const button=document.createElement('button');button.id=id;button.type='button';button.textContent=label;button.hidden=true;controls.append(button);
  }
+ const testLink=document.createElement('a');testLink.id='organizer-score-test';testLink.href='/canopy-score-test/';testLink.className='crown-signin';testLink.textContent='Open test run →';testLink.hidden=true;controls.append(testLink);
  $('organizer-access-status').after(controls);
  $('organizer-signin').onclick=()=>$('crown-signin').click();
  $('organizer-recheck').onclick=async()=>{const button=$('organizer-recheck');button.disabled=true;try{await refresh();}catch{}finally{button.disabled=false;}};
