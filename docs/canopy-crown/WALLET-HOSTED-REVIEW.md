@@ -1,3 +1,28 @@
+# Canonical review is live
+
+https://tree-token.xyz/canopy-wallet-review/
+
+Owner approved the visual preview and authorized the next step of placing the
+read-only review on the official website. Publication and preservation checks
+passed in [workflow 48473115320](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48473115320).
+The new deploy is locked. No database migration or write was performed. Existing
+server credentials/session RPC are reachable: an unknown 64-character session
+was rejected with HTTP 401. POST requests are rejected with HTTP 405. All four
+capabilities remain false. This is not a launch or real-user sign-in acceptance.
+
+Desktop 1440px and mobile 390px loaded without page errors, broken images or
+horizontal overflow. See `canonical-wallet-browser-20261210.json` and
+`canonical-wallet-release-20261210.json`. Browser-only proxy TLS bypass was needed
+in this workspace; curl validated HTTPS normally. Complete before/after inventory
+is retained in the workflow artifact.
+
+User acceptance: in the same browser, use the existing free sign-in on
+https://tree-token.xyz/play/, return to the review and reload. The page should show
+the same wallet and “Arcade sign-in verified. Registration is closed.” Reload
+again to confirm persistence. Organizer acceptance remains separate and pending.
+
+---
+
 # Read-only hosted wallet acceptance — December 9, 2026
 
 The shared Arcade session is origin-bound. A Netlify draft URL cannot reuse a

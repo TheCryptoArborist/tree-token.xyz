@@ -1,3 +1,9 @@
+# Canopy wallet read-only review — December 10, 2026 UTC
+
+Published ready, locked deploy `6b1a2c417daf00061cdb31bf`: **946 static paths, 65 backend records, five schedules**. Review: https://tree-token.xyz/canopy-wallet-review/ . Adds nine isolated review files and one read-only session-check function. All 937 preceding paths, 64 existing backend records, runtime configuration, environment settings and schedules were preserved from freshly captured `6b1a01c3ce2aa9ed717aa43d`. No tournament launch, database changes, payments, scoring or rewards enabled. Source `780d858`; [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48473115320), [release evidence](../docs/canopy-crown/canonical-wallet-release-20261210.json). Complete before/after inventory is retained in that workflow's `canopy-wallet-canonical` artifact. Desktop/mobile signed-out checks passed; actual owner wallet sign-in remains pending. Capture a fresh inventory before any subsequent release.
+
+---
+
 # Approved title-screen polish — published November 28, 2026
 
 Current ready, locked deploy `6b0b32405c4857e5a6fe90df`: **848 static paths, 62 backend records, five schedules**. Main game: https://tree-token.xyz/play/treeforce89/ . Larger approved hero, crisp title, subtle motion and readable responsive wallet panel. One main HTML changed; five static paths added; all 842 other prior paths and complete backend/runtime preserved. Six uploads (2,011,906 bytes) in one deployment; existing art reused. Source `fe94139f`; [workflow 46183820431](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/46183820431), [release evidence](../docs/treeforce89-title-polish.md). Four candidate/live viewport checks passed, including reduced motion. Capture a fresh complete inventory before later releases.

@@ -22,7 +22,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Rehearse stored-attempt receipt, verification and retrieval on an unpublished Netlify deploy with the existing preview database (11,945 points matched).
 - [x] Implement shared Arcade wallet-session and server organizer checks in review source; mocked-wallet browser checks and package build pass.
 - [x] Host an isolated, read-only wallet review on existing Netlify; signed-out status and blocked writes verified. No new hosting or database migration.
-- [ ] Place the read-only review on the canonical website for actual shared Arcade sign-in acceptance; draft origins cannot reuse the official login.
+- [x] Publish the approved read-only review at https://tree-token.xyz/canopy-wallet-review/ with full site preservation; desktop/mobile and invalid-session checks pass.
+- [ ] Peter: sign in through the existing Arcade page, return to the canonical review and confirm the same wallet is recognized, including after reload. No payment needed.
 - [ ] Complete organizer and saved-tournament-record acceptance after the management wallet and event integration are ready. The read-only review grants no organizer access.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
