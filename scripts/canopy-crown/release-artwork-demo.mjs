@@ -25,9 +25,10 @@ const site=await get('sites/'+SITE_ID),baseline=await captureCurrent(get,site.pu
 fs.writeFileSync(dir+'/baseline.json',JSON.stringify(baseline,null,2));
 const files={...baseline.files},changes={};
 
-const sources=Object.fromEntries(['index.html','studio.mjs','access.mjs'].map(name=>['/canopy-artwork-demo/'+name,'production/canopy-artwork-demo/'+name]));
+const sources=Object.fromEntries(['index.html','studio.mjs','access.mjs','champion-open.png'].map(name=>['/canopy-artwork-demo/'+name,'production/canopy-artwork-demo/'+name]));
 for(const [target,source] of Object.entries(sources)){
- assert(!Object.hasOwn(baseline.files,target),'Existing path replacement forbidden: '+target);
+ const expected=JSON.parse(fs.readFileSync('docs/canopy-crown/artwork-demo-inventory-20261210.json'));
+ if(target.endsWith('.png'))assert(!Object.hasOwn(baseline.files,target),'New art path exists');else assert.equal(baseline.files[target],expected.files[target],'Demo changed since approved baseline');
  const bytes=fs.readFileSync(source);changes[target]=bytes;files[target]=createHash('sha1').update(bytes).digest('hex');
 }
 for(const target of ['/scripts/arcade-events/core.mjs','/scripts/profile-studio-access-v4.js'])assert.equal(createHash('sha1').update(fs.readFileSync(target.includes('profile-studio-access')?'production/canopy-profile-baseline/access.mjs':target.slice(1))).digest('hex'),baseline.files[target],'Existing dependency differs');

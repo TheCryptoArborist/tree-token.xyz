@@ -22,11 +22,16 @@ try{for(const width of [1440,390]){
  });
  await page.goto('http://crown.test/canopy-artwork-demo/');
  await page.getByText('Artwork preview only. These are not earned rewards.').waitFor();
- for(const tier of ['contender','champion','contender']){
+ for(const tier of ['contender','champion']){
   await page.click('[data-demo-tier="'+tier+'"]');
   await page.waitForFunction(tier=>document.querySelector('#border-theme').value==='demo:'+tier+'Frame'&&!document.querySelector('#download-frame').disabled,tier);
   assert.equal(await page.locator('#studio-crown-rewards button').count(),1);
-  assert.equal(await page.locator('#studio-crown-rewards button').getAttribute('aria-pressed'),'true');
+  assert.equal(await page.locator('#demo-show-badge').isChecked(),false);
+  await page.check('#demo-show-badge');
+  await page.waitForFunction(()=>!document.querySelector('#badge-size').disabled);
+  assert.equal(await page.locator('#badge-size').inputValue(),'180');
+  await page.uncheck('#demo-show-badge');
+  await page.waitForFunction(()=>document.querySelector('#badge-size').disabled);
   const download=page.waitForEvent('download');await page.click('#download-frame');assert.equal((await download).suggestedFilename(),'canopy-artwork-demo-frame.png');
  }
  await page.setInputFiles('#profile-photo',{name:'sample.webp',mimeType:'image/webp',buffer:await fs.readFile('assets/tree-token-logo-official.webp')});
