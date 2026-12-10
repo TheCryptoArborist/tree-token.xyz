@@ -40,6 +40,7 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Implement isolated test approval/rejection with reasons and history; 21 targeted tests and desktop/mobile UI checks passed. See [test review](TEST-REVIEW-20261210.md).
 - [x] Peter approved the matched test attempt and rejected the earlier mismatch; confirmed both decisions persisted after refresh (December 10, user-reported acceptance).
 - [x] Local persistent-SQL results rehearsal: test approval cannot become official validation; tie ordering, disqualification, unfinished-review blocking and immutable finalization passed. See [results lifecycle](RESULTS-LIFECYCLE-20261210.md).
+- [x] Local persistent-SQL payout/refund record rehearsal passed: wrong transfer facts, reused transactions, retry safety, audit persistence and access changes during lookup. Source fix pending future release; [evidence](SETTLEMENT-RECORDS-20261210.md).
 - [ ] Complete remaining organizer action acceptance; official result approval, payouts and rewards are still closed.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 

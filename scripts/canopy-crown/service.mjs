@@ -219,6 +219,11 @@ export function createService(deps) {
         const p = state.settlements.find((p) => p.id === b.obligationId);
         requireThat(p, "obligation-not-found");
         ctx.settlement = await deps.verifySettlement(p, state, b.digest);
+        // Chain lookup can outlast a session or organizer permission. Recheck
+        // before saving the manual payment record, as for score verification.
+        const currentAuth = await deps.authenticate(req, origin);
+        requireThat(currentAuth?.wallet === auth.wallet, "invalid-session", 401);
+        requireThat(await deps.isOrganizer(currentAuth, origin), "organizer-required", 403);
       }
       if (action === "finalize")
         ctx.pendingResolved = await deps.reconcilePending(state);
