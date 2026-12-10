@@ -1,3 +1,20 @@
+# Current production — website artwork on Contender ribbons, December 10, 2026
+
+Locked deploy `6b1b10956e418c15157aed81`: **1,016 static paths, 67 functions,
+five schedules**. Source `696126c`; successful workflow `48644420129`.
+Only the demo ribbons.mjs changed: replaced drawn circuit leaves with the
+existing /assets/arboretum-home/emblem.webp, rendered in round end mounts.
+Raised curved text within the ribbon. Existing asset bytes remain unchanged.
+Desktop/mobile, PNG export and Champion ribbon exclusion checks passed.
+Complete unrelated site preservation verified.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-site-emblem-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-site-emblem-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
 # Current production — refined Contender ribbons, December 10, 2026
 
 Locked deploy `6b1b0d8def86d682cd2a8588`: **1,016 static paths, 67 functions,
