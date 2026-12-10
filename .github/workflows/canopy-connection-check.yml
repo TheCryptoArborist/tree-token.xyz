@@ -1,4 +1,4 @@
-name: Inspect existing function preservation metadata
+name: Check existing function archive availability
 on:
   push:
     branches: [dev/canopy-crown-89]
