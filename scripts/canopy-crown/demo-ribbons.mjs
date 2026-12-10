@@ -1,5 +1,4 @@
-// Original Canvas artwork. The entire design is an annular sector, including
-// its folded tails and the two green/gold circuit-leaf ornaments.
+// Contender border ribbon with existing TreeForce artwork and game enemy geometry.
 const DESIGN_WIDTH = 960;
 const DESIGN_HEIGHT = 360;
 const ARC_X = 480;
@@ -124,44 +123,49 @@ function strokeArc(ctx, radius, start, end, color, width) {
 function ribbonBody(ctx, style) {
   const [dark, light, deepest] = style.colors;
   const satin = ctx.createRadialGradient(ARC_X, ARC_Y, INNER_RADIUS, ARC_X, ARC_Y, OUTER_RADIUS);
-  satin.addColorStop(0, deepest); satin.addColorStop(.25, dark);
-  satin.addColorStop(.73, light); satin.addColorStop(1, dark);
-
-  for (const sign of [-1, 1]) {
-    // The tails continue tangentially around the same circle. Their inward
-    // notch and contrasting fold make the ribbon ends legible at small size.
-    const tail = [[481, 45], [548, 45], [548, 50.5], [516, 48], [482, 50.5]].map(([r, a]) => arcPoint(r, sign * a));
-    polygon(ctx, tail, dark, '#d2ad60', 2.5);
-    polygon(ctx, [[482, 44], [515, 47], [482, 49]].map(([r, a]) => arcPoint(r, sign * a)), deepest, '#b18b49', 1.6);
-  }
-
-  sectorPath(ctx, INNER_RADIUS + 2, 568, -49, 49);
-  ctx.fillStyle = satin; ctx.fill(); ctx.strokeStyle = '#edcf87'; ctx.lineWidth = 3.6; ctx.stroke();
-  strokeArc(ctx, 561, -48.2, 48.2, '#fff0bd83', 1.4);
-  strokeArc(ctx, INNER_RADIUS + 9, -48.2, 48.2, '#e9cb7c6e', 1.3);
-  strokeArc(ctx, 555, -30, 30, '#fff0be30', 1.1);
-  for (const sign of [-1, 1]) {
-    polygon(ctx, [[483, 45], [509, 47], [483, 49]].map(([r, a]) => arcPoint(r, sign * a)), deepest, '#d1a959', 1.1);
-  }
+  satin.addColorStop(0, deepest); satin.addColorStop(.5, light); satin.addColorStop(1, dark);
+  const p=(r,a)=>arcPoint(r,a);
+  ctx.beginPath();
+  ctx.arc(ARC_X,ARC_Y,568, -Math.PI/2-52*Math.PI/180,-Math.PI/2+52*Math.PI/180);
+  ctx.quadraticCurveTo(...p(540,57),...p(490,55));
+  ctx.quadraticCurveTo(...p(435,52),...p(422,46));
+  ctx.arc(ARC_X,ARC_Y,422,-Math.PI/2+46*Math.PI/180,-Math.PI/2-46*Math.PI/180,true);
+  ctx.quadraticCurveTo(...p(435,-52),...p(490,-55));
+  ctx.quadraticCurveTo(...p(540,-57),...p(568,-52));
+  ctx.closePath();ctx.fillStyle=satin;ctx.fill();ctx.strokeStyle='#edcf87';ctx.lineWidth=4;ctx.stroke();
+  strokeArc(ctx,561,-51,51,'#fff0bd83',1.4);
+  strokeArc(ctx,429,-45,45,'#e9cb7c6e',1.3);
 }
 
-function node(ctx, x, y, radius = 4.5) {
-  ctx.beginPath(); ctx.arc(x, y, radius, 0, Math.PI * 2);
-  ctx.fillStyle = '#ffe39a'; ctx.fill(); ctx.strokeStyle = '#b68b35'; ctx.lineWidth = 1.2; ctx.stroke();
-  ctx.beginPath(); ctx.arc(x, y, radius * .37, 0, Math.PI * 2);
-  ctx.fillStyle = '#315d35'; ctx.fill();
+// Original HD Arborwing sheet, cropped to its final ship upgrade.
+const ship = new Image();
+ship.src='/assets/arborwing-r23/proportions-hd.png';
+await ship.decode();
+// Exact Canopy Tyrant drawing commands from tournament/r25-game.mjs.
+// This adapter changes only the rendering API, not the game design.
+function drawTyrant(ctx) {
+  const color=v=>typeof v==='number'?'#'+v.toString(16).padStart(6,'0'):v;
+  const t={
+    fillStyle(v){ctx.fillStyle=color(v);return t;},
+    lineStyle(w,v){ctx.lineWidth=w;ctx.strokeStyle=color(v);return t;},
+    beginPath(){ctx.beginPath();return t;},moveTo(x,y){ctx.moveTo(x,y);return t;},
+    lineTo(x,y){ctx.lineTo(x,y);return t;},strokePath(){ctx.stroke();return t;},
+    fillRect(...v){ctx.fillRect(...v);return t;},
+    fillEllipse(x,y,w,h){ctx.beginPath();ctx.ellipse(x,y,w/2,h/2,0,0,Math.PI*2);ctx.fill();return t;},
+    fillCircle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();return t;},
+    strokeCircle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke();return t;},
+    fillTriangle(a,b,c,d,e,f){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineTo(e,f);ctx.closePath();ctx.fill();return t;},
+    strokeTriangle(a,b,c,d,e,f){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.lineTo(e,f);ctx.closePath();ctx.stroke();return t;}
+  };
+  t.fillStyle(1051415).fillTriangle(56, 2, 5, 40, 21, 90).fillTriangle(56, 2, 107, 40, 91, 90), t.fillStyle(2429742).fillEllipse(56, 48, 62, 78), t.lineStyle(4, 10114853).beginPath().moveTo(24, 86).lineTo(12, 94).moveTo(39, 88).lineTo(30, 95).moveTo(73, 88).lineTo(82, 95).moveTo(88, 86).lineTo(100, 94).strokePath(), t.lineStyle(3, 15911244).strokeTriangle(56, 4, 7, 40, 22, 89).strokeTriangle(56, 4, 105, 40, 90, 89), t.fillStyle(5052478).fillEllipse(56, 49, 44, 58), t.fillStyle(733211).fillTriangle(56, 20, 35, 47, 77, 47).fillTriangle(56, 88, 31, 58, 81, 58), t.fillStyle(16739170).fillTriangle(56, 27, 42, 47, 70, 47), t.fillStyle(16769131).fillCircle(43, 45, 6).fillCircle(69, 45, 6), t.fillStyle(461578).fillCircle(43, 45, 2).fillCircle(69, 45, 2), t.fillStyle(15911244).fillCircle(56, 66, 10), t.fillStyle('#fff7df').fillRect(53, 60, 6, 12), t.lineStyle(2, 10119423).strokeCircle(56, 66, 15), t.lineStyle(2, 6369910).beginPath().moveTo(21, 34).lineTo(35, 24).lineTo(38, 12).moveTo(91, 34).lineTo(77, 24).lineTo(74, 12).strokePath();
 }
-
-// Reuse the published TreeForce ’89 hero artwork without redrawing its artwork.
-const siteEmblem = new Image();
-siteEmblem.src = '/assets/tree-force-89-logo-black.webp';
-await siteEmblem.decode();
-function siteRibbonEmblem(ctx, degrees, direction) {
-  const [x, topY] = arcPoint(496, degrees);
-  const y = direction === 'bottom' ? DESIGN_HEIGHT - topY : topY;
-  ctx.save(); ctx.beginPath(); ctx.arc(x, y, 54, 0, Math.PI * 2); ctx.clip();
-  ctx.drawImage(siteEmblem, 460, 25, 420, 450, x - 58, y - 62, 116, 124); ctx.restore();
-  ctx.beginPath(); ctx.arc(x, y, 54, 0, Math.PI * 2); ctx.strokeStyle = "#edcf87"; ctx.lineWidth = 2; ctx.stroke();
+function gameRibbonArt(ctx,degrees,direction) {
+  const [x,topY]=arcPoint(494,degrees);
+  const y=direction==='bottom'?DESIGN_HEIGHT-topY:topY;
+  ctx.save();
+  if(degrees<0) ctx.drawImage(ship,1630,482,542,242,x-78,y-35,156,70);
+  else {ctx.translate(x-59,y-51);ctx.scale(1.05,1.05);drawTyrant(ctx);}
+  ctx.restore();
 }
 
 function curvedText(ctx, text, { radius, size, direction, secondary = false, maxAngle = 34 }) {
@@ -231,7 +235,7 @@ export function drawRibbon(ctx, id, placement, { direction = 'top' } = {}) {
     ribbonBody(ctx, style);
 
     ctx.restore();
-    siteRibbonEmblem(ctx, -43, direction); siteRibbonEmblem(ctx, 43, direction);
+    gameRibbonArt(ctx, -43, direction); gameRibbonArt(ctx, 43, direction);
     ribbonText(ctx, style, direction);
   } finally {
     ctx.restore();

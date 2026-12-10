@@ -24,11 +24,11 @@ await waitForGitBuilds();
 const site=await get('sites/'+SITE_ID),baseline=await captureCurrent(get,site.published_deploy.id,{readEnvironment:false});
 fs.writeFileSync(dir+'/baseline.json',JSON.stringify(baseline,null,2));
 const files={...baseline.files},changes={};
-assert.equal(baseline.files['/assets/tree-force-89-logo-black.webp'],JSON.parse(fs.readFileSync('docs/canopy-crown/artwork-site-emblem-inventory-20261210.json')).files['/assets/tree-force-89-logo-black.webp'],'Published emblem changed');
+assert.equal(baseline.files['/assets/arborwing-r23/proportions-hd.png'],JSON.parse(fs.readFileSync('docs/canopy-crown/artwork-treeforce-ribbon-inventory-20261210.json')).files['/assets/arborwing-r23/proportions-hd.png'],'Published emblem changed');
 
 const sources=Object.fromEntries(['ribbons.mjs'].map(name=>['/canopy-artwork-demo/'+name,'production/canopy-artwork-demo/'+name]));
 for(const [target,source] of Object.entries(sources)){
- const expected=JSON.parse(fs.readFileSync('docs/canopy-crown/artwork-site-emblem-inventory-20261210.json'));
+ const expected=JSON.parse(fs.readFileSync('docs/canopy-crown/artwork-treeforce-ribbon-inventory-20261210.json'));
  assert.equal(baseline.files[target],expected.files[target],'Demo changed since approved baseline');
  const bytes=fs.readFileSync(source);changes[target]=bytes;files[target]=createHash('sha1').update(bytes).digest('hex');
 }
