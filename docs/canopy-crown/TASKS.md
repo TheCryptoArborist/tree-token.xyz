@@ -26,7 +26,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Peter confirmed real Arcade sign-in and refresh persistence: the same wallet and “Arcade sign-in verified” remain after reload. User-reported acceptance; no payment performed.
 - [x] Connect the owner-approved organizer allowlist to the canonical read-only panel. Server-only RPC and strict session checks are deployed; actions remain disabled.
 - [x] Replace the tournament-to-Arcade sign-in redirect with an on-page wallet/account dialog using the existing adapter and shared session API; cancellation, wallet changes and reload covered by automated tests.
-- [ ] Peter: confirm on-page sign-in with the real wallet, then “Organizer access verified” in the Organizer section.
+- [x] Move wallet access into the desktop/mobile header, brighten panels, add seasonal accents and USDC marks, and replace stale scheduled/date defaults with safe read-only/retry states.
+- [ ] Peter: confirm header sign-in with the real wallet, then “Organizer access verified” in the Organizer section.
 - [x] Connect organizer-only read access to the existing staging ledger, with explicit empty/loaded/error states; hosted SQL and mocked-session browser checks passed. See [staging record review](STAGING-RECORD-REVIEW-20261210.md).
 - [ ] Peter: confirm “Staging database connected” in the canonical Organizer panel. No event records have been saved yet.
 - [ ] Rehearse a fresh saved attempt and organizer verification using real sessions; then complete organizer action acceptance.
