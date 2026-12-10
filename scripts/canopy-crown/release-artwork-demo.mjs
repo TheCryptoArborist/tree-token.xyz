@@ -25,9 +25,9 @@ const site=await get('sites/'+SITE_ID),baseline=await captureCurrent(get,site.pu
 fs.writeFileSync(dir+'/baseline.json',JSON.stringify(baseline,null,2));
 const files={...baseline.files},changes={};
 
-const sources=Object.fromEntries(['index.html','studio.mjs','access.mjs','champion-open.png'].map(name=>['/canopy-artwork-demo/'+name,'production/canopy-artwork-demo/'+name]));
+const sources=Object.fromEntries(['index.html','studio.mjs','access.mjs','champion-belt-rim.png'].map(name=>['/canopy-artwork-demo/'+name,'production/canopy-artwork-demo/'+name]));
 for(const [target,source] of Object.entries(sources)){
- const expected=JSON.parse(fs.readFileSync('docs/canopy-crown/artwork-demo-inventory-20261210.json'));
+ const expected=JSON.parse(fs.readFileSync('docs/canopy-crown/artwork-open-frame-inventory-20261210.json'));
  if(target.endsWith('.png'))assert(!Object.hasOwn(baseline.files,target),'New art path exists');else assert.equal(baseline.files[target],expected.files[target],'Demo changed since approved baseline');
  const bytes=fs.readFileSync(source);changes[target]=bytes;files[target]=createHash('sha1').update(bytes).digest('hex');
 }
