@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "10b5fe409b7c862778631f44a6755766683583f7",
+  "scope": "CSS-only readability correction for the three entry labels.",
+  "baselineId": "6b1a2c417daf00061cdb31bf",
+  "baselinePaths": 946,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1a312fce112780e9d93ee4",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 1,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "changedPaths": [
+    "/canopy-wallet-review/style.css"
+  ],
+  "cssSha1": "3b8ab96d62609e61016446db74b33f10cadd523d",
+  "existingSitePreserved": true,
+  "workflow": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48475752745"
+}

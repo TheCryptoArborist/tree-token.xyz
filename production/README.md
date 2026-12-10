@@ -1,3 +1,9 @@
+# Canopy entry-label readability — December 10, 2026 UTC
+
+Published locked deploy `6b1a312fce112780e9d93ee4`: **946 static paths, 65 backend records, five schedules**. On https://tree-token.xyz/canopy-wallet-review/ the three entry facts now use bold 18px type, higher contrast, 48px panels and full-width mobile stacking. Only `/canopy-wallet-review/style.css` changed; the other 945 paths and all backend/runtime/configuration were preserved. [Release evidence](../docs/canopy-crown/entry-label-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48475752745). Source `10b5fe4`. Capture a fresh inventory before later releases.
+
+---
+
 # Canopy wallet read-only review — December 10, 2026 UTC
 
 Published ready, locked deploy `6b1a2c417daf00061cdb31bf`: **946 static paths, 65 backend records, five schedules**. Review: https://tree-token.xyz/canopy-wallet-review/ . Adds nine isolated review files and one read-only session-check function. All 937 preceding paths, 64 existing backend records, runtime configuration, environment settings and schedules were preserved from freshly captured `6b1a01c3ce2aa9ed717aa43d`. No tournament launch, database changes, payments, scoring or rewards enabled. Source `780d858`; [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48473115320), [release evidence](../docs/canopy-crown/canonical-wallet-release-20261210.json). Complete before/after inventory is retained in that workflow's `canopy-wallet-canonical` artifact. Desktop/mobile signed-out checks passed; actual owner wallet sign-in remains pending. Capture a fresh inventory before any subsequent release.
