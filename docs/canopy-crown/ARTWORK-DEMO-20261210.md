@@ -68,3 +68,13 @@ have zero alpha. Official reward artwork remains unchanged pending approval.
 
 Bottom-rim belt published: `6b1b08ba9463b0190d322016`, workflow `48637971667`,
 source `360a0d8`. Live asset and full site preservation checks passed.
+
+## Contender-only bottom ribbons
+
+Published source `6fecfef`, workflow `48639770320`, locked deploy
+`6b1b0af096b5ea57c9e329ef`. Ribbons fit over the Contender lower rim,
+leaving the tournament title visible. Selecting Champion clears the ribbon
+and hides its controls; the bottom championship belt stays visible.
+Both widths (1440 and 390), tier switching and PNG exports passed.
+No wallet/API requests or storage writes. Existing 67 functions and five
+schedules preserved; only isolated demo assets changed.

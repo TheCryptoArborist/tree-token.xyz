@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "6fecfef27c846fae7b6557078ea5b84f9db6d28e",
+  "scope": "Static Contender and Champion artwork demo. No wallet access, grants or function changes.",
+  "environmentVerification": "No environment changes or secret reads.",
+  "baselineId": "6b1b08ba9463b0190d322016",
+  "baselinePaths": 1015,
+  "baselineFunctions": 67,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1b0af096b5ea57c9e329ef",
+  "url": "https://tree-token.xyz/canopy-artwork-demo/",
+  "staticAssetsVerified": 4,
+  "existingFunctionsPreserved": 67,
+  "schedulesPreserved": 5,
+  "staticOnly": true,
+  "changedPaths": [
+    "/canopy-artwork-demo/index.html",
+    "/canopy-artwork-demo/studio.mjs",
+    "/canopy-artwork-demo/access.mjs",
+    "/canopy-artwork-demo/ribbons.mjs"
+  ],
+  "publishedLocked": true,
+  "existingSitePreserved": true
+}

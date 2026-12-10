@@ -1,3 +1,20 @@
+# Current production — Contender bottom ribbons, December 10, 2026
+
+Locked deploy `6b1b0af096b5ea57c9e329ef`: **1,016 static paths, 67 functions,
+five schedules**. Source `6fecfef`; successful workflow `48639770320`.
+The isolated artwork demo fits advertising ribbons along the Contender bottom
+rim and clears/hides ribbons on Champion to preserve its championship belt.
+Desktop (1440) and mobile (390) switching, exports, no overflow, no wallet/API
+requests, and no storage writes passed. Full existing site preservation verified.
+Official rewards and main Profile Studio remain unchanged.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-bottom-ribbons-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-bottom-ribbons-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
 # Current production — Champion bottom-rim belt, December 10, 2026
 
 Locked deploy `6b1b08ba9463b0190d322016`: **1,015 static paths, 67 functions,
