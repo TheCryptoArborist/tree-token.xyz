@@ -26,7 +26,7 @@ export function mountWalletSignIn({button,bridge,sessionClient,storage,legacySto
  doc.body.append(dialog);const el=id=>dialog.querySelector('#crown-wallet-'+id);let busy=false,generation=0,lastAddress=bridge.getWalletState()?.address;
  const note=text=>el('notice').textContent=text;
  function render(){
-  button.textContent=sessionClient.session()?'Wallet settings':'Sign in with your wallet →';
+  const signed=sessionClient.session();button.textContent=signed?`${signed.wallet.slice(0,6)}…${signed.wallet.slice(-4)}`:'Sign in';button.setAttribute('aria-label',signed?'Wallet settings for '+signed.wallet:'Sign in with your wallet');button.title=signed?signed.wallet:'Sign in without leaving this page';
   el('options').replaceChildren();
   for(const wallet of bridge.getAvailableWallets?.()||[]){
    const choice=doc.createElement('button');choice.type='button';choice.textContent=wallet.name;choice.disabled=busy;

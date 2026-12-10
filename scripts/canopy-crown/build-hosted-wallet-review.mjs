@@ -3,9 +3,13 @@ const prefix='/canopy-wallet-review/',out='release/canopy-wallet-hosted';fs.mkdi
 const source='production/canopy-crown-preview/';
 let html=fs.readFileSync(source+'index.html','utf8')
  .replace('<head>','<head><meta name="robots" content="noindex,nofollow"><meta name="crown-auth" content="arcade"><meta name="crown-api" content="/.netlify/functions/canopy-wallet-review">')
- .replace(/<div class="review-bar">[\s\S]*?<\/div>/,'<div class="review-bar">READ-ONLY REVIEW · No entries or payments · Dates and funding await approval. Real Arcade sign-in requires this page on tree-token.xyz; draft links show the signed-out preview.</div>')
+ .replace(/<div class="review-bar">[\s\S]*?<\/div>/,'<div class="review-bar">READ-ONLY REVIEW · Tournament not open · Dates and funding pending</div>')
  .replace('Target competition: December 7–13 · Central Time','Competition dates to be confirmed · Central Time')
  .replace('Dec 6 · noon CST','To be confirmed').replace('Dec 7 · midnight CST','To be confirmed')
+ .replace('Dec 12 · midnight CST','To be confirmed').replace('Dec 14 · midnight CST','To be confirmed')
+ .replace('id="phase">Dates pending','id="phase">Read-only review · tournament not open')
+ .replace('id="register"','id="register" hidden')
+ .replace('for="identity"','for="identity" hidden').replace('id="identity"','id="identity" hidden')
  .replaceAll('/crown/',prefix).replace('src="'+prefix+'game.html"','src="about:blank"');
 fs.writeFileSync(out+'/index.html',html);
 fs.writeFileSync(out+'/style.css',fs.readFileSync(source+'style.css','utf8').replaceAll('/crown/',prefix));

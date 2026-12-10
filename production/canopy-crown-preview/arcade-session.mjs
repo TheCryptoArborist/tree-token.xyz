@@ -17,7 +17,7 @@ export function createArcadeSessionClient({bridge,storage,legacyStorage,fetchImp
    const expectedWallet=wallet(),s=session(),before=generation;
    // A completed attempt retains its own limited submission capability after login expiry.
    if(!s&&action!=='status'&&action!=='evidence')throw Error('Sign in here with this wallet to continue.');
-   const response=await fetchImpl(endpoint+'?action='+encodeURIComponent(action),{method:body?'POST':'GET',headers:{...(s?{Authorization:'Bearer '+s.token}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
+   const response=await fetchImpl(endpoint+'?action='+encodeURIComponent(action),{signal:AbortSignal.timeout(12000),method:body?'POST':'GET',headers:{...(s?{Authorization:'Bearer '+s.token}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
    const data=await response.json();
    if(before!==generation||wallet()!==expectedWallet)return null;
    if(!response.ok)throw Error(response.status===401?'Your sign-in expired. Sign in again here.':data.message||data.error||'Request failed');

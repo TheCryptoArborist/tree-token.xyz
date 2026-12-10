@@ -14,6 +14,7 @@
     <header class="arcade-header">
       <a href="https://tree-token.xyz/" class="arcade-brand" aria-label="THICKQUIDITY — TREE home"><img src="/crown/branding/tree-token-logo-official.webp" width="38" height="38" alt=""/><span><b>THICKQUIDITY</b><small>TREE on Sui</small></span></a>
       <nav aria-label="TREE Arcade navigation"><a href="https://tree-token.xyz/">Home</a><a href="https://tree-token.xyz/dapp/">App</a><a href="https://tree-token.xyz/play/">Arcade</a><a href="#enter" aria-current="page">Canopy Crown ’89</a></nav>
+      <div class="header-wallet"><button id="crown-signin" class="crown-signin" type="button" disabled>Sign in</button></div>
     </header>
     <main>
       <section class="hero">
@@ -34,7 +35,7 @@
         </div>
         <div class="prize">
           <span class="eyebrow" id="pool-label">PROJECTED PRIZE POOL</span
-          ><strong id="pool">25 <small>USDC</small></strong>
+          ><div class="pool-amount"><img class="usdc-logo" src="/crown/branding/usdc.svg" alt="" width="40" height="40"/><strong id="pool">25 <small>USDC</small></strong></div>
           <p class="pool-growth">More players, bigger prizes. <b>4 USDC of every 5 USDC entry</b> goes toward player prizes; 1 USDC supports the project. Minimum prize pool: 25 USDC.</p>
           <div class="statline">
             <span><b id="entries">0</b> verified entries</span
@@ -60,14 +61,14 @@
         ><a href="#rewards">Rewards</a><a href="#rules">Rules</a
         ><a href="#organizer">Organizer</a>
       </nav>
-      <p role="status" id="message" aria-live="polite">Loading tournament…</p>
+      <p role="status" id="message" aria-live="polite">Checking tournament status…</p><button id="status-retry" type="button" hidden>Retry status check</button>
       <section id="enter" class="panel">
         <div class="section-head">
           <div>
             <p class="eyebrow">01 / YOUR TOURNAMENT</p>
             <h2>Enter the canopy.</h2>
           </div>
-          <span class="chip" id="phase">Scheduled</span>
+          <span class="chip" id="phase">Dates pending</span>
         </div>
         <div class="two">
           <div>
@@ -88,7 +89,7 @@
             <details>
               <summary>Payment details</summary>
               <p>
-                Native Circle USDC · Sui mainnet · 5.000000 USDC. An actual
+                <img class="usdc-logo usdc-inline" src="/crown/branding/usdc.svg" alt="USDC" width="24" height="24"/> Native Circle USDC · Sui mainnet · 5.000000 USDC. An actual
                 payment requires wallet approval. Network fees, if applicable,
                 are separate.
               </p>
