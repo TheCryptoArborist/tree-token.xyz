@@ -1,3 +1,9 @@
+# Homepage holiday decorations — December 10, 2026 UTC
+
+Published locked deploy `6b1aaf7f8c2e832b3177ddbe`: **950 static paths, 65 backend records, five schedules**. Main homepage panels have decorative red/green neon strings and holly accents. The isolated overlay is noninteractive, respects reduced motion and removes itself at January 1, 2027 00:00 Central (`06:00 UTC`), including open/resumed pages. One freshly captured homepage HTML received two asset references; two assets were added. All 947 other existing static paths, backend packages, schedules and site settings were preserved. Source `c8bf1d3`; [release evidence](../docs/homepage-holiday-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48561741997). Capture fresh inventory before future releases.
+
+---
+
 # Seasonal wallet-panel lights — December 10, 2026 UTC
 
 Published locked deploy `6b1aada05946900014e25cfc`: **948 static paths, 65 backend records, five schedules**. Red and green decorative lights frame the Arcade wallet panel with a gentle alternating glow. Reduced-motion users see steady lights. Decorations remove themselves at January 1, 2027 00:00 Central (`06:00 UTC`), including already-open tabs and resumed pages. Only the wallet-panel presentation module and stylesheet changed; wallet/session behavior, other static paths and all backend/configuration records were preserved. Source `439f26b`; [release evidence](../docs/canopy-crown/holiday-lights-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48560182244). Capture fresh inventory before future releases.
