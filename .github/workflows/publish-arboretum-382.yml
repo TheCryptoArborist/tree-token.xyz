@@ -1,0 +1,49 @@
+name: Publish the verified Arboretum PR 382 candidate
+on:
+  push:
+    branches: [release/arboretum-382-publish]
+permissions:
+  contents: read
+  pull-requests: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: contains(github.event.head_commit.message, '[publish verified arboretum 382]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify the approved PR was merged into the release branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_MERGE_SHA: 8610befcfdb119ead82f3a222385de93326973f7
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/pulls/382" | jq -e --arg merge "$EXPECTED_MERGE_SHA" '.merged == true and .head.sha == "c59b4f64316c1ea4437bec4999bce762ae438468" and .base.ref == "release/homepage-investor-20261209" and .merge_commit_sha == $merge' >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/branches/release/homepage-investor-20261209" | jq -e --arg merge "$EXPECTED_MERGE_SHA" '.commit.sha == $merge' >/dev/null
+      - name: Install Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tree-browser"
+          "$RUNNER_TEMP/tree-browser/bin/pip" install 'playwright==1.56.0'
+          "$RUNNER_TEMP/tree-browser/bin/playwright" install --with-deps --only-shell chromium
+      - name: Recheck the exact candidate before publication
+        env:
+          ORIGIN: https://6b1a01c3ce2aa9ed717aa43d--tree-token.netlify.app
+        run: |
+          "$RUNNER_TEMP/tree-browser/bin/python" scripts/check-tree-homepage-investor.py "$ORIGIN"
+          "$RUNNER_TEMP/tree-browser/bin/python" scripts/check-arboretum-382.py "$ORIGIN"
+      - name: Publish only the pinned candidate after complete Netlify inventory comparison
+        env:
+          ARB382_CANDIDATE: 6b1a01c3ce2aa9ed717aa43d
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/stage-arboretum-382.mjs publish
+      - name: Verify the canonical site on desktop and mobile
+        run: |
+          "$RUNNER_TEMP/tree-browser/bin/python" scripts/check-tree-homepage-investor.py https://tree-token.xyz
+          "$RUNNER_TEMP/tree-browser/bin/python" scripts/check-arboretum-382.py https://tree-token.xyz
