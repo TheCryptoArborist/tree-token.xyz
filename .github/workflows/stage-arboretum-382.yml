@@ -1,0 +1,37 @@
+name: Stage Arboretum PR 382 preservation candidate
+on:
+  push:
+    branches: [release/arboretum-382-prepare]
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: contains(github.event.head_commit.message, '[stage arboretum 382]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Stage only after inventory verification
+        id: stage
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/stage-arboretum-382.mjs stage
+      - name: Install Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/tree-browser"
+          "$RUNNER_TEMP/tree-browser/bin/pip" install 'playwright==1.56.0'
+          "$RUNNER_TEMP/tree-browser/bin/playwright" install --with-deps --only-shell chromium
+      - name: Review homepage and Arcade without signing
+        env:
+          ORIGIN: https://${{ steps.stage.outputs.candidate }}--tree-token.netlify.app
+        run: |
+          "$RUNNER_TEMP/tree-browser/bin/python" scripts/check-tree-homepage-investor.py "$ORIGIN"
+          "$RUNNER_TEMP/tree-browser/bin/python" scripts/check-arboretum-382.py "$ORIGIN"

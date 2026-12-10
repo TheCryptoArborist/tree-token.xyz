@@ -1,0 +1,48 @@
+{
+  "pr": 382,
+  "mode": "static overlay only, never deploy as a site",
+  "origin": "https://tree-token.xyz",
+  "requiresFreshDeploymentInventory": true,
+  "files": [
+    {
+      "path": "/index.html",
+      "beforeSha1": "c130935244ec48effba76e7f0ebc89f179534d08",
+      "afterSha1": "ca8e8f9d54a15c6f9630994160ac65bee6574e90"
+    },
+    {
+      "path": "/scripts/homepage-refresh.js",
+      "beforeSha1": "b353325cd2279c8bb5c4771dc74d2031d9ad1b3b",
+      "afterSha1": "2c59f7a2ac89b18f47f138df4644adda9020702b"
+    },
+    {
+      "path": "/styles/homepage-refresh.css",
+      "beforeSha1": "3f680e7c953a7f2b9d8d9e06bf5515ddd6fe96ce",
+      "afterSha1": "a14a461eb4f98bb8728d65574556ec89cc2acb50"
+    },
+    {
+      "path": "/play/index.html",
+      "beforeSha1": "48fbbe7b5a80bcbf8e07d91d3ff79b749e21337b",
+      "afterSha1": "45c57abc3d46d742cbd651d30bf43d305aee873d"
+    },
+    {
+      "path": "/assets/arboretum-home/boom.webp",
+      "beforeSha1": null,
+      "afterSha1": "f109848ca7f9d0f14584507d540b12c521c38e60"
+    },
+    {
+      "path": "/assets/arboretum-home/emblem.webp",
+      "beforeSha1": null,
+      "afterSha1": "d0a36a78f2cf5973f9588431b1eb176fddda0c79"
+    },
+    {
+      "path": "/assets/arboretum-home/seedling.webp",
+      "beforeSha1": null,
+      "afterSha1": "232e39172ee4aeeade49d7a199c6b15b2d7f1050"
+    },
+    {
+      "path": "/assets/arboretum-home/victory.webp",
+      "beforeSha1": null,
+      "afterSha1": "e863b6f33f9da415ad1ddfe2d12be3e726302866"
+    }
+  ]
+}
