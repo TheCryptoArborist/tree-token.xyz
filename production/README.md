@@ -1,3 +1,18 @@
+# Current production — refined Contender ribbons, December 10, 2026
+
+Locked deploy `6b1b0d8def86d682cd2a8588`: **1,016 static paths, 67 functions,
+five schedules**. Source `cad2eda`; successful workflow `48641999617`.
+Only the isolated demo's ribbons.mjs changed: shorter tucked tails and larger
+lettering (single-line 60 to 70). Desktop/mobile switching and PNG export checks
+passed. All other files, functions, schedules and site settings preserved.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-ribbon-refinement-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-ribbon-refinement-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
 # Current production — Contender bottom ribbons, December 10, 2026
 
 Locked deploy `6b1b0af096b5ea57c9e329ef`: **1,016 static paths, 67 functions,
