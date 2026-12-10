@@ -1,0 +1,24 @@
+/* All decoration is scoped, out of flow, and transparent to mouse/touch input. */
+.home-holiday-panel { position:relative; }
+.home-holiday-frame { position:absolute; inset:7px; border:1px solid #31bd7955; border-radius:inherit; pointer-events:none; user-select:none; z-index:1; }
+.home-holiday-frame * { pointer-events:none; }
+.home-holiday-rail { position:absolute; display:flex; align-items:center; justify-content:space-around; }
+.home-holiday-top,.home-holiday-bottom { left:15px; right:15px; height:0; }
+.home-holiday-top { top:0; }.home-holiday-bottom { bottom:0; }
+.home-holiday-left,.home-holiday-right { top:25px; bottom:25px; width:0; flex-direction:column; }
+.home-holiday-left { left:0; }.home-holiday-right { right:0; }
+.home-holiday-bulb { display:block; flex:none; width:7px; height:11px; border-radius:45% 45% 50% 50%; background:radial-gradient(ellipse at 35% 25%,#fffd 0 10%,transparent 45%),var(--home-bulb); box-shadow:0 0 5px var(--home-bulb),0 0 13px var(--home-bulb); animation:home-holiday-twinkle 3s ease-in-out infinite alternate; }
+.home-holiday-bulb::before { content:''; display:block; width:5px; height:3px; margin:-2px auto 0; border-radius:2px; background:#738265; }
+.home-bulb-red { --home-bulb:#ff385d; }.home-bulb-green { --home-bulb:#38ff91; animation-delay:-3s; }
+.home-holiday-bottom .home-holiday-bulb { transform:rotate(180deg); }
+.home-holiday-left .home-holiday-bulb { transform:rotate(-90deg); }.home-holiday-right .home-holiday-bulb { transform:rotate(90deg); }
+.home-holiday-holly { position:absolute; width:64px; height:21px; left:50%; top:-6px; transform:translateX(-50%); filter:drop-shadow(0 0 4px #35ef8877); }
+.home-holiday-holly svg { display:block; width:100%; height:100%; }
+@keyframes home-holiday-twinkle { from { opacity:.4; } to { opacity:1; } }
+@media(max-width:800px){.home-holiday-top .home-holiday-bulb:nth-child(n+13),.home-holiday-bottom .home-holiday-bulb:nth-child(n+13){display:none;}}
+@media(max-width:480px){.home-holiday-top .home-holiday-bulb:nth-child(n+9),.home-holiday-bottom .home-holiday-bulb:nth-child(n+9){display:none;}.home-holiday-holly{width:48px;height:16px;}}
+@media(prefers-reduced-motion:reduce){.home-holiday-bulb{animation:none;opacity:.85;}}
+@media(forced-colors:active){.home-holiday-frame{display:none;}}
+/* Short banners need fewer side bulbs so the string stays evenly spaced. */
+.home-nftree-banner .home-holiday-left .home-holiday-bulb:nth-child(n+3),
+.home-nftree-banner .home-holiday-right .home-holiday-bulb:nth-child(n+3) { display:none; }
