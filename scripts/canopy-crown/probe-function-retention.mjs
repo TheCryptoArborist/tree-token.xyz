@@ -2,18 +2,32 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {SITE_ID,readToken,readOnlyApi,captureCurrent,assertPreserved,configurations} from './netlify-probe-preservation.mjs';
+import {ACCOUNT_ID} from '../treeforce-local/capture-production-inventory.mjs';
 const token=readToken(),get=readOnlyApi(token);
 const dir='.netlify/canopy-retention-probe';fs.mkdirSync(dir,{recursive:true});
 const site=await get('sites/'+SITE_ID);
 const baseline=await captureCurrent(get,site.published_deploy.id,{readEnvironment:false});
 const report={baseline:baseline.deployId,productionChanged:false,siteSettingsChanged:false,uploads:0};
 const save=()=>fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2)+'\n');
+const changed=[];
+const endpoint=key=>`accounts/${ACCOUNT_ID}/env/${key}?site_id=${SITE_ID}`;
+const metadata=e=>({key:e.key,is_secret:e.is_secret,values:e.values.map(v=>({id:v.id,context:v.context,context_parameter:v.context_parameter}))});
+async function scopeOnly(key,scopes){
+ const r=await fetch('https://api.netlify.com/api/v1/'+endpoint(key),{method:'PUT',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({scopes}),signal:AbortSignal.timeout(30000)});
+ assert(r.ok,'Scope-only update HTTP '+r.status);return r.json();
+}
 try{
- // The overrides apply only to this candidate, not to saved site credentials.
- const environment=['CROWN_STAGING_SUPABASE_URL','CROWN_STAGING_SUPABASE_SECRET_KEY'].map(key=>({key,value:'',scopes:['builds'],is_secret:true}));
+ for(const key of ['CROWN_STAGING_SUPABASE_URL','CROWN_STAGING_SUPABASE_SECRET_KEY']){
+  const before=await get(endpoint(key));assert(before.scopes.includes('functions'));
+  changed.push({key,scopes:before.scopes,metadata:metadata(before)});
+  const after=await scopeOnly(key,['builds']);
+  assert.deepEqual(metadata(after),metadata(before),'Value metadata changed during scope-only update');
+  if(key.endsWith('_URL'))assert.deepEqual(after.values,before.values,'URL value not preserved; secret scope change forbidden');
+ }
+ report.scopeOnlyValuesPreserved=true;
  const r=await fetch(`https://api.netlify.com/api/v1/sites/${SITE_ID}/deploys?title=Canopy-unpublished-function-retention-probe`,{
   method:'POST',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-  body:JSON.stringify({draft:false,async:false,branch:baseline.runtime.branch,files:baseline.files,functions:Object.fromEntries(baseline.functions.map(f=>[f.n,f.d])),functions_config:configurations(baseline),function_schedules:baseline.schedules,environment}),signal:AbortSignal.timeout(60000)
+  body:JSON.stringify({draft:false,async:false,branch:baseline.runtime.branch,files:baseline.files,functions:Object.fromEntries(baseline.functions.map(f=>[f.n,f.d])),functions_config:configurations(baseline),function_schedules:baseline.schedules}),signal:AbortSignal.timeout(60000)
  });
  assert(r.ok,'Candidate creation HTTP '+r.status);
  let d=await r.json();assert(d.id!==baseline.deployId&&d.site_id===SITE_ID);
@@ -25,6 +39,11 @@ try{
  }
 }catch(e){report.error=e.message;throw e;}
 finally{
+ for(const entry of changed.reverse()){
+  const restored=await scopeOnly(entry.key,entry.scopes);
+  assert.deepEqual(restored.scopes,entry.scopes);assert.deepEqual(metadata(restored),entry.metadata);
+ }
+ report.stagingScopesRestored=true;
  assertPreserved(await captureCurrent(get,baseline.deployId,{readEnvironment:false}),baseline);
  report.liveInventoryPreserved=true;save();console.log(JSON.stringify(report));
 }
