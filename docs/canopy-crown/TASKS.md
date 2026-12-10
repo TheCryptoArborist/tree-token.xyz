@@ -48,7 +48,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Peter confirmed “No Canopy Crown rewards earned yet” on the hosted Profile Studio review (December 10). Test approvals did not appear as official rewards. User-reported empty-state acceptance.
 - [x] Peter approved the final Contender/Champion designs and authorized Profile Studio integration. Automated frame/photo downloads passed; no real rewards issued.
 - [x] Publish approved cosmetics into main Profile Studio with authenticated earned-only choices; desktop/mobile fixtures and live signed-out checks passed. See [integration evidence](PROFILE-LIVE-20261210.md).
-- [ ] Complete remaining organizer action acceptance; official result approval, payouts and rewards are still closed.
+- [x] Automated local organizer/payout UI rehearsal on desktop and mobile: approve valid synthetic evidence, reject invalid evidence, block incomplete finalization, lock results, record simulated 25 USDC payout and retain it after reload. 23 service/SQL tests passed; no real funds or hosted writes. See [rehearsal](ORGANIZER-SETTLEMENT-REHEARSAL-20261210.md).
+- [ ] Complete hosted/manual organizer action acceptance; official result approval, payouts and rewards are still closed.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
 Official scoring remains disabled. The completed local review is a diagnostic;
