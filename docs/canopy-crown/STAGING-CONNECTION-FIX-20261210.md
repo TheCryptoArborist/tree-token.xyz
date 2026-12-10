@@ -1,5 +1,8 @@
 # Published organizer connection diagnosis — December 10, 2026
 
+Update: owner key setup is complete and metadata checks passed. Deployment is now
+blocked on preserving existing function uploads; see [current blocker](STAGING-DEPLOY-BLOCKER-20261210.md). The setup instructions below are historical.
+
 The authorized organizer session and role check pass in the main database. The
 staging read RPC also passes under service_role and returns null (empty ledger).
 The published reader fails because it reused TREE_KNOWLEDGE_TRIAL_SUPABASE_URL:
