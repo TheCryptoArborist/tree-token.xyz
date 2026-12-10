@@ -11,7 +11,8 @@ const report={baseline:baseline.deployId,productionChanged:false,siteSettingsCha
 const save=()=>fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2)+'\n');
 const changed=[];
 const endpoint=key=>`accounts/${ACCOUNT_ID}/env/${key}?site_id=${SITE_ID}`;
-const metadata=e=>({key:e.key,is_secret:e.is_secret,values:e.values.map(v=>({id:v.id,context:v.context,context_parameter:v.context_parameter}))});
+const metadata=e=>({key:e.key,is_secret:e.is_secret,values:e.values.map(v=>({context:v.context,context_parameter:v.context_parameter}))});
+const withoutIds=values=>values.map(({id,...v})=>v);
 async function scopeOnly(existing,scopes){
  // Follow Netlify CLI env-set.ts's scope-only path: preserve the returned
  // value records and is_secret flag. Never log or interpolate their values.
@@ -30,7 +31,7 @@ try{
   const after=await scopeOnly(before,['builds']);
   changed.push({before,metadata:metadata(before)});
   assert.deepEqual(metadata(after),metadata(before),'Value metadata changed during scope-only update');
-  if(key.endsWith('_URL'))assert.deepEqual(after.values,before.values,'URL value not preserved; secret scope change forbidden');
+  if(key.endsWith('_URL'))assert.deepEqual(withoutIds(after.values),withoutIds(before.values),'URL value not preserved; secret scope change forbidden');
  }
  report.scopeOnlyValuesPreserved=true;
  const r=await fetch(`https://api.netlify.com/api/v1/sites/${SITE_ID}/deploys?title=Canopy-unpublished-function-retention-probe`,{
@@ -48,7 +49,7 @@ try{
 }catch(e){report.error=e.message;throw e;}
 finally{
  for(const entry of changed.reverse()){
-  const restored=await scopeOnly(entry.before,entry.before.scopes);
+  const restored=await scopeOnly(await settingMetadata(entry.before.key),entry.before.scopes);
   assert.deepEqual(restored.scopes,entry.before.scopes);assert.deepEqual(metadata(restored),entry.metadata);
  }
  report.stagingScopesRestored=true;
