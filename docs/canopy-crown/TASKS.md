@@ -44,7 +44,8 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Local reward persistence and retry rehearsal: SQL-restored ownership, partial delivery, retry without duplicate grants, wallet isolation, and fresh-device reward choices passed. Profile Studio delivery remains open; [evidence](REWARD-PERSISTENCE-20261210.md).
 - [x] Build isolated Profile Studio integration preview from current v16: earned badge/frame choices, export revalidation and failure/sign-out clearing; 19 tests and desktop/mobile browser fixtures passed. [Preview evidence](PROFILE-INTEGRATION-20261210.md).
 - [x] Build and package an authenticated, read-only official reward endpoint; nine access checks and desktop/mobile fixtures passed. Hosted inspection confirms the main database has no official ledger yet. [Reader evidence](PROFILE-READER-20261210.md).
-- [ ] Add the official ledger to the existing main database, publish the isolated reward reader/preview, and complete real-wallet acceptance before changing live Profile Studio.
+- [x] Add the empty official ledger to the existing main database and publish the isolated GET reward reader/Profile Studio preview with full preservation. See [release](profile-review-release-20261210.json).
+- [ ] Peter: sign in at https://tree-token.xyz/canopy-profile-review/ and confirm “No Canopy Crown rewards earned yet.” Test approvals do not confer rewards. Complete this acceptance before changing the main Profile Studio.
 - [ ] Complete remaining organizer action acceptance; official result approval, payouts and rewards are still closed.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 

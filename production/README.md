@@ -1,3 +1,29 @@
+# Current production — isolated Crown Profile Studio preview, December 10, 2026
+
+Locked deploy `6b1b000b68cc4855e8aeca32`: **1,010 static paths, 67 functions,
+five schedules**. Source `5520c31`; successful workflow `48630628406`.
+Added seven isolated static paths and the read-only `canopy-crown-rewards` function.
+All 1,003 prior paths, 66 prior backend/provider records, schedules and settings
+were preserved. Existing Profile Studio stays unchanged; preview derives from
+its verified published v20 source, retaining photo/ribbon/badge controls.
+
+Preview: https://tree-token.xyz/canopy-profile-review/
+Reader: `/.netlify/functions/canopy-crown-rewards` (GET, authenticated, no-store).
+Official empty ledger installed additively on the existing main database. No
+entries, rewards or funds were created. Browser database access is denied.
+Real-wallet empty-state acceptance remains pending; nine access tests and
+1440/390 browser fixtures passed. Signed-out/invalid-session denial and mutation
+blocking passed on the published endpoint. Exact deployed package is archived
+under `production/canopy-crown-functions/canopy-crown-rewards.zip`, SHA256
+`dd5fb56fb035ea41eb083a2514399f70722a7a7d560f773a811f7ac237a1b010`.
+
+[Release](../docs/canopy-crown/profile-review-release-20261210.json),
+[inventory](../docs/canopy-crown/profile-review-inventory-20261210.json),
+[ledger](../docs/canopy-crown/OFFICIAL-LEDGER-20261210.md).
+Capture a fresh full live inventory before any later release.
+
+---
+
 # Current production — isolated test decisions, December 10, 2026
 
 Locked deploy `6b1af227e5f07c23dd0713d0`: **1,003 static paths, 66 functions,

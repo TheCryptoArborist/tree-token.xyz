@@ -36,3 +36,19 @@ ledger, verify the empty/earned states with real sessions in a hosted isolated
 preview, and validate full asset inventory before public release. Test-run approvals
 must never create these grants. O3 remains open. Reward ownership restores from
 server records; equipment preference synchronization across devices is not added.
+
+## Published follow-up
+
+The initial local v16 baseline was superseded before publication by the verified
+live v20 module, HTML and access adapter archived in production/canopy-profile-baseline.
+Desktop/mobile fixtures passed again, with missing local assets fetched from the
+canonical site. Existing main Profile Studio remains byte-for-byte unchanged.
+The isolated preview is now published at https://tree-token.xyz/canopy-profile-review/.
+The wrapper uses the direct `/.netlify/functions/canopy-crown-rewards` URL, so no
+shared redirects changed. Release evidence is profile-review-release-20261210.json.
+Real-wallet acceptance remains pending. The official ledger is empty; expected
+signed-in message is “No Canopy Crown rewards earned yet.”
+
+Earlier release attempts stopped before publication on dependency/HTML hash
+checks; one queued run was cancelled by workflow concurrency. The final corrected
+workflow 48630628406 passed all release checks. No earlier snapshot was restored.
