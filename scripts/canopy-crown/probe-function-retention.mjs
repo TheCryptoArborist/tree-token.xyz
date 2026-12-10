@@ -1,4 +1,4 @@
-// Unpublished, upload-free probe. No site settings or saved secrets are changed.
+// Unpublished, upload-free probe. Dedicated staging scopes are restored in finally.
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {SITE_ID,readToken,readOnlyApi,captureCurrent,assertPreserved,configurations} from './netlify-probe-preservation.mjs';
@@ -12,8 +12,11 @@ const save=()=>fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2)
 const changed=[];
 const endpoint=key=>`accounts/${ACCOUNT_ID}/env/${key}?site_id=${SITE_ID}`;
 const metadata=e=>({key:e.key,is_secret:e.is_secret,values:e.values.map(v=>({id:v.id,context:v.context,context_parameter:v.context_parameter}))});
-async function scopeOnly(key,scopes){
- const r=await fetch('https://api.netlify.com/api/v1/'+endpoint(key),{method:'PUT',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({key,scopes}),signal:AbortSignal.timeout(30000)});
+async function scopeOnly(existing,scopes){
+ // Follow Netlify CLI env-set.ts's scope-only path: preserve the returned
+ // value records and is_secret flag. Never log or interpolate their values.
+ const {key,is_secret,values}=existing;
+ const r=await fetch('https://api.netlify.com/api/v1/'+endpoint(key),{method:'PUT',redirect:'error',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({key,is_secret,scopes,values}),signal:AbortSignal.timeout(30000)});
  if(!r.ok){const data=await r.json();throw Error('Scope-only update HTTP '+r.status+': '+String(data.message||data.error||'rejected').slice(0,200));}return r.json();
 }
 async function settingMetadata(key){
@@ -24,8 +27,8 @@ async function settingMetadata(key){
 try{
  for(const key of ['CROWN_STAGING_SUPABASE_URL','CROWN_STAGING_SUPABASE_SECRET_KEY']){
   const before=await settingMetadata(key);assert(before.scopes.includes('functions'));
-  const after=await scopeOnly(key,['builds']);
-  changed.push({key,scopes:before.scopes,metadata:metadata(before)});
+  const after=await scopeOnly(before,['builds']);
+  changed.push({before,metadata:metadata(before)});
   assert.deepEqual(metadata(after),metadata(before),'Value metadata changed during scope-only update');
   if(key.endsWith('_URL'))assert.deepEqual(after.values,before.values,'URL value not preserved; secret scope change forbidden');
  }
@@ -45,8 +48,8 @@ try{
 }catch(e){report.error=e.message;throw e;}
 finally{
  for(const entry of changed.reverse()){
-  const restored=await scopeOnly(entry.key,entry.scopes);
-  assert.deepEqual(restored.scopes,entry.scopes);assert.deepEqual(metadata(restored),entry.metadata);
+  const restored=await scopeOnly(entry.before,entry.before.scopes);
+  assert.deepEqual(restored.scopes,entry.before.scopes);assert.deepEqual(metadata(restored),entry.metadata);
  }
  report.stagingScopesRestored=true;
  assertPreserved(await captureCurrent(get,baseline.deployId,{readEnvironment:false}),baseline);
