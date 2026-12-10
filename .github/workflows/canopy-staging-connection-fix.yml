@@ -1,4 +1,4 @@
-name: Fix published Canopy staging connection settings
+name: Deploy Canopy staging connection after owner key setup
 on:
   push:
     branches: [dev/canopy-crown-89]
