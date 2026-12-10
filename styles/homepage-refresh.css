@@ -321,3 +321,54 @@
   .home-nftree-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .home-nftree-actions a{padding-inline:5px}
 }
+
+/* Arboretum disclosure inside the existing NFTree banner. */
+#arboretum-home .cycle{display:inline-flex;margin:0 0 9px;padding:5px 8px;border:1px solid #ebcc7859;border-radius:6px;background:#f4d47610;color:#f9df96;font-size:10px;font-weight:850;text-transform:uppercase;letter-spacing:.12em}#arboretum-home .feature .explain{max-width:56ch}#arboretum-home .explain+.explain{margin-top:8px}#arboretum-home .explain strong{color:#fff6de}#arboretum-home .shop{grid-column:1/-1;position:relative;z-index:3;margin:0 14px 14px;padding:15px 16px 16px;border:1px solid #a689ba49;border-radius:12px;background:linear-gradient(145deg,#1b1828,#14131f)}#arboretum-home .shop-head{display:flex;align-items:end;justify-content:space-between;gap:10px;margin-bottom:12px}#arboretum-home .shop-kicker{color:#f4d476;font-size:9px;font-weight:850;letter-spacing:.12em;text-transform:uppercase}#arboretum-home .shop h4{margin:3px 0 4px;font-size:20px;letter-spacing:-.025em}#arboretum-home .shop-desc{font-size:12px;line-height:1.48;color:#dfd6e9}#arboretum-home .shop-link{color:#f9df96;font-size:12px;line-height:1.3;font-weight:800;flex:none}#arboretum-home .shop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#arboretum-home .shop-item{min-width:0;display:flex;align-items:center;gap:10px;margin:0;background:#0c0c15;border:1px solid #a689ba43;border-radius:9px;overflow:hidden}#arboretum-home .shop-item img{width:104px;height:104px;aspect-ratio:1;object-fit:cover;flex:none}#arboretum-home .shop-item figcaption{min-width:0;padding:5px 5px 5px 0}#arboretum-home .shop-item strong{display:block;font-size:13px;color:#fbebc5;line-height:1.15}#arboretum-home .shop-item span{display:block;color:#c4b9d6;font-size:11px;line-height:1.22;margin-top:3px}#arboretum-home .feature .shop{grid-row:2}
+#arboretum-home .tools-panel{grid-column:1/-1;grid-row:3;position:relative;z-index:3;margin:0 14px 14px;padding:15px 16px 16px;border:1px solid #a689ba49;border-radius:12px;background:linear-gradient(145deg,#1a1b2c,#14131f)}#arboretum-home .feature .shop{margin-bottom:9px}#arboretum-home .tool-heading{margin:3px 0 4px;font-size:20px;letter-spacing:-.025em}#arboretum-home .tool-intro{font-size:12px;line-height:1.52;color:#dfd6e9;margin-bottom:11px;max-width:76ch}#arboretum-home .tool-spotlist,#arboretum-home .tool-index ul{list-style:none;padding:0;margin:0}#arboretum-home .tool-spotlist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#arboretum-home .tool-spotlist li{min-width:0;padding:10px;border:1px solid #a689ba43;border-radius:9px;background:#0c0c15}#arboretum-home .tool-purpose{display:block;color:#c9b4f4;text-transform:uppercase;letter-spacing:.09em;font-weight:850;font-size:9px}#arboretum-home .tool-spotlist strong{display:block;color:#fbebc5;font-size:14px;margin:4px 0;line-height:1.2}#arboretum-home .tool-effect,#arboretum-home .tool-index li span{display:block;color:#dfd6e9;font-size:12px;line-height:1.4}#arboretum-home .tool-open{margin-top:10px;border:1px solid #a689ba43;border-radius:9px;background:#151421}#arboretum-home .tool-open summary{cursor:pointer;padding:9px 11px;color:#f9df96;font-size:12px;font-weight:850;min-height:36px}#arboretum-home .tool-open summary:hover{background:#211a31;border-radius:9px}#arboretum-home .tool-index{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:0 11px 12px}#arboretum-home .tool-index h5{margin:10px 0 3px;color:#c9b4f4;font-size:12px;letter-spacing:.04em}#arboretum-home .tool-index li{padding:6px 0;border-bottom:1px solid #a689ba25}#arboretum-home .tool-index li strong{font-size:12px;font-weight:800;color:#fbebc5}#arboretum-home .tool-fineprint{color:#cdbed8;margin-top:8px;font-size:11px;line-height:1.45}
+@media(max-width:650px){#arboretum-home .feature .shop{margin-bottom:6px}#arboretum-home .tools-panel{margin:0 7px 7px;padding:10px}#arboretum-home .tool-heading{font-size:17px}#arboretum-home .tool-spotlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}#arboretum-home .tool-spotlist li{padding:8px}#arboretum-home .tool-spotlist strong{font-size:13px}#arboretum-home .tool-effect{font-size:11px}#arboretum-home .tool-index{grid-template-columns:1fr}#arboretum-home .tool-open summary{min-height:44px}}
+#arboretum-home .tool-spotlist li{display:grid;grid-template-columns:38px minmax(0,1fr);gap:9px;align-items:start}#arboretum-home .tool-game-icon{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(190,224,255,.18);border-radius:10px;background:rgba(25,230,180,.08);font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:23px;line-height:1}#arboretum-home .tool-card-text{min-width:0}#arboretum-home .tool-spotlist strong{overflow-wrap:anywhere}
+@media(max-width:980px){#arboretum-home .tool-spotlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){#arboretum-home .tool-spotlist li{grid-template-columns:27px minmax(0,1fr);gap:5px}#arboretum-home .tool-game-icon{width:27px;height:27px;border-radius:7px;font-size:17px}#arboretum-home .tool-purpose{font-size:8px;letter-spacing:.05em}}
+#arboretum-home{margin:0 0 0;padding:17px 20px;border:1px solid #8970ac70;border-radius:16px;background:linear-gradient(115deg,#122821,#13121f 56%,#21162e);color:#f5fbff}
+#arboretum-home .arb-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:15px}
+#arboretum-home .arb-identity{display:contents}
+#arboretum-home .arb-emblem{width:56px;height:56px;border-radius:50%;object-fit:cover;border:1px solid #d2ac6566}
+#arboretum-home .arb-kicker{margin:0 0 4px;color:#f0d08b;font-size:.68rem;font-weight:850;letter-spacing:.1em;text-transform:uppercase}
+#arboretum-home h2{margin:0 0 5px;font-size:clamp(1.1rem,2.1vw,1.6rem);line-height:1.15}
+#arboretum-home .arb-description{margin:0;color:#d3dce2;font-size:.82rem;line-height:1.55;max-width:74ch}
+#arboretum-home .arb-end{text-align:right}
+#arboretum-home .arb-status{margin:6px 0 0;font-size:.68rem;color:#d9c9e2}
+#arboretum-home .arb-more{margin-top:11px;border-top:1px solid #b4a2cc42;padding-top:6px}
+#arboretum-home summary{cursor:pointer;color:#f4d476;padding:4px 0;font-size:.77rem;font-weight:800}
+#arboretum-home .shop,#arboretum-home .tools-panel{margin:10px 0 0}
+#arboretum-home img{display:block;max-width:100%}
+#arboretum-home .shop-grid .shop-item img{width:83px;height:83px;max-width:45%;object-fit:cover}
+#arboretum-home .tool-index{padding-top:6px}
+@media(max-width:650px){
+ #arboretum-home{padding:13px}
+ #arboretum-home .arb-row{grid-template-columns:auto minmax(0,1fr);align-items:start;gap:8px 10px}
+ #arboretum-home .arb-emblem{width:40px;height:40px}
+ #arboretum-home .arb-end{grid-column:2;text-align:left}
+ #arboretum-home .shop-grid .shop-item img{width:100%;height:auto;max-width:100%}
+}
+
+#arboretum-home{grid-column:1/-1;min-width:0;margin:0}
+#arboretum-home[hidden]{display:none!important}
+.home-nftree-actions .arb-nftree-toggle{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border:1px solid #a487cf95;border-radius:9px;padding:6px 12px;color:#ebdcff;background:#29213a;font:inherit;font-size:.875rem;font-weight:750;line-height:1.15;text-align:center;cursor:pointer}
+.home-nftree-actions .arb-nftree-toggle:hover{background:#382a4d}
+.home-nftree-actions .arb-nftree-toggle:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.arb-nftree-toggle svg{width:14px;height:14px;flex:none}
+.arb-nftree-toggle[aria-expanded="true"] svg{transform:rotate(180deg)}
+@media (max-width:620px){.home-nftree-actions .arb-nftree-toggle{grid-column:1/-1}}
+
+.home-nftree-banner .arb-launch-status{display:inline-flex;align-items:center;gap:7px;margin:6px 0 0;color:#c8dbdd;font-size:.72rem;line-height:1.35}
+.home-nftree-banner .arb-launch-badge{padding:2px 6px;border-radius:5px;background:#46341a;color:#ffe3a1;font-size:.64rem;font-weight:850;white-space:nowrap}
+.home-nftree-banner .arb-launch-status[data-state="live"] .arb-launch-badge{background:#154338;color:#a7f8da}
+.home-nftree-actions .arb-enter{display:inline-flex;gap:7px;align-items:center;justify-content:center;background:#f5d77a;color:#201729;border-color:#ffe7aa;font-weight:850}
+.home-nftree-actions .arb-enter[hidden],.arb-launch-countdown[hidden],#arboretum-home .arb-status[hidden],#arboretum-home .arb-cta[hidden]{display:none!important}
+.home-nftree-actions .arb-enter svg{width:12px;height:12px;flex:none}
+.home-nftree-banner .arb-launch-countdown{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:9px 12px;border:1px solid #8e74b65c;border-radius:9px;background:#1d192d;color:#eee2f7;font-size:12px}
+.arb-launch-countdown strong{color:#f6d784}
+.arb-launch-countdown span{color:#e3d9ed;font-size:11px}
+.arb-launch-countdown time{font-variant-numeric:tabular-nums;color:#a3f3cf;font-weight:850;white-space:nowrap}
+@media(max-width:620px){.home-nftree-actions .arb-enter{flex:1}.home-nftree-actions .arb-nftree-toggle{grid-column:auto;flex:1}}
