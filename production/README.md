@@ -1,3 +1,26 @@
+# Current production — saved test results and navigation, December 10, 2026
+
+Locked deploy `6b1aef2f88e5a5cb564ee3b5`: **1,003 static paths, 66 functions,
+five schedules**. Source `534ccce`; successful workflow `48616345191`.
+Four static files changed: the canonical wallet-review app and the score-test
+HTML, app and stylesheet. Every backend/provider record, schedule, other static
+file and setting was preserved. No database writes or game code changes.
+
+Verified organizers now have **Open test run** in the Organizer panel. Test
+results show the latest attempt first, collapsed earlier history, save and
+verification times, and recording receipts. Completion brings verification into
+view. Read-only hosted inspection confirmed Peter's fresh 43,099-point attempt
+was saved and matched; the earlier 4,739-point mismatch remains a separate record.
+Desktop/mobile navigation, sign-out, saved-result and focus checks passed. All
+four published assets were checked after deployment.
+
+[Release](../docs/canopy-crown/results-clarity-release-20261210.json),
+[inventory](../docs/canopy-crown/results-clarity-inventory-20261210.json),
+[verification](../docs/canopy-crown/RESULTS-CLARITY-20261210.md).
+Capture a fresh live inventory before the next release.
+
+---
+
 # Current production — Auto Fire recorder fix, December 10, 2026
 
 Locked deploy `6b1ae61e585fd3adcfe32f59`: **1,003 static paths, 66 functions,

@@ -27,3 +27,7 @@ match above was confirmed separately from hosted saved records.
 
 Release scope: four static files only; preserve all existing functions, schedules,
 settings, gameplay recorder and database records. No function rebuild or migration.
+
+Published and locked as `6b1aef2f88e5a5cb564ee3b5`. Workflow
+`48616345191` passed. All four changed assets were checked on the canonical
+domain after publication; 66 functions and five schedules are unchanged.
