@@ -1,0 +1,61 @@
+name: Publish Market Insights share card
+on:
+  push:
+    branches: [feat/market-insights-share-card]
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: contains(github.event.head_commit.message, '[publish market card]') && contains(github.event.head_commit.message, '[skip netlify]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check source
+        run: |
+          node --check scripts/release-market-insights-share-card.mjs
+          node --check scripts/check-market-insights-share-card.mjs
+          git diff --check
+      - name: Capture and verify preserved candidate
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          EXPECTED_DEPLOY: 6b1bfe35f3a850591c46b6be
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          node scripts/release-market-insights-share-card.mjs candidate
+          node scripts/release-market-insights-share-card.mjs verify
+      - name: Check candidate in desktop and mobile browsers
+        run: |
+          npm install --prefix /tmp/grove-check playwright@1.58.2
+          ln -s /tmp/grove-check/node_modules node_modules
+          /tmp/grove-check/node_modules/.bin/playwright install --with-deps chromium
+          node scripts/check-market-insights-share-card.mjs
+      - name: Publish verified candidate and audit complete inventory
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          EXPECTED_DEPLOY: 6b1bfe35f3a850591c46b6be
+          SOURCE_COMMIT: ${{ github.sha }}
+          MARKET_CARD_VALIDATION_FILE: .netlify/market-insights-share-card/browser-review.json
+        run: node scripts/release-market-insights-share-card.mjs publish
+      - name: Verify canonical share tags
+        env:
+          MARKET_CARD_CHECK_ORIGIN: https://tree-token.xyz
+        run: node scripts/check-market-insights-share-card.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: market-insights-share-card-release
+          path: |
+            .netlify/market-insights-share-card/report.json
+            .netlify/market-insights-share-card/browser-review.json
+            .netlify/market-insights-share-card/canonical-review.json
+            .netlify/market-insights-share-card/*.png
+          include-hidden-files: true
