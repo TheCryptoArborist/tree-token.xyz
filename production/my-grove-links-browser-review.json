@@ -1,0 +1,18 @@
+{
+  "validated": true,
+  "candidateId": "6b1b8565edb12d56b34e16fd",
+  "sourceCommit": "271c8537700d8b907d427ebda3d1db74e9d9468f",
+  "origin": "https://6b1b8565edb12d56b34e16fd--tree-token.netlify.app",
+  "checkedAt": "2026-12-11T05:09:56.349Z",
+  "viewportWidths": [
+    390,
+    1280
+  ],
+  "checks": {
+    "homepageLink": true,
+    "commandLink": true,
+    "besideProfileStudio": true,
+    "mobileLayout": true,
+    "destination": true
+  }
+}
