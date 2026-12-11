@@ -10,6 +10,8 @@ import {readRecoveryTransaction} from ${JSON.stringify(path.join(root,'reader.mj
 export default createSettlementVerifierProbe({tokenHash:${JSON.stringify(tokenHash)},expiresAt:${expiresAt},client:new SuiGrpcClient({network:'mainnet',baseUrl:'https://fullnode.mainnet.sui.io:443'}),readPrimary:readRecoveryTransaction});
 export const config={rateLimit:{action:'rate_limit',aggregateBy:['domain','ip'],windowSize:60,windowLimit:12}};
 `);
+const bundled=await build({entryPoints:[entry],write:false,bundle:true,format:'esm',platform:'node',nodePaths:[path.resolve('vendor/arcade-monthly/node_modules')],banner:{js:"import {createRequire as __probeCreateRequire} from 'node:module';const require=__probeCreateRequire(import.meta.url);"}});
+fs.writeFileSync(entry,bundled.outputFiles[0].text);
 const {zipFunction}=await import(pathToFileURL(path.resolve('vendor/arcade-monthly/node_modules/@netlify/zip-it-and-ship-it/dist/main.js')));
 const built=await zipFunction(entry,root,{basePath:path.resolve('.'),repositoryRoot:path.resolve('.'),config:{'*':{nodeBundler:'esbuild',nodeVersion:'22.x'}}});
 const bytes=fs.readFileSync(built.path);const manifest={probeToken,expiresAt,name:built.name,path:built.path,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,runtimeVersion:built.runtimeVersion,invocationMode:built.invocationMode,buildData:built.buildData??{bootstrapVersion:built.bootstrapVersion,runtimeAPIVersion:built.runtimeAPIVersion}};
