@@ -557,7 +557,9 @@
       border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,209,102,.2),0 10px 45px rgba(255,209,102,.07);
       background:linear-gradient(145deg,rgba(23,32,21,.97),rgba(7,20,21,.97));
     }
-    .mi-sentiment-card-label { display:block;color:#fff9dc;font-weight:900;font-size:1.04rem }
+    .mi-sentiment-card-label { display:flex;align-items:center;gap:7px;min-width:0;color:#fff9dc;font-weight:900;font-size:1.04rem }
+    .mi-sentiment-card-icon { display:block;width:26px;height:26px;flex:0 0 26px;object-fit:contain }
+    .mi-sentiment-card-name { min-width:0 }
     .mi-sentiment-card-label small { display:block; color:#9ebbb5; font-size:.71rem;font-weight:650 }
     .mi-sentiment-card>strong {font-size:clamp(1.8rem,4vw,2.45rem);line-height:1.12;color:var(--mi-sentiment-band,var(--gold));font-weight:900}
     .mi-sentiment-card>span:not(.mi-sentiment-card-label){font-size:.86rem;font-weight:800}
@@ -794,37 +796,37 @@
           <p class="mi-help">Select an index to explore its history and what is driving its score. Each reading uses CryptoKeyhole’s methodology and the data available for that asset.</p>
           <div class="mi-sentiment-cards" role="group" aria-label="Choose which sentiment index to explore">
             <button type="button" class="mi-sentiment-card selected" id="mi-sentiment-card-sui" data-sentiment-asset="sui" aria-pressed="true">
-              <span class="mi-sentiment-card-label">SUI <small>SUI sentiment</small></span>
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/sui.png" width="26" height="26" alt=""><span class="mi-sentiment-card-name">SUI <small>SUI sentiment</small></span></span>
               <strong id="mi-sentiment-card-score-sui">—</strong>
               <span id="mi-sentiment-card-label-sui">Awaiting official data</span>
               <small id="mi-sentiment-card-date-sui">Not verified</small>
             </button>
             <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-eth" data-sentiment-asset="eth" aria-pressed="false">
-              <span class="mi-sentiment-card-label">Ethereum <small>ETH sentiment</small></span>
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/eth.png" width="26" height="26" alt=""><span class="mi-sentiment-card-name">Ethereum <small>ETH sentiment</small></span></span>
               <strong id="mi-sentiment-card-score-eth">—</strong>
               <span id="mi-sentiment-card-label-eth">Awaiting official data</span>
               <small id="mi-sentiment-card-date-eth">Not verified</small>
             </button>
             <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-bnb" data-sentiment-asset="bnb" aria-pressed="false">
-              <span class="mi-sentiment-card-label">BNB <small>BNB sentiment</small></span>
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/bnb.png" width="26" height="26" alt=""><span class="mi-sentiment-card-name">BNB <small>BNB sentiment</small></span></span>
               <strong id="mi-sentiment-card-score-bnb">—</strong>
               <span id="mi-sentiment-card-label-bnb">Awaiting official data</span>
               <small id="mi-sentiment-card-date-bnb">Not verified</small>
             </button>
             <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-btc" data-sentiment-asset="btc" aria-pressed="false">
-              <span class="mi-sentiment-card-label">Bitcoin <small>BTC sentiment</small></span>
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/btc.png" width="26" height="26" alt=""><span class="mi-sentiment-card-name">Bitcoin <small>BTC sentiment</small></span></span>
               <strong id="mi-sentiment-card-score-btc">—</strong>
               <span id="mi-sentiment-card-label-btc">Awaiting official data</span>
               <small id="mi-sentiment-card-date-btc">Not verified</small>
             </button>
             <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-xmr" data-sentiment-asset="xmr" aria-pressed="false">
-              <span class="mi-sentiment-card-label">Monero <small>XMR sentiment</small></span>
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/xmr.png" width="26" height="26" alt=""><span class="mi-sentiment-card-name">Monero <small>XMR sentiment</small></span></span>
               <strong id="mi-sentiment-card-score-xmr">—</strong>
               <span id="mi-sentiment-card-label-xmr">Awaiting official data</span>
               <small id="mi-sentiment-card-date-xmr">Not verified</small>
             </button>
             <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-market" data-sentiment-asset="market" aria-pressed="false">
-              <span class="mi-sentiment-card-label">Market <small>Broad crypto</small></span>
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/market.svg" width="26" height="26" alt=""><span class="mi-sentiment-card-name">Market <small>Broad crypto</small></span></span>
               <strong id="mi-sentiment-card-score-market">—</strong>
               <span id="mi-sentiment-card-label-market">Awaiting official data</span>
               <small id="mi-sentiment-card-date-market">Not verified</small>

@@ -226,6 +226,26 @@ try {
         assert.deepEqual(await page.locator('[data-sentiment-asset]').evaluateAll(els => els.map(el => el.dataset.sentimentAsset)), ['sui', 'eth', 'bnb', 'btc', 'xmr', 'market']);
         assert.deepEqual((await page.locator('.mi-sentiment-card-label').allTextContents()).map(x => x.replace(/\s+/g, ' ').trim()), ['SUI SUI sentiment', 'Ethereum ETH sentiment', 'BNB BNB sentiment', 'Bitcoin BTC sentiment', 'Monero XMR sentiment', 'Market Broad crypto']);
       });
+      await check(result, 'All six sentiment icons display beside the name without competing with the scores', async () => {
+        const cards = page.locator('[data-sentiment-asset]');
+        assert.equal(await cards.count(), 6);
+        for (const card of await cards.all()) {
+          const id = await card.getAttribute('data-sentiment-asset');
+          const icon = card.locator('.mi-sentiment-card-icon');
+          await icon.evaluate(image => image.decode());
+          assert.equal(await icon.getAttribute('src'), '/market-insights/sentiment-icons/' + id + (id === 'market' ? '.svg' : '.png'));
+          assert.equal(await icon.getAttribute('alt'), '');
+          assert.deepEqual(await icon.evaluate(image => [image.width,image.height]), [26,26]);
+          assert(await card.evaluate(el => {
+            const icon = el.querySelector('.mi-sentiment-card-icon').getBoundingClientRect();
+            const name = el.querySelector('.mi-sentiment-card-name').getBoundingClientRect();
+            return icon.right < name.left && parseFloat(getComputedStyle(el.querySelector(':scope > strong')).fontSize) > icon.width;
+          }));
+        }
+        if (width === 390) await page.locator('.mi-sentiment-cards').screenshot({
+          path: path.join(output, 'market-insights-390-token-logos.png'), animations:'disabled'
+        });
+      });
       await check(result, 'Monero in the main lineup opens its own 30 daily readings on the shared gauge', async () => {
         const monero = page.locator('#mi-sentiment-card-xmr');
         const sui = page.locator('#mi-sentiment-card-sui');
