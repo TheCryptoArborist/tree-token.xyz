@@ -1,3 +1,11 @@
+# TREE Community artwork — December 11, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-suins-art-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48901360279)
+
+Locked deployment `6b1c8ce109023a84998fd426` from `9bf2d470577073503fcabed8aa1fc2e3a54f71e2` serves the original @treeonsui SuiNS cover and avatar alongside the homepage logo and colors. The release preserved 1061 unrelated paths, 69 functions and 5 schedules. The community files live under production/tree-community-static/community. Candidate and public page checks passed at 320, 390 and 1280 pixels.
+
+---
+
 # TREE Community hub — December 11, 2026
 
 [Published hub](https://tree-token.xyz/community/) · [Release record](tree-community-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48899727334)
