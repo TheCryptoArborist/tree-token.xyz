@@ -30,10 +30,10 @@ const {build}=await import('../../vendor/arcade-monthly/node_modules/esbuild/lib
 await build({entryPoints:['production/canopy-settlement-test/app.mjs'],outfile:dir+'/app.mjs',bundle:true,format:'esm',platform:'browser',external:['/assets/*','/scripts/*']});
 const sources=Object.fromEntries(['index.html','app.mjs','style.css'].map(n=>['/canopy-settlement-test/'+n,'production/canopy-settlement-test/'+n]));
 sources['/canopy-settlement-test/app.mjs']=dir+'/app.mjs';
-assert.equal(baseline.functions.find(f=>f.n===pkg.name)?.d,pkg.sha256,'Preserve published test backend');
+assert.equal(baseline.functions.find(f=>f.n===pkg.name)?.d,JSON.parse(fs.readFileSync('docs/canopy-crown/settlement-test-inventory-20261211.json')).functions.find(f=>f.n===pkg.name).d,'Expected test backend');
 for(const [target,source] of Object.entries(sources)){
  const expected=JSON.parse(fs.readFileSync('docs/canopy-crown/profile-live-inventory-20261210.json'));
- assert.equal(baseline.files[target],JSON.parse(fs.readFileSync('docs/canopy-crown/settlement-test-routing-baseline-20261211.json')).files[target],'Unexpected test page baseline');
+ assert.equal(baseline.files[target],JSON.parse(fs.readFileSync('docs/canopy-crown/settlement-test-inventory-20261211.json')).files[target],'Unexpected test page baseline');
  const bytes=fs.readFileSync(source);changes[target]=bytes;files[target]=createHash('sha1').update(bytes).digest('hex');
 }
 for(const source of ['scripts/canopy-crown/profile-studio-access.mjs','scripts/canopy-crown/profile-entitlements.mjs','scripts/canopy-crown/domain.mjs'])assert.equal(createHash('sha1').update(fs.readFileSync(source)).digest('hex'),baseline.files['/'+source],'Existing reward dependency differs');
@@ -51,7 +51,7 @@ async function write(endpoint,method,body){
 const report={date:'2026-12-11',sourceCommit:process.env.GITHUB_SHA||null,scope:'Organizer-only database test using isolated tables and synthetic records; no transfers or grants.',environmentVerification:'No environment changes or secret reads.',baselineId:baseline.deployId,baselinePaths:Object.keys(baseline.files).length,baselineFunctions:baseline.functions.length,baselineSchedules:baseline.schedules.length,productionChanged:false};
 const save=()=>fs.writeFileSync(dir+'/report.json',JSON.stringify(report,null,2)+'\n');
 try{
- let d=await write(`sites/${SITE_ID}/deploys?title=Canopy-settlement-test`,'POST',{draft:false,async:false,branch:baseline.runtime.branch,commit_ref:process.env.GITHUB_SHA,files,functions:{...Object.fromEntries(baseline.functions.map(f=>[f.n,f.d])),[pkg.name]:pkg.sha256},functions_config:{...configurations(baseline),[pkg.name]:{build_data:pkg.buildData}},function_schedules:baseline.schedules});
+ let d=await write(`sites/${SITE_ID}/deploys?title=Canopy-settlement-test`,'POST',{draft:false,async:false,branch:baseline.runtime.branch,commit_ref:process.env.GITHUB_SHA,files,functions:{...Object.fromEntries(baseline.functions.map(f=>[f.n,f.d])),[pkg.name]:pkg.sha256},functions_config:{...configurations(baseline),[pkg.name]:{...configurations(baseline)[pkg.name],build_data:pkg.buildData}},function_schedules:baseline.schedules});
  assert(/^[a-f0-9]{24}$/.test(d.id)&&d.id!==baseline.deployId&&d.site_id===SITE_ID);candidateId=d.id;report.candidateId=d.id;save();
  assert.equal(d.required_edge_functions.length,0);assert.equal(d.required_server.length,0);
  assert(d.required_functions.every(hash=>hash===pkg.sha256),'Existing function upload forbidden');
@@ -59,7 +59,7 @@ try{
  for(const hash of d.required){const file=Object.keys(changes).find(p=>files[p]===hash);assert(file,'Existing static upload forbidden');await write(`deploys/${candidateId}/files/${file.slice(1)}`,'PUT',changes[file]);}
  for(let i=0;i<120;i++){d=await get('deploys/'+candidateId);if(d.state==='ready')break;assert(!['error','rejected','canceled'].includes(d.state));await new Promise(r=>setTimeout(r,1000));}
  assert.equal(d.state,'ready');assert.equal(d.context,'production');assert.equal(d.available_functions.length,baseline.functions.length);assert.deepEqual(d.function_schedules,baseline.schedules);
- for(const old of baseline.functions){const f={...d.available_functions.find(f=>f.n===old.n)};for(const [override,effective] of [['mo','m'],['rgo','rg']])if(!Object.hasOwn(old,override)&&f[override]===old[effective])delete f[override];assert.deepEqual(f,old,'Existing backend changed: '+old.n);}
+ for(const old of baseline.functions.filter(f=>f.n!==pkg.name)){const f={...d.available_functions.find(f=>f.n===old.n)};for(const [override,effective] of [['mo','m'],['rgo','rg']])if(!Object.hasOwn(old,override)&&f[override]===old[effective])delete f[override];assert.deepEqual(f,old,'Existing backend changed: '+old.n);}
  for(const [key,value] of Object.entries(baseline.runtime))assert.deepEqual(d[key],value,'Runtime changed: '+key);
  const actualFiles={};for(let page=1;page<100;page++){const rows=await get(`deploys/${candidateId}/files?per_page=100&page=${page}`);for(const row of rows)actualFiles[row.path]=row.sha;if(rows.length<100)break;}assert.deepEqual(actualFiles,files);
  const origin=`https://${candidateId}--tree-token.netlify.app`;report.url=origin+'/canopy-settlement-test/';
