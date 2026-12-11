@@ -1,0 +1,61 @@
+name: Publish Command Center NFTrees NEW badge
+on:
+  push:
+    branches: [feat/command-nftrees-new-badge]
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: contains(github.event.head_commit.message, '[publish command badge]') && contains(github.event.head_commit.message, '[skip netlify]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check source
+        run: |
+          node --check scripts/release-command-nftrees-new-badge.mjs
+          node --check scripts/check-command-nftrees-new-badge.mjs
+          git diff --check
+      - name: Capture and verify preserved candidate
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          EXPECTED_DEPLOY: 6b1bfbf78326fddd9670abe3
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          node scripts/release-command-nftrees-new-badge.mjs candidate
+          node scripts/release-command-nftrees-new-badge.mjs verify
+      - name: Check candidate in desktop and mobile browsers
+        run: |
+          npm install --prefix /tmp/grove-check playwright@1.58.2
+          ln -s /tmp/grove-check/node_modules node_modules
+          /tmp/grove-check/node_modules/.bin/playwright install --with-deps chromium
+          node scripts/check-command-nftrees-new-badge.mjs
+      - name: Publish verified candidate and audit complete inventory
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          EXPECTED_DEPLOY: 6b1bfbf78326fddd9670abe3
+          SOURCE_COMMIT: ${{ github.sha }}
+          MY_GROVE_VALIDATION_FILE: .netlify/command-nftrees-new-badge/browser-review.json
+        run: node scripts/release-command-nftrees-new-badge.mjs publish
+      - name: Verify canonical links
+        env:
+          GROVE_CHECK_ORIGIN: https://tree-token.xyz
+        run: node scripts/check-command-nftrees-new-badge.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: command-nftrees-new-badge-release
+          path: |
+            .netlify/command-nftrees-new-badge/report.json
+            .netlify/command-nftrees-new-badge/browser-review.json
+            .netlify/command-nftrees-new-badge/canonical-review.json
+            .netlify/command-nftrees-new-badge/*.png
+          include-hidden-files: true

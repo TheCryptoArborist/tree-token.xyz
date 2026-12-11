@@ -1,3 +1,15 @@
+# Command Center NFTrees NEW badge — published December 11, 2026
+
+**My NFTrees** now has the same glowing leaf-and-NEW badge as the homepage. It sits beside the label inside the existing link, after Profile Studio, and respects reduced-motion preferences.
+
+Locked ready deployment `6b1bfe35f3a850591c46b6be`, source `4d040e372af4cc1399bf82fa5c5228d74a286171`, [PR #386](https://github.com/TheCryptoArborist/tree-token.xyz/pull/386). [Release run 48794828412](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48794828412) passed candidate and canonical browser checks at 320, 390 and 1280px, including badge placement, destination and reduced motion.
+
+Only `/dapp/index.html` changed. Removing the badge markup and inline styles reproduces the exact baseline. All **1,022 unrelated static paths**, **67 complete backend records**, **five schedules**, and protected configuration were preserved. Total **1,023 static paths**. Source is `production/command-nftrees-new-badge-static/dapp/index.html`.
+
+Release record: [command-nftrees-new-badge-release-20261211.json](command-nftrees-new-badge-release-20261211.json). Browser evidence: [candidate](command-nftrees-new-badge-browser-review.json) and [canonical](command-nftrees-new-badge-canonical-review.json), recovered from the successful run log. Full inventory and screenshots are stored in the run artifact.
+
+---
+
 # NFTrees glowing NEW badge — published December 11, 2026
 
 The homepage **View My NFTrees** link now includes a small leaf-and-NEW badge with a soft green glow and gold trim. The badge is clickable as part of the existing link, respects reduced motion, and spans the action row on narrow phones.
