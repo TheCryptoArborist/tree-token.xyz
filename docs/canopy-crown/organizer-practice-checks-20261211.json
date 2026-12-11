@@ -1,0 +1,25 @@
+{
+  "scope": "Browser-only practice, not hosted SQL acceptance",
+  "results": [
+    {
+      "width": 1440,
+      "reviewAndTieOrdering": true,
+      "wrongAmountRejected": true,
+      "duplicateRejected": true,
+      "paidRecordsSurviveRefresh": true,
+      "oneIsolatedStorageKey": true,
+      "noApiOrWalletCalls": true,
+      "noPageErrors": true
+    },
+    {
+      "width": 390,
+      "reviewAndTieOrdering": true,
+      "wrongAmountRejected": true,
+      "duplicateRejected": true,
+      "paidRecordsSurviveRefresh": true,
+      "oneIsolatedStorageKey": true,
+      "noApiOrWalletCalls": true,
+      "noPageErrors": true
+    }
+  ]
+}

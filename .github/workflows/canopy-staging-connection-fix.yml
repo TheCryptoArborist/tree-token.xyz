@@ -1,4 +1,4 @@
-name: Publish approved Crown Profile Studio
+name: Publish organizer practice page
 on:
   workflow_dispatch:
 permissions:
@@ -17,20 +17,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node scripts/canopy-crown/build-profile-live.mjs
-      - run: node --check production/canopy-profile-live/studio.mjs
+      - run: node --check production/canopy-organizer-rehearsal/app.mjs
       - name: Publish isolated test and verify full preservation
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          CANOPY_PUBLISH_PROFILE_LIVE: approved
-        run: node scripts/canopy-crown/release-profile-live.mjs
+          CANOPY_PUBLISH_ORGANIZER_PRACTICE: approved
+        run: node scripts/canopy-crown/release-organizer-practice.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: canopy-profile-live
+          name: canopy-organizer-practice
           path: |
-            .netlify/canopy-profile-live/report.json
-            .netlify/canopy-profile-live/baseline.json
-            .netlify/canopy-profile-live/published-inventory.json
+            .netlify/canopy-organizer-practice/report.json
+            .netlify/canopy-organizer-practice/baseline.json
+            .netlify/canopy-organizer-practice/published-inventory.json
           include-hidden-files: true
           if-no-files-found: ignore
