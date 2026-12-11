@@ -1,3 +1,18 @@
+# Current production — organizer test save response fix, December 11, 2026
+
+Locked deploy `6b1c53c22e253684d12838bd`. Source `629d685`; successful workflow
+`48862143080`. 1,029 static paths, 68 functions, five schedules.
+Only the isolated test backend changed to accept successful empty commit responses.
+All other functions, static files and configuration preserved. Saved decisions
+remain unchanged. Four service/transport tests passed. Signed-out live check passed.
+
+[Release](../docs/canopy-crown/settlement-empty-response-release-20261211.json),
+[inventory](../docs/canopy-crown/settlement-empty-response-inventory-20261211.json),
+[cause and checks](../docs/canopy-crown/SETTLEMENT-EMPTY-RESPONSE-FIX-20261211.md).
+Capture a fresh full inventory before the next release.
+
+---
+
 # Current production — organizer database test, December 11, 2026
 
 Locked deploy `6b1c513cfa3b844f57c253c5`: **1,029 static paths,
