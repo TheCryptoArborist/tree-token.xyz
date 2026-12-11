@@ -42,6 +42,7 @@ const cbbiFixture = Object.fromEntries(
 );
 
 async function configureNetwork(context, result) {
+  let moneroRequests = 0;
   await context.route('**/*', async route => {
     const request = route.request(), url = new URL(request.url());
     if (!['GET', 'HEAD'].includes(request.method())) {
@@ -52,7 +53,20 @@ async function configureNetwork(context, result) {
     result.interceptedRequests[url.origin + url.pathname] = (result.interceptedRequests[url.origin + url.pathname] || 0) + 1;
     const json = body => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
     if (url.href === 'https://mempool.space/api/v1/prices') return json({ USD: quoteUSD, time: fixtureTime, testOnly: true });
-    if (url.origin === 'https://cryptokeyhole.com' && url.pathname === '/api/v1/fear-and-greed') return json(sentimentFixture(url.searchParams.get('coin')));
+    if (url.origin === 'https://cryptokeyhole.com' && url.pathname === '/api/v1/fear-and-greed') {
+      const coin = url.searchParams.get('coin');
+      if (coin === 'xmr') {
+        result.moneroLimit = url.searchParams.get('limit');
+        const fixture = sentimentFixture('XMR');
+        if (++moneroRequests === 2) fixture.coin = 'BTC';
+        else if (moneroRequests === 3) {
+          fixture.delayed = true;
+          fixture.history.pop();
+        }
+        return json({ ...fixture, value: 34, label: 'Fear', band: 'fear' });
+      }
+      return json(sentimentFixture(coin));
+    }
     if (url.href === 'https://colintalkscrypto.com/cbbi/data/latest.json') return json(cbbiFixture);
     if (request.resourceType() === 'document') {
       return route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><meta name="viewport" content="width=device-width"><style>body{background:#081820;color:#a0b9bf;font:14px system-ui;padding:16px;overflow-wrap:anywhere}</style><p>CI TEST PLACEHOLDER · External chart content is intentionally blocked.</p>' });
@@ -141,7 +155,8 @@ try {
   const modulePath = process.env.MARKET_INSIGHTS_BROWSER_MODULE;
   assert(modulePath, 'Set MARKET_INSIGHTS_BROWSER_MODULE to the isolated Playwright index module path');
   const { chromium } = await import(modulePath.startsWith('file:') ? modulePath : pathToFileURL(path.resolve(modulePath)).href);
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, ...(process.env.MARKET_INSIGHTS_CHROMIUM ?
+    { executablePath: process.env.MARKET_INSIGHTS_CHROMIUM } : {}) });
   report.browserVersion = browser.version();
   for (const width of widths) {
     const result = { width, height: 900, passed: false, cases: [], layouts: [], screenshots: [], consoleErrors: [], networkViolations: [], interceptedRequests: {} };
@@ -167,6 +182,32 @@ try {
         assert.deepEqual((await page.locator('[data-mi-tab]').allTextContents()).map(x => x.trim()), tabLabels);
         assert.deepEqual(await page.locator('[data-sentiment-asset]').evaluateAll(els => els.map(el => el.dataset.sentimentAsset)), ['sui', 'eth', 'bnb', 'btc', 'market']);
         assert.deepEqual((await page.locator('.mi-sentiment-card-label').allTextContents()).map(x => x.replace(/\s+/g, ' ').trim()), ['SUI SUI sentiment', 'Ethereum ETH sentiment', 'BNB BNB sentiment', 'Bitcoin BTC sentiment', 'Market Broad crypto']);
+      });
+      await check(result, 'Independent Monero score and 30 daily readings without changing the SUI gauge', async () => {
+        await page.waitForFunction(() => document.querySelector('#mi-monero-status')?.dataset.state === 'ok');
+        assert.equal(result.moneroLimit, '30');
+        assert.equal(await page.locator('#mi-monero-score').textContent(), '34');
+        assert.equal(await page.locator('#mi-monero-zone').textContent(), 'Fear');
+        assert.equal(await page.locator('#mi-monero-chart polyline').count(), 1);
+        assert.match(await page.locator('#mi-monero-chart-meta').textContent(), /^30 provider observations/);
+        const section = page.getByRole('region', { name: 'Monero Fear & Greed' });
+        assert(await section.evaluate(el => el.previousElementSibling?.matches('.mi-sentiment-credit')));
+        await section.getByText('View daily readings').click();
+        assert.equal(await section.locator('li:visible').count(), 30);
+        assert.match(await section.locator('li').first().textContent(), /day not final/);
+        await section.getByText('View daily readings').click();
+        assert.equal(await page.locator('#mi-sentiment-selected-name').textContent(), 'SUI sentiment');
+        const timestamp = await page.locator('#mi-monero-asof').textContent();
+        await section.getByRole('button', {name:'Refresh Monero'}).click();
+        await page.waitForFunction(() => document.querySelector('#mi-monero-status')?.textContent.includes('last successful reading'));
+        assert.equal(await page.locator('#mi-monero-asof').textContent(), timestamp);
+        assert.equal(await page.locator('#mi-monero-score').textContent(), '34');
+        await section.getByRole('button', {name:'Refresh Monero'}).click();
+        await page.waitForFunction(() => document.querySelector('#mi-monero-status')?.textContent.includes('29 of the last 30'));
+        assert.match(await page.locator('#mi-monero-status').textContent(), /delayed/);
+        assert.equal(await page.locator('#mi-sentiment-number').textContent(), '50');
+        await section.getByRole('button', {name:'Refresh Monero'}).click();
+        await page.waitForFunction(() => document.querySelector('#mi-monero-status')?.dataset.state === 'ok');
       });
       await checkLayout(page, result, 'sentiment');
       await capture(page, result, 'sentiment-test');
@@ -202,8 +243,8 @@ try {
       await check(result, 'Rainbow guide arrow/Home/End/wrap keys and all modifier guards', () => checkTabKeyboard(page, '[data-rb-tab]', 'rainbow guide'));
 
       await page.locator('#mi-tab-prices').click();
-      await check(result, 'Five price assets, pressed states, correct USD/USDT labels and source links', async () => {
-        const assets = ['BTC', 'ETH', 'SUI', 'BNB', 'TREE'];
+      await check(result, 'Six price assets, pressed states, correct USD/USDT labels and source links', async () => {
+        const assets = ['BTC', 'ETH', 'SUI', 'BNB', 'XMR', 'TREE'];
         assert.deepEqual((await page.locator('[data-price-asset]').allTextContents()).map(x => x.trim()), assets);
         for (const asset of assets) {
           await page.locator('[data-price-asset="' + asset + '"]').click();
@@ -212,6 +253,14 @@ try {
           const description = await page.locator('#mi-price-description').innerText();
           const source = new URL(await page.locator('#mi-price-source').getAttribute('href'));
           if (asset === 'TREE') { assert.match(description, /TREE · USD · Noodles/); assert.equal(source.hostname, 'app.noodles.fi'); }
+          else if (asset === 'XMR') {
+            assert.equal(description, 'Monero · Kraken spot market · XMR/USD · TradingView');
+            assert.match(await page.locator('#mi-price-reading').textContent(), /USD per XMR/);
+            assert.equal(source.href, 'https://www.tradingview.com/symbols/XMRUSD/?exchange=KRAKEN');
+            const options = JSON.parse(await page.locator('#mi-price-stage script').textContent());
+            assert.equal(options.symbol, 'KRAKEN:XMRUSD');
+            assert.equal(options.hide_volume, false);
+          }
           else { assert(description.includes(asset + '/USDT')); assert.equal(source.hostname, 'www.tradingview.com'); assert.equal(source.pathname, '/symbols/' + asset + 'USDT/'); assert.equal(source.searchParams.get('exchange'), 'BINANCE'); }
           await checkLayout(page, result, 'price-' + asset);
         }

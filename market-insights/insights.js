@@ -133,6 +133,7 @@
     ETH:{name:'Ethereum',symbol:'BINANCE:ETHUSDT',pair:'ETH/USDT',source:'https://www.tradingview.com/symbols/ETHUSDT/?exchange=BINANCE'},
     SUI:{name:'Sui',symbol:'BINANCE:SUIUSDT',pair:'SUI/USDT',source:'https://www.tradingview.com/symbols/SUIUSDT/?exchange=BINANCE'},
     BNB:{name:'BNB',symbol:'BINANCE:BNBUSDT',pair:'BNB/USDT',source:'https://www.tradingview.com/symbols/BNBUSDT/?exchange=BINANCE'},
+    XMR:{name:'Monero',symbol:'KRAKEN:XMRUSD',pair:'XMR/USD',venue:'Kraken',quote:'USD',source:'https://www.tradingview.com/symbols/XMRUSD/?exchange=KRAKEN'},
     TREE:{name:'TREE',pair:'TREE/USD',source:'https://app.noodles.fi/coins/0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf::tree::TREE',
       embed:'https://noodles.fi/tv-widget?coin=0x6c5a609f6d0288523ce4a6ed87d19ae127f62073ab75fd9b0b1c9b455d4895cf%3A%3Atree%3A%3ATREE&theme=dark'}
   };
@@ -303,11 +304,13 @@
     const entry=priceAssets[selectedPrice],stage=$('mi-price-stage');
     if(!stage||!entry)return;
     const isTree=selectedPrice==='TREE';
+    const venue=entry.venue || 'Binance', quote=entry.quote || 'USDT';
     setPressed('[data-price-asset]','priceAsset',selectedPrice);
-    $('mi-price-description').textContent=isTree?'TREE · USD · Noodles':entry.name+' · Binance spot market · '+entry.pair+' · TradingView';
+    $('mi-price-description').textContent=isTree?'TREE · USD · Noodles':entry.name+' · '+venue+' spot market · '+entry.pair+' · TradingView';
     $('mi-price-source').href=entry.source;
     $('mi-price-source').textContent=isTree?'Open TREE’s tracked markets on Noodles':'Open '+entry.pair+' on TradingView';
-    $('mi-price-reading').textContent=isTree?'TREE’s price is quoted in USD using markets tracked by Noodles. Open Noodles to see the markets included in the chart.':'Prices are quoted in USDT per '+selectedPrice+'. USDT is a dollar-linked stablecoin. Volume shows trading activity for this Binance spot pair.';
+    $('mi-price-reading').textContent=isTree?'TREE’s price is quoted in USD using markets tracked by Noodles. Open Noodles to see the markets included in the chart.':
+      'Prices are quoted in '+quote+' per '+selectedPrice+'. '+(quote==='USDT'?'USDT is a dollar-linked stablecoin. ':'')+'Volume shows trading activity for this '+venue+' spot pair.';
     if(lastPrice===selectedPrice)return;
     lastPrice=selectedPrice;
     const version=++priceLoadVersion;

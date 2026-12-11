@@ -618,6 +618,12 @@
     .mi-sentiment-secondary{background:rgba(0,0,0,.23);border:1px dashed #34d39966;color:#c6f8d8}
     .mi-sentiment-credit{font-size:.73rem;color:#95b5a9;margin:16px 0 0;line-height:1.75}
     .mi-sentiment-credit a{color:#9fd3c1;text-underline-offset:3px}
+    .mi-monero-card{margin-top:20px}
+    .mi-monero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.35fr);gap:15px;margin-top:12px}
+    .mi-monero-grid h5{font-size:.9rem;margin:0;color:var(--gold)}
+    .mi-monero-readings summary{cursor:pointer;color:#9fd3c1;font-size:.85rem}
+    .mi-monero-readings ol{margin-bottom:0}
+    @media(max-width:810px){.mi-monero-grid{grid-template-columns:minmax(0,1fr)}}
     @media(max-width:980px){
       .mi-sentiment-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
     }
@@ -855,16 +861,44 @@
             <button type="button" id="mi-sentiment-copy" class="mi-sentiment-secondary">Copy summary</button>
           </div>
           <p class="mi-sentiment-credit">Data, methodology and hourly observations: <a id="mi-sentiment-source-link" href="https://cryptokeyhole.com/fear-and-greed-index/sui/" target="_blank" rel="noopener noreferrer">CryptoKeyhole</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. The reading is the sentiment of the selected <strong>asset</strong>, not a measure of TREE investor sentiment or every project on its chain. Check each reading’s date and time when comparing indexes. No investment signal is implied.</p>
+          <section class="mi-sentiment-details mi-monero-card" aria-labelledby="mi-monero-heading">
+            <div class="mi-sentiment-overline">XMR SENTIMENT</div>
+            <h4 id="mi-monero-heading">Monero Fear &amp; Greed</h4>
+            <p class="mi-help">A separate 0–100 reading for Monero. It does not change the index selected above.</p>
+            <div class="mi-monero-grid">
+              <div class="mi-sentiment-current">
+                <h5>Latest reading</h5>
+                <div class="mi-sentiment-score"><strong id="mi-monero-score">—</strong><span>/ 100</span></div>
+                <strong id="mi-monero-zone" class="mi-sentiment-zone">Awaiting provider</strong>
+                <p id="mi-monero-asof" class="mi-small">No verified observation yet</p>
+                <button type="button" id="mi-monero-refresh" class="mi-sentiment-secondary">Refresh Monero</button>
+              </div>
+              <div class="mi-sentiment-right">
+                <h5>30-day history</h5>
+                <div class="mi-sentiment-chart-frame">
+                  <svg id="mi-monero-chart" viewBox="0 0 700 230" role="img" aria-label="Monero daily Fear and Greed scores on a zero to one hundred scale"></svg>
+                </div>
+                <p class="mi-small" id="mi-monero-chart-meta">Daily readings from CryptoKeyhole</p>
+                <details id="mi-monero-readings" class="mi-monero-readings" hidden>
+                  <summary>View daily readings</summary>
+                  <ol id="mi-monero-days" class="mi-sentiment-recent-list"></ol>
+                </details>
+              </div>
+            </div>
+            <p id="mi-monero-status" class="mi-sentiment-status" role="status">Loading Monero sentiment…</p>
+            <p class="mi-sentiment-credit">Data and methodology from <a href="https://cryptokeyhole.com/fear-and-greed-index/xmr/" target="_blank" rel="noopener noreferrer">CryptoKeyhole</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Today’s UTC reading can change before the day closes.</p>
+          </section>
         </section>
 
         <section class="mi-pane" id="mi-pane-prices" role="tabpanel" aria-labelledby="mi-tab-prices" hidden>
           <h3>Price history and trading volume</h3>
-          <p class="mi-help">Choose a coin, then use the chart controls to explore its price and trading volume. BTC, ETH, SUI and BNB charts come from TradingView; TREE’s chart comes from Noodles.</p>
+          <p class="mi-help">Choose a coin, then use the chart controls to explore its price and trading volume. BTC, ETH, SUI, BNB and XMR charts come from TradingView. TREE’s chart comes from Noodles.</p>
           <div class="mi-choices" role="group" aria-label="Choose a cryptocurrency price chart">
             <button type="button" data-price-asset="BTC" class="selected" aria-pressed="true">BTC</button>
             <button type="button" data-price-asset="ETH" aria-pressed="false">ETH</button>
             <button type="button" data-price-asset="SUI" aria-pressed="false">SUI</button>
             <button type="button" data-price-asset="BNB" aria-pressed="false">BNB</button>
+            <button type="button" data-price-asset="XMR" aria-pressed="false">XMR</button>
             <button type="button" data-price-asset="TREE" aria-pressed="false">TREE</button>
           </div>
           <p id="mi-price-description" class="mi-description" aria-live="polite">Bitcoin · Binance spot market · BTC/USDT · TradingView</p>
@@ -878,7 +912,7 @@
             <summary>New to price charts? Start here</summary>
             <p><strong>Candles:</strong> Each candle summarizes the price movement during one time period. The body shows the opening and closing prices; the thin lines show the highest and lowest prices.</p>
             <p><strong>Time controls:</strong> The candle interval changes how much time one candle represents. The date range changes how much history you can see. Zoom or drag the chart to explore.</p>
-            <p><strong>Volume:</strong> Taller volume bars mean more trading during that period. Read the selected chart’s source and quote currency: TradingView uses Binance spot pairs in USDT; TREE uses Noodles’ coin-level USD chart.</p>
+            <p><strong>Volume:</strong> Taller volume bars mean more trading during that period. TradingView uses Binance USDT spot pairs for BTC, ETH, SUI and BNB, and Kraken’s USD spot pair for XMR. TREE uses Noodles’ coin-level USD chart.</p>
           </details>
         </section>
 
