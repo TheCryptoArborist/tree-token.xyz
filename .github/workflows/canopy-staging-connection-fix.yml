@@ -1,4 +1,4 @@
-name: Publish organizer database test
+name: Publish isolated read-only settlement verifier
 on:
   workflow_dispatch:
 permissions:
@@ -17,21 +17,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --check production/canopy-settlement-test/app.mjs
+      - run: node --test tests/canopy-crown-settlement-verifier-probe.test.mjs tests/canopy-crown-settlement-history.test.mjs
       - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
-      - run: node scripts/canopy-crown/package-settlement-test.mjs
+      - run: node scripts/canopy-crown/package-settlement-verifier.mjs
       - name: Publish isolated test and verify full preservation
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          CANOPY_PUBLISH_SETTLEMENT_TEST: approved
-        run: node scripts/canopy-crown/release-settlement-test.mjs
+          CANOPY_PUBLISH_SETTLEMENT_VERIFIER: approved
+        run: node scripts/canopy-crown/release-settlement-verifier.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: canopy-settlement-test
+          name: canopy-settlement-verifier
           path: |
-            .netlify/canopy-settlement-test/report.json
-            .netlify/canopy-settlement-test/baseline.json
-            .netlify/canopy-settlement-test/published-inventory.json
+            .netlify/canopy-settlement-verifier/report.json
+            .netlify/canopy-settlement-verifier/baseline.json
+            .netlify/canopy-settlement-verifier/published-inventory.json
           include-hidden-files: true
           if-no-files-found: ignore

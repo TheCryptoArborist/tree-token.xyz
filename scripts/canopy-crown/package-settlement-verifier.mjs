@@ -1,0 +1,16 @@
+import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';import {createHash,randomBytes} from 'node:crypto';
+const root=path.resolve('.netlify/canopy-settlement-verifier');fs.mkdirSync(root,{recursive:true});
+const entry=path.join(root,'canopy-settlement-verifier.mjs');
+const {build}=await import('../../vendor/arcade-monthly/node_modules/esbuild/lib/main.js');
+await build({entryPoints:['netlify/lib/arcade-monthly-core.ts'],outfile:root+'/reader.mjs',bundle:true,format:'esm',platform:'node',nodePaths:[path.resolve('vendor/arcade-monthly/node_modules')]});
+const probeToken=randomBytes(32).toString('hex'),expiresAt=Date.now()+3600000,tokenHash=createHash('sha256').update(probeToken).digest('hex');
+fs.writeFileSync(entry,`import {createSettlementVerifierProbe} from ${JSON.stringify(path.resolve('scripts/canopy-crown/settlement-verifier-probe.mjs'))};
+import {SuiGrpcClient} from ${JSON.stringify(path.resolve('vendor/arcade-monthly/node_modules/@mysten/sui/dist/grpc/index.mjs'))};
+import {readRecoveryTransaction} from ${JSON.stringify(path.join(root,'reader.mjs'))};
+export default createSettlementVerifierProbe({tokenHash:${JSON.stringify(tokenHash)},expiresAt:${expiresAt},client:new SuiGrpcClient({network:'mainnet',baseUrl:'https://fullnode.mainnet.sui.io:443'}),readPrimary:readRecoveryTransaction});
+export const config={rateLimit:{action:'rate_limit',aggregateBy:['domain','ip'],windowSize:60,windowLimit:12}};
+`);
+const {zipFunction}=await import(pathToFileURL(path.resolve('vendor/arcade-monthly/node_modules/@netlify/zip-it-and-ship-it/dist/main.js')));
+const built=await zipFunction(entry,root,{basePath:path.resolve('.'),repositoryRoot:path.resolve('.'),config:{'*':{nodeBundler:'esbuild',nodeVersion:'22.x'}}});
+const bytes=fs.readFileSync(built.path);const manifest={probeToken,expiresAt,name:built.name,path:built.path,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,runtimeVersion:built.runtimeVersion,invocationMode:built.invocationMode,buildData:built.buildData??{bootstrapVersion:built.bootstrapVersion,runtimeAPIVersion:built.runtimeAPIVersion}};
+fs.writeFileSync(root+'/package.json',JSON.stringify(manifest,null,2));console.log(JSON.stringify({name:manifest.name,sha256:manifest.sha256,expiresAt}));
