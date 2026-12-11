@@ -4,7 +4,7 @@ import {mountWalletSignIn} from '../canopy-crown-preview/wallet-signin.mjs';
 import {rankings} from '/scripts/canopy-crown/domain.mjs';
 const $=id=>document.getElementById(id);
 let storage,legacyStorage;try{storage=localStorage;legacyStorage=sessionStorage;}catch{}
-const client=createArcadeSessionClient({bridge,storage,legacyStorage,endpoint:'/api/canopy-settlement-test'});
+const client=createArcadeSessionClient({bridge,storage,legacyStorage,endpoint:'/.netlify/functions/canopy-settlement-test'});
 let state,history=[],epoch=0,busy=false;
 const name=w=>({'1':'Avery','2':'Birch','3':'Cedar'}[String(parseInt(w.slice(-2),16))]||'Sample entrant');
 function el(tag,text){const e=document.createElement(tag);e.textContent=text;return e;}

@@ -27,10 +27,10 @@ const files={...baseline.files},changes={};
 assert.equal(baseline.files['/assets/arborwing-r23/proportions-hd.png'],JSON.parse(fs.readFileSync('docs/canopy-crown/profile-live-inventory-20261210.json')).files['/assets/arborwing-r23/proportions-hd.png'],'Published emblem changed');
 
 const sources=Object.fromEntries(['index.html','app.mjs','style.css'].map(n=>['/canopy-settlement-test/'+n,'production/canopy-settlement-test/'+n]));
-assert(!baseline.functions.some(f=>f.n===pkg.name),'New function already exists');
+assert.equal(baseline.functions.find(f=>f.n===pkg.name)?.d,pkg.sha256,'Preserve published test backend');
 for(const [target,source] of Object.entries(sources)){
  const expected=JSON.parse(fs.readFileSync('docs/canopy-crown/profile-live-inventory-20261210.json'));
- assert(!Object.hasOwn(baseline.files,target),'New rehearsal path exists');
+ assert.equal(baseline.files[target],JSON.parse(fs.readFileSync('docs/canopy-crown/settlement-test-routing-baseline-20261211.json')).files[target],'Unexpected test page baseline');
  const bytes=fs.readFileSync(source);changes[target]=bytes;files[target]=createHash('sha1').update(bytes).digest('hex');
 }
 for(const source of ['scripts/canopy-crown/profile-studio-access.mjs','scripts/canopy-crown/profile-entitlements.mjs','scripts/canopy-crown/domain.mjs'])assert.equal(createHash('sha1').update(fs.readFileSync(source)).digest('hex'),baseline.files['/'+source],'Existing reward dependency differs');
@@ -55,7 +55,7 @@ try{
  if(d.required_functions.length)await write(`deploys/${candidateId}/functions/${pkg.name}?runtime=${pkg.runtimeVersion}&invocation_mode=${pkg.invocationMode}`,'PUT',zip);
  for(const hash of d.required){const file=Object.keys(changes).find(p=>files[p]===hash);assert(file,'Existing static upload forbidden');await write(`deploys/${candidateId}/files/${file.slice(1)}`,'PUT',changes[file]);}
  for(let i=0;i<120;i++){d=await get('deploys/'+candidateId);if(d.state==='ready')break;assert(!['error','rejected','canceled'].includes(d.state));await new Promise(r=>setTimeout(r,1000));}
- assert.equal(d.state,'ready');assert.equal(d.context,'production');assert.equal(d.available_functions.length,baseline.functions.length+1);assert.deepEqual(d.function_schedules,baseline.schedules);
+ assert.equal(d.state,'ready');assert.equal(d.context,'production');assert.equal(d.available_functions.length,baseline.functions.length);assert.deepEqual(d.function_schedules,baseline.schedules);
  for(const old of baseline.functions){const f={...d.available_functions.find(f=>f.n===old.n)};for(const [override,effective] of [['mo','m'],['rgo','rg']])if(!Object.hasOwn(old,override)&&f[override]===old[effective])delete f[override];assert.deepEqual(f,old,'Existing backend changed: '+old.n);}
  for(const [key,value] of Object.entries(baseline.runtime))assert.deepEqual(d[key],value,'Runtime changed: '+key);
  const actualFiles={};for(let page=1;page<100;page++){const rows=await get(`deploys/${candidateId}/files?per_page=100&page=${page}`);for(const row of rows)actualFiles[row.path]=row.sha;if(rows.length<100)break;}assert.deepEqual(actualFiles,files);
@@ -72,7 +72,7 @@ try{
  fs.writeFileSync(dir+'/published-inventory.json',JSON.stringify(live,null,2));
  report.url='https://tree-token.xyz/canopy-settlement-test/';
  const page=await fetchTimed(report.url);assert.equal(page.status,200);assert((await page.text()).includes('Organizer database test'));
- const status=await fetchTimed('https://tree-token.xyz/api/canopy-settlement-test?action=status');assert.equal(status.status,401);report.signedOutDenied=true;
+ const status=await fetchTimed('https://tree-token.xyz/.netlify/functions/canopy-settlement-test?action=status');assert.equal(status.status,401);report.signedOutDenied=true;
  report.changedPaths=Object.keys(changes);report.publishedLocked=true;report.existingSitePreserved=true;save();
 }catch(error){
  if(!report.productionChanged){assertPreserved(await captureCurrent(get,baseline.deployId,{readEnvironment:false}),baseline);report.productionPreserved=true;}
