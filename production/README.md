@@ -1,3 +1,13 @@
+# Market Insights Monero — published December 11, 2026
+
+The Price Charts tab now includes **XMR/USD** from Kraken via the existing TradingView chart. A standalone **Monero Fear & Greed** card below the existing explorer shows CryptoKeyhole's latest XMR score and 30 days of history. The original gauge, default selection, controls, and other feeds are unchanged.
+
+Locked ready deployment `6b1c4e3166edbfbb729e7b17`, reviewed source `85c0f3a822c1910dba9d50927398852102f20b92`, merged main `26dd440f494fdd85d0e3079085fbfbefd9ac1ae0`, [PR #391](https://github.com/TheCryptoArborist/tree-token.xyz/pull/391). [Release run 48857833543](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48857833543) verified the candidate and canonical page at 320, 390, 768, and 1363 CSS pixels. The browser uses controlled market fixtures. The real XMR feed was checked separately for 30 distinct daily readings.
+
+Only `/market-insights/index.html`, `/market-insights/insights.js`, and `/market-insights/sentiment.js` changed in production. All **1,023 unrelated static paths**, **67 backend records**, **five schedules**, and protected settings were preserved. [Complete release manifest](market-insights-monero-release-20261211.json).
+
+---
+
 # Command Center NFTrees NEW badge — published December 11, 2026
 
 **My NFTrees** now has the same glowing leaf-and-NEW badge as the homepage. It sits beside the label inside the existing link, after Profile Studio, and respects reduced-motion preferences.
