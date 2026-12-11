@@ -20,11 +20,10 @@ the existing auth table has no policies. Observed installer default grants apply
 to public/storage only. No player rows or secrets were read. Read-only capability
 is not permission to install the schema.
 
-Local rehearsals used an owner/superuser to install the proposal and a real
-restricted login for runtime tests. A non-superuser installer rehearsal matching
-these observed owner attributes is still required. Provider-specific membership
-and role-administration behavior must be verified; do not assume local superuser
-success establishes hosted DDL authority.
+The [non-superuser installer rehearsal](local-installer/README.md) now passes
+24 scenarios on PostgreSQL 17 and 24 on PostgreSQL 18 using a separate owner login
+matching the three observed installer attributes. The SQL proposal is unchanged.
+Provider-specific role hooks and hosted operational behavior still need review.
 
 ## Backup decision and evidence still needed
 
@@ -88,8 +87,8 @@ but no hosted credential or policy is populated yet.
 1. Recheck project identity, absent namespace/role, installer ownership/attributes,
    auth functions/grants/policies, default ACLs and the pinned SQL hash. Any drift
    requires reconciliation, never automatic DROP or adoption.
-2. Finish the non-superuser installer rehearsal, including late-DDL failure,
-   collision and preservation checks. Verify protected backup and isolated restore
+2. Confirm the recorded non-superuser installer rehearsal still matches the exact
+   proposal and target attributes. Verify protected backup and isolated restore
    evidence, operator access, bounded workload impact and installation window.
 3. Present the exact SQL hash, target, schema-only scope and rollback evidence for
    approval. No blanket migration approval is requested by this packet.
@@ -115,5 +114,5 @@ project, with reconciliation of newer data before any production recovery decisi
 Obtain the non-secret backup status from the project's Database > Backups page:
 backup mode, latest successful timestamp, retention and whether Restore to a New
 Project is available. No password or API key is needed. This is missing information,
-not approval to create or restore a backup. In parallel, the non-superuser installer
-rehearsal can proceed locally without hosted changes.
+not approval to create or restore a backup. The non-superuser installer
+rehearsal is complete; no hosted changes followed.

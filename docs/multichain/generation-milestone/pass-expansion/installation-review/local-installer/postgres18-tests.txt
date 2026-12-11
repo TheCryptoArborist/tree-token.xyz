@@ -1,0 +1,63 @@
+PASS installer identity and privilege attributes verified
+PASS installer owns existing auth objects without switching roles
+PASS late DDL failure rolls back tables, role, auth grants and policies
+PASS existing namespace is preserved and installation fails atomically
+PASS preexisting runtime role is preserved on collision
+PASS unknown default grantee aborts entire migration
+PASS known broad defaults are removed from new tables
+PASS repeat installation refuses existing objects without changes
+PASS metadata probe accepts restricted actual login
+PASS metadata probe denies owner and wrong expected identity
+PASS metadata probe denies added auth mutation privilege
+PASS metadata probe denies permissive extra auth update policy
+PASS metadata probe denies missing RLS and extra result privileges
+PASS metadata probe denies privileged role membership
+PASS runtime is neither owner nor RLS bypass and cannot escalate
+PASS auth lock succeeds but all auth mutations fail
+PASS minimal schema admits renews finishes and recovers without verified ledger
+PASS concurrent finalizers save exactly one result
+PASS logout while proof is pending prevents score commit
+PASS runtime auth row lock serializes real logout
+PASS expired lease denies score despite positive chain fixture
+PASS result failure rolls back session completion
+PASS runtime cannot mutate native records or delete/change saved results
+{
+  "passed": 24,
+  "checks": [
+    "installer identity and privilege attributes verified",
+    "installer owns existing auth objects without switching roles",
+    "late DDL failure rolls back tables, role, auth grants and policies",
+    "existing namespace is preserved and installation fails atomically",
+    "preexisting runtime role is preserved on collision",
+    "unknown default grantee aborts entire migration",
+    "known broad defaults are removed from new tables",
+    "repeat installation refuses existing objects without changes",
+    "metadata probe accepts restricted actual login",
+    "metadata probe denies owner and wrong expected identity",
+    "metadata probe denies added auth mutation privilege",
+    "metadata probe denies permissive extra auth update policy",
+    "metadata probe denies missing RLS and extra result privileges",
+    "metadata probe denies privileged role membership",
+    "runtime is neither owner nor RLS bypass and cannot escalate",
+    "auth lock succeeds but all auth mutations fail",
+    "minimal schema admits renews finishes and recovers without verified ledger",
+    "concurrent finalizers save exactly one result",
+    "logout while proof is pending prevents score commit",
+    "runtime auth row lock serializes real logout",
+    "expired lease denies score despite positive chain fixture",
+    "result failure rolls back session completion",
+    "runtime cannot mutate native records or delete/change saved results",
+    "all existing auth RPC definitions and grants unchanged"
+  ],
+  "installer": {
+    "name": "expanded_installer",
+    "rolsuper": false,
+    "rolcreaterole": true,
+    "rolbypassrls": true
+  },
+  "nonSuperuser": true,
+  "postgres": "18.7 (Debian 18.7-1.pgdg13+5)",
+  "sqlSha256": "fef769c0add170022b50edccddfb841244648200743f7cd0218531a429493540",
+  "localOnly": true,
+  "hostedApplied": false
+}

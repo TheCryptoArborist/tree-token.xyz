@@ -1,3 +1,15 @@
+# Non-superuser expanded installer rehearsal completed
+
+Passed 24 local scenarios on PostgreSQL 17 and 24 on PostgreSQL 18 using a separate
+installer matching the observed hosted NOSUPERUSER/CREATEROLE/BYPASSRLS attributes.
+Verified late-failure rollback, namespace/role collision preservation and unchanged
+authentication definitions/grants. The proposed SQL is unchanged; CI covers both
+installer modes. Evidence:
+`docs/multichain/generation-milestone/pass-expansion/installation-review/local-installer/README.md`.
+No hosted changes. Backup/restore evidence and provider connection review remain.
+
+---
+
 # Expanded hosted installation packet — December 10, 2026
 
 Prepared the pinned schema-only installation/rollback packet and refreshed project,

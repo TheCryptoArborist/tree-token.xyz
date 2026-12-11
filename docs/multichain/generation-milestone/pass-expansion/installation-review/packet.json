@@ -16,7 +16,7 @@
     },
     {
       "path": "scripts/multichain/check-expanded-minimal-migration.mjs",
-      "sha256": "1867541b9e88e39f509c3dd0bc05fbac9f892b9f9309890f0f9fb01f6035d25c"
+      "sha256": "97fae60af1e320d27b2f0138b2b3a4d6304dab9ec6fbf6e86dc1b3c724db8b3e"
     }
   ],
   "unknown": [
@@ -25,7 +25,15 @@
     "isolated restore capability and cost",
     "verified restore result and operator",
     "provider login/pooler/TLS configuration",
-    "non-superuser installer rehearsal",
     "approved installation window"
-  ]
+  ],
+  "localInstallerRehearsal": {
+    "status": "passed",
+    "postgres17Checks": 24,
+    "postgres18Checks": 24,
+    "superuser": false,
+    "createRole": true,
+    "bypassRls": true,
+    "evidence": "local-installer/README.md"
+  }
 }
