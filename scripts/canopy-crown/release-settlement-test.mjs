@@ -26,7 +26,10 @@ fs.writeFileSync(dir+'/baseline.json',JSON.stringify(baseline,null,2));
 const files={...baseline.files},changes={};
 assert.equal(baseline.files['/assets/arborwing-r23/proportions-hd.png'],JSON.parse(fs.readFileSync('docs/canopy-crown/profile-live-inventory-20261210.json')).files['/assets/arborwing-r23/proportions-hd.png'],'Published emblem changed');
 
+const {build}=await import('../../vendor/arcade-monthly/node_modules/esbuild/lib/main.js');
+await build({entryPoints:['production/canopy-settlement-test/app.mjs'],outfile:dir+'/app.mjs',bundle:true,format:'esm',platform:'browser',external:['/assets/*','/scripts/*']});
 const sources=Object.fromEntries(['index.html','app.mjs','style.css'].map(n=>['/canopy-settlement-test/'+n,'production/canopy-settlement-test/'+n]));
+sources['/canopy-settlement-test/app.mjs']=dir+'/app.mjs';
 assert.equal(baseline.functions.find(f=>f.n===pkg.name)?.d,pkg.sha256,'Preserve published test backend');
 for(const [target,source] of Object.entries(sources)){
  const expected=JSON.parse(fs.readFileSync('docs/canopy-crown/profile-live-inventory-20261210.json'));

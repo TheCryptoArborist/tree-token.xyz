@@ -1,6 +1,6 @@
 {
   "siteId": "aa62f324-b880-47d6-85b8-4ba0700ff5bf",
-  "deployId": "6b1c503e08335f1a3344aab5",
+  "deployId": "6b1c50c05ef5169e92e32ff2",
   "functions": [
     {
       "n": "arcade-wallet-link",
@@ -3652,7 +3652,7 @@
     "/market-insights/share-card-v2.jpg": "b7581c3671e4fffc75f012f843b3f85f63df12b2",
     "/market-insights/share-card-v3.jpg": "ecdfa2c5ec10bcee63167f3d01fe2ea7e35072db",
     "/canopy-settlement-test/index.html": "4be4986a23d8cc5e1deadadce0105fd70becb11e",
-    "/canopy-settlement-test/app.mjs": "2c81ec0ff90288a0f367111e6dbb66cac16b1631",
+    "/canopy-settlement-test/app.mjs": "c5ef89b32f226c16f5bf167292bf5aaa2095cc41",
     "/canopy-settlement-test/style.css": "7ebddfc4264471c19a751c83a1224248b6cb6903"
   },
   "environment": {
