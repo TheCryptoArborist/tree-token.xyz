@@ -1,3 +1,4 @@
+import { readSettlementTransaction } from '../../scripts/canopy-crown/settlement-history.mjs';
 import { createSessionAccess } from "../../scripts/canopy-crown/session-access.mjs";
 import { createReplayValidator } from "../../scripts/canopy-crown/replay-validation.mjs";
 import { SuiGrpcClient } from "@mysten/sui/grpc";
@@ -85,7 +86,7 @@ export default createService({
     wallet: p.wallet,
     amountUnits: p.amountUnits,
     paidAt: verifyTransfer(
-      await readRecoveryTransaction(client(), d),
+      await readSettlementTransaction(client(), d, { readPrimary: readRecoveryTransaction }),
       {
         digest: d,
         sender: RECIPIENT,
