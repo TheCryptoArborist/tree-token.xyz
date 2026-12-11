@@ -16,7 +16,7 @@ for (const [id, record] of [["6b1ad53e7d9c320afa06d7f9",["uploading","2026-12-10
 
 export const REVIEWED_BASELINE = '6b1b54be908e17c8933062f6';
 export const DELIVERY_SOURCES = {
-  '/index.html': 'production/my-grove-links-static/index.html',
+  '/scripts/homepage-refresh.js': 'production/my-grove-links-static/scripts/homepage-refresh.js',
   '/dapp/index.html': 'production/my-grove-links-static/dapp/index.html',
 };
 export const SOURCE_PATHS = [...Object.values(DELIVERY_SOURCES), 'scripts/release-my-grove-links.mjs',
@@ -26,7 +26,6 @@ export const SOURCE_PATHS = [...Object.values(DELIVERY_SOURCES), 'scripts/releas
   'scripts/stats-market-delivery.mjs', 'scripts/sti-purchase-delivery.mjs'];
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIRECTORY = path.join(ROOT, '.netlify/my-grove-links');
-const HTML_PATH = '/index.html';
 const CHANGED_PATHS = Object.keys(DELIVERY_SOURCES);
 const ADDED_PATHS = [];
 const sha = (bytes, algorithm = 'sha1') => crypto.createHash(algorithm).update(bytes).digest('hex');
@@ -175,7 +174,7 @@ export async function main(mode = process.argv[2]) {
   }
   async function verifyDelivery(origin) {
     for (const [p, digest] of Object.entries(overlays)) {
-      const publicPath = p === '/index.html' ? '/' : '/dapp/';
+      const publicPath = p === '/dapp/index.html' ? '/dapp/' : p;
       const response = await fetch(new URL(publicPath, origin), { redirect: 'error', signal: AbortSignal.timeout(30000) });
       assert.equal(response.status, 200, 'Studio delivery failed: ' + publicPath);
       const type = response.headers.get('content-type') || '';
@@ -203,7 +202,7 @@ export async function main(mode = process.argv[2]) {
     assert.equal(baseline.function_schedules.length, 5);
     const originalFiles = await inventory(expected), files = assembleFiles(originalFiles, overlays);
     for (const [p, source] of Object.entries(changes)) {
-      const stripped = source.toString().replace(/\n[ ]*<a class="(?:btn nft-primary|studio-command-link)" href="https:\/\/nftree\.net\/grove"[^>]*>.*?<\/a>/g, '');
+      const stripped = source.toString().replace(/\n[ ]*<a(?: class="studio-command-link")? href="https:\/\/nftree\.net\/grove"[^>]*>.*?<\/a>/g, '');
       assert.equal(sha(storedPlayHTML(Buffer.from(stripped), originalFiles[p])), originalFiles[p], 'Only the requested link can change: ' + p);
     }
 

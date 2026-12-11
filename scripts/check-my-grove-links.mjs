@@ -10,8 +10,8 @@ try {
  for(const width of [390,1280]) {
   const page=await browser.newPage({viewport:{width,height:900}});
   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
-  const home=page.locator('#nftree a').filter({hasText:'View My NFTrees'});
-  assert.equal(await home.count(),1);assert.equal(await home.getAttribute('href'),'https://nftree.net/grove');
+  const home=page.locator('.home-nftree-actions a').filter({hasText:'View My NFTrees'});
+  await home.waitFor({state:'visible'});assert.equal(await home.count(),1);assert.equal(await home.getAttribute('href'),'https://nftree.net/grove');
   await home.scrollIntoViewIfNeeded();assert(await home.isVisible());
   const box=await home.boundingBox();assert(box.x>=0&&box.x+box.width<=width+1);
   await page.screenshot({path:`${directory}/home-${width}.png`});checks.homepageLink=true;
