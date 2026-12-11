@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { canonical, fingerprint, environmentFor } from './release-preserved-production.mjs';
 import { SITE_ID, ACCOUNT_ID, validateBackend, compareBackend, functionsConfig,
-  waitForAllBuilds, storedPlayHTML } from './release-arcade-cutoff.mjs';
+  activeDeploys, waitForAllBuilds, storedPlayHTML } from './release-arcade-cutoff.mjs';
 
 export const REVIEWED_BASELINE = '6b1b54be908e17c8933062f6';
 export const DELIVERY_SOURCES = {
@@ -182,6 +182,13 @@ export async function main(mode = process.argv[2]) {
 
   if (mode === 'candidate') {
     assert(!await fs.stat(path.join(DIRECTORY, 'state.json')).catch(() => null), 'Candidate state exists; inspect/verify it instead of creating another.');
+    const pending = await activeDeploys(api);
+    for (const row of pending) {
+      const record = await api(`deploys/${row.id}`);
+      console.log('Nonterminal deploy audit:', JSON.stringify(Object.fromEntries(
+        ['id', 'site_id', 'state', 'build_id', 'published_at', 'locked', 'created_at', 'updated_at', 'context', 'commit_ref'].map(k => [k, record[k] ?? null]))));
+    }
+    assert.equal(pending.length, 0, 'Inspect nonterminal deployment records before retrying.');
     await waitForAllBuilds(api);
     const site = await api(`sites/${SITE_ID}`);
     assert.equal(site.published_deploy?.id, expected); assert.equal(site.published_deploy.locked, true);
