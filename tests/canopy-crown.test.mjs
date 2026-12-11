@@ -300,6 +300,13 @@ test("final snapshots survive lifecycle change; four rewards; settlement must ha
     { wallet: admin, organizer: true, now: end, pendingResolved: [] },
   );
   assert.equal(h.s.status, "finalized");
+  assert.equal(h.s.final.rulesVersion, 4);
+  assert.equal(h.s.final.policyDefaults.approved, true);
+  const approvedPolicy = structuredClone(h.s.final.policyDefaults);
+  h.s.policyDefaults.approved = false;
+  h.s.policyDefaults.withdrawalRefund = "changed-after-finalization";
+  assert.deepEqual(h.s.final.policyDefaults, approvedPolicy);
+
   assert.equal(rankings(h.s).length, 1);
   assert.equal(h.s.grants.length, 4);
   assert.equal(h.s.settlements[0].amountUnits, "25000000");
@@ -479,4 +486,30 @@ test("chain receipt adapter enforces actual effects, sender, asset, recipient, a
       verifyEntry(c, i, h.s, t.Transaction.digest, now, (x) => x),
     );
   }
+});
+
+
+test("approved unfilled third-place share rolls to first without refunding other entrants", () => {
+  const h = harness();
+  enter(h, alice);
+  enter(h, bob);
+  for (let n = 1; n <= 48; n++) {
+    enter(h, "0x" + n.toString(16).padStart(64, "0"));
+  }
+  submit(h, 20000, alice);
+  submit(h, 10000, bob);
+  h.act(
+    "finalize",
+    { expectedVersion: h.s.version, reconciled: true },
+    { wallet: admin, organizer: true, now: Date.parse(h.s.endsAt), pendingResolved: [] },
+  );
+  assert.deepEqual(
+    h.s.settlements.map(({ wallet, kind, amountUnits }) => ({ wallet, kind, amountUnits })),
+    [
+      { wallet: alice, kind: "prize", amountUnits: "150000000" },
+      { wallet: bob, kind: "prize", amountUnits: "50000000" },
+    ],
+  );
+  assert.equal(h.s.final.policyDefaults.eventWideRefund,
+    "full-entry-fee-including-withdrawn-or-disqualified");
 });

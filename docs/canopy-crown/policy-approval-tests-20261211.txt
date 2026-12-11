@@ -1,0 +1,27 @@
+✔ persisted cancel: full refunds, retained contender, no champion, immutable lifecycle (2358.71852ms)
+✔ persisted no-eligible-scores: full refunds, retained contender, no champion, immutable lifecycle (928.982689ms)
+✔ cancellation refuses unresolved entry payments even when caller claims reconciliation (0.93728ms)
+✔ run-bound capability records evidence after session expiry without authorizing a new run (42.74175ms)
+✔ reject forged capabilities, injected trust fields and foreign origins; public response hides secrets (2.83864ms)
+✔ production capability gates cannot be opened by client payload (2.362564ms)
+✔ prize records: verified transfer, invalid effects, duplicate receipt rollback, retry and reload (2273.887204ms)
+✔ refund records: verified transfer, invalid effects, duplicate receipt rollback, retry and reload (1059.55664ms)
+✔ approved economics at all tier edges sum exactly, reserve is not counted twice (2.906522ms)
+✔ independent inclusive starts/exclusive ends preserve the last registration minute (0.282585ms)
+✔ confirmed entry is idempotent; returning wallet restores two distinct Contender rewards (2.495874ms)
+✔ pre-cutoff receipt can reconcile after cutoff; late transaction cannot (0.437258ms)
+✔ fresh game-over and campaign accepted, best and earliest tie retained, arbitrary high scores not clamped (12.589807ms)
+✔ reject wrong build, holder loss, fabricated/continued/debug/cross-event proof and late evidence (1.774008ms)
+✔ final snapshots survive lifecycle change; four rewards; settlement must have verified transaction (1.171853ms)
+✔ no scores refunds, cancellation retains Contender, unauthorized admin and stale version rejected (0.665441ms)
+✔ overlapping outages union then round once; public view hides private destinations (0.800114ms)
+✔ chain receipt adapter enforces actual effects, sender, asset, recipient, amount and memo (1.780999ms)
+✔ approved unfilled third-place share rolls to first without refunding other entrants (45.022602ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3491.173188

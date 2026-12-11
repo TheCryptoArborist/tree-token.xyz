@@ -334,10 +334,11 @@ interrupt independent engineering work.
 - [x] **P1 — Choose and authorize the organizer wallet.** Peter explicitly approved the tested Sui wallet `0x18d72fc2…f48d35d6`. Its existing organizer allowlist entry is enabled and verified in production and preview. End-to-end organizer UI acceptance remains under O1.
 - [ ] **P2 — Verify recipient control and the 25 USDC guarantee funding.** Record
   evidence before making the guarantee live.
-- [ ] **P3 — Approve unresolved policy defaults.** No eligible scores, unfilled
-  places/promotion, cancellation cosmetics, withdrawal/disqualification refunds,
-  and the receipt reconciliation boundary. Publish consistent final rules.
-  Review-ready proposal: [remaining rules and implementation gaps](POLICY-APPROVAL-PROPOSAL-20261211.md). Owner approval is pending; no policy flag was changed.
+- [x] **P3 — Approve unresolved policy defaults.** Peter approved the listed rules
+  on December 11, 2026. Recorded in rules version 4 and candidate Rules copy.
+  See [approved rules and remaining implementation gaps](POLICY-APPROVAL-PROPOSAL-20261211.md).
+  Publishing the rules, payment reconciliation and extra-transfer refunds remain
+  implementation/release work; this approval does not open payments.
 - [ ] **P4 — Confirm dates after readiness.** December 6/7/11/13 remain target
   milestones, not a readiness commitment; publish exact Central Time cutoffs.
 - [ ] **P5 — Confirm the hosting budget/recharge choice** after H1–H2 provide a
