@@ -1,3 +1,26 @@
+# Current production — organizer practice page, December 11, 2026
+
+Locked deploy `6b1b54be908e17c8933062f6`: **1,023 static paths, 67 functions,
+five schedules**. Source `2678dc0`; successful workflow `48692095948`.
+Added four new static paths for browser-only organizer practice. Existing static
+files, backend functions, schedules and runtime configuration preserved.
+Main Profile Studio remains v21 with the approved earned Crown cosmetics.
+
+Practice: https://tree-token.xyz/canopy-organizer-rehearsal/
+Live desktop/mobile checks passed: review blocking, tie ordering, wrong-amount
+and duplicate rejection, and browser persistence after refresh. Synthetic data
+stays in one isolated localStorage key; no API writes, transfers or real rewards.
+This does not complete hosted SQL or chain-adapter acceptance.
+
+[Release](../docs/canopy-crown/organizer-practice-release-20261211.json),
+[inventory](../docs/canopy-crown/organizer-practice-inventory-20261211.json),
+[live checks](../docs/canopy-crown/organizer-practice-live-checks-20261211.json).
+The archived release report retains its script's older date label; workflow ID,
+source and deployment ID identify this release. Capture a fresh full live
+inventory before the next release.
+
+---
+
 # Current production — earned Crown cosmetics in Profile Studio, December 10, 2026
 
 Locked deploy `6b1b2219adbec6b008fe884a`: **1,019 static paths, 67 functions,

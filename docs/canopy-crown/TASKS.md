@@ -49,6 +49,7 @@ seconds on the existing site. No new hosting service is needed for that workload
 - [x] Peter approved the final Contender/Champion designs and authorized Profile Studio integration. Automated frame/photo downloads passed; no real rewards issued.
 - [x] Publish approved cosmetics into main Profile Studio with authenticated earned-only choices; desktop/mobile fixtures and live signed-out checks passed. See [integration evidence](PROFILE-LIVE-20261210.md).
 - [x] Automated local organizer/payout UI rehearsal on desktop and mobile: approve valid synthetic evidence, reject invalid evidence, block incomplete finalization, lock results, record simulated 25 USDC payout and retain it after reload. 23 service/SQL tests passed; no real funds or hosted writes. See [rehearsal](ORGANIZER-SETTLEMENT-REHEARSAL-20261210.md).
+- [x] Published isolated browser-only organizer practice; live desktop/mobile review, finalization and synthetic payout checks passed, including refresh persistence. [Practice page](https://tree-token.xyz/canopy-organizer-rehearsal/). Peter’s hands-on review remains pending; O1/O2 hosted SQL and chain acceptance remain open.
 - [ ] Complete hosted/manual organizer action acceptance; official result approval, payouts and rewards are still closed.
 - [ ] Complete accepted-gameplay checks, then qualify approval, manual payouts and permanent rewards.
 
