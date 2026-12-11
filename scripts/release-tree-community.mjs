@@ -14,7 +14,7 @@ import { AUDITED_STALE_DEPLOYS } from './release-stats-market.mjs';
 // The shared guard still requires exact timestamps/state, no build, and no lock.
 for (const [id, record] of [["6b1ad53e7d9c320afa06d7f9",["uploading","2026-12-10T16:37:18.871Z","2026-12-10T16:37:19.574Z","production",null]],["6b1ac5255079bd801e886fe3",["uploading","2026-12-10T15:28:37.720Z","2026-12-10T15:28:38.481Z","production",null]],["6b19b0e30db2be111be7455d",["uploading","2026-12-09T19:49:55.879Z","2026-12-09T19:49:56.612Z","deploy-preview",null]],["6b19b0b90cf6d6155fa24300",["uploading","2026-12-09T19:49:13.496Z","2026-12-09T19:49:14.195Z","deploy-preview",null]],["6b16d25efc1db86a008112b3",["uploading","2026-12-07T15:35:58.342Z","2026-12-07T15:35:59.046Z","deploy-preview",null]]]) AUDITED_STALE_DEPLOYS.set(id, record);
 
-export const REVIEWED_BASELINE = '6b1bfe35f3a850591c46b6be';
+export const REVIEWED_BASELINE = '6b1c6064dc9f894d935c9d7a';
 export const DELIVERY_SOURCES = {
   '/dapp/index.html': 'production/tree-community-static/dapp/index.html',
   '/scripts/profile-studio-entrypoints.js': 'production/tree-community-static/scripts/profile-studio-entrypoints.js',
@@ -202,7 +202,7 @@ export async function main(mode = process.argv[2]) {
     assert.equal(site.published_deploy?.id, expected); assert.equal(site.published_deploy.locked, true);
     const baseline = await deploy(expected);
     assert.equal(baseline.state, 'ready'); assert.equal(baseline.locked, true);
-    assert.equal(baseline.available_functions.length, 67, 'Review the changed backend inventory.');
+    assert.equal(baseline.available_functions.length, 69, 'Review the changed backend inventory.');
     assert.equal(baseline.function_schedules.length, 5);
     const originalFiles = await inventory(expected), files = assembleFiles(originalFiles, overlays);
     for (const p of CHANGED_PATHS) assert.equal(originalFiles[p],originalSHA[p],'Baseline mismatch '+p);

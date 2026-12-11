@@ -27,7 +27,7 @@ jobs:
       - name: Capture and verify preserved candidate
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          EXPECTED_DEPLOY: 6b1bfe35f3a850591c46b6be
+          EXPECTED_DEPLOY: 6b1c6064dc9f894d935c9d7a
           SOURCE_COMMIT: ${{ github.sha }}
         run: |
           node scripts/release-tree-community.mjs candidate
@@ -41,7 +41,7 @@ jobs:
       - name: Publish verified candidate and audit complete inventory
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          EXPECTED_DEPLOY: 6b1bfe35f3a850591c46b6be
+          EXPECTED_DEPLOY: 6b1c6064dc9f894d935c9d7a
           SOURCE_COMMIT: ${{ github.sha }}
           MY_GROVE_VALIDATION_FILE: .netlify/tree-community/browser-review.json
         run: node scripts/release-tree-community.mjs publish
