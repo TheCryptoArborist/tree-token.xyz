@@ -1,3 +1,23 @@
+# Current production — isolated read-only settlement verifier, December 11, 2026
+
+Locked deploy `6b1c6064dc9f894d935c9d7a`: **1,061 static paths, 69 functions,
+five schedules**. Source `e2aff53`; workflow `48871615899` succeeded.
+Only the new `canopy-settlement-verifier` function was added. All existing 68
+functions, every static path, schedules, runtime and site settings were preserved.
+Tournament payments remain closed. No database writes, transfers or grants.
+
+Candidate and canonical Netlify checks both passed: secret required, POST denied,
+recent USDC facts agree between sources, amount/recipient/sender/time mismatches
+rejected, and actual historical notFound fallback retrieves the old transaction
+and rejects it as non-USDC. Probe closes automatically at epoch ms 1797025377852.
+
+[Release](../docs/canopy-crown/netlify-settlement-verifier-release-20261211.json),
+[inventory](../docs/canopy-crown/netlify-settlement-verifier-inventory-20261211.json),
+[scope](../docs/canopy-crown/NETLIFY-SETTLEMENT-VERIFIER-20261211.md).
+Capture a fresh full inventory before the next release.
+
+---
+
 # Current production — organizer test save response fix, December 11, 2026
 
 Locked deploy `6b1c53c22e253684d12838bd`. Source `629d685`; successful workflow
