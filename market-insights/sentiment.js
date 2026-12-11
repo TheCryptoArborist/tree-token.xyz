@@ -17,6 +17,7 @@
     market: { coin: 'market', name: 'Crypto market', page: ROOT + '/fear-and-greed-index/' }
   };
   const assetOrder = ['sui', 'eth', 'bnb', 'btc', 'market'];
+  const moneroDays = 30;
   // Plain-language labels follow CryptoKeyhole's published component definitions.
   // Match displayed names so provider-specific or newly added inputs are never guessed.
   const componentDescriptions = {
@@ -236,11 +237,10 @@
       mount.appendChild(item);
     }
   }
-  function drawChart(points, allPoints) {
-    const svg = $('mi-sentiment-svg');
+  function drawChart(points, allPoints, { svg = $('mi-sentiment-svg'), meta = $('mi-sentiment-chart-meta'), showMA = state.showMA } = {}) {
     svg.replaceChildren();
     if (points.length < 2) {
-      $('mi-sentiment-chart-meta').textContent = 'Not enough observations for this range.';
+      meta.textContent = 'Not enough observations for this range.';
       return;
     }
     const NS = 'http://www.w3.org/2000/svg';
@@ -265,7 +265,7 @@
       fill:'none',stroke:'#38e3ae','stroke-width':3.3,'stroke-linecap':'round','stroke-linejoin':'round'
     });
     svg.appendChild(line);
-    if (state.showMA) {
+    if (showMA) {
       const sums = new Map();
       let sum = 0;
       for (let i = 0; i < allPoints.length; i++) {
@@ -295,9 +295,9 @@
     svg.appendChild(axis);
     const axisEnd = make('text',{x:x1,y:H-10,fill:'#a7bac1','font-size':12,'text-anchor':'end'});
     axisEnd.textContent = fmtDate(last.date + 'T00:00:00Z');svg.appendChild(axisEnd);
-    $('mi-sentiment-chart-meta').textContent =
+    meta.textContent =
       points.length + ' provider observations · ' + fmtDate(points[0].date+'T00:00:00Z') +
-      '–' + fmtDate(last.date+'T00:00:00Z') + (state.showMA ? ' · dashed line: trailing 100-day average' : '');
+      '–' + fmtDate(last.date+'T00:00:00Z') + (showMA ? ' · dashed line: trailing 100-day average' : '');
   }
   function renderHistory(data) {
     const rows = latestHistory(data);
@@ -363,6 +363,67 @@
     await Promise.allSettled(assetOrder.map(asset => load(asset, asset === 'sui' ? 366 : 8)));
     await activate(state.active);
   }
+
+  let moneroStarted = false, moneroLastReading = null;
+  function validUtcDay(day) {
+    if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+    const date = new Date(day + 'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
+  }
+  async function loadMonero() {
+    const button = $('mi-monero-refresh'), status = $('mi-monero-status');
+    if (!button || button.disabled) return;
+    moneroStarted = true;
+    button.disabled = true;
+    status.dataset.state = 'info';
+    status.textContent = 'Loading Monero sentiment…';
+    try {
+      const response = await fetch(officialUrl('xmr', moneroDays), {
+        signal: AbortSignal.timeout(12000), mode: 'cors', credentials: 'omit'
+      });
+      if (!response.ok) throw Error('Monero feed unavailable');
+      const data = await response.json();
+      if (!required(data) || String(data.coin).toLowerCase() !== 'xmr' || !Array.isArray(data.history)) throw Error('Invalid Monero feed');
+      const asOf = observationDate(data);
+      const observationDay = new Date(asOf).toISOString().slice(0, 10);
+      const latestDay = validUtcDay(data.date) && data.date <= observationDay ? data.date : observationDay;
+      const earliestDay = new Date(Date.parse(latestDay + 'T00:00:00Z') - (moneroDays - 1) * 86400000).toISOString().slice(0, 10);
+      const rows = [...new Map(latestHistory(data)
+        .filter(row => row.date >= earliestDay && row.date <= latestDay && validUtcDay(row.date))
+        .map(row => [row.date, row])).values()];
+      const band = Object.hasOwn(colors, data.band) ? data.band : bandFromScore(data.value);
+      $('mi-monero-score').textContent = String(data.value);
+      $('mi-monero-score').style.color = colors[band];
+      $('mi-monero-zone').textContent = bandLabel(band);
+      $('mi-monero-asof').textContent = fmtTime(asOf);
+      drawChart(rows, rows, { svg: $('mi-monero-chart'), meta: $('mi-monero-chart-meta'), showMA: false });
+      const list = $('mi-monero-days');
+      list.replaceChildren(...rows.slice().reverse().map(row => {
+        const item = document.createElement('li');
+        item.textContent = fmtDate(row.date + 'T00:00:00Z') + ' · ' + row.value + '/100 · ' +
+          bandLabel(Object.hasOwn(colors, row.band) ? row.band : bandFromScore(row.value)) +
+          (row.status === 'open' ? ' (day not final)' : '');
+        return item;
+      }));
+      $('mi-monero-readings').hidden = !rows.length;
+      const delayed = data.delayed === true || ageHours(asOf) > state.staleHours;
+      status.dataset.state = delayed || rows.length < moneroDays ? 'warning' : 'ok';
+      status.textContent = [
+        delayed ? 'CryptoKeyhole’s latest Monero reading is delayed. Check the observation time.' :
+          data.status === 'open' ? 'Latest reading is provisional until its UTC day closes.' : 'Latest Monero reading loaded.',
+        rows.length < moneroDays ? 'CryptoKeyhole returned ' + rows.length + ' of the last 30 daily readings.' : ''
+      ].filter(Boolean).join(' ');
+      moneroLastReading = asOf;
+    } catch {
+      status.dataset.state = moneroLastReading ? 'warning' : 'error';
+      status.textContent = moneroLastReading ?
+        'Could not refresh Monero. The last successful reading and its original timestamp are still shown.' :
+        'Monero sentiment is temporarily unavailable. Use Refresh Monero to try again.';
+    } finally {
+      button.disabled = false;
+    }
+  }
+  $('mi-monero-refresh')?.addEventListener('click', loadMonero);
 
   $$('[data-sentiment-asset]').forEach(button=>button.addEventListener('click',()=>activate(button.dataset.sentimentAsset)));
   $$('[data-sentiment-range]').forEach(button=>button.addEventListener('click',()=>{
@@ -464,10 +525,14 @@
     },'image/png');
   });
 
+  function initSentimentTab() {
+    initial();
+    if (!moneroStarted) loadMonero();
+  }
   document.addEventListener('tree-market-tab-change',event=>{
-    if(event.detail?.id === 'sentiment')initial();
+    if(event.detail?.id === 'sentiment')initSentimentTab();
   });
   // Defer scripts initialize in DOM order: if this is the default selected tab,
   // the earlier tab activation event happened before our listener registered.
-  if ($('mi-tab-sentiment')?.getAttribute('aria-selected') === 'true') initial();
+  if ($('mi-tab-sentiment')?.getAttribute('aria-selected') === 'true') initSentimentTab();
 })();
