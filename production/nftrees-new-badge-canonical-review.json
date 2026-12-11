@@ -1,0 +1,21 @@
+{
+  "validated": true,
+  "candidateId": "6b1bfbf78326fddd9670abe3",
+  "sourceCommit": "284004e7cb71dbe6e05779ddcf7f4e860ff69784",
+  "origin": "https://tree-token.xyz",
+  "checkedAt": "2026-12-11T13:36:35.997Z",
+  "viewportWidths": [
+    320,
+    390,
+    1280
+  ],
+  "checks": {
+    "homepageLink": true,
+    "commandLink": true,
+    "besideProfileStudio": true,
+    "mobileLayout": true,
+    "destination": true,
+    "newBadge": true,
+    "reducedMotion": true
+  }
+}
