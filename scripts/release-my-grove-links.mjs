@@ -9,6 +9,11 @@ import { canonical, fingerprint, environmentFor } from './release-preserved-prod
 import { SITE_ID, ACCOUNT_ID, validateBackend, compareBackend, functionsConfig,
   activeDeploys, waitForAllBuilds, storedPlayHTML } from './release-arcade-cutoff.mjs';
 
+import { AUDITED_STALE_DEPLOYS } from './release-stats-market.mjs';
+// Read-only audit on December 11: abandoned API uploads, never built or published.
+// The shared guard still requires exact timestamps/state, no build, and no lock.
+for (const [id, record] of [["6b1ad53e7d9c320afa06d7f9",["uploading","2026-12-10T16:37:18.871Z","2026-12-10T16:37:19.574Z","production",null]],["6b1ac5255079bd801e886fe3",["uploading","2026-12-10T15:28:37.720Z","2026-12-10T15:28:38.481Z","production",null]],["6b19b0e30db2be111be7455d",["uploading","2026-12-09T19:49:55.879Z","2026-12-09T19:49:56.612Z","deploy-preview",null]],["6b19b0b90cf6d6155fa24300",["uploading","2026-12-09T19:49:13.496Z","2026-12-09T19:49:14.195Z","deploy-preview",null]],["6b16d25efc1db86a008112b3",["uploading","2026-12-07T15:35:58.342Z","2026-12-07T15:35:59.046Z","deploy-preview",null]]]) AUDITED_STALE_DEPLOYS.set(id, record);
+
 export const REVIEWED_BASELINE = '6b1b54be908e17c8933062f6';
 export const DELIVERY_SOURCES = {
   '/index.html': 'production/my-grove-links-static/index.html',
