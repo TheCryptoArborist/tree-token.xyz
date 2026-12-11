@@ -1,3 +1,13 @@
+# Market Insights Fear & Greed logos — published December 11, 2026
+
+The Bitcoin, Ethereum, SUI, BNB and Monero cards now show their respective logos alongside the name. The Broad Crypto card uses a neutral market-bars icon. All six icons use the same 26px slot and leave the score, default selection, gauge and existing share behavior unchanged. Token marks are served locally from the CoinMarketCap 64px icon set. The composite market icon is a local SVG.
+
+Locked ready deployment `6b1c5869593871b487f1b8a7`, reviewed source `b82179ebc5b9cef60d4ea8f0f4150a2278e1b536`, [PR #394](https://github.com/TheCryptoArborist/tree-token.xyz/pull/394), [release run 48865576971](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48865576971). The candidate passed at 320, 390, 768 and 1363 CSS pixels. The published HTML and all six icon files matched the reviewed bytes. The canonical CI check passed its icon/layout cases, then timed out on an existing BTC share navigation in the desktop pass. A separate browser replay of 37 freshly fetched production files passed all four viewport suites, including all 12 share destinations.
+
+Only `/market-insights/index.html` changed among existing paths. Six icon files were added. All **1,054 unrelated static paths**, **68 backend records**, **five schedules**, and protected settings were preserved. [Complete release manifest](market-insights-token-logos-release-20261211.json).
+
+---
+
 # Market Insights chart sharing and Monero placement — published December 11, 2026
 
 Monero now appears in the main Fear & Greed lineup. SUI stays the default, and selecting XMR shows Monero’s reading and the default 30-day history in the shared explorer. All six price charts and six Fear & Greed views now have a branded share sheet and their own social preview and permanent chart link.
