@@ -1,3 +1,15 @@
+# My Grove navigation — published December 10, 2026
+
+My Grove now appears immediately after Profile Studio in the Command Center. The rendered homepage NFTree section includes **View My NFTrees**. Both link to `https://nftree.net/grove`.
+
+Locked ready deployment `6b1b8565edb12d56b34e16fd`, reviewed source `271c8537700d8b907d427ebda3d1db74e9d9468f`, [PR #383](https://github.com/TheCryptoArborist/tree-token.xyz/pull/383). [Release run 48718357174](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48718357174) passed candidate, publication, and canonical browser checks at 390px and 1280px. Published December 11 UTC / December 10 America/Chicago.
+
+Only `/dapp/index.html` and `/scripts/homepage-refresh.js` changed. Removing the two inserted anchors reproduces the exact baseline bytes. All **1,021 unrelated static paths**, **67 complete backend/provider records**, **five schedules**, and protected configuration were preserved; total **1,023 static paths**. Source overlays are in `production/my-grove-links-static/`. The historical root snapshot remains unsuitable for replacing current production.
+
+Release manifest: [my-grove-links-release-20261210.json](my-grove-links-release-20261210.json). Candidate browser evidence: [my-grove-links-browser-review.json](my-grove-links-browser-review.json), recovered from the candidate check log and verified against the publication report's fingerprint. The run artifact also includes the later canonical screenshots and browser check.
+
+---
+
 # Daily participation and compact Advent calendar — published December 7, 2026
 
 Daily now places **Up Next and Arcade Passport directly below check-in**, followed by **Today's tasks**, before the grove. The existing controls are moved with their original identities, entered values, listeners and disclosure state preserved. The overview shares a row on desktop and stacks on phones.
