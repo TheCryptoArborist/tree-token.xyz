@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TREE Community · @treeonsui</title>
+<meta name="description" content="Meet TREE collectors and players, check your SuiNS community name and explore NFTree galleries.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0,#163e31,transparent 54rem),#071610;color:#f5fff3;font:16px/1.55 system-ui,sans-serif;min-height:100vh}main,header{width:min(1120px,92%);margin:auto}header,nav,.row,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header,.row{justify-content:space-between}header{padding:20px 0;border-bottom:1px solid #ffffff21}header img{width:40px;border-radius:50%;vertical-align:middle;margin-right:9px}a{color:#baf3bf;text-decoration:none;font-weight:650}a:hover{text-decoration:underline}header a,footer a{font-size:14px}section{padding:30px 0}h1,h2,p{margin:0 0 12px}h1{font-size:clamp(40px,6vw,74px);line-height:1.04;letter-spacing:-.05em}h2{font-size:26px;letter-spacing:-.025em}small,.label{color:#ffdc83;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}p,span{color:#c0d5ca}button,input,.pill{font:inherit;font-weight:650;max-width:100%;border-radius:24px;padding:10px 17px;background:#133628;color:#edffef;border:1px solid #548569;cursor:pointer}input{cursor:text;min-width:0;font-weight:400;background:#071c14}button.primary{background:#edcf7c;color:#15210f;border-color:#edcf7c}button:hover,.pill:hover{border-color:white}.hero{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:center;padding:44px 0 30px}.hero img{width:100%;max-height:300px;object-fit:contain;filter:drop-shadow(0 10px 30px #5ddd7a24)}.actions{margin:20px 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}.grid>*{padding:17px;border:1px solid #ffffff24;border-radius:15px;background:#122d22;overflow-wrap:anywhere}.grid span{display:block;font-weight:400;font-size:14px;margin-top:3px}.grid a:hover{background:#204531;text-decoration:none}.grid a b{color:#ffdf91}#people>*{background:#ffffff06;font-size:15px;padding:13px}#people span{font-size:13px}.row{margin-bottom:18px}#notice,#result{font-size:14px}#result{color:#ffdf91}footer{padding:22px 0 50px;border-top:1px solid #ffffff21}#wallets button{margin:4px}#manual{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}#manual input{flex:1;min-width:170px}summary{cursor:pointer;color:#acdfba;font-size:14px}dialog{background:#112b20;color:white;max-width:92%;border:1px solid #659b78;border-radius:22px}dialog::backdrop{background:#000a}
+@media(max-width:720px){.hero{grid-template-columns:1fr;padding:26px 0;position:relative}.hero img{position:absolute;right:0;top:13px;width:62px}.hero h1{max-width:78%;font-size:clamp(33px,8vw,52px)}.actions{gap:7px}button,.pill{font-size:14px;padding:10px 12px}header{gap:6px}section{padding:22px 0}.row input{width:100%}}
+</style>
+</head>
+<body>
+<header><a href="/"><img src="/assets/tree-command-logo-v2-512.png" alt="">TREE</a><nav><a href="/dapp/">Command Center</a><a href="/play/">Arcade</a></nav></header>
+<main>
+<section class="hero"><div><p class="label">@treeonsui</p><h1>TREE Community</h1>
+<p>Find fellow collectors, explore their NFTrees and see which community name goes with your wallet.</p>
+<div class="actions"><button class="primary" id="connect">Check my wallet</button><a class="pill" id="join" href="https://suins.io/communities/treeonsui">View on SuiNS →</a></div>
+<p id="notice" role="status">Checking name registration on SuiNS…</p>
+<details><summary>Look up a public Sui address</summary><form id="manual"><input id="address" aria-label="Public Sui address" placeholder="0x…" required pattern="0x[a-fA-F0-9]{64}"><button>Look up</button></form></details>
+<div id="result" role="status"></div></div>
+<img src="/assets/arcade-seasonal/tree-hero.webp" alt="TREE Hero crest"></section>
+<div class="grid">
+<a href="https://nftree.net/grove"><b>My NFTrees →</b><span>Show your art and share a gallery.</span></a>
+<a href="/play/profile-studio/"><b>Profile Studio →</b><span>Make a custom profile picture.</span></a>
+<a href="/play/"><b>TREE Arcade →</b><span>Play games and track your progress.</span></a>
+<a href="https://nftree.net/holders"><b>Top 10 collectors →</b><span>Browse featured collections.</span></a>
+</div>
+<section><div class="row"><div><small>SuiNS directory</small><h2>Community names</h2><p id="stats" aria-live="polite"></p></div><input type="search" id="search" aria-label="Search community names" placeholder="Search names"></div>
+<div id="people" class="grid"></div>
+<p id="notes"></p></section>
+<footer><nav><a href="https://x.com/thickquidity">X →</a><a href="https://t.me/thickquidity">Telegram →</a><a href="https://www.youtube.com/@thecryptoarborist">YouTube →</a><a href="/rewards/">NFTree Rewards</a></nav></footer>
+</main>
+<dialog id="picker"><h2>Choose a Sui wallet</h2><p>Read-only lookup. No signature or payment required.</p><div id="wallets"></div><form method="dialog"><button>Close</button></form></dialog>
+<script type="module" src="/community/hub.js"></script></body></html>
