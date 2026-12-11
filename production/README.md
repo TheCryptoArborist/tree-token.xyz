@@ -1,3 +1,15 @@
+# My NFTrees name — published December 11, 2026
+
+The Command Center now labels the wallet gallery **My NFTrees**, matching NFTree.net. The existing `/grove` destination and homepage **View My NFTrees** button remain valid.
+
+Locked ready deployment `6b1bf03c2c8698b0e055fdd0`, reviewed source `235da223257156a1ac50808707f8518e744cebab`, [PR #384](https://github.com/TheCryptoArborist/tree-token.xyz/pull/384). [Release run 48785051673](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48785051673) passed candidate and canonical browser checks at 390px and 1280px.
+
+Only the label in `/dapp/index.html` changed. Reverting that text reproduces the exact baseline bytes. All **1,022 other static paths**, **67 complete backend records**, **five schedules**, and protected configuration were preserved. Total **1,023 static paths**.
+
+Release manifest: [my-nftrees-name-release-20261211.json](my-nftrees-name-release-20261211.json). Candidate browser evidence: [my-nftrees-name-browser-review.json](my-nftrees-name-browser-review.json).
+
+---
+
 # My Grove navigation — published December 10, 2026
 
 My Grove now appears immediately after Profile Studio in the Command Center. The rendered homepage NFTree section includes **View My NFTrees**. Both link to `https://nftree.net/grove`.
