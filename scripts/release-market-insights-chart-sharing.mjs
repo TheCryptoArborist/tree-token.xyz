@@ -184,7 +184,7 @@ export async function main(mode = process.argv[2]) {
       const response = await fetch(new URL(publicPath, origin), { redirect: 'error', signal: AbortSignal.timeout(30000) });
       assert.equal(response.status, 200, 'Market Insights delivery failed: ' + publicPath);
       const type = response.headers.get('content-type') || '';
-      const mime = p.endsWith('.mjs') ? /javascript|ecmascript/i : p.endsWith('.jpg') ? /image\/jpeg/i : /text\/html/i;
+      const mime = /\.m?js$/.test(p) ? /javascript|ecmascript/i : p.endsWith('.jpg') ? /image\/jpeg/i : /text\/html/i;
       assert(mime.test(type), 'Unexpected content type: ' + p);
       const bytes = Buffer.from(await response.arrayBuffer());
       assert.equal(sha(storedPlayHTML(bytes, digest)), digest, 'Served Market Insights bytes differ: ' + p);
