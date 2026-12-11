@@ -1,7 +1,7 @@
-name: Publish My Grove navigation links
+name: Publish My NFTrees name
 on:
   push:
-    branches: [feat/my-grove-links]
+    branches: [feat/my-nftrees-name]
 permissions:
   contents: read
 concurrency:
@@ -27,7 +27,7 @@ jobs:
       - name: Capture and verify preserved candidate
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          EXPECTED_DEPLOY: 6b1b54be908e17c8933062f6
+          EXPECTED_DEPLOY: 6b1b8565edb12d56b34e16fd
           SOURCE_COMMIT: ${{ github.sha }}
         run: |
           node scripts/release-my-grove-links.mjs candidate
@@ -41,7 +41,7 @@ jobs:
       - name: Publish verified candidate and audit complete inventory
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          EXPECTED_DEPLOY: 6b1b54be908e17c8933062f6
+          EXPECTED_DEPLOY: 6b1b8565edb12d56b34e16fd
           SOURCE_COMMIT: ${{ github.sha }}
           MY_GROVE_VALIDATION_FILE: .netlify/my-grove-links/browser-review.json
         run: node scripts/release-my-grove-links.mjs publish
@@ -56,5 +56,6 @@ jobs:
           path: |
             .netlify/my-grove-links/report.json
             .netlify/my-grove-links/browser-review.json
+            .netlify/my-grove-links/canonical-review.json
             .netlify/my-grove-links/*.png
           include-hidden-files: true
