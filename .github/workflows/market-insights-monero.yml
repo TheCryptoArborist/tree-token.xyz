@@ -15,7 +15,6 @@ jobs:
     env:
       EXPECTED_DEPLOY: 6b1c1d4b7825d2f6993d1880
       SOURCE_COMMIT: ${{ github.sha }}
-      MARKET_INSIGHTS_BROWSER_MODULE: ${{ runner.temp }}/tree-market-browser/node_modules/playwright/index.mjs
       MARKET_INSIGHTS_VALIDATION_FILE: .netlify/market-insights-monero/browser-review.json
     steps:
       - uses: actions/checkout@v4
@@ -42,6 +41,8 @@ jobs:
           node scripts/release-market-insights-monero.mjs candidate
           node scripts/release-market-insights-monero.mjs verify
       - name: Check candidate layout and Monero behavior
+        env:
+          MARKET_INSIGHTS_BROWSER_MODULE: ${{ runner.temp }}/tree-market-browser/node_modules/playwright/index.mjs
         run: |
           MARKET_INSIGHTS_TEST_BASE=$(node -p "JSON.parse(require('fs').readFileSync('.netlify/market-insights-monero/report.json')).url") node scripts/check-market-insights-page.mjs
           cp .netlify/market-insights-browser-checks.json "$MARKET_INSIGHTS_VALIDATION_FILE"
@@ -52,6 +53,7 @@ jobs:
       - name: Verify canonical browser behavior
         env:
           MARKET_INSIGHTS_TEST_BASE: https://tree-token.xyz
+          MARKET_INSIGHTS_BROWSER_MODULE: ${{ runner.temp }}/tree-market-browser/node_modules/playwright/index.mjs
         run: node scripts/check-market-insights-page.mjs
       - uses: actions/upload-artifact@v4
         if: always()
