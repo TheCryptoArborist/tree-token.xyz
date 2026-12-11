@@ -547,6 +547,13 @@ export function transition(input, action, b, ctx) {
         b.reason.trim().length >= 5,
       "cancellation-reason-required",
     );
+    // Do not lock out reconciliation of an entry transfer or omit its refund.
+    // A caller's list of resolved IDs is insufficient: persist reconciliation first.
+    requireThat(
+      !s.intents.some((i) => i.status === "pending"),
+      "payments-unreconciled",
+      409,
+    );
     s.status = "cancelled";
     s.cancelledAt = stamp(now);
     s.reviewNotice = b.reason;
