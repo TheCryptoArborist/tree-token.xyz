@@ -1,3 +1,13 @@
+# TREE Community hub — December 11, 2026
+
+[Published hub](https://tree-token.xyz/community/) · [Release record](tree-community-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48899727334)
+
+Locked production deployment `6b1c8a01fabf56a6c58511d9` preserves 69 functions, five schedules and 1,058 unrelated static paths. Source commit `8b1385634edcef4740df86dd6b121cbbdeb107ec` updates the homepage entry point, Command Center and Arcade sign-in panel and adds two hub files. Candidate and production checks passed at 320, 390 and 1280 pixels.
+
+The directory reads NFTree.net's tree-community function. It shows verified gallery links only for names whose current SuiNS resolution matches the listed address. SuiNS handles registration. Membership display does not grant game access or rewards.
+
+---
+
 # Market Insights Fear & Greed logos — published December 11, 2026
 
 The Bitcoin, Ethereum, SUI, BNB and Monero cards now show their respective logos alongside the name. The Broad Crypto card uses a neutral market-bars icon. All six icons use the same 26px slot and leave the score, default selection, gauge and existing share behavior unchanged. Token marks are served locally from the CoinMarketCap 64px icon set. The composite market icon is a local SVG.
