@@ -1,3 +1,24 @@
+# Current production — organizer database test, December 11, 2026
+
+Locked deploy `6b1c513cfa3b844f57c253c5`: **1,029 static paths,
+68 functions and five schedules**. Source `8a487cc`; workflow `48860246075`.
+Separate page: https://tree-token.xyz/canopy-settlement-test/
+Uses the existing wallet modules bundled into the page and direct function route.
+Added isolated organizer test tables and handler; all prior site files, functions,
+schedules and configuration preserved. No real funds, official ledger writes or
+reward grants. Earlier release caught and corrected API routing and module packaging.
+
+Local service/SQL and desktop/mobile tests passed; live fresh signed-out checks
+passed at 1440 and 390 pixels, with no page errors or overflow. Invalid sessions
+return 401. Real organizer-wallet acceptance remains for Peter.
+
+[Release](../docs/canopy-crown/settlement-test-release-20261211.json),
+[inventory](../docs/canopy-crown/settlement-test-inventory-20261211.json),
+[test scope](../docs/canopy-crown/SETTLEMENT-TEST-20261211.md).
+Capture a fresh full inventory before the next release.
+
+---
+
 # Current production — organizer practice page, December 11, 2026
 
 Locked deploy `6b1b54be908e17c8933062f6`: **1,023 static paths, 67 functions,
