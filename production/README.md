@@ -1,3 +1,13 @@
+# Market Insights chart sharing and Monero placement — published December 11, 2026
+
+Monero now appears in the main Fear & Greed lineup. SUI stays the default, and selecting XMR shows Monero’s reading and the default 30-day history in the shared explorer. All six price charts and six Fear & Greed views now have a branded share sheet and their own social preview and permanent chart link.
+
+Locked ready deployment `6b1c55fd3d9289bf9ef10841`, reviewed delivery source `555f1cc8e440c828d6c63060aaa732bb5f9afe84`, [PR #393](https://github.com/TheCryptoArborist/tree-token.xyz/pull/393). [Release run 48863690802](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48863690802) passed candidate and canonical browser checks at 320, 390, 768 and 1363 CSS pixels. Browser fixtures cover all 12 share destinations, artwork, metadata and asset selection. The real CryptoKeyhole XMR payload was checked separately.
+
+The release changed only `/market-insights/index.html` and `/market-insights/sentiment.js` among existing paths. It added 26 static paths for two share modules and 12 preview pages with matching images. All **1,027 unrelated static paths**, **68 complete backend records**, **five schedules**, and protected settings were preserved. [Complete release manifest](market-insights-chart-sharing-release-20261211.json).
+
+---
+
 # Market Insights Monero — published December 11, 2026
 
 The Price Charts tab now includes **XMR/USD** from Kraken via the existing TradingView chart. A standalone **Monero Fear & Greed** card below the existing explorer shows CryptoKeyhole's latest XMR score and 30 days of history. The original gauge, default selection, controls, and other feeds are unchanged.

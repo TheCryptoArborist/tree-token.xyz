@@ -545,7 +545,7 @@
 
     /* SUI-first, source-verified Fear & Greed explorer — matches TREE's dark/emerald/gold theme. */
     .mi-sentiment-pane { color:#edf8f4 }
-    .mi-sentiment-cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:17px 0 }
+    .mi-sentiment-cards { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; margin:17px 0 }
     .mi-sentiment-card {
       appearance:none; text-align:left; cursor:pointer; padding:17px; border-radius:17px;
       background:rgba(4,17,20,.93); border:1px solid rgba(0,255,160,.19); color:#d7f1e7;
@@ -618,12 +618,25 @@
     .mi-sentiment-secondary{background:rgba(0,0,0,.23);border:1px dashed #34d39966;color:#c6f8d8}
     .mi-sentiment-credit{font-size:.73rem;color:#95b5a9;margin:16px 0 0;line-height:1.75}
     .mi-sentiment-credit a{color:#9fd3c1;text-underline-offset:3px}
-    .mi-monero-card{margin-top:20px}
-    .mi-monero-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.35fr);gap:15px;margin-top:12px}
-    .mi-monero-grid h5{font-size:.9rem;margin:0;color:var(--gold)}
-    .mi-monero-readings summary{cursor:pointer;color:#9fd3c1;font-size:.85rem}
-    .mi-monero-readings ol{margin-bottom:0}
-    @media(max-width:810px){.mi-monero-grid{grid-template-columns:minmax(0,1fr)}}
+    .mi-chart-share-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px}
+    .mi-chart-share-heading h3{margin:0}
+    .mi-chart-share-open{min-height:42px;border:1px solid #407065;border-radius:999px;background:#102a29;color:#e6fff5;padding:8px 14px;font:.82rem/1.2 system-ui;font-weight:800;cursor:pointer}
+    .mi-chart-share-open:hover{border-color:var(--green)}
+    .mi-chart-share-sheet{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:18px;border:1px solid #365a55;border-radius:22px;background:#071820;color:#effcf7;box-shadow:0 24px 70px #000a}
+    .mi-chart-share-sheet::backdrop{background:#03090dd4}
+    .mi-chart-share-brand{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#a5d8c7;font-size:.7rem;letter-spacing:.12em;font-weight:850}
+    .mi-chart-share-close{min-width:42px;min-height:42px;border-radius:50%;border:1px solid #365a55;color:#effcf7;background:#10242b;font-size:1.4rem;cursor:pointer}
+    .mi-chart-share-sheet h2{margin:3px 0 13px;font-size:clamp(1.2rem,5vw,1.6rem);line-height:1.18;overflow-wrap:anywhere}
+    .mi-chart-share-preview{display:block;width:100%;height:auto;aspect-ratio:1200/630;background:#0c272b;border:1px solid #365a55;border-radius:12px;box-sizing:border-box}
+    .mi-chart-share-copy{margin:11px 0;color:#b0c8c7;font-size:.86rem;line-height:1.45}
+    .mi-chart-share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+    .mi-chart-share-actions :is(a,button){box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px;border:1px solid #365a55;border-radius:10px;background:#112b31;color:#effcf7;font:800 .85rem/1.2 system-ui;text-decoration:none;cursor:pointer}
+    .mi-chart-share-actions :is(a,button):hover{border-color:var(--share-accent,#54eda9)}
+    .mi-chart-share-actions #mi-chart-share-copy{background:var(--share-accent,#54eda9);color:#0b171a;border-color:transparent}
+    .mi-chart-share-actions [hidden]{display:none}
+    .mi-chart-share-label{display:block;font-size:.7rem;color:#b0c8c7}
+    .mi-chart-share-label input{box-sizing:border-box;width:100%;margin-top:4px;padding:7px 8px;border-radius:7px;border:1px solid #365a55;background:#051015;color:#effcf7;font:inherit}
+    .mi-chart-share-feedback{min-height:1.15em;margin:6px 0 0;font-size:.72rem;color:#a5e5cd}
     @media(max-width:980px){
       .mi-sentiment-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
     }
@@ -632,7 +645,6 @@
     }
     @media(max-width:600px){
       .mi-sentiment-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-      #mi-sentiment-card-market{grid-column:1/-1}
       .mi-sentiment-card{padding:11px 9px;border-radius:13px;min-width:0}
       .mi-sentiment-card-label{font-size:.84rem}
       .mi-sentiment-card-label small{font-size:.62rem}
@@ -775,7 +787,10 @@
       </div>
       <div class="mi-panels">
         <section class="mi-pane mi-sentiment-pane" id="mi-pane-sentiment" role="tabpanel" aria-labelledby="mi-tab-sentiment">
-          <h3>Crypto Fear &amp; Greed</h3>
+          <div class="mi-chart-share-heading">
+            <h3>Crypto Fear &amp; Greed</h3>
+            <button type="button" class="mi-chart-share-open" data-chart-share="sentiment" aria-haspopup="dialog" hidden>Share chart</button>
+          </div>
           <p class="mi-help">Select an index to explore its history and what is driving its score. Each reading uses CryptoKeyhole’s methodology and the data available for that asset.</p>
           <div class="mi-sentiment-cards" role="group" aria-label="Choose which sentiment index to explore">
             <button type="button" class="mi-sentiment-card selected" id="mi-sentiment-card-sui" data-sentiment-asset="sui" aria-pressed="true">
@@ -801,6 +816,12 @@
               <strong id="mi-sentiment-card-score-btc">—</strong>
               <span id="mi-sentiment-card-label-btc">Awaiting official data</span>
               <small id="mi-sentiment-card-date-btc">Not verified</small>
+            </button>
+            <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-xmr" data-sentiment-asset="xmr" aria-pressed="false">
+              <span class="mi-sentiment-card-label">Monero <small>XMR sentiment</small></span>
+              <strong id="mi-sentiment-card-score-xmr">—</strong>
+              <span id="mi-sentiment-card-label-xmr">Awaiting official data</span>
+              <small id="mi-sentiment-card-date-xmr">Not verified</small>
             </button>
             <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-market" data-sentiment-asset="market" aria-pressed="false">
               <span class="mi-sentiment-card-label">Market <small>Broad crypto</small></span>
@@ -861,37 +882,13 @@
             <button type="button" id="mi-sentiment-copy" class="mi-sentiment-secondary">Copy summary</button>
           </div>
           <p class="mi-sentiment-credit">Data, methodology and hourly observations: <a id="mi-sentiment-source-link" href="https://cryptokeyhole.com/fear-and-greed-index/sui/" target="_blank" rel="noopener noreferrer">CryptoKeyhole</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. The reading is the sentiment of the selected <strong>asset</strong>, not a measure of TREE investor sentiment or every project on its chain. Check each reading’s date and time when comparing indexes. No investment signal is implied.</p>
-          <section class="mi-sentiment-details mi-monero-card" aria-labelledby="mi-monero-heading">
-            <div class="mi-sentiment-overline">XMR SENTIMENT</div>
-            <h4 id="mi-monero-heading">Monero Fear &amp; Greed</h4>
-            <p class="mi-help">A separate 0–100 reading for Monero. It does not change the index selected above.</p>
-            <div class="mi-monero-grid">
-              <div class="mi-sentiment-current">
-                <h5>Latest reading</h5>
-                <div class="mi-sentiment-score"><strong id="mi-monero-score">—</strong><span>/ 100</span></div>
-                <strong id="mi-monero-zone" class="mi-sentiment-zone">Awaiting provider</strong>
-                <p id="mi-monero-asof" class="mi-small">No verified observation yet</p>
-                <button type="button" id="mi-monero-refresh" class="mi-sentiment-secondary">Refresh Monero</button>
-              </div>
-              <div class="mi-sentiment-right">
-                <h5>30-day history</h5>
-                <div class="mi-sentiment-chart-frame">
-                  <svg id="mi-monero-chart" viewBox="0 0 700 230" role="img" aria-label="Monero daily Fear and Greed scores on a zero to one hundred scale"></svg>
-                </div>
-                <p class="mi-small" id="mi-monero-chart-meta">Daily readings from CryptoKeyhole</p>
-                <details id="mi-monero-readings" class="mi-monero-readings" hidden>
-                  <summary>View daily readings</summary>
-                  <ol id="mi-monero-days" class="mi-sentiment-recent-list"></ol>
-                </details>
-              </div>
-            </div>
-            <p id="mi-monero-status" class="mi-sentiment-status" role="status">Loading Monero sentiment…</p>
-            <p class="mi-sentiment-credit">Data and methodology from <a href="https://cryptokeyhole.com/fear-and-greed-index/xmr/" target="_blank" rel="noopener noreferrer">CryptoKeyhole</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. Today’s UTC reading can change before the day closes.</p>
-          </section>
         </section>
 
         <section class="mi-pane" id="mi-pane-prices" role="tabpanel" aria-labelledby="mi-tab-prices" hidden>
-          <h3>Price history and trading volume</h3>
+          <div class="mi-chart-share-heading">
+            <h3>Price history and trading volume</h3>
+            <button type="button" class="mi-chart-share-open" data-chart-share="price" aria-haspopup="dialog" hidden>Share chart</button>
+          </div>
           <p class="mi-help">Choose a coin, then use the chart controls to explore its price and trading volume. BTC, ETH, SUI, BNB and XMR charts come from TradingView. TREE’s chart comes from Noodles.</p>
           <div class="mi-choices" role="group" aria-label="Choose a cryptocurrency price chart">
             <button type="button" data-price-asset="BTC" class="selected" aria-pressed="true">BTC</button>
@@ -1226,6 +1223,24 @@
     </section>
 
   </main>
+  <dialog id="mi-chart-share-sheet" class="mi-chart-share-sheet" aria-labelledby="mi-chart-share-title">
+    <div class="mi-chart-share-brand">
+      <span>TREE MARKET INSIGHTS</span>
+      <form method="dialog"><button type="submit" class="mi-chart-share-close" aria-label="Close share sheet" autofocus>×</button></form>
+    </div>
+    <h2 id="mi-chart-share-title">Share chart</h2>
+    <img id="mi-chart-share-image" class="mi-chart-share-preview" width="1200" height="630" alt="">
+    <p id="mi-chart-share-description" class="mi-chart-share-copy"></p>
+    <div class="mi-chart-share-actions">
+      <button type="button" id="mi-chart-share-copy">Copy link</button>
+      <a id="mi-chart-share-telegram" target="_blank" rel="noopener noreferrer">Telegram</a>
+      <a id="mi-chart-share-x" target="_blank" rel="noopener noreferrer">X</a>
+      <a id="mi-chart-share-facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <button type="button" id="mi-chart-share-native" hidden>More apps</button>
+    </div>
+    <label class="mi-chart-share-label">Chart link <input type="url" id="mi-chart-share-url" readonly></label>
+    <p id="mi-chart-share-feedback" class="mi-chart-share-feedback" role="status"></p>
+  </dialog>
   <footer class="site-footer">
     <div class="footer-inner">
       <p>© <span id="copyright-year">2026</span> THICKQUIDITY (TREE). All rights reserved.</p>
@@ -1244,6 +1259,7 @@
 
   <script src="/market-insights/insights.js" defer></script>
   <script src="/market-insights/sentiment.js" defer></script>
+  <script type="module" src="/market-insights/chart-share.mjs"></script>
   <script>
     (() => {
       const toggle = document.getElementById('nav-toggle');
