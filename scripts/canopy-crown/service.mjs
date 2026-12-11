@@ -8,6 +8,7 @@ import {
 } from "./domain.mjs";
 const sha = (value) => createHash("sha256").update(value).digest("hex");
 const adminActions = [
+  "reconcile-payment",
   "verify-score",
   "review",
   "disqualify",
@@ -19,6 +20,7 @@ const adminActions = [
   "review-notice",
 ];
 const fields = {
+  "reconcile-payment": ["intentId", "digest", "reason", "expectedVersion"],
   "verify-score": ["runId", "expectedVersion"],
   intent: [],
   confirm: ["intentId", "digest"],
@@ -157,6 +159,21 @@ export function createService(deps) {
         requireThat(intent, "intent-not-found", 404);
         ctx.payment = await deps.verifyPayment(intent, state, b.digest);
       }
+      if (action === "reconcile-payment") {
+        requireThat(deps.capabilities.reconciliation && deps.verifyReconciliation,
+          "payment-reconciliation-closed", 409);
+        requireThat(b.expectedVersion === state.version, "version-conflict", 409);
+        const intent = state.intents.find(i => i.id === b.intentId);
+        requireThat(intent, "intent-not-found", 404);
+        ctx.payment = await deps.verifyReconciliation(intent, state, b.digest);
+        if (!state.entries.some(e => e.wallet === intent.wallet) &&
+            ctx.payment.amountUnits === state.terms.entryFeeUnits &&
+            Date.parse(ctx.payment.paidAt) < Math.min(Date.parse(intent.expiresAt), Date.parse(state.registrationEnds)))
+          ctx.eligible = await deps.eligibility({wallet:intent.wallet}, origin);
+        const currentAuth = await deps.authenticate(req, origin);
+        requireThat(currentAuth?.wallet === auth.wallet, "invalid-session", 401);
+        requireThat(await deps.isOrganizer(currentAuth, origin), "organizer-required", 403);
+      }
       if (action === "start") {
         capability = randomBytes(32).toString("hex");
         ctx.capabilityHash = sha(capability);
@@ -225,8 +242,7 @@ export function createService(deps) {
         requireThat(currentAuth?.wallet === auth.wallet, "invalid-session", 401);
         requireThat(await deps.isOrganizer(currentAuth, origin), "organizer-required", 403);
       }
-      if (action === "finalize")
-        ctx.pendingResolved = await deps.reconcilePending(state);
+
       if (action === "retry-awards")
         ctx.delivered = await deps.deliverAwards(
           state.grants.filter((g) => g.status === "pending"),

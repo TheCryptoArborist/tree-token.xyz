@@ -372,3 +372,16 @@ Owner: Codex prepares; Peter authorizes public production launch and paid openin
 - [x] Downloadable actual-game diagnostic input journals.
 
 These completed items do not substitute for the integration and acceptance tasks above.
+
+
+## December 11 — known-receipt reconciliation candidate
+
+- [x] Add organizer-reviewed known-receipt reconciliation, separate per-transfer
+  refund obligations and persisted closeout guards. All 25 targeted tests passed,
+  including disposable SQL reload and authorization checks.
+- [ ] Add organizer controls, hosted isolated acceptance and additive SQL migration.
+- [ ] Complete receipt discovery and evidence-based no-payment resolution; handle
+  unbound receipts and receipts discovered after event lock before opening entries.
+
+See [implementation and limits](PAYMENT-RECONCILIATION-20261211.md). No deployment,
+real funds or hosted tournament data changes occurred in this step.

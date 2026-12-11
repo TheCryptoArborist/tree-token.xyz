@@ -147,6 +147,11 @@ function obligation(s, wallet, kind, amount) {
       digest: null,
     });
 }
+function hasUnresolvedPayments(s) {
+  return s.intents.some(i => i.status === "pending" ||
+    (i.status === "extra-payment" && !(s.paymentReviews || []).some(r =>
+      r.intentId === i.id && r.digest === i.digest && r.outcome === "refund")));
+}
 function refund(s) {
   for (const e of s.entries)
     obligation(s, e.wallet, "refund", TERMS.entryFeeUnits);
@@ -178,6 +183,7 @@ export function transition(input, action, b, ctx) {
     { wallet, now, id, organizer = false } = ctx;
   requireThat(walletOK(wallet) && Number.isFinite(now), "invalid-session", 401);
   const admin = [
+    "reconcile-payment",
     "verify-score",
     "review",
     "disqualify",
@@ -244,7 +250,8 @@ export function transition(input, action, b, ctx) {
       "payment-outside-window",
     );
     requireThat(
-      !s.intents.some((x) => x.digest === b.digest),
+      !s.intents.some((x) => x.digest === b.digest) &&
+        !(s.paymentReviews || []).some(r => r.digest === b.digest),
       "payment-used",
       409,
     );
@@ -275,6 +282,50 @@ export function transition(input, action, b, ctx) {
       receipts.push({ digest: b.digest, kind: "entry" });
       result = { entry };
     }
+  } else if (action === "reconcile-payment") {
+    requireThat(s.status === "scheduled", "event-locked", 409);
+    requireThat(typeof b.reason === "string" && b.reason.trim().length >= 5,
+      "review-reason-required");
+    const i = s.intents.find(i => i.id === b.intentId);
+    requireThat(i, "intent-not-found", 404);
+    const p = ctx.payment;
+    requireThat(p?.digest === b.digest && p.intentId === i.id &&
+      p.eventId === s.id && p.wallet === i.wallet &&
+      /^[1-9]\d*$/.test(p.amountUnits || "") && /^[1-9]\d*$/.test(p.checkpoint || "") &&
+      time(p.paidAt) >= Math.max(time(i.createdAt), time(s.registrationOpens)) &&
+      time(p.paidAt) <= now, "payment-not-verified");
+    s.paymentReviews ||= [];
+    const prior = s.paymentReviews.find(r => r.digest === b.digest);
+    if (prior) {
+      requireThat(prior.intentId === i.id, "payment-used", 409);
+      return {state: input, result: {paymentReview: prior}, receipts};
+    }
+    const recordedExtra = i.status === "extra-payment" && i.digest === b.digest;
+    requireThat(!s.intents.some(x => x.digest === b.digest && ! (x.id === i.id && recordedExtra)) &&
+      !s.settlements.some(x => x.digest === b.digest), "payment-used", 409);
+    const timely = time(p.paidAt) < Math.min(time(i.expiresAt), time(s.registrationEnds));
+    const existing = s.entries.find(e => e.wallet === i.wallet);
+    const acceptsEntry = !recordedExtra && timely && p.amountUnits === TERMS.entryFeeUnits && !existing;
+    if (acceptsEntry) requireThat(ctx.eligible === true, "nftree-required", 403);
+    const outcome = acceptsEntry ? "entry" : "refund";
+    if (acceptsEntry) {
+      s.entries.push({wallet:i.wallet, intentId:i.id, digest:p.digest, paidAt:p.paidAt,
+        confirmedAt:stamp(now), disqualified:false});
+      grant(s, i.wallet, "contenderFrame", now);
+      grant(s, i.wallet, "contenderBadge", now);
+    } else {
+      // One obligation per incoming transfer, independent of event-wide entry refunds.
+      s.settlements.push({id:`${s.id}:payment-refund:${p.digest}`, wallet:i.wallet,
+        kind:"refund", amountUnits:p.amountUnits, status:"unpaid", digest:null,
+        sourceDigest:p.digest, createdAt:stamp(now)});
+    }
+    if (i.status === "pending") Object.assign(i, {
+      status: acceptsEntry ? "confirmed" : "extra-payment", digest:p.digest, paidAt:p.paidAt,
+    });
+    const review = {...p, outcome, reason:b.reason.trim(), reviewedAt:stamp(now), reviewedBy:wallet};
+    s.paymentReviews.push(review);
+    if (!recordedExtra) receipts.push({digest:p.digest, kind:acceptsEntry ? "entry" : "extra-payment"});
+    result = {paymentReview:review};
   } else if (action === "start") {
     requireThat(windows(s, now).competition, "competition-closed", 409);
     requireThat(ownEntry() && !ownEntry().disqualified, "entry-required", 403);
@@ -427,11 +478,7 @@ export function transition(input, action, b, ctx) {
       409,
     );
     requireThat(
-      !s.intents.some(
-        (i) =>
-          i.status === "pending" &&
-          ctx.pendingResolved?.includes(i.id) !== true,
-      ),
+      !hasUnresolvedPayments(s),
       "payments-unreconciled",
       409,
     );
@@ -477,9 +524,9 @@ export function transition(input, action, b, ctx) {
         ctx.settlement?.amountUnits === p.amountUnits &&
         time(ctx.settlement.paidAt) >=
           time(
-            p.kind === "prize"
+            p.createdAt || (p.kind === "prize"
               ? s.final.finalizedAt
-              : s.cancelledAt || s.final.finalizedAt,
+              : s.cancelledAt || s.final.finalizedAt),
           ),
       "settlement-not-verified",
     );
@@ -555,7 +602,7 @@ export function transition(input, action, b, ctx) {
     // Do not lock out reconciliation of an entry transfer or omit its refund.
     // A caller's list of resolved IDs is insufficient: persist reconciliation first.
     requireThat(
-      !s.intents.some((i) => i.status === "pending"),
+      !hasUnresolvedPayments(s),
       "payments-unreconciled",
       409,
     );
@@ -625,6 +672,7 @@ export function publicView(s, now, wallet = null, admin = false) {
             runs: s.runs.map(({ capabilityHash, evidence, ...r }) => r),
             grants: s.grants,
             settlements: s.settlements,
+            paymentReviews: s.paymentReviews || [],
           },
         }
       : {}),

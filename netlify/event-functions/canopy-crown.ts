@@ -1,3 +1,4 @@
+import { verifyReconciliation } from "../../scripts/canopy-crown/reconciliation.mjs";
 import { readSettlementTransaction } from '../../scripts/canopy-crown/settlement-history.mjs';
 import { createSessionAccess } from "../../scripts/canopy-crown/session-access.mjs";
 import { createReplayValidator } from "../../scripts/canopy-crown/replay-validation.mjs";
@@ -64,7 +65,7 @@ export default createService({
   origins: EVENT_ORIGINS,
   clock: Date.now,
   store: new CrownStore(rpc),
-  capabilities: { payments: false, scoring: false, awards: false },
+  capabilities: { payments: false, scoring: false, awards: false, reconciliation: false },
   ...createSessionAccess({rpc}),
   eligibility: async (auth: any, origin: string) => {
     await requireEventHolder(auth, origin, getCanonicalNftreeOwnership);
@@ -79,6 +80,8 @@ export default createService({
       Date.now(),
       decode,
     ),
+  verifyReconciliation: async (i: any, s: any, d: string) =>
+    verifyReconciliation(await readRecoveryTransaction(client(), d), i, s, d, Date.now(), decode),
   // No approved deterministic package or isolated executor is configured yet.
   validateRun: createReplayValidator(),
   verifySettlement: async (p: any, s: any, d: string) => ({
@@ -92,16 +95,13 @@ export default createService({
         sender: RECIPIENT,
         recipient: p.wallet,
         amountUnits: p.amountUnits,
-        notBefore: Date.parse(s.final?.finalizedAt || s.cancelledAt),
+        notBefore: Date.parse(p.createdAt || s.final?.finalizedAt || s.cancelledAt),
         notAfter: Date.now() + 1,
         now: Date.now(),
       },
       decode,
     ),
   }),
-  reconcilePending: async () => {
-    throw new CrownError("pending-chain-reconciliation-required", 409);
-  },
   deliverAwards: async () => {
     throw new CrownError("profile-studio-award-adapter-required", 409);
   },
