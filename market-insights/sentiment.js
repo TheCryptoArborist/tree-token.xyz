@@ -14,9 +14,10 @@
     eth: { coin: 'eth', name: 'Ethereum', page: ROOT + '/fear-and-greed-index/eth/' },
     bnb: { coin: 'bnb', name: 'BNB', page: ROOT + '/fear-and-greed-index/bnb/' },
     btc: { coin: 'btc', name: 'Bitcoin', page: ROOT + '/fear-and-greed-index/btc/' },
+    xmr: { coin: 'xmr', name: 'Monero', page: ROOT + '/fear-and-greed-index/xmr/' },
     market: { coin: 'market', name: 'Crypto market', page: ROOT + '/fear-and-greed-index/' }
   };
-  const assetOrder = ['sui', 'eth', 'bnb', 'btc', 'market'];
+  const assetOrder = ['sui', 'eth', 'bnb', 'btc', 'xmr', 'market'];
   // Plain-language labels follow CryptoKeyhole's published component definitions.
   // Match displayed names so provider-specific or newly added inputs are never guessed.
   const componentDescriptions = {
@@ -82,10 +83,17 @@
   };
   const dataFor = asset => state.response[asset] || null;
   const officialUrl = (asset, limit) => API + '?coin=' + encodeURIComponent(asset) + '&limit=' + limit;
-  const latestHistory = data => Array.isArray(data?.history) ? data.history.filter(row =>
-    row && /^\d{4}-\d{2}-\d{2}$/.test(row.date) && validScore(row.value) &&
-    row.date <= new Date().toISOString().slice(0, 10)
-  ).sort((a, b) => a.date.localeCompare(b.date)) : [];
+  function validUtcDay(day) {
+    if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+    const date = new Date(day + 'T00:00:00Z');
+    return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === day;
+  }
+  const latestHistory = data => {
+    if (!Array.isArray(data?.history)) return [];
+    const today = new Date().toISOString().slice(0, 10);
+    return [...new Map(data.history.filter(row => row && validUtcDay(row.date) && validScore(row.value) &&
+      row.date <= today).map(row => [row.date, row])).values()].sort((a, b) => a.date.localeCompare(b.date));
+  };
 
   async function request(asset, limit, { force = false } = {}) {
     if (!sources[asset]) throw Error('Unknown asset');
@@ -101,8 +109,10 @@
         if (!res.ok) throw Error('HTTP ' + res.status);
         const raw = await res.json();
         if (!required(raw)) throw Error('Invalid provider observation');
-        if (asset !== 'market' && raw.coin && String(raw.coin).toLowerCase() !== asset) throw Error('Unexpected asset in response');
+        if (asset !== 'market' && (asset === 'xmr' || raw.coin) && String(raw.coin).toLowerCase() !== asset) throw Error('Unexpected asset in response');
         if (limit > 20 && !Array.isArray(raw.history)) throw Error('No historical series supplied');
+        // A slow card-only request must not replace a longer history already loaded.
+        if (state.loadedLimit[asset] > limit) return state.response[asset];
         state.response[asset] = raw;
         state.loadedLimit[asset] = limit;
         state.lastRequest[asset] = Date.now();
@@ -150,6 +160,7 @@
     const source = sources[state.active];
     $('mi-sentiment-selected-name').textContent = source.name + ' sentiment';
     $('mi-sentiment-source-link').href = source.page;
+    $('mi-sentiment-svg').setAttribute('aria-label', source.name + ' daily Fear and Greed scores on a zero to one hundred scale');
     const summary = $('mi-sentiment-summary');
     if (!data) {
       $('mi-sentiment-number').textContent = '—';
@@ -187,6 +198,7 @@
       (state.active === 'sui' ? 'SUI token sentiment is not a measurement of TREE token sentiment or on-chain Sui activity.' :
        state.active === 'eth' ? 'This measures sentiment around Ether (ETH). Individual projects on Ethereum can behave differently.' :
        state.active === 'bnb' ? 'This measures sentiment around BNB. Individual projects on BNB Chain can behave differently.' :
+       state.active === 'xmr' ? 'This is CryptoKeyhole’s Monero (XMR) sentiment reading.' :
        state.active === 'market' ? 'The market score is CryptoKeyhole’s own weighted composite, not the Alternative.me index.' :
        'Bitcoin sentiment is measured by CryptoKeyhole’s asset-specific methodology.');
     renderComponents(data);
@@ -237,10 +249,10 @@
     }
   }
   function drawChart(points, allPoints) {
-    const svg = $('mi-sentiment-svg');
+    const svg = $('mi-sentiment-svg'), meta = $('mi-sentiment-chart-meta');
     svg.replaceChildren();
     if (points.length < 2) {
-      $('mi-sentiment-chart-meta').textContent = 'Not enough observations for this range.';
+      meta.textContent = 'Not enough observations for this range.';
       return;
     }
     const NS = 'http://www.w3.org/2000/svg';
@@ -295,13 +307,15 @@
     svg.appendChild(axis);
     const axisEnd = make('text',{x:x1,y:H-10,fill:'#a7bac1','font-size':12,'text-anchor':'end'});
     axisEnd.textContent = fmtDate(last.date + 'T00:00:00Z');svg.appendChild(axisEnd);
-    $('mi-sentiment-chart-meta').textContent =
+    meta.textContent =
       points.length + ' provider observations · ' + fmtDate(points[0].date+'T00:00:00Z') +
       '–' + fmtDate(last.date+'T00:00:00Z') + (state.showMA ? ' · dashed line: trailing 100-day average' : '');
   }
   function renderHistory(data) {
     const rows = latestHistory(data);
-    const selected = rows.slice(-state.range);
+    const day = validUtcDay(data.date) ? data.date : new Date(observationDate(data)).toISOString().slice(0, 10);
+    const firstDay = new Date(Date.parse(day + 'T00:00:00Z') - (state.range - 1) * 86400000).toISOString().slice(0, 10);
+    const selected = state.active === 'xmr' ? rows.filter(row => row.date >= firstDay && row.date <= day) : rows.slice(-state.range);
     drawChart(selected, rows);
     const recent = $('mi-sentiment-recent');recent.replaceChildren();
     for(const day of rows.slice(-7).reverse()) {
@@ -335,8 +349,17 @@
       if(asset === state.active) updateDetails();
     }
   }
+  function selectRange(range) {
+    state.range = range;
+    $$('[data-sentiment-range]').forEach(button => {
+      const active = Number(button.dataset.sentimentRange) === range;
+      button.setAttribute('aria-pressed', String(active));
+      button.classList.toggle('selected', active);
+    });
+  }
   async function activate(asset) {
     if (!sources[asset]) return;
+    if (asset === 'xmr' && state.active !== asset) selectRange(30);
     state.active = asset;
     updateCards();
     updateDetails();
@@ -347,8 +370,8 @@
       if(!loaded || asset !== state.active) return;
     }
     const data = dataFor(asset);
-    const old = data ? ageHours(observationDate(data)) > state.staleHours : true;
-    setStatus(old ? 'Observation is older than six hours; refresh to check for new data.' :
+    const old = data ? data.delayed === true || ageHours(observationDate(data)) > state.staleHours : true;
+    setStatus(old ? 'Provider observation is delayed; check its timestamp or refresh for new data.' :
       'Provider observation loaded. '+(data.status === 'open'?'This reading’s UTC day is not final.':
         data.status === 'closed'?'This UTC day is complete; CryptoKeyhole may revise the reading.':
         'The provider has not supplied the day’s completion status.'),old?'warning':'ok');
@@ -356,11 +379,13 @@
   async function initial() {
     if(state.initialized) return;
     state.initialized = true;
-    setStatus('Fetching official SUI, Ethereum, BNB, Bitcoin and crypto-market sentiment…');
+    const linkedAsset = new URLSearchParams(window.location.search).get('sentiment');
+    if (Object.hasOwn(sources, linkedAsset)) state.active = linkedAsset;
+    setStatus('Fetching official asset and market sentiment…');
     updateCards();
-    // Full SUI history loads first; other cards initially need only 8 rows.
+    // Load full history for the selected index; other cards only need a short reading.
     // Selecting any other asset loads its full history on demand.
-    await Promise.allSettled(assetOrder.map(asset => load(asset, asset === 'sui' ? 366 : 8)));
+    await Promise.allSettled(assetOrder.map(asset => load(asset, asset === state.active ? 366 : 8)));
     await activate(state.active);
   }
 
@@ -368,8 +393,7 @@
   $$('[data-sentiment-range]').forEach(button=>button.addEventListener('click',()=>{
     const range = Number(button.dataset.sentimentRange);
     if(![7,30,90,365].includes(range))return;
-    state.range = range;
-    $$('[data-sentiment-range]').forEach(el=>{ el.setAttribute('aria-pressed',String(el===button)); el.classList.toggle('selected',el===button); });
+    selectRange(range);
     const data=dataFor(state.active);
     if(data && state.loadedLimit[state.active]>=range) renderHistory(data);
     else activate(state.active);
@@ -388,9 +412,9 @@
       const failed=assetOrder.filter((asset,index)=>results[index].status!=='fulfilled'||results[index].value!==true);
       const activeFailed=failed.includes(state.active), activeData=dataFor(state.active);
       if(!failed.length){
-        const old=activeData && ageHours(observationDate(activeData))>state.staleHours;
-        setStatus(old?'All five feeds loaded. The selected observation is older than six hours; check its source date.':
-          'All five feeds loaded from CryptoKeyhole. Check each card’s observation date.',old?'warning':'ok');
+        const old=activeData && (activeData.delayed === true || ageHours(observationDate(activeData))>state.staleHours);
+        setStatus(old?'All six feeds loaded. The selected observation is delayed; check its source date.':
+          'All six feeds loaded from CryptoKeyhole. Check each card’s observation date.',old?'warning':'ok');
       }else{
         const message=failed.length===assetOrder.length?'No readings could be refreshed.':
           (assetOrder.length-failed.length)+' of '+assetOrder.length+' readings refreshed. Could not refresh: '+failed.map(asset=>sources[asset].name).join(', ')+'.';
@@ -437,8 +461,8 @@
     cx.fillStyle='#ffd166';cx.font='bold 48px system-ui';cx.fillText('TREE MARKET INSIGHTS',100,125);
     cx.fillStyle='#edf9f5';cx.font='bold 68px system-ui';cx.fillText('CRYPTO FEAR',70,256);cx.fillText('& GREED',70,343);
     for(let i=0;i<assetOrder.length;i++){
-      const coin=assetOrder[i],d=dataFor(coin),yy=385+i*103;
-      cx.fillStyle='rgba(10,33,36,.92)';cx.fillRect(68,yy,944,94);
+      const coin=assetOrder[i],d=dataFor(coin),yy=380+i*86;
+      cx.fillStyle='rgba(10,33,36,.92)';cx.fillRect(68,yy,944,77);
       cx.fillStyle='#34d399';cx.font='bold 26px system-ui';cx.fillText(sources[coin].name.toUpperCase(),100,yy+36);
       cx.fillStyle='#f4fbff';cx.font=(d?'bold 42px':'bold 30px')+' system-ui';
       cx.fillText(d?d.value+'/100':'Unavailable',430,yy+43);
@@ -448,7 +472,7 @@
       const date=d?observationDate(d):null;
       const timing=d?(fmtTime(date)+(d.status==='open'?' · day not final':d.status==='closed'?' · completed UTC day':'')+
         (ageHours(date)>state.staleHours?' · older than 6 hours':d.delayed?' · delayed':'')):'No verified observation';
-      cx.fillText(timing,100,yy+77);
+      cx.fillText(timing,100,yy+68);
     }
     cx.fillStyle='#aeb7cc';cx.font='22px system-ui';
     cx.fillText('Coin sentiment · SUI is not a measure of TREE sentiment',72,935);

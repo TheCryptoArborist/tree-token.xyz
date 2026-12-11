@@ -1,3 +1,33 @@
+# Market Insights Fear & Greed logos — published December 11, 2026
+
+The Bitcoin, Ethereum, SUI, BNB and Monero cards now show their respective logos alongside the name. The Broad Crypto card uses a neutral market-bars icon. All six icons use the same 26px slot and leave the score, default selection, gauge and existing share behavior unchanged. Token marks are served locally from the CoinMarketCap 64px icon set. The composite market icon is a local SVG.
+
+Locked ready deployment `6b1c5869593871b487f1b8a7`, reviewed source `b82179ebc5b9cef60d4ea8f0f4150a2278e1b536`, [PR #394](https://github.com/TheCryptoArborist/tree-token.xyz/pull/394), [release run 48865576971](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48865576971). The candidate passed at 320, 390, 768 and 1363 CSS pixels. The published HTML and all six icon files matched the reviewed bytes. The canonical CI check passed its icon/layout cases, then timed out on an existing BTC share navigation in the desktop pass. A separate browser replay of 37 freshly fetched production files passed all four viewport suites, including all 12 share destinations.
+
+Only `/market-insights/index.html` changed among existing paths. Six icon files were added. All **1,054 unrelated static paths**, **68 backend records**, **five schedules**, and protected settings were preserved. [Complete release manifest](market-insights-token-logos-release-20261211.json).
+
+---
+
+# Market Insights chart sharing and Monero placement — published December 11, 2026
+
+Monero now appears in the main Fear & Greed lineup. SUI stays the default, and selecting XMR shows Monero’s reading and the default 30-day history in the shared explorer. All six price charts and six Fear & Greed views now have a branded share sheet and their own social preview and permanent chart link.
+
+Locked ready deployment `6b1c55fd3d9289bf9ef10841`, reviewed delivery source `555f1cc8e440c828d6c63060aaa732bb5f9afe84`, [PR #393](https://github.com/TheCryptoArborist/tree-token.xyz/pull/393). [Release run 48863690802](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48863690802) passed candidate and canonical browser checks at 320, 390, 768 and 1363 CSS pixels. Browser fixtures cover all 12 share destinations, artwork, metadata and asset selection. The real CryptoKeyhole XMR payload was checked separately.
+
+The release changed only `/market-insights/index.html` and `/market-insights/sentiment.js` among existing paths. It added 26 static paths for two share modules and 12 preview pages with matching images. All **1,027 unrelated static paths**, **68 complete backend records**, **five schedules**, and protected settings were preserved. [Complete release manifest](market-insights-chart-sharing-release-20261211.json).
+
+---
+
+# Market Insights Monero — published December 11, 2026
+
+The Price Charts tab now includes **XMR/USD** from Kraken via the existing TradingView chart. A standalone **Monero Fear & Greed** card below the existing explorer shows CryptoKeyhole's latest XMR score and 30 days of history. The original gauge, default selection, controls, and other feeds are unchanged.
+
+Locked ready deployment `6b1c4e3166edbfbb729e7b17`, reviewed source `85c0f3a822c1910dba9d50927398852102f20b92`, merged main `26dd440f494fdd85d0e3079085fbfbefd9ac1ae0`, [PR #391](https://github.com/TheCryptoArborist/tree-token.xyz/pull/391). [Release run 48857833543](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48857833543) verified the candidate and canonical page at 320, 390, 768, and 1363 CSS pixels. The browser uses controlled market fixtures. The real XMR feed was checked separately for 30 distinct daily readings.
+
+Only `/market-insights/index.html`, `/market-insights/insights.js`, and `/market-insights/sentiment.js` changed in production. All **1,023 unrelated static paths**, **67 backend records**, **five schedules**, and protected settings were preserved. [Complete release manifest](market-insights-monero-release-20261211.json).
+
+---
+
 # Command Center NFTrees NEW badge — published December 11, 2026
 
 **My NFTrees** now has the same glowing leaf-and-NEW badge as the homepage. It sits beside the label inside the existing link, after Profile Studio, and respects reduced-motion preferences.

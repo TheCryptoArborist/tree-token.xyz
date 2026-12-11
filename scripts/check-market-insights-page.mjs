@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { shareCharts } from '../market-insights/chart-share-catalog.mjs';
 
 const baseURL = new URL(process.env.MARKET_INSIGHTS_TEST_BASE || 'http://127.0.0.1:8765').origin;
 const targetURL = new URL('/market-insights/', baseURL).href;
@@ -24,13 +25,14 @@ const report = {
 };
 await fs.mkdir(output, { recursive: true });
 
-function sentimentFixture(coin) {
+function sentimentFixture(coin, days=31) {
   return {
     coin, value: 50, label: 'Neutral', band: 'neutral', status: 'open',
     asOf: new Date(fixtureTime * 1000).toISOString(), testOnly: true,
-    history: Array.from({ length: 31 }, (_, i) => ({
-      date: new Date((fixtureTime - (30 - i) * 86400) * 1000).toISOString().slice(0, 10),
-      value: 50, label: 'Neutral', band: 'neutral', status: i === 30 ? 'open' : 'closed'
+    history: Array.from({ length: days }, (_, i) => ({
+      date: new Date((fixtureTime - (days - 1 - i) * 86400) * 1000).toISOString().slice(0, 10),
+      value: coin === 'XMR' ? 28 + i % 11 : 50, label: coin === 'XMR' ? 'Fear' : 'Neutral',
+      band: coin === 'XMR' ? 'fear' : 'neutral', status: i === days - 1 ? 'open' : 'closed'
     })),
     components: ['Price momentum', 'Volatility', 'Funding rates', 'Open interest', 'Taker flow', 'Long/short ratio']
       .map((name, i) => ({ name, score: 50, weight: [25, 15, 15, 10, 10, 5][i] }))
@@ -42,6 +44,7 @@ const cbbiFixture = Object.fromEntries(
 );
 
 async function configureNetwork(context, result) {
+  let moneroRequests = 0;
   await context.route('**/*', async route => {
     const request = route.request(), url = new URL(request.url());
     if (!['GET', 'HEAD'].includes(request.method())) {
@@ -52,7 +55,20 @@ async function configureNetwork(context, result) {
     result.interceptedRequests[url.origin + url.pathname] = (result.interceptedRequests[url.origin + url.pathname] || 0) + 1;
     const json = body => route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(body) });
     if (url.href === 'https://mempool.space/api/v1/prices') return json({ USD: quoteUSD, time: fixtureTime, testOnly: true });
-    if (url.origin === 'https://cryptokeyhole.com' && url.pathname === '/api/v1/fear-and-greed') return json(sentimentFixture(url.searchParams.get('coin')));
+    if (url.origin === 'https://cryptokeyhole.com' && url.pathname === '/api/v1/fear-and-greed') {
+      const coin = url.searchParams.get('coin');
+      if (coin === 'xmr') {
+        const days = Number(url.searchParams.get('limit'));
+        const fixture = sentimentFixture('XMR', days);
+        if (++moneroRequests === 3) fixture.coin = 'BTC';
+        else if (moneroRequests === 4) {
+          fixture.delayed = true;
+          fixture.history.splice(-4, 1);
+        }
+        return json({ ...fixture, value: 34, label: 'Fear', band: 'fear' });
+      }
+      return json(sentimentFixture(coin));
+    }
     if (url.href === 'https://colintalkscrypto.com/cbbi/data/latest.json') return json(cbbiFixture);
     if (request.resourceType() === 'document') {
       return route.fulfill({ status: 200, contentType: 'text/html', body: '<!doctype html><meta name="viewport" content="width=device-width"><style>body{background:#081820;color:#a0b9bf;font:14px system-ui;padding:16px;overflow-wrap:anywhere}</style><p>CI TEST PLACEHOLDER · External chart content is intentionally blocked.</p>' });
@@ -60,6 +76,43 @@ async function configureNetwork(context, result) {
     if (request.resourceType() === 'script') return route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* CI ONLY: external script blocked; no provider request was sent. */' });
     return route.abort('blockedbyclient');
   });
+}
+
+async function checkChartSheet(page, result, kind, title, slug) {
+  const trigger = page.locator('[data-chart-share="' + kind + '"]');
+  await trigger.click();
+  const dialog = page.getByRole('dialog', {name:title});
+  assert(await dialog.isVisible());
+  const expected = 'https://tree-token.xyz/market-insights/share/' + slug + '.html';
+  assert.equal(await dialog.locator('#mi-chart-share-title').textContent(), title);
+  assert.equal(await dialog.getByLabel('Chart link').inputValue(), expected);
+  assert.equal(await dialog.locator('img').getAttribute('src'), '/market-insights/share/' + slug + '.jpg');
+  await dialog.locator('img').evaluate(img => img.decode());
+  assert.deepEqual(await dialog.locator('img').evaluate(img => [img.naturalWidth,img.naturalHeight]), [1200,630]);
+  const telegram = new URL(await dialog.getByRole('link',{name:'Telegram'}).getAttribute('href'));
+  const x = new URL(await dialog.getByRole('link',{name:'X',exact:true}).getAttribute('href'));
+  const facebook = new URL(await dialog.getByRole('link',{name:'Facebook'}).getAttribute('href'));
+  assert.equal(telegram.searchParams.get('url'), expected);
+  assert.equal(x.searchParams.get('url'), expected);
+  assert.equal(facebook.searchParams.get('u'), expected);
+  assert.equal(x.searchParams.get('text'), title + ' on TREE Market Insights');
+  assert(!x.search.includes('+'));
+  await dialog.getByRole('button',{name:'Copy link'}).click();
+  assert.equal(await page.evaluate(() => window.lastChartCopy), expected);
+  await dialog.getByRole('button',{name:'More apps'}).click();
+  assert.equal(await page.evaluate(() => window.lastNativeChartShare.title), title + ' | TREE Market Insights');
+  assert.equal(await page.evaluate(() => window.lastNativeChartShare.url), expected);
+  const dimensions = await dialog.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return { left:r.left, right:r.right, viewport:innerWidth, scroll:el.scrollWidth, inner:el.clientWidth };
+  });
+  assert(dimensions.left >= 0 && dimensions.right <= dimensions.viewport && dimensions.scroll <= dimensions.inner + 1);
+  if (slug === 'sentiment-xmr' && result.width === 390) {
+    await dialog.screenshot({path:path.join(output,'market-insights-390-share-sheet.png'),animations:'disabled'});
+  }
+  await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await page.waitForFunction(kind => document.activeElement?.dataset.chartShare === kind, kind);
 }
 
 async function check(result, name, action) {
@@ -141,13 +194,18 @@ try {
   const modulePath = process.env.MARKET_INSIGHTS_BROWSER_MODULE;
   assert(modulePath, 'Set MARKET_INSIGHTS_BROWSER_MODULE to the isolated Playwright index module path');
   const { chromium } = await import(modulePath.startsWith('file:') ? modulePath : pathToFileURL(path.resolve(modulePath)).href);
-  browser = await chromium.launch({ headless: true });
+  browser = await chromium.launch({ headless: true, ...(process.env.MARKET_INSIGHTS_CHROMIUM ?
+    { executablePath: process.env.MARKET_INSIGHTS_CHROMIUM } : {}) });
   report.browserVersion = browser.version();
   for (const width of widths) {
     const result = { width, height: 900, passed: false, cases: [], layouts: [], screenshots: [], consoleErrors: [], networkViolations: [], interceptedRequests: {} };
     report.results.push(result);
     const context = await browser.newContext({ viewport: { width, height: result.height }, deviceScaleFactor: 1, reducedMotion: 'reduce', serviceWorkers: 'block' });
     await configureNetwork(context, result);
+    await context.addInitScript(() => {
+      Object.defineProperty(navigator, 'share', { configurable:true, value: async payload => { window.lastNativeChartShare = payload; } });
+      Object.defineProperty(navigator, 'clipboard', { configurable:true, value:{writeText:async value => { window.lastChartCopy = value; }} });
+    });
     const page = await context.newPage();
     page.setDefaultTimeout(8000);
     page.on('pageerror', error => result.consoleErrors.push({ type: 'pageerror', message: error.message }));
@@ -165,8 +223,62 @@ try {
         assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), 'https://tree-token.xyz/market-insights/');
         assert.deepEqual(await page.locator('[data-mi-tab]').evaluateAll(els => els.map(el => el.dataset.miTab)), tabs);
         assert.deepEqual((await page.locator('[data-mi-tab]').allTextContents()).map(x => x.trim()), tabLabels);
-        assert.deepEqual(await page.locator('[data-sentiment-asset]').evaluateAll(els => els.map(el => el.dataset.sentimentAsset)), ['sui', 'eth', 'bnb', 'btc', 'market']);
-        assert.deepEqual((await page.locator('.mi-sentiment-card-label').allTextContents()).map(x => x.replace(/\s+/g, ' ').trim()), ['SUI SUI sentiment', 'Ethereum ETH sentiment', 'BNB BNB sentiment', 'Bitcoin BTC sentiment', 'Market Broad crypto']);
+        assert.deepEqual(await page.locator('[data-sentiment-asset]').evaluateAll(els => els.map(el => el.dataset.sentimentAsset)), ['sui', 'eth', 'bnb', 'btc', 'xmr', 'market']);
+        assert.deepEqual((await page.locator('.mi-sentiment-card-label').allTextContents()).map(x => x.replace(/\s+/g, ' ').trim()), ['SUI SUI sentiment', 'Ethereum ETH sentiment', 'BNB BNB sentiment', 'Bitcoin BTC sentiment', 'Monero XMR sentiment', 'Market Broad crypto']);
+      });
+      await check(result, 'All six sentiment icons display beside the name without competing with the scores', async () => {
+        const cards = page.locator('[data-sentiment-asset]');
+        assert.equal(await cards.count(), 6);
+        for (const card of await cards.all()) {
+          const id = await card.getAttribute('data-sentiment-asset');
+          const icon = card.locator('.mi-sentiment-card-icon');
+          await icon.evaluate(image => image.decode());
+          assert.equal(await icon.getAttribute('src'), '/market-insights/sentiment-icons/' + id + (id === 'market' ? '.svg' : '.png'));
+          assert.equal(await icon.getAttribute('alt'), '');
+          assert.deepEqual(await icon.evaluate(image => [image.width,image.height]), [26,26]);
+          assert(await card.evaluate(el => {
+            const icon = el.querySelector('.mi-sentiment-card-icon').getBoundingClientRect();
+            const name = el.querySelector('.mi-sentiment-card-name').getBoundingClientRect();
+            return icon.right < name.left && parseFloat(getComputedStyle(el.querySelector(':scope > strong')).fontSize) > icon.width;
+          }));
+        }
+        if (width === 390) await page.locator('.mi-sentiment-cards').screenshot({
+          path: path.join(output, 'market-insights-390-token-logos.png'), animations:'disabled'
+        });
+      });
+      await check(result, 'Monero in the main lineup opens its own 30 daily readings on the shared gauge', async () => {
+        const monero = page.locator('#mi-sentiment-card-xmr');
+        const sui = page.locator('#mi-sentiment-card-sui');
+        assert.equal(await sui.getAttribute('aria-pressed'), 'true');
+        assert(await monero.evaluate(el => el.parentElement.classList.contains('mi-sentiment-cards')));
+        assert.equal(await page.locator('.mi-monero-card').count(), 0);
+        await page.waitForFunction(() => document.querySelector('#mi-sentiment-card-score-xmr')?.textContent === '34');
+        await page.locator('[data-sentiment-range="7"]').click();
+        await monero.click();
+        await page.waitForFunction(() => document.querySelector('#mi-sentiment-chart-meta')?.textContent.startsWith('30 provider observations'));
+        assert.equal(await page.locator('[data-sentiment-range="30"]').getAttribute('aria-pressed'), 'true');
+        assert.equal(await monero.getAttribute('aria-pressed'), 'true');
+        assert.equal(await page.locator('#mi-sentiment-number').textContent(), '34');
+        assert.equal(await page.locator('#mi-sentiment-label').textContent(), 'Fear');
+        assert.equal(await page.locator('#mi-sentiment-meter').evaluate(el => el.style.left), '34%');
+        assert.equal(await page.locator('#mi-sentiment-source-link').getAttribute('href'), 'https://cryptokeyhole.com/fear-and-greed-index/xmr/');
+        assert.match(await page.locator('#mi-sentiment-svg').getAttribute('aria-label'), /Monero/);
+        assert.equal(await page.locator('#mi-sentiment-svg polyline').count(), 1);
+        const timestamp = await page.locator('#mi-sentiment-asof').textContent();
+        await page.locator('#mi-sentiment-refresh').click();
+        await page.waitForFunction(() => document.querySelector('#mi-sentiment-status')?.textContent.includes('Could not refresh: Monero'));
+        assert.equal(await page.locator('#mi-sentiment-asof').textContent(), timestamp);
+        assert.equal(await page.locator('#mi-sentiment-number').textContent(), '34');
+        await page.locator('#mi-sentiment-refresh').click();
+        await page.waitForFunction(() => document.querySelector('#mi-sentiment-chart-meta')?.textContent.startsWith('29 provider observations'));
+        assert.match(await page.locator('#mi-sentiment-asof').textContent(), /delayed input/);
+        await page.locator('#mi-sentiment-refresh').click();
+        await page.waitForFunction(() => document.querySelector('#mi-sentiment-status')?.textContent.startsWith('All six feeds loaded'));
+        assert.match(await page.locator('#mi-sentiment-chart-meta').textContent(), /^30 provider observations/);
+        await checkChartSheet(page, result, 'sentiment', 'Monero (XMR) Fear & Greed', 'sentiment-xmr');
+        await sui.click();
+        assert.equal(await page.locator('#mi-sentiment-selected-name').textContent(), 'SUI sentiment');
+        assert.equal(await page.locator('#mi-sentiment-number').textContent(), '50');
       });
       await checkLayout(page, result, 'sentiment');
       await capture(page, result, 'sentiment-test');
@@ -202,8 +314,8 @@ try {
       await check(result, 'Rainbow guide arrow/Home/End/wrap keys and all modifier guards', () => checkTabKeyboard(page, '[data-rb-tab]', 'rainbow guide'));
 
       await page.locator('#mi-tab-prices').click();
-      await check(result, 'Five price assets, pressed states, correct USD/USDT labels and source links', async () => {
-        const assets = ['BTC', 'ETH', 'SUI', 'BNB', 'TREE'];
+      await check(result, 'Six price assets, pressed states, correct USD/USDT labels and source links', async () => {
+        const assets = ['BTC', 'ETH', 'SUI', 'BNB', 'XMR', 'TREE'];
         assert.deepEqual((await page.locator('[data-price-asset]').allTextContents()).map(x => x.trim()), assets);
         for (const asset of assets) {
           await page.locator('[data-price-asset="' + asset + '"]').click();
@@ -212,8 +324,22 @@ try {
           const description = await page.locator('#mi-price-description').innerText();
           const source = new URL(await page.locator('#mi-price-source').getAttribute('href'));
           if (asset === 'TREE') { assert.match(description, /TREE · USD · Noodles/); assert.equal(source.hostname, 'app.noodles.fi'); }
+          else if (asset === 'XMR') {
+            assert.equal(description, 'Monero · Kraken spot market · XMR/USD · TradingView');
+            assert.match(await page.locator('#mi-price-reading').textContent(), /USD per XMR/);
+            assert.equal(source.href, 'https://www.tradingview.com/symbols/XMRUSD/?exchange=KRAKEN');
+            const options = JSON.parse(await page.locator('#mi-price-stage script').textContent());
+            assert.equal(options.symbol, 'KRAKEN:XMRUSD');
+            assert.equal(options.hide_volume, false);
+          }
           else { assert(description.includes(asset + '/USDT')); assert.equal(source.hostname, 'www.tradingview.com'); assert.equal(source.pathname, '/symbols/' + asset + 'USDT/'); assert.equal(source.searchParams.get('exchange'), 'BINANCE'); }
           await checkLayout(page, result, 'price-' + asset);
+        }
+      });
+      await check(result, 'Branded chart share sheets for all six price assets', async () => {
+        for (const chart of shareCharts.filter(item => item.category === 'Price Chart')) {
+          await page.locator('[data-price-asset="' + chart.ticker + '"]').click();
+          await checkChartSheet(page, result, 'price', chart.title, 'price-' + chart.ticker.toLowerCase());
         }
       });
       await capture(page, result, 'price-tree-test');
@@ -233,6 +359,34 @@ try {
       });
       await checkLayout(page, result, 'cycles-2009-maximum');
       await capture(page, result, 'cycles-2009-maximum-test');
+      if (width === 1363) await check(result, 'Every chart preview has static social metadata and opens the exact chart', async () => {
+        const otherTab = await context.newPage();
+        try {
+          for (const chart of shareCharts) {
+            const markup = await (await context.request.get(new URL(chart.landing, baseURL).href)).text();
+            const metadata = await page.evaluate(html => {
+              const doc = new DOMParser().parseFromString(html, 'text/html');
+              const meta = prop => doc.querySelector('meta[property="' + prop + '"]')?.content;
+              return { title:meta('og:title'), image:meta('og:image'), url:meta('og:url'), twitter:doc.querySelector('meta[name="twitter:card"]')?.content,
+                imageAlt:meta('og:image:alt'), destination:doc.getElementById('open-chart')?.getAttribute('href') };
+            }, markup);
+            assert.equal(metadata.title, chart.title + ' | TREE Market Insights');
+            assert.equal(metadata.image, chart.imageUrl);
+            assert.equal(metadata.url, chart.url);
+            assert.equal(metadata.destination, chart.chart);
+            assert(metadata.imageAlt.includes(chart.title));
+            assert.equal(metadata.twitter, 'summary_large_image');
+            await otherTab.goto(new URL(chart.landing, baseURL).href, { waitUntil:'commit' });
+            await otherTab.waitForURL(new URL(chart.chart, baseURL).href);
+            if (chart.category === 'Price Chart') {
+              await otherTab.waitForSelector('[data-price-asset="' + chart.ticker + '"][aria-pressed="true"]');
+            } else {
+              const key = new URLSearchParams(chart.chart.split('?')[1].split('#')[0]).get('sentiment');
+              await otherTab.waitForSelector('[data-sentiment-asset="' + key + '"][aria-pressed="true"]');
+            }
+          }
+        } finally { await otherTab.close(); }
+      });
       assert.deepEqual(result.consoleErrors, [], 'Owned JavaScript emitted errors');
       assert.deepEqual(result.networkViolations, [], 'Unexpected non-read-only network request');
       result.cases.push('No owned JavaScript errors or non-read-only requests');

@@ -11,7 +11,14 @@
   <meta property="og:description" content="Explore crypto sentiment, price charts, Bitcoin valuation and historical cycles with plain-language guides.">
   <meta property="og:url" content="https://tree-token.xyz/market-insights/">
   <meta property="og:type" content="website">
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta property="og:image" content="https://tree-token.xyz/market-insights/share-card-v3.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="600">
+  <meta property="og:image:alt" content="Tree Hero holds a gold Bitcoin coin beside TREE Market Insights and the THICKQUIDITY logo.">
+  <meta name="twitter:image" content="https://tree-token.xyz/market-insights/share-card-v3.jpg">
+  <meta name="twitter:image:alt" content="Tree Hero holds a gold Bitcoin coin beside TREE Market Insights and the THICKQUIDITY logo.">
   <link rel="icon" href="/assets/thick-dwqrmagk-dwqrmagk.png">
   <style>
     :root { color-scheme:dark; --bg:#030b11; --panel:#081820; --line:#1a3439; --text:#effcf7; --muted:#a0b9bf; --green:#35ed96; --gold:#ffdb67; --cyan:#63d9eb; }
@@ -538,7 +545,7 @@
 
     /* SUI-first, source-verified Fear & Greed explorer — matches TREE's dark/emerald/gold theme. */
     .mi-sentiment-pane { color:#edf8f4 }
-    .mi-sentiment-cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin:17px 0 }
+    .mi-sentiment-cards { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; margin:17px 0 }
     .mi-sentiment-card {
       appearance:none; text-align:left; cursor:pointer; padding:17px; border-radius:17px;
       background:rgba(4,17,20,.93); border:1px solid rgba(0,255,160,.19); color:#d7f1e7;
@@ -550,7 +557,9 @@
       border-color:var(--gold);box-shadow:0 0 0 1px rgba(255,209,102,.2),0 10px 45px rgba(255,209,102,.07);
       background:linear-gradient(145deg,rgba(23,32,21,.97),rgba(7,20,21,.97));
     }
-    .mi-sentiment-card-label { display:block;color:#fff9dc;font-weight:900;font-size:1.04rem }
+    .mi-sentiment-card-label { display:flex;align-items:center;gap:7px;min-width:0;color:#fff9dc;font-weight:900;font-size:1.04rem }
+    .mi-sentiment-card-icon { display:block;width:26px;height:26px;flex:0 0 26px;object-fit:contain }
+    .mi-sentiment-card-name { min-width:0 }
     .mi-sentiment-card-label small { display:block; color:#9ebbb5; font-size:.71rem;font-weight:650 }
     .mi-sentiment-card>strong {font-size:clamp(1.8rem,4vw,2.45rem);line-height:1.12;color:var(--mi-sentiment-band,var(--gold));font-weight:900}
     .mi-sentiment-card>span:not(.mi-sentiment-card-label){font-size:.86rem;font-weight:800}
@@ -611,6 +620,25 @@
     .mi-sentiment-secondary{background:rgba(0,0,0,.23);border:1px dashed #34d39966;color:#c6f8d8}
     .mi-sentiment-credit{font-size:.73rem;color:#95b5a9;margin:16px 0 0;line-height:1.75}
     .mi-sentiment-credit a{color:#9fd3c1;text-underline-offset:3px}
+    .mi-chart-share-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px}
+    .mi-chart-share-heading h3{margin:0}
+    .mi-chart-share-open{min-height:42px;border:1px solid #407065;border-radius:999px;background:#102a29;color:#e6fff5;padding:8px 14px;font:.82rem/1.2 system-ui;font-weight:800;cursor:pointer}
+    .mi-chart-share-open:hover{border-color:var(--green)}
+    .mi-chart-share-sheet{box-sizing:border-box;width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;margin:auto;padding:18px;border:1px solid #365a55;border-radius:22px;background:#071820;color:#effcf7;box-shadow:0 24px 70px #000a}
+    .mi-chart-share-sheet::backdrop{background:#03090dd4}
+    .mi-chart-share-brand{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#a5d8c7;font-size:.7rem;letter-spacing:.12em;font-weight:850}
+    .mi-chart-share-close{min-width:42px;min-height:42px;border-radius:50%;border:1px solid #365a55;color:#effcf7;background:#10242b;font-size:1.4rem;cursor:pointer}
+    .mi-chart-share-sheet h2{margin:3px 0 13px;font-size:clamp(1.2rem,5vw,1.6rem);line-height:1.18;overflow-wrap:anywhere}
+    .mi-chart-share-preview{display:block;width:100%;height:auto;aspect-ratio:1200/630;background:#0c272b;border:1px solid #365a55;border-radius:12px;box-sizing:border-box}
+    .mi-chart-share-copy{margin:11px 0;color:#b0c8c7;font-size:.86rem;line-height:1.45}
+    .mi-chart-share-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+    .mi-chart-share-actions :is(a,button){box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:8px;border:1px solid #365a55;border-radius:10px;background:#112b31;color:#effcf7;font:800 .85rem/1.2 system-ui;text-decoration:none;cursor:pointer}
+    .mi-chart-share-actions :is(a,button):hover{border-color:var(--share-accent,#54eda9)}
+    .mi-chart-share-actions #mi-chart-share-copy{background:var(--share-accent,#54eda9);color:#0b171a;border-color:transparent}
+    .mi-chart-share-actions [hidden]{display:none}
+    .mi-chart-share-label{display:block;font-size:.7rem;color:#b0c8c7}
+    .mi-chart-share-label input{box-sizing:border-box;width:100%;margin-top:4px;padding:7px 8px;border-radius:7px;border:1px solid #365a55;background:#051015;color:#effcf7;font:inherit}
+    .mi-chart-share-feedback{min-height:1.15em;margin:6px 0 0;font-size:.72rem;color:#a5e5cd}
     @media(max-width:980px){
       .mi-sentiment-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
     }
@@ -619,7 +647,6 @@
     }
     @media(max-width:600px){
       .mi-sentiment-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
-      #mi-sentiment-card-market{grid-column:1/-1}
       .mi-sentiment-card{padding:11px 9px;border-radius:13px;min-width:0}
       .mi-sentiment-card-label{font-size:.84rem}
       .mi-sentiment-card-label small{font-size:.62rem}
@@ -762,35 +789,44 @@
       </div>
       <div class="mi-panels">
         <section class="mi-pane mi-sentiment-pane" id="mi-pane-sentiment" role="tabpanel" aria-labelledby="mi-tab-sentiment">
-          <h3>Crypto Fear &amp; Greed</h3>
+          <div class="mi-chart-share-heading">
+            <h3>Crypto Fear &amp; Greed</h3>
+            <button type="button" class="mi-chart-share-open" data-chart-share="sentiment" aria-haspopup="dialog" hidden>Share chart</button>
+          </div>
           <p class="mi-help">Select an index to explore its history and what is driving its score. Each reading uses CryptoKeyhole’s methodology and the data available for that asset.</p>
           <div class="mi-sentiment-cards" role="group" aria-label="Choose which sentiment index to explore">
             <button type="button" class="mi-sentiment-card selected" id="mi-sentiment-card-sui" data-sentiment-asset="sui" aria-pressed="true">
-              <span class="mi-sentiment-card-label">SUI <small>SUI sentiment</small></span>
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/sui.png" width="26" height="26" alt=""><span class="mi-sentiment-card-name">SUI <small>SUI sentiment</small></span></span>
               <strong id="mi-sentiment-card-score-sui">—</strong>
               <span id="mi-sentiment-card-label-sui">Awaiting official data</span>
               <small id="mi-sentiment-card-date-sui">Not verified</small>
             </button>
             <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-eth" data-sentiment-asset="eth" aria-pressed="false">
-              <span class="mi-sentiment-card-label">Ethereum <small>ETH sentiment</small></span>
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/eth.png" width="26" height="26" alt=""><span class="mi-sentiment-card-name">Ethereum <small>ETH sentiment</small></span></span>
               <strong id="mi-sentiment-card-score-eth">—</strong>
               <span id="mi-sentiment-card-label-eth">Awaiting official data</span>
               <small id="mi-sentiment-card-date-eth">Not verified</small>
             </button>
             <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-bnb" data-sentiment-asset="bnb" aria-pressed="false">
-              <span class="mi-sentiment-card-label">BNB <small>BNB sentiment</small></span>
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/bnb.png" width="26" height="26" alt=""><span class="mi-sentiment-card-name">BNB <small>BNB sentiment</small></span></span>
               <strong id="mi-sentiment-card-score-bnb">—</strong>
               <span id="mi-sentiment-card-label-bnb">Awaiting official data</span>
               <small id="mi-sentiment-card-date-bnb">Not verified</small>
             </button>
             <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-btc" data-sentiment-asset="btc" aria-pressed="false">
-              <span class="mi-sentiment-card-label">Bitcoin <small>BTC sentiment</small></span>
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/btc.png" width="26" height="26" alt=""><span class="mi-sentiment-card-name">Bitcoin <small>BTC sentiment</small></span></span>
               <strong id="mi-sentiment-card-score-btc">—</strong>
               <span id="mi-sentiment-card-label-btc">Awaiting official data</span>
               <small id="mi-sentiment-card-date-btc">Not verified</small>
             </button>
+            <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-xmr" data-sentiment-asset="xmr" aria-pressed="false">
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/xmr.png" width="26" height="26" alt=""><span class="mi-sentiment-card-name">Monero <small>XMR sentiment</small></span></span>
+              <strong id="mi-sentiment-card-score-xmr">—</strong>
+              <span id="mi-sentiment-card-label-xmr">Awaiting official data</span>
+              <small id="mi-sentiment-card-date-xmr">Not verified</small>
+            </button>
             <button type="button" class="mi-sentiment-card" id="mi-sentiment-card-market" data-sentiment-asset="market" aria-pressed="false">
-              <span class="mi-sentiment-card-label">Market <small>Broad crypto</small></span>
+              <span class="mi-sentiment-card-label"><img class="mi-sentiment-card-icon" src="/market-insights/sentiment-icons/market.svg" width="26" height="26" alt=""><span class="mi-sentiment-card-name">Market <small>Broad crypto</small></span></span>
               <strong id="mi-sentiment-card-score-market">—</strong>
               <span id="mi-sentiment-card-label-market">Awaiting official data</span>
               <small id="mi-sentiment-card-date-market">Not verified</small>
@@ -851,13 +887,17 @@
         </section>
 
         <section class="mi-pane" id="mi-pane-prices" role="tabpanel" aria-labelledby="mi-tab-prices" hidden>
-          <h3>Price history and trading volume</h3>
-          <p class="mi-help">Choose a coin, then use the chart controls to explore its price and trading volume. BTC, ETH, SUI and BNB charts come from TradingView; TREE’s chart comes from Noodles.</p>
+          <div class="mi-chart-share-heading">
+            <h3>Price history and trading volume</h3>
+            <button type="button" class="mi-chart-share-open" data-chart-share="price" aria-haspopup="dialog" hidden>Share chart</button>
+          </div>
+          <p class="mi-help">Choose a coin, then use the chart controls to explore its price and trading volume. BTC, ETH, SUI, BNB and XMR charts come from TradingView. TREE’s chart comes from Noodles.</p>
           <div class="mi-choices" role="group" aria-label="Choose a cryptocurrency price chart">
             <button type="button" data-price-asset="BTC" class="selected" aria-pressed="true">BTC</button>
             <button type="button" data-price-asset="ETH" aria-pressed="false">ETH</button>
             <button type="button" data-price-asset="SUI" aria-pressed="false">SUI</button>
             <button type="button" data-price-asset="BNB" aria-pressed="false">BNB</button>
+            <button type="button" data-price-asset="XMR" aria-pressed="false">XMR</button>
             <button type="button" data-price-asset="TREE" aria-pressed="false">TREE</button>
           </div>
           <p id="mi-price-description" class="mi-description" aria-live="polite">Bitcoin · Binance spot market · BTC/USDT · TradingView</p>
@@ -871,7 +911,7 @@
             <summary>New to price charts? Start here</summary>
             <p><strong>Candles:</strong> Each candle summarizes the price movement during one time period. The body shows the opening and closing prices; the thin lines show the highest and lowest prices.</p>
             <p><strong>Time controls:</strong> The candle interval changes how much time one candle represents. The date range changes how much history you can see. Zoom or drag the chart to explore.</p>
-            <p><strong>Volume:</strong> Taller volume bars mean more trading during that period. Read the selected chart’s source and quote currency: TradingView uses Binance spot pairs in USDT; TREE uses Noodles’ coin-level USD chart.</p>
+            <p><strong>Volume:</strong> Taller volume bars mean more trading during that period. TradingView uses Binance USDT spot pairs for BTC, ETH, SUI and BNB, and Kraken’s USD spot pair for XMR. TREE uses Noodles’ coin-level USD chart.</p>
           </details>
         </section>
 
@@ -1185,6 +1225,24 @@
     </section>
 
   </main>
+  <dialog id="mi-chart-share-sheet" class="mi-chart-share-sheet" aria-labelledby="mi-chart-share-title">
+    <div class="mi-chart-share-brand">
+      <span>TREE MARKET INSIGHTS</span>
+      <form method="dialog"><button type="submit" class="mi-chart-share-close" aria-label="Close share sheet" autofocus>×</button></form>
+    </div>
+    <h2 id="mi-chart-share-title">Share chart</h2>
+    <img id="mi-chart-share-image" class="mi-chart-share-preview" width="1200" height="630" alt="">
+    <p id="mi-chart-share-description" class="mi-chart-share-copy"></p>
+    <div class="mi-chart-share-actions">
+      <button type="button" id="mi-chart-share-copy">Copy link</button>
+      <a id="mi-chart-share-telegram" target="_blank" rel="noopener noreferrer">Telegram</a>
+      <a id="mi-chart-share-x" target="_blank" rel="noopener noreferrer">X</a>
+      <a id="mi-chart-share-facebook" target="_blank" rel="noopener noreferrer">Facebook</a>
+      <button type="button" id="mi-chart-share-native" hidden>More apps</button>
+    </div>
+    <label class="mi-chart-share-label">Chart link <input type="url" id="mi-chart-share-url" readonly></label>
+    <p id="mi-chart-share-feedback" class="mi-chart-share-feedback" role="status"></p>
+  </dialog>
   <footer class="site-footer">
     <div class="footer-inner">
       <p>© <span id="copyright-year">2026</span> THICKQUIDITY (TREE). All rights reserved.</p>
@@ -1203,6 +1261,7 @@
 
   <script src="/market-insights/insights.js" defer></script>
   <script src="/market-insights/sentiment.js" defer></script>
+  <script type="module" src="/market-insights/chart-share.mjs"></script>
   <script>
     (() => {
       const toggle = document.getElementById('nav-toggle');

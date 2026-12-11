@@ -1,0 +1,68 @@
+name: Publish Market Insights token logos
+on:
+  push:
+    branches: [codex/market-insights-token-logos]
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: contains(github.event.head_commit.message, '[publish market token logos]') && contains(github.event.head_commit.message, '[skip netlify]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SOURCE_COMMIT: ${{ github.sha }}
+      MARKET_INSIGHTS_VALIDATION_FILE: .netlify/market-insights-token-logos/browser-review.json
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check source
+        run: |
+          node --check market-insights/insights.js
+          node --check market-insights/sentiment.js
+          node --check market-insights/chart-share.mjs
+          node scripts/build-market-chart-shares.mjs --check
+          node --check scripts/release-market-insights-token-logos.mjs
+          node --test tests/market-insights-release.test.mjs tests/preserved-release.test.mjs
+          git diff --check
+      - name: Install browser checker
+        run: |
+          npm install --prefix "$RUNNER_TEMP/tree-market-browser" --ignore-scripts --no-audit --no-fund playwright@1.58.2
+          "$RUNNER_TEMP/tree-market-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Capture production and verify the preserved candidate
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          node scripts/release-market-insights-token-logos.mjs candidate
+          node scripts/release-market-insights-token-logos.mjs verify
+      - name: Check candidate token logos and charts
+        env:
+          MARKET_INSIGHTS_BROWSER_MODULE: ${{ runner.temp }}/tree-market-browser/node_modules/playwright/index.mjs
+        run: |
+          MARKET_INSIGHTS_TEST_BASE=$(node -p "JSON.parse(require('fs').readFileSync('.netlify/market-insights-token-logos/report.json')).url") node scripts/check-market-insights-page.mjs
+          cp .netlify/market-insights-browser-checks.json "$MARKET_INSIGHTS_VALIDATION_FILE"
+      - name: Publish only the verified candidate and check the canonical site
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/release-market-insights-token-logos.mjs publish
+      - name: Verify canonical browser behavior
+        env:
+          MARKET_INSIGHTS_TEST_BASE: https://tree-token.xyz
+          MARKET_INSIGHTS_BROWSER_MODULE: ${{ runner.temp }}/tree-market-browser/node_modules/playwright/index.mjs
+        run: node scripts/check-market-insights-page.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: market-insights-token-logos-release
+          path: |
+            .netlify/market-insights-token-logos/report.json
+            .netlify/market-insights-token-logos/browser-review.json
+            .netlify/market-insights-browser-checks.json
+            .netlify/market-insights-390-token-logos.png
+          include-hidden-files: true
