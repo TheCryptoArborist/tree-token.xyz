@@ -1,3 +1,15 @@
+# NFTrees glowing NEW badge — published December 11, 2026
+
+The homepage **View My NFTrees** link now includes a small leaf-and-NEW badge with a soft green glow and gold trim. The badge is clickable as part of the existing link, respects reduced motion, and spans the action row on narrow phones.
+
+Locked ready deployment `6b1bfbf78326fddd9670abe3`, source `284004e7cb71dbe6e05779ddcf7f4e860ff69784`, [PR #385](https://github.com/TheCryptoArborist/tree-token.xyz/pull/385). [Release run 48793252563](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48793252563) passed candidate and canonical browser checks at 320, 390 and 1280px, including badge placement, links and reduced motion.
+
+Only `/scripts/homepage-refresh.js` and `/styles/homepage-refresh.css` changed. Removing the badge markup and appended styles reproduces the exact baseline. All **1,021 unrelated static paths**, **67 complete backend records**, **five schedules**, and protected configuration were preserved. Total **1,023 static paths**. Sources are in `production/nftrees-new-badge-static/`.
+
+Release record: [nftrees-new-badge-release-20261211.json](nftrees-new-badge-release-20261211.json). Browser evidence: [candidate](nftrees-new-badge-browser-review.json) and [canonical](nftrees-new-badge-canonical-review.json), recovered from the successful run log. Full inventory and screenshots are also stored in the run artifact.
+
+---
+
 # My NFTrees name — published December 11, 2026
 
 The Command Center now labels the wallet gallery **My NFTrees**, matching NFTree.net. The existing `/grove` destination and homepage **View My NFTrees** button remain valid.
