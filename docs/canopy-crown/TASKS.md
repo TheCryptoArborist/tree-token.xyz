@@ -337,6 +337,7 @@ interrupt independent engineering work.
 - [ ] **P3 — Approve unresolved policy defaults.** No eligible scores, unfilled
   places/promotion, cancellation cosmetics, withdrawal/disqualification refunds,
   and the receipt reconciliation boundary. Publish consistent final rules.
+  Review-ready proposal: [remaining rules and implementation gaps](POLICY-APPROVAL-PROPOSAL-20261211.md). Owner approval is pending; no policy flag was changed.
 - [ ] **P4 — Confirm dates after readiness.** December 6/7/11/13 remain target
   milestones, not a readiness commitment; publish exact Central Time cutoffs.
 - [ ] **P5 — Confirm the hosting budget/recharge choice** after H1–H2 provide a
