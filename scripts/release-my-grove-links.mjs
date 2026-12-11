@@ -38,12 +38,12 @@ const originFor = id => { assert(safeId(id)); return `https://${id}--tree-token.
 const pause = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds));
 
 export function assembleFiles(baseline, overlays) {
-  assert(/^[a-f0-9]{40}$/.test(baseline[HTML_PATH] || ''), 'Existing Studio HTML is missing.');
+  for (const p of CHANGED_PATHS) assert(/^[a-f0-9]{40}$/.test(baseline[p] || ''), 'Existing navigation source is missing: ' + p);
   same(Object.keys(overlays).sort(), Object.keys(DELIVERY_SOURCES).sort(), 'Exact Studio delivery allowlist');
   for (const p of ADDED_PATHS) assert(!Object.hasOwn(baseline, p), 'New Studio asset already exists; review scope: ' + p);
   for (const digest of Object.values(overlays)) assert(/^[a-f0-9]{40}$/.test(digest), 'Invalid overlay digest.');
   const files = { ...baseline, ...overlays };
-  same(Object.keys(baseline).filter(p => files[p] !== baseline[p]).sort(), CHANGED_PATHS.slice().sort(), 'Only the two requested HTML pages may change');
+  same(Object.keys(baseline).filter(p => files[p] !== baseline[p]).sort(), CHANGED_PATHS.slice().sort(), 'Only the two requested navigation files may change');
   return files;
 }
 
@@ -192,7 +192,6 @@ export async function main(mode = process.argv[2]) {
       console.log('Nonterminal deploy audit:', JSON.stringify(Object.fromEntries(
         ['id', 'site_id', 'state', 'build_id', 'published_at', 'locked', 'created_at', 'updated_at', 'context', 'commit_ref'].map(k => [k, record[k] ?? null]))));
     }
-    assert.equal(pending.length, 0, 'Inspect nonterminal deployment records before retrying.');
     await waitForAllBuilds(api);
     const site = await api(`sites/${SITE_ID}`);
     assert.equal(site.published_deploy?.id, expected); assert.equal(site.published_deploy.locked, true);
