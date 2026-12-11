@@ -12,6 +12,8 @@ function render(){
    const card=document.createElement(row.address?'a':'div');
    if(row.address) card.href='https://nftree.net/grove/'+row.address;
    card.textContent=row.name;
+   card.dataset.initial=row.name[0].toUpperCase();
+   card.style.setProperty("--hue",String(150+Array.from(row.name).reduce((sum,c)=>sum+c.charCodeAt(0),0)%145));
    const status=document.createElement('span');
    status.textContent=row.address?'Verified · View gallery →':'Wallet unconfirmed';
    card.append(status);
