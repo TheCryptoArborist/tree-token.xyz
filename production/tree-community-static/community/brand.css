@@ -69,3 +69,23 @@ dialog::backdrop{background:#000b}
  .actions>*{font-size:12px}
  .links b,header nav{font-size:12px}
 }
+#nsStatus,#notes,#account,#feedback,#artStatus{font-size:13px;margin:6px 0;color:#adc4d7}
+#feedback{color:var(--gold)}
+#editor{width:min(500px,94vw);max-height:90dvh;padding:22px;overflow:auto}
+#editor p,#editor label{display:block;margin:12px 0;font-size:14px}
+#editor input{display:block;width:100%;margin-top:6px}
+#account{overflow-wrap:anywhere;color:var(--mint)}
+#editor .actions{margin:14px 0}
+#leave{color:#ffbdbd;background:transparent}
+#choices{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:6px;max-height:240px;overflow:auto}
+#choices button{padding:5px;font-size:12px}
+#choices img,#choices video{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:7px}
+#chosen img,#chosen video{width:54px;height:54px;object-fit:contain;vertical-align:middle;margin-right:12px}
+#people .portrait{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:44px;height:44px;object-fit:cover;border-radius:12px;background:#09151d}
+#people .holder{color:var(--gold);font-weight:650}
+#legacy{margin-top:18px;border-top:1px solid var(--edge);padding-top:10px}
+#legacy summary{font-size:15px}
+#nsRows{margin-top:16px;font-size:13px}
+#nsRows:empty:after{content:"No matching names."}
+#people:empty{display:none}
+@media(max-width:700px){#nsRows{grid-template-columns:1fr}.actions{gap:8px}}

@@ -26,9 +26,9 @@
 <div><a class="handle" href="https://suins.io/communities/treeonsui">@treeonsui</a><h1>TREE Community</h1></div>
 </div>
 <div class="tools">
-<div class="actions"><button class="primary" id="connect">Check my wallet</button><a class="pill" id="join" href="https://suins.io/communities/treeonsui">View on SuiNS →</a></div>
-<p id="notice" role="status">Checking name registration on SuiNS…</p>
-<details><summary>Look up a Sui address</summary><form id="manual"><input id="address" aria-label="Public Sui address" placeholder="0x…" required pattern="0x[a-fA-F0-9]{64}"><button>Look up</button></form></details>
+<div class="actions"><button class="primary" id="connect">Join or edit profile</button><a class="pill" id="join" href="https://suins.io/communities/treeonsui">View on SuiNS →</a></div>
+<p id="notice" role="status">Free with a Sui wallet. No SuiNS name required.</p>
+<p id="nsStatus"></p><details><summary>Look up a Sui address</summary><form id="manual"><input id="address" aria-label="Public Sui address" placeholder="0x…" required pattern="0x[a-fA-F0-9]{64}"><button>Look up</button></form></details>
 <div id="result" role="status"></div></div></div></section>
 <div class="grid links">
 <a href="https://nftree.net/grove"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4 M15 8h1"/></svg><b>My NFTrees →</b><span>Show your art and share a gallery.</span></a>
@@ -36,10 +36,25 @@
 <a href="/play/"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6h10q3 0 4 6l1 6q-1 4-6-2H8q-5 6-6 2l1-6q1-6 4-6 M6 11h4m-2-2v4m7-1h.2m2-2h.2"/></svg><b>TREE Arcade →</b><span>Play games and track your progress.</span></a>
 <a href="https://nftree.net/holders"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0z M7 6H3q0 6 5 6m9-6h4q0 6-5 6m-4 3v5m-4 0h8"/></svg><b>Top 10 holders →</b><span>Browse featured collections.</span></a>
 </div>
-<section class="directory"><div class="row"><div><small>SuiNS directory</small><h2>Community names</h2><p id="stats" aria-live="polite"></p></div><input type="search" id="search" aria-label="Search community names" placeholder="Search names"></div>
+<section class="directory"><div class="row"><div><small>Community directory</small><h2>TREE members</h2><p id="stats" aria-live="polite"></p></div><input type="search" id="search" aria-label="Search members or SuiNS names" placeholder="Name or wallet"></div>
 <div id="people" class="grid"></div>
-<p id="notes"></p></section>
+<p id="notes"></p>
+<details id="legacy"><summary id="nsCount">SuiNS names</summary><div id="nsRows" class="grid"></div></details></section>
 <footer><nav><a href="https://x.com/thickquidity">X →</a><a href="https://t.me/thickquidity">Telegram →</a><a href="https://www.youtube.com/@thecryptoarborist">YouTube →</a><a href="/rewards/">NFTree Rewards</a></nav></footer>
 </main>
 <dialog id="picker"><h2>Choose a Sui wallet</h2><p>Read-only lookup. No signature or payment required.</p><div id="wallets"></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="editor" aria-labelledby="editorTitle">
+<form id="membership">
+<small>TREE Community</small><h2 id="editorTitle">Your profile</h2>
+<p id="account"></p>
+<label>Player name<input id="nickname" autocomplete="off" maxlength="24" minlength="2" placeholder="Choose a display name" required></label>
+<p>Use letters, numbers, spaces, hyphens or underscores. Your player name is separate from SuiNS.</p>
+<div class="actions"><button type="button" id="loadArt">Choose an NFTree</button><button type="button" id="clearArt" hidden>Use initial</button></div>
+<div id="chosen"></div><div id="choices"></div>
+<p id="artStatus" role="status"></p>
+<p id="consent">Your wallet address, name, holder badge and selected art will be public. Sign a message to save. No payment or transaction.</p>
+<div class="actions"><button class="primary" id="save">Sign and join</button><button type="button" id="cancel">Cancel</button></div>
+<button type="button" id="leave" hidden>Leave TREE Community</button>
+<p id="feedback" role="status"></p>
+</form></dialog>
 <script type="module" src="/community/hub.js"></script></body></html>
