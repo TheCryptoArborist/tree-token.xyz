@@ -1,3 +1,13 @@
+# TREE Community wallpaper — December 11, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-wallpaper-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48913904420)
+
+Locked deployment `6b1ca54cebb0711467499751` from `b3a90449d6fd13e644b75768a6738f285dc7f23c` preserved 1063 unrelated paths, 69 backend records and 5 schedules. Only the cover, community HTML and CSS changed. Candidate and canonical checks verify the full 3:1 banner and avatar placement.
+
+Source: [@treeonsui on SuiNS](https://suins.io/communities/treeonsui) · [Original JPEG](https://wsice0tx7br9hcrs.public.blob.vercel-storage.com/cropped-image-MDCj3i18IRmN6h0qENlzwZCnHw8vmy.jpg). The page and social metadata use the same local copy. SHA-256 `b542ea4ca2bdb2cbd7cc2ec220e24a2c853f80687824bcc52c4bdae38b738fd5`.
+
+---
+
 # TREE public profiles — December 11, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-profiles-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48912265293)
