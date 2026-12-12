@@ -1,0 +1,25 @@
+{
+  "baseline": "6af476c7b4ee6dbea04b65a7",
+  "id": "6b1d75351132a1b7392d0268",
+  "files": {
+    "/play/canopy-breaker/tree-token.png": "a24a9e63fe5b6188ab37c39e95b52f6edd83627b",
+    "/play/canopy-breaker/style.css": "1e89787522f0510de3b14ab321bbc5926833c5cc",
+    "/play/canopy-breaker/leaderboard.js": "52297f13d1ab27548d151530a0b17adc0d30080e",
+    "/play/canopy-breaker/index.html": "02cc13b1b329d4d9e9ce87201c6eb3e93c7e8f09",
+    "/play/canopy-breaker/gateway.js": "694e9c85471f5aeb2b150e6fa948b9e5d71cd119",
+    "/play/canopy-breaker/forest.svg": "cda08a943dc6226af84578bfa3c8acfaebebec58",
+    "/play/canopy-breaker/assets/worlds.png": "da684e5c16618eb79509eac1dff714cebdb6dc05",
+    "/play/canopy-breaker/assets/pickups.png": "15a0548987c66069af2eb0da8d0d5feab427e82b",
+    "/play/canopy-breaker/assets/gateway.png": "46b4b0f9a75f4ba582c95a9946b201e96c6187f0",
+    "/play/canopy-breaker/assets/blocks.png": "fe30bcc6b54d880d039e5b04cc1069ffe974af6b",
+    "/.netlify/internal/db/migrations/20261107180000_canopy_breaker_leaderboard/migration.sql": "4eb6cff8db4719d45c4ef421bd9c44ab95f1da0d",
+    "/.netlify/internal/db/migrations/20261105230000_canopy_breaker/migration.sql": "52ef8e22044199240678b6bdd8f071189eef4465",
+    "/netlify.toml": "1731685e517f452db1d8d49bf7255e501d7cdf2e",
+    "/scripts/breaker-player.js": "be0d91efc73f570a64be03d65132885d0fdbabb7",
+    "/play/grove-chess/tree-player.js": "53a7f5110be5a0984dd31c23a38d7c90d12ccb65",
+    "/scripts/tree-avatar.js": "0ca753eb628d0cbcc80cf0477af555e5e94c7748"
+  },
+  "accessFunctionPreserved": true,
+  "locked": true,
+  "source": "565f6c8dd3c50477d1284248a88fc3c7c6391f0f"
+}

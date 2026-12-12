@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "mode": "publish",
+  "result": "passed",
+  "checkedAt": "2026-12-12T16:21:56.346Z",
+  "sourceCommit": "01be299d0ae0bd570961da2b0cc78bf1debf176e",
+  "sourceSHA256": "e1b0629454f1600abbf4b290100dbff5b35f162b1d8f032f22c94ef44c583a6d",
+  "candidateId": "6b1d7442a6bc2b17eb68ab82",
+  "baselineId": "6b1d5d400234c2bcb1306565",
+  "url": "https://6b1d7442a6bc2b17eb68ab82--tree-token.netlify.app",
+  "canonicalUrl": "https://tree-token.xyz/",
+  "staticPaths": 1069,
+  "preservedStaticPaths": 1060,
+  "changedExistingPaths": [
+    "/community/index.html",
+    "/community/brand.css",
+    "/community/hub.js",
+    "/scripts/arcade-signin-entry.mjs",
+    "/scripts/homepage-refresh.js",
+    "/dapp/index.html",
+    "/scripts/arcade-daily-growth-play-share.js",
+    "/scripts/arcade-end-share-prompt.js"
+  ],
+  "addedPaths": [
+    "/scripts/breaker-player.js"
+  ],
+  "functionsPreserved": 69,
+  "schedulesPreserved": 5,
+  "completeBackendRecordsPreserved": true,
+  "protectedConfigurationPreserved": true,
+  "sourceFiles": {
+    "/community/index.html": "production/tree-community-static/community/index.html",
+    "/community/brand.css": "production/tree-community-static/community/brand.css",
+    "/community/hub.js": "production/tree-community-static/community/hub.js",
+    "/scripts/arcade-signin-entry.mjs": "production/tree-community-static/scripts/arcade-signin-entry.mjs",
+    "/scripts/homepage-refresh.js": "production/tree-community-static/scripts/homepage-refresh.js",
+    "/dapp/index.html": "production/tree-community-static/dapp/index.html",
+    "/scripts/arcade-daily-growth-play-share.js": "production/arcade-organization-static/runtime/scripts/arcade-daily-growth-play-share.js",
+    "/scripts/arcade-end-share-prompt.js": "production/tree-community-static/scripts/arcade-end-share-prompt.js",
+    "/scripts/breaker-player.js": "production/tree-community-static/scripts/breaker-player.js"
+  },
+  "technicalVerifiedAt": "2026-12-12T16:20:45.172Z",
+  "browserReviewSHA256": "738f0fd37e9d32623da7960de2e0286e5bbab04410dac8aba664d8f162412728",
+  "productionChanged": true,
+  "publishedCandidateVerified": true,
+  "limitations": [
+    "Environment comparisons cover API-visible records and value IDs; masked secret bytes are not readable."
+  ],
+  "browserChecks": [
+    {
+      "validated": true,
+      "candidateId": "6b1d7442a6bc2b17eb68ab82",
+      "sourceCommit": "01be299d0ae0bd570961da2b0cc78bf1debf176e",
+      "origin": "https://6b1d7442a6bc2b17eb68ab82--tree-token.netlify.app",
+      "checkedAt": "2026-12-12T16:21:18.139Z",
+      "viewportWidths": [
+        320,
+        390,
+        1280
+      ],
+      "checks": {
+        "homepageLink": true,
+        "commandLink": true,
+        "directory": true,
+        "arcade": true,
+        "mobileLayout": true,
+        "destination": true,
+        "newBadge": true,
+        "reducedMotion": true,
+        "branding": true,
+        "walletHelp": true,
+        "membership": true,
+        "avatars": true,
+        "activity": true,
+        "challenges": true,
+        "founders": true,
+        "memberCard": true,
+        "spotlight": true,
+        "trophies": true,
+        "player": true,
+        "standings": true,
+        "dashboard": true,
+        "walletMatch": true
+      }
+    },
+    {
+      "validated": true,
+      "candidateId": "6b1d7442a6bc2b17eb68ab82",
+      "sourceCommit": "01be299d0ae0bd570961da2b0cc78bf1debf176e",
+      "origin": "https://tree-token.xyz",
+      "checkedAt": "2026-12-12T16:22:24.165Z",
+      "viewportWidths": [
+        320,
+        390,
+        1280
+      ],
+      "checks": {
+        "homepageLink": true,
+        "commandLink": true,
+        "directory": true,
+        "arcade": true,
+        "mobileLayout": true,
+        "destination": true,
+        "newBadge": true,
+        "reducedMotion": true,
+        "branding": true,
+        "walletHelp": true,
+        "membership": true,
+        "avatars": true,
+        "activity": true,
+        "challenges": true,
+        "founders": true,
+        "memberCard": true,
+        "spotlight": true,
+        "trophies": true,
+        "player": true,
+        "standings": true,
+        "dashboard": true,
+        "walletMatch": true
+      }
+    }
+  ]
+}
