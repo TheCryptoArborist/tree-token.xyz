@@ -24,7 +24,6 @@ export const DELIVERY_SOURCES = {
   "/dapp/index.html": "production/tree-community-static/dapp/index.html",
   "/scripts/arcade-daily-growth-play-share.js": "production/arcade-organization-static/runtime/scripts/arcade-daily-growth-play-share.js",
   "/scripts/arcade-end-share-prompt.js": "production/tree-community-static/scripts/arcade-end-share-prompt.js",
-  "/play/canopy-breaker/index.html": "production/tree-community-static/play/canopy-breaker/index.html",
   "/scripts/breaker-player.js": "production/tree-community-static/scripts/breaker-player.js"
 };
 export const SOURCE_PATHS = [...Object.values(DELIVERY_SOURCES), 'scripts/release-tree-dashboard.mjs',
@@ -42,8 +41,7 @@ const originalSHA = {
   "/scripts/homepage-refresh.js": "f9e3ec1d2b325456d2156c12ab608cf66940a4e9",
   "/dapp/index.html": "de59cc7a6d77be06cf01b6ae57cbe1911fdf61ee",
   "/scripts/arcade-daily-growth-play-share.js": "f46f76ebb1a7b1bacfabe84137a12be3fd9e58d1",
-  "/scripts/arcade-end-share-prompt.js": "bd8f5095e92c24710efba94580392f6c7186635e",
-  "/play/canopy-breaker/index.html": "ed99db4f03d7a752ca280b345cd117ebcba30d6e"
+  "/scripts/arcade-end-share-prompt.js": "bd8f5095e92c24710efba94580392f6c7186635e"
 };
 const CHANGED_PATHS = Object.keys(originalSHA);
 const ADDED_PATHS = ['/scripts/breaker-player.js'];
@@ -204,8 +202,12 @@ export async function main(mode = process.argv[2]) {
   }
 
   if (mode === 'inspect') {
-    const files=await inventory(expected);
-    for(const [p,hash] of Object.entries(files)) if(/breaker/i.test(p)||hash===originalSHA['/play/canopy-breaker/index.html'])console.log(p,hash);
+    const site=await api('sites/f054a440-1ff7-4fac-85da-3b8b9afcf8b0');
+    const d=await api('deploys/'+site.published_deploy.id);
+    const files=await inventory(d.id);
+    console.log('Breaker delivery',JSON.stringify({id:d.id,locked:d.locked,accountMatches:site.account_id===ACCOUNT_ID,
+     paths:Object.keys(files).length,html:files['/index.html'],functions:d.available_functions?.map(f=>f.n),
+     schedules:d.function_schedules?.length,git:!!site.build_settings?.repo_url,edge:d.edge_functions_present,framework:d.framework}));
     return;
   }
   if (mode === 'candidate') {

@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   inspect:
-    if: contains(github.event.head_commit.message, '[inspect breaker]')
+    if: contains(github.event.head_commit.message, '[review game host]')
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

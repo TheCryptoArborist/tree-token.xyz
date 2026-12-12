@@ -217,7 +217,7 @@
         <span class="simple-destination-copy"><strong>Explore TREE Token</strong><small>Buy or swap TREE</small></span></a>
       <a class="simple-button secondary home-hero-earn simple-destination-button" href="https://www.tradeport.xyz/sui/collection/0xf6c6d439ea0da2f3e9ba79e4992a7a4c113215fbf54c442ac9020c315f953705::collection::NFT?tab=items" target="_blank" rel="noopener noreferrer">
         <span class="simple-destination-icon"><img src="/assets/profile-nftree-art.jpg" alt=""></span>
-        <span class="simple-destination-copy"><strong>Choose your NFTree ↗</strong><small>TradePort · See art &amp; price</small></span></a>
+        <span class="simple-destination-copy"><strong>Choose your NFTree</strong><small>TradePort · See art &amp; price</small></span></a>
       <div class="tree-fast-links"><a href="/dapp/#earn">Earn Rewards</a><a href="https://nftree.net/grove">My NFTrees</a><a href="/community/#challenges">Challenges</a><a href="/dapp/canopy-dash/">Daily prizes</a></div>`;
     // Show both purchase paths side by side.
     const tokenLink=heroActions.querySelector('.simple-launch-app');
@@ -244,7 +244,7 @@
       <div class="home-nftree-actions">
         <a href="https://nftree.net/grove" target="_blank" rel="noopener noreferrer" class="home-nftrees-gallery-link"><span class="home-nftrees-new"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true" focusable="false"><path d="M16.5 3.5C8 2 3 5 4.5 11.5c5 4 11-1 12-8Z" fill="currentColor" opacity=".85"/><path d="M3 17 12 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>NEW</span><span>View My NFTrees</span></a>
         <a href="https://nftree.net/mint#mint">Buy from sales pool</a>
-        <a href="https://www.tradeport.xyz/sui/collection/0xf6c6d439ea0da2f3e9ba79e4992a7a4c113215fbf54c442ac9020c315f953705::collection::NFT?tab=items" target="_blank" rel="noopener noreferrer">Choose on TradePort ↗</a>
+        <a href="https://www.tradeport.xyz/sui/collection/0xf6c6d439ea0da2f3e9ba79e4992a7a4c113215fbf54c442ac9020c315f953705::collection::NFT?tab=items" target="_blank" rel="noopener noreferrer">Choose on TradePort</a>
       </div>`;
     const featured = document.createElement('section');
     featured.className = 'home-featured simple-utility';
