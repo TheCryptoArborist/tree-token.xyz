@@ -1,3 +1,11 @@
+# TREE Dashboard session fallback — December 12, 2026
+
+[Storage release](tree-dashboard-storage-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48997708477)
+
+Locked release `6b1d7650270a6ab193804b81` from `549a61939e18278fa4c57aa8fda1aa4ef0a58425` preserved 1066 unrelated static paths, all 69 backend records and five schedules. The Community script and active Daily Growth and monthly scripts are in `production/tree-community-static/`. Preserve the historical Arcade preview runtime separately. The browser check covers an older stored wallet, a failed persistent write, a tab-only sign-in, and reload with access to local storage blocked. The one-hour server expiry and wallet checks still apply.
+
+---
+
 # TREE Dashboard and buying choices — December 12, 2026
 
 [My TREE Dashboard](https://tree-token.xyz/community/#dashboard) · [Release record](tree-dashboard-release-20261212.json) · [TREE workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48996809756) · [Canopy Breaker](canopy-breaker-player-20261212.json) · [Game workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48997263225)

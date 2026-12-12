@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "mode": "publish",
+  "result": "passed",
+  "checkedAt": "2026-12-12T16:30:57.103Z",
+  "sourceCommit": "549a61939e18278fa4c57aa8fda1aa4ef0a58425",
+  "sourceSHA256": "10e5e4d190917bcdf64d4eb3a5bcbf95d11fdf3b2d225519b2e1ff4755a9a9bc",
+  "candidateId": "6b1d7650270a6ab193804b81",
+  "baselineId": "6b1d7442a6bc2b17eb68ab82",
+  "url": "https://6b1d7650270a6ab193804b81--tree-token.netlify.app",
+  "canonicalUrl": "https://tree-token.xyz/",
+  "staticPaths": 1069,
+  "preservedStaticPaths": 1066,
+  "changedExistingPaths": [
+    "/community/hub.js",
+    "/scripts/arcade-daily-growth-play-share.js",
+    "/scripts/arcade-monthly.js"
+  ],
+  "addedPaths": [],
+  "functionsPreserved": 69,
+  "schedulesPreserved": 5,
+  "completeBackendRecordsPreserved": true,
+  "protectedConfigurationPreserved": true,
+  "sourceFiles": {
+    "/community/hub.js": "production/tree-community-static/community/hub.js",
+    "/scripts/arcade-daily-growth-play-share.js": "production/tree-community-static/scripts/arcade-daily-growth-play-share.js",
+    "/scripts/arcade-monthly.js": "production/tree-community-static/scripts/arcade-monthly.js"
+  },
+  "technicalVerifiedAt": "2026-12-12T16:29:29.305Z",
+  "browserReviewSHA256": "21fc6339bb11681f5bb994869e67e76006136585391b337f58ed340b676e193f",
+  "productionChanged": true,
+  "publishedCandidateVerified": true,
+  "limitations": [
+    "Environment comparisons cover API-visible records and value IDs; masked secret bytes are not readable."
+  ],
+  "browserChecks": [
+    {
+      "validated": true,
+      "candidateId": "6b1d7650270a6ab193804b81",
+      "sourceCommit": "549a61939e18278fa4c57aa8fda1aa4ef0a58425",
+      "origin": "https://6b1d7650270a6ab193804b81--tree-token.netlify.app",
+      "checkedAt": "2026-12-12T16:30:19.938Z",
+      "viewportWidths": [
+        320,
+        390,
+        1280
+      ],
+      "checks": {
+        "homepageLink": true,
+        "commandLink": true,
+        "directory": true,
+        "arcade": true,
+        "mobileLayout": true,
+        "destination": true,
+        "newBadge": true,
+        "reducedMotion": true,
+        "branding": true,
+        "walletHelp": true,
+        "membership": true,
+        "avatars": true,
+        "activity": true,
+        "challenges": true,
+        "founders": true,
+        "memberCard": true,
+        "spotlight": true,
+        "trophies": true,
+        "player": true,
+        "standings": true,
+        "dashboard": true,
+        "storageFallback": true,
+        "walletMatch": true
+      }
+    },
+    {
+      "validated": true,
+      "candidateId": "6b1d7650270a6ab193804b81",
+      "sourceCommit": "549a61939e18278fa4c57aa8fda1aa4ef0a58425",
+      "origin": "https://tree-token.xyz",
+      "checkedAt": "2026-12-12T16:31:08.425Z",
+      "viewportWidths": [
+        320,
+        390,
+        1280
+      ],
+      "checks": {
+        "homepageLink": true,
+        "commandLink": true,
+        "directory": true,
+        "arcade": true,
+        "mobileLayout": true,
+        "destination": true,
+        "newBadge": true,
+        "reducedMotion": true,
+        "branding": true,
+        "walletHelp": true,
+        "membership": true,
+        "avatars": true,
+        "activity": true,
+        "challenges": true,
+        "founders": true,
+        "memberCard": true,
+        "spotlight": true,
+        "trophies": true,
+        "player": true,
+        "standings": true,
+        "dashboard": true,
+        "storageFallback": true,
+        "walletMatch": true
+      }
+    }
+  ]
+}
