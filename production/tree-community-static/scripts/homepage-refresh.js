@@ -177,13 +177,13 @@
     if (!hero || !nav || hero.dataset.refreshed) return false;
     hero.dataset.refreshed = 'true';
     document.documentElement.classList.add('home-refreshed');
-    document.getElementById('simple-hero-title').textContent = 'Earn. Play. Grow.';
+    document.getElementById('simple-hero-title').textContent = 'Play. Collect. Grow.';
     hero.querySelector('.simple-tagline').innerHTML = 'Play games, <a href="https://nftree.net/mint#mint" style="color:#72ffcf;text-decoration:underline;text-underline-offset:3px">buy an NFTree</a> and meet the people behind TREE on Sui.';
-    hero.querySelector('.simple-lead').innerHTML = 'Provide SUI/TREE liquidity to earn a share of trading fees. Stake classic pool shares to earn <strong>VICTORY reward tokens</strong>.';
+    hero.querySelector('.simple-lead').innerHTML = 'One TREE profile connects your artwork, daily check-ins and Arcade achievements.';
     nav.innerHTML = `
       <a class="active" href="/" aria-current="page">Home</a>
       <a href="/dapp/">App</a><a href="/play/">Arcade</a>
-      <a href="https://nftree.net/">NFTrees</a><a href="/rewards/">NFTree Rewards</a>
+      <a href="https://nftree.net/mint#mint">Buy NFTrees</a><a href="/rewards/">NFTree Rewards</a>
       <a href="/about/">About</a>
       <details class="home-resources"><summary>Resources</summary><div>
         <a href="/sui-guide/">Getting Started</a><a href="/market-insights/">Market Insights</a><a href="/tokenomics/">Tokenomics</a>
@@ -201,26 +201,31 @@
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && resources.open) { resources.open = false; resources.querySelector('summary').focus(); } });
     const heroActions = hero.querySelector('.simple-hero-actions');
     heroActions.innerHTML = `
-      <a class="simple-button primary simple-launch-app simple-destination-button" href="/dapp/#swap">
-        <span class="simple-destination-icon"><img src="/assets/tree-token-logo-official.webp" alt=""></span>
-        <span class="simple-destination-copy"><strong>Buy / Swap TREE</strong><small>Become a TREE holder</small></span></a>
-      <a class="simple-button secondary home-hero-earn simple-destination-button" href="/dapp/#earn">
-        <span class="simple-destination-icon home-hero-earn-icon"><img src="/assets/victory-token.png" alt=""></span>
-        <span class="simple-destination-copy"><strong>Earn Rewards</strong><small>Liquidity fees &amp; VICTORY reward tokens</small></span></a>
+      <a class="tree-challenge-invite" href="/community/#dashboard">
+        <img src="/assets/arcade-growth/nftree-scout.webp" alt="" width="54" height="54">
+        <span><strong>Join the TREE Community</strong><small>My TREE Dashboard · Daily check-in</small></span>
+        <b aria-hidden="true">→</b>
+      </a>
       <a class="simple-button arcade-button simple-destination-button" href="/play/">
         <span class="simple-arcade-pixel" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-        <span class="simple-destination-copy"><strong>TREE Arcade</strong><small>Explore blockchain games</small></span></a>
-      <a class="simple-button secondary home-hero-win simple-destination-button" href="/dapp/canopy-dash/">
-        <span class="simple-destination-icon home-hero-trophy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8m-4-4v4M7 4h10v6a5 5 0 0 1-10 0V4Zm0 2H4v2a4 4 0 0 0 3 4m10-6h3v2a4 4 0 0 1-3 4"/></svg></span>
-        <span class="simple-destination-copy"><strong>Win Crypto</strong><small>Compete for daily prizes</small></span></a>`;
-    heroActions.insertAdjacentHTML('afterbegin',`
-      <a class="tree-challenge-invite" href="/community/#challenges">
-        <img src="/assets/arcade-growth/nftree-scout.webp" alt="" width="54" height="54">
-        <span><strong>Join the TREE Community</strong><small>Monthly challenges · Earn badges</small></span>
-        <b aria-hidden="true">→</b>
-      </a>`);
+        <span class="simple-destination-copy"><strong>Play the Arcade</strong><small>Choose your game</small></span></a>
+      <a class="simple-button secondary simple-destination-button" href="https://nftree.net/mint#mint">
+        <span class="simple-destination-icon"><img src="/assets/arcade-growth/nftree-scout.webp" alt=""></span>
+        <span class="simple-destination-copy"><strong>Buy a surprise NFTree</strong><small>Sales pool · Next available</small></span></a>
+      <a class="simple-button primary simple-launch-app simple-destination-button" href="/dapp/#swap">
+        <span class="simple-destination-icon"><img src="/assets/tree-token-logo-official.webp" alt=""></span>
+        <span class="simple-destination-copy"><strong>Explore TREE Token</strong><small>Buy or swap TREE</small></span></a>
+      <a class="simple-button secondary home-hero-earn simple-destination-button" href="https://www.tradeport.xyz/sui/collection/0xf6c6d439ea0da2f3e9ba79e4992a7a4c113215fbf54c442ac9020c315f953705::collection::NFT?tab=items" target="_blank" rel="noopener noreferrer">
+        <span class="simple-destination-icon"><img src="/assets/profile-nftree-art.jpg" alt=""></span>
+        <span class="simple-destination-copy"><strong>Choose your NFTree ↗</strong><small>TradePort · See art &amp; price</small></span></a>
+      <div class="tree-fast-links"><a href="/dapp/#earn">Earn Rewards</a><a href="https://nftree.net/grove">My NFTrees</a><a href="/community/#challenges">Challenges</a><a href="/dapp/canopy-dash/">Daily prizes</a></div>`;
+    // Show both purchase paths side by side.
+    const tokenLink=heroActions.querySelector('.simple-launch-app');
+    heroActions.querySelector('.arcade-button').after(tokenLink);
     const inviteStyle=document.createElement('style');
     inviteStyle.textContent=`
+      .tree-fast-links{grid-column:1/-1;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 18px}
+      .tree-fast-links a{font-size:14px;color:#a3f6df;text-decoration:underline;text-underline-offset:4px;padding:6px 0}
       .simple-hero .tree-challenge-invite{display:flex;align-items:center;gap:12px;grid-column:1/-1;margin-top:0;border:1px solid #ba974d;border-radius:16px;padding:10px 14px;background:radial-gradient(circle at 8% 50%,#11745877,transparent 27%),linear-gradient(105deg,#072620,#201231);color:#ffe481;text-decoration:none;text-align:left;box-shadow:0 0 20px #00df9721}
       .tree-challenge-invite img{flex:none;object-fit:contain;filter:drop-shadow(0 0 6px #59f89c50)}
       .tree-challenge-invite strong,.tree-challenge-invite small{display:block;line-height:1.3}
@@ -235,11 +240,11 @@
     nftreeBanner.innerHTML = `
       <img src="/assets/profile-nftree-art.jpg" width="44" height="44" loading="lazy" alt="">
       <div class="home-nftree-copy"><h2 id="home-nftree-title">Unlock more with an NFTree</h2>
-        <p>Collect original artwork and unlock supported Arcade games.</p></div>
+        <p>The sales pool reveals your artwork after purchase. On TradePort, see the art and listed price before you choose.</p></div>
       <div class="home-nftree-actions">
         <a href="https://nftree.net/grove" target="_blank" rel="noopener noreferrer" class="home-nftrees-gallery-link"><span class="home-nftrees-new"><svg viewBox="0 0 20 20" width="14" height="14" fill="none" aria-hidden="true" focusable="false"><path d="M16.5 3.5C8 2 3 5 4.5 11.5c5 4 11-1 12-8Z" fill="currentColor" opacity=".85"/><path d="M3 17 12 8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>NEW</span><span>View My NFTrees</span></a>
-        <a href="https://nftree.net/mint#mint">Buy an NFTree</a>
-        <a href="/rewards/">NFTree Rewards</a>
+        <a href="https://nftree.net/mint#mint">Buy from sales pool</a>
+        <a href="https://www.tradeport.xyz/sui/collection/0xf6c6d439ea0da2f3e9ba79e4992a7a4c113215fbf54c442ac9020c315f953705::collection::NFT?tab=items" target="_blank" rel="noopener noreferrer">Choose on TradePort ↗</a>
       </div>`;
     const featured = document.createElement('section');
     featured.className = 'home-featured simple-utility';
@@ -286,7 +291,7 @@
     earnCopy.insertAdjacentHTML('afterend', '<span class="home-earn-link">Earn</span>');
     cards[1].href = 'https://nftree.net/mint#mint';
     cards[1].querySelector('strong').textContent = 'Buy an NFTree';
-    cards[1].querySelector('small').textContent = 'Your access pass to supported arcade games and NFTree holder benefits. Continues and optional purchases are separate.';
+    cards[1].querySelector('small').textContent = 'The sales pool delivers the next available NFTree. Artwork is revealed after purchase.';
     cards[2].href = '/rewards/';
     cards[2].querySelector('strong').textContent = 'Collect available rewards';
     cards[2].querySelector('small').textContent = 'Connect the wallet holding your NFTrees. Eligible rewards are checked automatically, ready for you to collect.';

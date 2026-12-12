@@ -8,8 +8,8 @@ function mountWalletPanel(){
  mountHolidayLights(entry);
  const actions=entry.querySelector('.arcade-signin-actions');
  const copy=entry.firstElementChild;
- byId('arcade-signin-title').textContent='Your Arcade wallet';
- copy.querySelector('p').textContent='Sign in once for games, saved progress and tournaments. No gas fee. Free daily attendance is saved automatically.';
+ byId('arcade-signin-title').textContent='My TREE · Arcade';
+ copy.querySelector('p').textContent='Sign in once for games, saved progress and tournaments. No gas fee. One daily check-in counts here and in Community.';
  byId('arcade-signin-open').remove();
  for(const id of ['growth-connect','growth-sign-in','growth-sign-out'])actions.append(byId(id));
  copy.append(byId('growth-wallet-identity'));
@@ -125,4 +125,27 @@ if(walletPanel){
  challenge.style.cssText='color:#ffdf75;font-weight:750;display:inline-block;margin-right:14px;padding:6px 0';
  challenge.textContent='Monthly challenges →';
  walletPanel.lastElementChild?.before(challenge);
+}
+
+// Preserve the existing purchase handlers and wallet approval flow.
+for(const link of document.querySelectorAll('[data-nftree-mint]')){
+ const text=link.firstChild;
+ if(text?.nodeType===Node.TEXT_NODE)text.textContent=link.closest('nav')?'Buy NFTrees ':'Buy a surprise NFTree ';
+}
+const pickArt=document.querySelector('.access-actions a[href*="tradeport.xyz"]');
+if(pickArt?.firstChild?.nodeType===Node.TEXT_NODE)pickArt.firstChild.textContent='Choose on TradePort ';
+const noWalletShop=document.querySelector('#nftree-no-wallet a');
+if(noWalletShop?.firstChild?.nodeType===Node.TEXT_NODE)noWalletShop.firstChild.textContent='open the NFTree shop ';
+const panelTitle=document.getElementById('nftree-mint-title');
+if(panelTitle)panelTitle.textContent='Buy the next available NFTree';
+const fallback=document.querySelector('.mint-fallback:not(#nftree-no-wallet) a');
+if(fallback?.firstChild?.nodeType===Node.TEXT_NODE){
+ fallback.firstChild.textContent='Shop on NFTree.net ';
+ if(fallback.previousSibling?.nodeType===Node.TEXT_NODE)fallback.previousSibling.textContent='Prefer the full shop? ';
+}
+if(walletPanel){
+ const dash=document.createElement('a');
+ dash.href='/community/#dashboard';dash.textContent='My TREE Dashboard →';
+ dash.style.cssText='display:inline-block;color:#70f8c7;margin-right:14px;padding:6px 0;font-weight:700';
+ walletPanel.querySelector('a[href="/community/#challenges"]')?.before(dash);
 }

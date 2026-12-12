@@ -1,0 +1,61 @@
+name: Publish TREE dashboard
+on:
+  push:
+    branches: [feat/tree-dashboard]
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  release:
+    if: contains(github.event.head_commit.message, '[publish tree dashboard]') && contains(github.event.head_commit.message, '[skip netlify]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check source
+        run: |
+          node --check scripts/release-tree-dashboard.mjs
+          node --check scripts/check-tree-dashboard.mjs
+          git diff --check
+      - name: Capture and verify preserved candidate
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          EXPECTED_DEPLOY: 6b1d5d400234c2bcb1306565
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          node scripts/release-tree-dashboard.mjs candidate
+          node scripts/release-tree-dashboard.mjs verify
+      - name: Check candidate in desktop and mobile browsers
+        run: |
+          npm install --prefix /tmp/grove-check playwright@1.58.2
+          ln -s /tmp/grove-check/node_modules node_modules
+          /tmp/grove-check/node_modules/.bin/playwright install --with-deps chromium
+          node scripts/check-tree-dashboard.mjs
+      - name: Publish verified candidate and audit complete inventory
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          EXPECTED_DEPLOY: 6b1d5d400234c2bcb1306565
+          SOURCE_COMMIT: ${{ github.sha }}
+          MY_GROVE_VALIDATION_FILE: .netlify/tree-dashboard/browser-review.json
+        run: node scripts/release-tree-dashboard.mjs publish
+      - name: Verify canonical links
+        env:
+          GROVE_CHECK_ORIGIN: https://tree-token.xyz
+        run: node scripts/check-tree-dashboard.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tree-dashboard-release
+          path: |
+            .netlify/tree-dashboard/report.json
+            .netlify/tree-dashboard/browser-review.json
+            .netlify/tree-dashboard/canonical-review.json
+            .netlify/tree-dashboard/*.png
+          include-hidden-files: true
