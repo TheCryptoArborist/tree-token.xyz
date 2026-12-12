@@ -1,3 +1,13 @@
+# TREE membership — December 11, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-members-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48907194533)
+
+Locked deployment `6b1c97a214cd7152ddb385ea` from `9f37c7fcd224bc0cb0363273ec953b5891607cde` preserved 1062 unrelated paths, 69 backend records and 5 schedules. Community and Arcade sign-in presentation sources remain under production/tree-community-static. Browser checks passed on the candidate and canonical domain. Mocked accounts exercised create, edit, wallet switch, avatar selection and removal with SuiNS offline.
+
+TREE membership is voluntary and independent of name registration. NFTree.net handles signature checks, membership storage and NFTree ownership validation. Joining, editing and removing a public profile require a wallet personal message. TREE holder status reflects a positive native TREE balance. Arcade achievements come from the current signed-in Daily Growth record. Membership grants no gameplay or reward entitlements.
+
+---
+
 # TREE Community artwork — December 11, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-suins-art-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48901360279)
