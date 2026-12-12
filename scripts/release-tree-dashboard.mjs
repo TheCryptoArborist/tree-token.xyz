@@ -102,7 +102,7 @@ function snapshotDeploy(d) {
 }
 
 export async function main(mode = process.argv[2]) {
-  assert(['candidate', 'verify', 'publish', 'audit'].includes(mode), 'Use candidate, verify, publish, or read-only audit.');
+  assert(['candidate', 'verify', 'publish', 'audit', 'inspect'].includes(mode), 'Use candidate, verify, publish, or read-only audit.');
   assert(!process.env.DEBUG && !process.env.NODE_DEBUG, 'Unset debug logging for authenticated release work.');
   const token = process.env.NETLIFY_AUTH_TOKEN, expected = process.env.EXPECTED_DEPLOY;
   const sourceCommit = process.env.SOURCE_COMMIT;
@@ -203,6 +203,11 @@ export async function main(mode = process.argv[2]) {
     }
   }
 
+  if (mode === 'inspect') {
+    const files=await inventory(expected);
+    for(const [p,hash] of Object.entries(files)) if(/breaker/i.test(p)||hash===originalSHA['/play/canopy-breaker/index.html'])console.log(p,hash);
+    return;
+  }
   if (mode === 'candidate') {
     assert(!await fs.stat(path.join(DIRECTORY, 'state.json')).catch(() => null), 'Candidate state exists; inspect/verify it instead of creating another.');
     const pending = await activeDeploys(api);

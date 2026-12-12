@@ -8,6 +8,22 @@ concurrency:
   group: tree-production-preservation-release
   cancel-in-progress: false
 jobs:
+  inspect:
+    if: contains(github.event.head_commit.message, '[inspect breaker]')
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Inspect published Canopy Breaker static paths
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          EXPECTED_DEPLOY: 6b1d5d400234c2bcb1306565
+          SOURCE_COMMIT: ${{ github.sha }}
+        run: node scripts/release-tree-dashboard.mjs inspect
   release:
     if: contains(github.event.head_commit.message, '[publish tree dashboard]') && contains(github.event.head_commit.message, '[skip netlify]')
     runs-on: ubuntu-24.04
