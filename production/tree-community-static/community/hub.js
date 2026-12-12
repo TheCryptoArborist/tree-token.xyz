@@ -1,3 +1,4 @@
+import {memberAvatar} from '/scripts/tree-avatar.js';
 const $=id=>document.getElementById(id);
 const api='https://nftree.net/.netlify/functions/';
 const short=a=>a.slice(0,8)+'…'+a.slice(-6);
@@ -29,9 +30,9 @@ function portrait(id){
 const observer=new IntersectionObserver(entries=>{
  for(const entry of entries)if(entry.isIntersecting){
   const card=entry.target;observer.unobserve(card);
-  profile(card.dataset.owner).then(({member})=>{
-   if(!card.isConnected||!member||member.nickname!==card.dataset.nickname)return;
-   if(member.avatar)card.append(portrait(member.avatar));
+  publicProfile(card.dataset.owner).then(({member})=>{
+   if(!card.isConnected||member?.owner!==card.dataset.owner||member.nickname!==card.dataset.nickname)return;
+   card.querySelector('.tree-avatar').replaceWith(memberAvatar(member,44));
    if(member.holder){const badge=elem('span','TREE holder');badge.className='holder';card.append(badge)}
   }).catch(()=>{});
  }
@@ -43,8 +44,8 @@ function render(){
  const cards=selected.filter(m=>[m.nickname,m.owner,official(m.owner)||''].some(x=>x.toLowerCase().includes(query))).map(m=>{
   const card=elem('a',m.nickname);
   card.href=memberLink(m.owner);
-  card.dataset.owner=m.owner;card.dataset.nickname=m.nickname;card.dataset.initial=m.nickname[0].toUpperCase();
-  card.style.setProperty('--hue',String(150+parseInt(m.owner.slice(-3),16)%145));
+  card.dataset.owner=m.owner;card.dataset.nickname=m.nickname;
+  card.prepend(memberAvatar(null,44));
   card.append(elem('span',short(m.owner)+' · Profile →'));
   if(m.founding){const mark=elem('span','Founding Member');mark.className='founder';card.append(mark)}
   if(official(m.owner))card.append(elem('span','✓ '+official(m.owner)));
@@ -59,7 +60,26 @@ function render(){
  }));
  if(query)$('legacy').open=true;
 }
+// Coalesce repeated appearances in the feed, spotlight and visible directory.
+const profiles=new Map();
+function publicProfile(owner){
+ if(!profiles.has(owner)){
+  const request=read('tree-members?profile=1&owner='+owner);
+  profiles.set(owner,request);
+  request.catch(()=>{if(profiles.get(owner)===request)profiles.delete(owner)});
+ }
+ return profiles.get(owner);
+}
+function verifiedAvatar(row,size){
+ const placeholder=memberAvatar(null,size);
+ publicProfile(row.owner).then(({member})=>{
+  if(placeholder.isConnected&&member?.owner===row.owner&&member.nickname===row.nickname)
+   placeholder.replaceWith(memberAvatar(member,size));
+ }).catch(()=>{});
+ return placeholder;
+}
 async function directory(){
+ profiles.clear();
  const version=++listVersion;
  try{
   const rows=[];let cursor='',recent=[],progress,joins;
@@ -210,7 +230,7 @@ $('loadArt').onclick=async()=>{
    const btn=elem('button',item.name);btn.type='button';btn.prepend(portrait(item.id));
    btn.onclick=()=>{if(!busy)selected(item.id,item.name)};return btn;
   }));
-  $('artStatus').textContent=data.art.length?'Select your avatar.':'No NFTrees found. You can join with your initial.';
+  $('artStatus').textContent=data.art.length?'Select your avatar.':'No NFTrees found. The TREE logo will appear automatically.';
  }catch{if(token===generation)$('artStatus').textContent='Artwork unavailable. Try again later.'}
 };
 $('cancel').onclick=()=>$('editor').close();
@@ -349,8 +369,8 @@ function renderFeed(){
   items.push({item,day:day||''});
  }
  for(const {member,day} of joins){
-  const initial=elem('span',member.nickname[0].toUpperCase());initial.className='initial';
-  add('members',member,['Welcome',dayLabel(day)].filter(Boolean).join(' · '),'Joined TREE',initial,memberLink(member.owner),day);
+  const picture=verifiedAvatar(member,66);
+  add('members',member,['Welcome',dayLabel(day)].filter(Boolean).join(' · '),'Joined TREE',picture,memberLink(member.owner),day);
  }
  for(const m of art||[]){
   const a=m.highlight,link=artLink(m.owner,a);
@@ -359,9 +379,9 @@ function renderFeed(){
  }
  for(const {member,mode,badge,day} of games||[]){
   const game=mode==='pvp'?'PvP':'Garden Bot';
-  const medal=elem('span','★');medal.className='initial';
+  const picture=verifiedAvatar(member,66);
   add('games',member,day?'Ranked win · '+dayLabel(day):'Career badge',
-   day?game+' victory':'Garden Battles · '+badge,medal,'https://nftree.net/battle/leaderboard/',day);
+   day?game+' victory':'Garden Battles · '+badge,picture,'https://nftree.net/battle/leaderboard/',day);
  }
  items.sort((a,b)=>b.day.localeCompare(a.day));
  $('feed').replaceChildren(...items.map(x=>x.item));
@@ -423,7 +443,7 @@ function showMonthly(rows,version){
  shelf.replaceChildren();
  for(const m of selected.slice(start,start+3)){
   const place=elem('div','Checking artwork…');shelf.append(place);
-  read('tree-members?profile=1&owner='+m.owner).then(({member})=>{
+  publicProfile(m.owner).then(({member})=>{
    if(ticket!==entryTicket||version!==listVersion)return;
    if(member?.owner!==m.owner||!member.avatar||member.showcaseMonth!==monthKey()||currentMonth!==monthKey()){
     place.remove();if(!shelf.childElementCount)$('monthlyArt').hidden=selected.length<=3;return;
@@ -513,15 +533,13 @@ function snapshot(rows){
  const metric=(n,label)=>{
   const labelBox=elem('span',label);labelBox.prepend(elem('strong',n));return labelBox;
  };
- $('metrics').replaceChildren(metric(rows.length,'Profiles'),metric(rows.filter(r=>r.founding).length,'Founders'),metric(rows.filter(r=>r.avatar).length,'Avatars selected'));
+ $('metrics').replaceChildren(metric(rows.length,'Profiles'),metric(rows.filter(r=>r.founding).length,'Founders'),metric(rows.filter(r=>r.avatar).length,'Custom avatars'));
  // Stable wallet ordering gives every member a turn, including those without art.
  const pick=rows[Math.floor(Date.now()/86400000)%rows.length];
  $('spotName').textContent=pick.nickname;
  $('spot').href=memberLink(pick.owner);
- $('spot').querySelector('.portrait')?.remove();
- if(pick.avatar)profile(pick.owner).then(({member})=>{
-  if(member?.avatar&&$('spot').getAttribute('href')===memberLink(pick.owner))$('spot').append(portrait(member.avatar));
- }).catch(()=>{});
+ $('spot').querySelector('.tree-avatar')?.remove();
+ $('spot').append(verifiedAvatar(pick,90));
 }
 async function showMember(owner){
  const body=$('memberBody');
@@ -532,7 +550,7 @@ async function showMember(owner){
   document.title=m.nickname+' · TREE Community';
   const panel=elem('article','');panel.className='folio';
   const info=elem('div',''),identity=elem('div','');identity.className='identity';
-  if(m.avatar)identity.append(portrait(m.avatar));
+  identity.append(memberAvatar(m,72));
   identity.append(elem('h1',m.nickname));
   const wallet=elem('details','');
   wallet.append(elem('summary',short(owner)+' · Full address'),elem('p',owner));
@@ -606,7 +624,7 @@ async function makeCard(m,preview,status){
   ctx.fillStyle=color;ctx.font='800 '+size+'px system-ui';ctx.fillText(text,600,y,1060);
  };
  label('T R E E    /    C O M M U N I T Y',117,40,'#71ffcc');
- const id=m.avatar||m.featured?.[0]?.id;
+ const id=m.avatar||m.highlight?.id||m.featured?.[0]?.id;
  const img=new Image();
  img.crossOrigin='anonymous';
  img.src=id?'https://nftree.net/api/nftree-artwork?id='+id:'/community/tree-avatar.jpg';
@@ -675,7 +693,7 @@ async function showCollectors(rows,version){
  const candidates=Array.from({length:Math.min(3,rows.length)},(_,i)=>rows[(day+i)%rows.length]);
  const picks=await Promise.all(candidates.map(async row=>{
   try{
-   const {member}=await read('tree-members?profile=1&owner='+row.owner);
+   const {member}=await publicProfile(row.owner);
    if(member?.owner===row.owner&&member.highlight)return member;
   }catch{/* Skip unavailable scans. */}
  }));
