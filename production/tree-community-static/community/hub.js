@@ -454,9 +454,14 @@ $('checkProgress').onclick=async()=>{
  clearProgress();
  const session=arcadeSession(),ticket=requestId;
  if(!session){progress.textContent='Sign in to the Arcade, then come back and check again.';return}
+ const matchesWallet=()=>!bridge||(!account()&&!active)||account()===session.wallet;
+ if(!matchesWallet()){
+  progress.textContent='Your Community and Arcade wallets differ. Sign in to the Arcade with the same wallet.';
+  return;
+ }
  const valid=()=>{
   const s=arcadeSession();
-  return s?.wallet===session.wallet&&s.token===session.token&&currentMonth===monthKey();
+  return matchesWallet()&&s?.wallet===session.wallet&&s.token===session.token&&currentMonth===monthKey();
  };
  progress.textContent='Checking your Arcade Passport…';
  expiryCheck=setInterval(()=>{if(!valid())clearProgress()},1000);

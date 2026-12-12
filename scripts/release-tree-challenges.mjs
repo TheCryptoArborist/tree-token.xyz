@@ -14,13 +14,9 @@ import { AUDITED_STALE_DEPLOYS } from './release-stats-market.mjs';
 // The shared guard still requires exact timestamps/state, no build, and no lock.
 for (const [id, record] of [["6b1ad53e7d9c320afa06d7f9",["uploading","2026-12-10T16:37:18.871Z","2026-12-10T16:37:19.574Z","production",null]],["6b1ac5255079bd801e886fe3",["uploading","2026-12-10T15:28:37.720Z","2026-12-10T15:28:38.481Z","production",null]],["6b19b0e30db2be111be7455d",["uploading","2026-12-09T19:49:55.879Z","2026-12-09T19:49:56.612Z","deploy-preview",null]],["6b19b0b90cf6d6155fa24300",["uploading","2026-12-09T19:49:13.496Z","2026-12-09T19:49:14.195Z","deploy-preview",null]],["6b16d25efc1db86a008112b3",["uploading","2026-12-07T15:35:58.342Z","2026-12-07T15:35:59.046Z","deploy-preview",null]]]) AUDITED_STALE_DEPLOYS.set(id, record);
 
-export const REVIEWED_BASELINE = '6b1d51ee42eec03112a5387b';
+export const REVIEWED_BASELINE = '6b1d56f1c45a2b05d5f8ac12';
 export const DELIVERY_SOURCES = {
-  "/community/index.html": "production/tree-community-static/community/index.html",
-  "/community/brand.css": "production/tree-community-static/community/brand.css",
-  "/community/hub.js": "production/tree-community-static/community/hub.js",
-  "/scripts/arcade-signin-entry.mjs": "production/tree-community-static/scripts/arcade-signin-entry.mjs",
-  "/scripts/homepage-refresh.js": "production/tree-community-static/scripts/homepage-refresh.js"
+  "/community/hub.js": "production/tree-community-static/community/hub.js"
 };
 export const SOURCE_PATHS = [...Object.values(DELIVERY_SOURCES), 'scripts/release-tree-challenges.mjs',
   'scripts/check-tree-challenges.mjs', '.github/workflows/tree-challenges.yml',
@@ -30,11 +26,7 @@ export const SOURCE_PATHS = [...Object.values(DELIVERY_SOURCES), 'scripts/releas
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIRECTORY = path.join(ROOT, '.netlify/tree-challenges');
 const originalSHA = {
-  "/community/index.html": "bfdf605d2c208dd7bf189d706f1fb94681ae6b81",
-  "/community/brand.css": "a073d1012ed9c83ae51e829f6b624cacd265b7c0",
-  "/community/hub.js": "ab6c779c6a85772e12ad7a528f3af6f8654a87a6",
-  "/scripts/arcade-signin-entry.mjs": "44ea4e4f283498b362d16317f7e794d5a39f4a16",
-  "/scripts/homepage-refresh.js": "510b8aaf4d645216168d50a730fd5c312a5a0cdb"
+  "/community/hub.js": "4a82da81cf5d92827c9b357a75413f96b4966f47"
 };
 const CHANGED_PATHS = Object.keys(originalSHA);
 const ADDED_PATHS = [];
@@ -67,7 +59,7 @@ export function validateBrowserReview(review, state, now = Date.now()) {
   assert(Array.isArray(review.viewportWidths)
     && review.viewportWidths.some(w => Number.isInteger(w) && w >= 320 && w <= 430)
     && review.viewportWidths.some(w => Number.isInteger(w) && w >= 1024), 'Review phone and desktop layouts.');
-  for (const key of ['homepageLink', 'commandLink', 'directory','arcade','branding','membership','memberCard','founders','spotlight','player','standings','walletHelp','trophies','activity','challenges', 'mobileLayout', 'destination', 'newBadge', 'reducedMotion'])
+  for (const key of ['homepageLink', 'commandLink', 'directory','arcade','branding','membership','memberCard','founders','spotlight','player','standings','walletHelp','trophies','activity','challenges','walletMatch', 'mobileLayout', 'destination', 'newBadge', 'reducedMotion'])
     assert.equal(review.checks?.[key], true, 'Missing browser evidence: ' + key);
 }
 

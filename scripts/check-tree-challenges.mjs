@@ -135,6 +135,22 @@ try {
   assert.equal(await page.locator('#standings').isChecked(),false);
   assert.match(await page.locator('#standingsOption').textContent(),/Garden Battles leaderboards/);
   checks.standings=checks.player=true;
+  if(width===390){
+   await page.route('**/assets/arcade/arcade-growth-wallet.js',r=>r.fulfill({contentType:'application/javascript',body:`
+    export const subscribeWalletState=()=>{},getAvailableWallets=()=>[],getWalletState=()=>({connected:true,address:'0x'+'b'.repeat(64)});
+   `}));
+   let sent=false;
+   await page.route('**/api/arcade-growth?action=status',r=>{sent=true;return r.abort()});
+   await page.goto(origin+'/community/',{waitUntil:'domcontentloaded'});
+   await page.click('#connect');
+   await page.waitForSelector('#picker[open]');
+   await page.keyboard.press('Escape');
+   await page.evaluate(wallet=>localStorage.setItem('tree-arcade:daily-growth:session:v1',JSON.stringify({version:1,wallet,token:'a'.repeat(64),expiresAt:new Date(Date.now()+60000)})),owner);
+   await page.click('#checkProgress');
+   await page.waitForFunction(()=>document.querySelector('#challengeProgress').textContent.includes('wallets differ'));
+   assert(!sent);
+   checks.walletMatch=true;
+  }
   await page.close();
  }
  const response=await fetch('https://nftree.net/grove');assert(response.ok);assert((await response.text()).includes('grove-title-art'));checks.destination=true;
