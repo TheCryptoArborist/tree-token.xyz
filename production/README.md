@@ -1,3 +1,13 @@
+# TREE public profiles — December 11, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-profiles-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48912265293)
+
+Locked deployment `6b1ca1d627192d4b98932729` from `ab6201c3cb4c976a191553190dab60a4dcedb74e` preserved 1062 unrelated paths, 69 backend records and 5 schedules. Community and Arcade sign-in presentation sources remain under production/tree-community-static. Browser checks passed on the candidate and canonical domain. Mocked accounts exercised create, edit, wallet switch, avatar selection and removal with SuiNS offline.
+
+Public profiles use /community/?member= plus the full Sui address. NFTree.net supplies wallet-verified artwork, saved showcases and collector bios. Spotlight rotates daily by UTC date across public profiles. Counts reflect current registrations and selected avatars. Arcade badges stay in the signed-in lobby. Shared links open editable composers. The PNG is a separate download.
+
+---
+
 # TREE membership — December 11, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-members-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48907194533)
