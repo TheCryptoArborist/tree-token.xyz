@@ -62,21 +62,29 @@ function render(){
 async function directory(){
  const version=++listVersion;
  try{
-  const rows=[];let cursor='',recent=[],progress;
+  const rows=[];let cursor='',recent=[],progress,joins;
   do{
    const page=await read('tree-members?after='+cursor);
    if(version!==listVersion)return;
-   if(!cursor){recent=page.latest||[];progress=page.milestone}
+   if(!cursor){recent=page.latest||[];joins=page.joins;progress=page.milestone}
    rows.push(...page.members);cursor=page.next;
   }while(cursor);
   latest=recent.map(owner=>rows.find(m=>m.owner===owner)).filter(Boolean);
   milestones(progress);
-  if(requested===null)showCollectors(rows,version);
+  if(requested===null)startFeed(rows,joins||recent.map(owner=>({owner})),version);
   snapshot(rows);
   members=rows.sort((a,b)=>a.nickname.localeCompare(b.nickname));
   $('stats').textContent=members.length+' public profile'+(members.length===1?'':'s');
   render();
- }catch{$('stats').textContent='Profile list unavailable. Refresh to retry.'}
+ }catch{
+  if(version!==listVersion)return;
+  if(requested===null){
+   feedState=null;
+   $('feed').replaceChildren();
+   $('feedNote').hidden=false;
+   $('feedNote').textContent='Updates unavailable. Try refreshing again.';
+  }
+  $('stats').textContent='Profile list unavailable. Refresh to retry.'}
 }
 function readNames(){
  read('tree-community').then(data=>{
@@ -119,6 +127,7 @@ async function edit(){
  const data=await profile(owner);
  if(token!==generation||account()!==owner)return;
  revision=data.revision;
+ $('shareGames').checked=data.member?.activity===true;
  $('standings').checked=data.member?.standings===true;
  $('playerIdentity').checked=data.member?.player===true;
  $('arcadePanel').open=!!data.member?.arcade?.length;
@@ -210,8 +219,9 @@ async function submit(action){
  if(action==='publish')body.arcade=[...$('badges').querySelectorAll('input:checked')].map(input=>input.value);
  if(action==='publish')body.player=$('playerIdentity').checked;
  if(action==='publish')body.standings=$('standings').checked;
+ if(action==='publish')body.activity=$('shareGames').checked;
  const purpose=action==='publish'?'Publish my wallet, display name and selected artwork in the public TREE directory, gallery and arcade.':'Remove my public TREE membership and display name.';
- const message=new TextEncoder().encode(['TREE Community | tree-token.xyz',purpose,...(body.arcade?['Public Arcade badges: '+(body.arcade.join(', ')||'none')]:[]),...(body.player!==undefined?['Show TREE player identity in Garden Battles and Grove Chess: '+(body.player?'yes':'no')]:[]),...(body.standings!==undefined?['Link my public Garden Bot, PvP and Overall standings to my TREE profile: '+(body.standings?'yes':'no')]:[]),'No transaction or transfer is authorized.',JSON.stringify(body)].join('\n'));
+ const message=new TextEncoder().encode(['TREE Community | tree-token.xyz',purpose,...(body.arcade?['Public Arcade badges: '+(body.arcade.join(', ')||'none')]:[]),...(body.player!==undefined?['Show TREE player identity in Garden Battles and Grove Chess: '+(body.player?'yes':'no')]:[]),...(body.standings!==undefined?['Link my public Garden Bot, PvP and Overall standings to my TREE profile: '+(body.standings?'yes':'no')]:[]),...(body.activity!==undefined?['Share my Garden Battles wins and badges in the public TREE Community feed: '+(body.activity?'yes':'no')]:[]),'No transaction or transfer is authorized.',JSON.stringify(body)].join('\n'));
  busy=true;
  const controls=[...$('membership').elements];controls.forEach(c=>c.disabled=true);
  try{
@@ -303,6 +313,76 @@ function myTrophies(earned,seasonal){
  }
  $('earnedPanel').hidden=!seen.size;
 }
+
+let feedFilter='all',feedState;
+const dayLabel=day=>day&&/^\d{4}-\d{2}-\d{2}$/.test(day)?
+ new Date(day+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'}):'';
+function renderFeed(){
+ if(!feedState)return;
+ const {joins,art,games,partial}=feedState;
+ const items=[];
+ function add(type,member,heading,title,media,href,day){
+  if(feedFilter!=='all'&&feedFilter!==type)return;
+  const item=elem('li',''),text=elem('div','');
+  const name=elem('a',member.nickname);name.href=memberLink(member.owner);
+  const label=elem('small',heading);
+  const detail=elem('a',title+' →');detail.href=href;
+  text.append(label,name,detail);
+  item.className='event '+type;
+  item.append(media,text);
+  items.push({item,day:day||''});
+ }
+ for(const {member,day} of joins){
+  const initial=elem('span',member.nickname[0].toUpperCase());initial.className='initial';
+  add('members',member,['Welcome',dayLabel(day)].filter(Boolean).join(' · '),'Joined TREE',initial,memberLink(member.owner),day);
+ }
+ for(const m of art||[]){
+  const a=m.highlight,link=artLink(m.owner,a);
+  link.append(portrait(a.id));link.setAttribute('aria-label','View '+a.name);
+  add('art',m,'Today’s showcase · '+a.rarity,a.name,link,link.href,new Date().toISOString().slice(0,10));
+ }
+ for(const {member,mode,badge,day} of games||[]){
+  const game=mode==='pvp'?'PvP':'Garden Bot';
+  const medal=elem('span','★');medal.className='initial';
+  add('games',member,day?'Ranked win · '+dayLabel(day):'Career badge',
+   day?game+' victory':'Garden Battles · '+badge,medal,'https://nftree.net/battle/leaderboard/',day);
+ }
+ items.sort((a,b)=>b.day.localeCompare(a.day));
+ $('feed').replaceChildren(...items.map(x=>x.item));
+ const waiting=(!art&&feedFilter!=='games'&&feedFilter!=='members')||(!games&&feedFilter!=='art'&&feedFilter!=='members');
+ const empty={members:'No new members to show.',art:'No Rare or higher NFTrees in today’s showcase.',games:'No shared Garden Battles highlights yet.',all:'No highlights yet.'};
+ const note=waiting?'Loading highlights…':partial&&['games','all'].includes(feedFilter)?'Some Garden Battles results are unavailable.':!items.length?empty[feedFilter]:
+  feedFilter==='games'?'Garden Battles standings · Latest ranked wins from the last seven days and career badges.':'';
+ $('feedNote').textContent=note;
+ $('feedNote').hidden=!note;
+}
+function startFeed(rows,joins,version){
+ const byOwner=new Map(rows.map(m=>[m.owner,m]));
+ const state=feedState={joins:joins.map(j=>({member:byOwner.get(j.owner),day:j.day})).filter(j=>j.member)};
+ $('activity').hidden=!rows.length;
+ if(!rows.length)return;
+ renderFeed();
+ showCollectors(rows,version).then(picks=>{
+  if(version!==listVersion)return;
+  state.art=(picks||[]).filter(m=>['Rare','Epic','Legendary','Mythic','One of One'].includes(m.highlight.rarity));
+  renderFeed();
+ });
+ read('tree-members?activity=1').then(data=>{
+  if(version!==listVersion)return;
+  state.games=data.games.map(g=>({...g,member:byOwner.get(g.owner)})).filter(g=>g.member);
+  state.partial=data.partial;
+ }).catch(()=>{state.games=[];state.partial=true}).finally(()=>{if(version===listVersion)renderFeed()});
+}
+for(const button of $('feedFilters').querySelectorAll('button'))button.onclick=()=>{
+ feedFilter=button.dataset.feed;
+ for(const option of $('feedFilters').querySelectorAll('button'))option.setAttribute('aria-pressed',String(button===option));
+ renderFeed();
+};
+$('refreshFeed').onclick=async()=>{
+ $('refreshFeed').disabled=true;
+ await directory();
+ $('refreshFeed').disabled=false;
+};
 
 directory();readNames();
 
@@ -497,6 +577,7 @@ async function showCollectors(rows,version){
   card.append(link,caption);$('exhibits').append(card);
  }
  $('exhibit').hidden=!$('exhibits').childElementCount;
+ return collectors;
 }
 function offerAward(id,checked){
  if(!Object.hasOwn(awardLabels,id)||$('badges').querySelector('input[value="'+id+'"]'))return;

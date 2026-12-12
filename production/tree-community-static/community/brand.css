@@ -149,8 +149,8 @@ dialog::backdrop{background:#000b}
 #arcadePanel a{color:var(--mint)}
 @media(max-width:600px){#exhibits article:only-child{display:block}}
 
-#editor #playerOption,#editor #standingsOption{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--mint);cursor:pointer}
-#editor #playerIdentity,#editor #standings{flex:none;width:20px;height:20px;margin:0;accent-color:var(--mint)}
+#editor #playerOption,#editor #standingsOption,#editor #feedOption{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--mint);cursor:pointer}
+#editor #playerIdentity,#editor #standings,#editor #shareGames{flex:none;width:20px;height:20px;margin:0;accent-color:var(--mint)}
 
 #picker{width:min(440px,92vw);max-height:88vh;max-height:88dvh;overflow:auto;padding:20px;overscroll-behavior:contain}
 #picker h2{font-size:clamp(21px,5vw,28px);line-height:1.15;margin:0 0 10px}
@@ -182,3 +182,23 @@ a.trophy:is(:hover,:focus-visible){border-color:var(--tier)}
  #trophies h3+.trophyGrid:has(>:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}
  #trophies h3+.trophyGrid:has(>:nth-child(5)) .trophy{flex-direction:column;text-align:center}
 }
+
+#activity{margin:24px 0;padding:clamp(14px,2vw,24px);border:1px solid #325049;background:linear-gradient(117deg,#0c2122,#141026);border-radius:20px}
+.feedHeading,#feedFilters{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.feedHeading{justify-content:space-between;margin-bottom:14px}
+.feedHeading h2{margin:0;color:var(--gold);font-size:clamp(20px,3vw,28px)}
+#activity button{padding:8px 12px;min-height:40px}
+#feedFilters button[aria-pressed=true]{color:#001c18;background:var(--mint)}
+#feed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;list-style:none;padding:0;margin:14px 0 0}
+.event{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #263547;background:#07111e;border-radius:14px;overflow-wrap:anywhere}
+.event>div{min-width:0}
+.event a,.event small{display:block}
+.event small{font:700 12px/1.5 system-ui;color:var(--mint);letter-spacing:.02em;text-transform:none}
+.event div a:last-child{color:#b4c8d5;font-size:14px;font-weight:500}
+.event.games small,.event div a:hover{color:var(--gold)}
+.event>a,.event .initial{flex:none}
+.event .portrait,.event .initial{display:grid;place-items:center;width:66px;height:66px;object-fit:contain;border-radius:12px;border:1px solid var(--tier,#36766a)}
+.event .initial{border-radius:50%;background:radial-gradient(circle,#155545,#08191f);color:#adffe5;font-size:26px;font-weight:800}
+.event.games .initial{background:radial-gradient(circle,#513459,#18132e);color:var(--gold);border-color:#a8874c}
+#feedNote{color:#c1ccdd;font-size:14px;margin:12px 0 0}
+@media(max-width:480px){#activity button{font-size:12px;padding:7px}#feedFilters{gap:4px}.event{padding:10px;gap:10px}.event .portrait,.event .initial{width:54px;height:54px}}
