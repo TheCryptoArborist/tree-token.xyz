@@ -1,3 +1,13 @@
+# TREE challenge wallet checks — December 12, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-challenges-wallet-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48984601710)
+
+Locked deployment `6b1d57cd238473f8affd35ac` from `52f18875c4142acae70835769456aff1f9247aca` preserved 1066 unrelated paths, 69 backend records and 5 schedules. Only the Community script changed.
+
+Challenge progress checks now reject a different connected Community wallet before requesting progress and recheck the wallet before displaying the result. The release test simulates a mismatched account and verifies that no Arcade progress lookup is sent.
+
+---
+
 # TREE monthly challenges — December 12, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-challenges-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48984223619)

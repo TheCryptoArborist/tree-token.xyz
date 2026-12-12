@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "mode": "publish",
+  "result": "passed",
+  "checkedAt": "2026-12-12T14:20:26.839Z",
+  "sourceCommit": "52f18875c4142acae70835769456aff1f9247aca",
+  "sourceSHA256": "33500883c0b4dec075a54125d87cb66bc3f742239692bbcbb15bded1f01405df",
+  "candidateId": "6b1d57cd238473f8affd35ac",
+  "baselineId": "6b1d56f1c45a2b05d5f8ac12",
+  "url": "https://6b1d57cd238473f8affd35ac--tree-token.netlify.app",
+  "canonicalUrl": "https://tree-token.xyz/",
+  "staticPaths": 1067,
+  "preservedStaticPaths": 1066,
+  "changedExistingPaths": [
+    "/community/hub.js"
+  ],
+  "addedPaths": [],
+  "functionsPreserved": 69,
+  "schedulesPreserved": 5,
+  "completeBackendRecordsPreserved": true,
+  "protectedConfigurationPreserved": true,
+  "sourceFiles": {
+    "/community/hub.js": "production/tree-community-static/community/hub.js"
+  },
+  "technicalVerifiedAt": "2026-12-12T14:19:18.027Z",
+  "browserReviewSHA256": "2e4ac39616da791414833bb78098a8b892400486923a2a40908a5b8d4c0a4bf6",
+  "productionChanged": true,
+  "publishedCandidateVerified": true,
+  "limitations": [
+    "Environment comparisons cover API-visible records and value IDs; masked secret bytes are not readable."
+  ],
+  "browserChecks": [
+    {
+      "validated": true,
+      "candidateId": "6b1d57cd238473f8affd35ac",
+      "sourceCommit": "52f18875c4142acae70835769456aff1f9247aca",
+      "origin": "https://6b1d57cd238473f8affd35ac--tree-token.netlify.app",
+      "checkedAt": "2026-12-12T14:19:50.474Z",
+      "viewportWidths": [
+        320,
+        390,
+        1280
+      ],
+      "checks": {
+        "homepageLink": true,
+        "commandLink": true,
+        "directory": true,
+        "arcade": true,
+        "mobileLayout": true,
+        "destination": true,
+        "newBadge": true,
+        "reducedMotion": true,
+        "branding": true,
+        "walletHelp": true,
+        "membership": true,
+        "activity": true,
+        "challenges": true,
+        "founders": true,
+        "memberCard": true,
+        "spotlight": true,
+        "trophies": true,
+        "player": true,
+        "standings": true,
+        "walletMatch": true
+      }
+    },
+    {
+      "validated": true,
+      "candidateId": "6b1d57cd238473f8affd35ac",
+      "sourceCommit": "52f18875c4142acae70835769456aff1f9247aca",
+      "origin": "https://tree-token.xyz",
+      "checkedAt": "2026-12-12T14:20:40.559Z",
+      "viewportWidths": [
+        320,
+        390,
+        1280
+      ],
+      "checks": {
+        "homepageLink": true,
+        "commandLink": true,
+        "directory": true,
+        "arcade": true,
+        "mobileLayout": true,
+        "destination": true,
+        "newBadge": true,
+        "reducedMotion": true,
+        "branding": true,
+        "walletHelp": true,
+        "membership": true,
+        "activity": true,
+        "challenges": true,
+        "founders": true,
+        "memberCard": true,
+        "spotlight": true,
+        "trophies": true,
+        "player": true,
+        "standings": true,
+        "walletMatch": true
+      }
+    }
+  ]
+}
