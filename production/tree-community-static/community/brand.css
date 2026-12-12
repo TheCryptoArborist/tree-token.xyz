@@ -113,3 +113,14 @@ dialog::backdrop{background:#000b}
 .folio figure a:first-child .portrait{max-height:390px}
 .folio canvas{display:block;width:min(100%,360px);margin:12px 0;border-radius:12px}
 @media(max-width:760px){#pulse:not([hidden]),#memberBody .folio{grid-template-columns:minmax(0,1fr)}.folio .identity{flex-wrap:wrap}}
+
+#filters{margin:16px 0}
+#filters button[aria-pressed=true]{background:#123a33;border-color:var(--mint);color:#adffdd}
+#people .founder,.folio .marks .founder{color:#ffe492;font-weight:750;border:1px solid #806428;background:linear-gradient(110deg,#332618,#241a35);width:fit-content;border-radius:20px;padding:4px 9px;margin-top:6px}
+.folio .marks .founder{margin-top:0}
+.founder:before{content:'✦ ';color:var(--gold)}
+.founders summary{font-size:13px;margin-top:14px;color:var(--mint)}
+.founders p,#invite p{font-size:14px;color:#c1d4d8;margin:8px 0 14px}
+#invite{border-top:1px solid var(--edge);padding:22px 0 0;overflow-wrap:anywhere}
+#invite h2{font-size:21px;color:var(--gold)}
+#inviteStatus{color:var(--mint)}

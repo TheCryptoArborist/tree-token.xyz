@@ -3,6 +3,7 @@ const api='https://nftree.net/.netlify/functions/';
 const short=a=>a.slice(0,8)+'…'+a.slice(-6);
 const elem=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node};
 let bridge, active='',revision=0,avatar='',generation=0,busy=false;
+let latest=[],filter='all';
 let members=[], names=[],lookup='', listVersion=0;
 const official=owner=>names.find(n=>n.address===owner)?.name;
 async function read(path,options={}){
@@ -38,17 +39,19 @@ const observer=new IntersectionObserver(entries=>{
 function render(){
  const query=$('search').value.trim().toLowerCase();
  observer.disconnect();
- const cards=members.filter(m=>[m.nickname,m.owner,official(m.owner)||''].some(x=>x.toLowerCase().includes(query))).map(m=>{
+ const selected=filter==='latest'?latest:filter==='founding'?members.filter(m=>m.founding):members;
+ const cards=selected.filter(m=>[m.nickname,m.owner,official(m.owner)||''].some(x=>x.toLowerCase().includes(query))).map(m=>{
   const card=elem('a',m.nickname);
   card.href=memberLink(m.owner);
   card.dataset.owner=m.owner;card.dataset.nickname=m.nickname;card.dataset.initial=m.nickname[0].toUpperCase();
   card.style.setProperty('--hue',String(150+parseInt(m.owner.slice(-3),16)%145));
   card.append(elem('span',short(m.owner)+' · Profile →'));
+  if(m.founding){const mark=elem('span','Founding Member');mark.className='founder';card.append(mark)}
   if(official(m.owner))card.append(elem('span','✓ '+official(m.owner)));
   observer.observe(card);return card;
  });
  $('people').replaceChildren(...cards);
- $('notes').textContent=cards.length?'Select a member to explore their NFTrees.':query?'No matching TREE members.':members.length?'':'Be the first to publish a TREE profile.';
+ $('notes').textContent=cards.length?(filter==='latest'?'Up to four newest public members, newest first.':'Select a member to explore their NFTrees.'):query||members.length?'No matching TREE members.':'Be the first to publish a TREE profile.';
  $('nsRows').replaceChildren(...names.filter(n=>n.name.includes(query)).map(n=>{
   const node=elem(n.address?'a':'div',n.name);
   if(n.address)node.href='https://nftree.net/grove/'+n.address;
@@ -59,12 +62,14 @@ function render(){
 async function directory(){
  const version=++listVersion;
  try{
-  const rows=[];let cursor='';
+  const rows=[];let cursor='',recent=[];
   do{
    const page=await read('tree-members?after='+cursor);
    if(version!==listVersion)return;
+   if(!cursor)recent=page.latest||[];
    rows.push(...page.members);cursor=page.next;
   }while(cursor);
+  latest=recent.map(owner=>rows.find(m=>m.owner===owner)).filter(Boolean);
   snapshot(rows);
   members=rows.sort((a,b)=>a.nickname.localeCompare(b.nickname));
   $('stats').textContent=members.length+' public profile'+(members.length===1?'':'s');
@@ -187,7 +192,7 @@ async function submit(action){
   $('editor').close();
   $('result').textContent=action==='leave'?'Your TREE profile was removed.':'Profile saved · '+nickname;
   if(action==='publish')$('result').append(profileLink(owner));
-  $('search').value='';$('legacy').open=false;
+  setList('all');$('search').value='';$('legacy').open=false;
  }catch(error){if(token===generation)$('feedback').textContent=error.message||'Unable to save. Try again.'}
  finally{busy=false;controls.forEach(c=>c.disabled=false)}
 }
@@ -212,7 +217,7 @@ function snapshot(rows){
  const metric=(n,label)=>{
   const labelBox=elem('span',label);labelBox.prepend(elem('strong',n));return labelBox;
  };
- $('metrics').replaceChildren(metric(rows.length,'Public profiles'),metric(rows.filter(r=>r.avatar).length,'NFTree avatars selected'));
+ $('metrics').replaceChildren(metric(rows.length,'Profiles'),metric(rows.filter(r=>r.founding).length,'Founders'),metric(rows.filter(r=>r.avatar).length,'Avatars selected'));
  // Stable wallet ordering gives every member a turn, including those without art.
  const pick=rows[Math.floor(Date.now()/86400000)%rows.length];
  $('spotName').textContent=pick.nickname;
@@ -237,8 +242,8 @@ async function showMember(owner){
   wallet.append(elem('summary',short(owner)+' · Full address'),elem('p',owner));
   info.append(elem('small','TREE Community  /  Player profile'),identity,wallet);
   const marks=elem('div','');marks.className='actions marks';
-  for(const label of ['TREE member',m.holder&&'TREE holder',m.count>0&&'NFTree collector',m.suinsName&&'✓ '+m.suinsName]){
-   if(label)marks.append(elem('span',label));
+  for(const label of [m.founding?'Founding Member':'TREE member',m.holder&&'TREE holder',m.count>0&&'NFTree collector',m.suinsName&&'✓ '+m.suinsName]){
+   if(label){const mark=elem('span',label);if(label==='Founding Member')mark.className='founder';marks.append(mark)}
   }
   info.append(marks);
   if(m.bio)info.append(elem('p',m.bio));
@@ -311,10 +316,27 @@ async function makeCard(m,preview,status){
  ctx.strokeRect(590-w/2,465-h/2,w+20,h+20);
  ctx.shadowBlur=0;ctx.drawImage(img,600-w/2,475-h/2,w,h);
  label(m.nickname,916,86,'#ffdf80');
- label(['TREE member',m.holder&&'TREE holder',m.count>0&&'NFTree collector'].filter(Boolean).join('  •  '),998,38,'#f6fff9');
+ label([m.founding?'Founding Member':'TREE member',m.holder&&'TREE holder',m.count>0&&'NFTree collector'].filter(Boolean).join('  •  '),998,38,'#f6fff9');
  label(short(m.owner)+'    /    tree-token.xyz/community',1100,34,'#81fbd1');
  const save=elem('a','Download PNG ↓');save.className='pill';
  save.href=canvas.toDataURL('image/png');save.download='TREE-'+m.nickname+'.png';
  preview.replaceChildren(canvas,save);
  status.textContent=(fallback?'Artwork unavailable. Using the TREE logo. ':'')+'Download the card and attach it to your X or Telegram post.';
 }
+
+function setList(value){
+ filter=value;
+ for(const button of $('filters').children)button.setAttribute('aria-pressed',String(button.dataset.list===filter));
+ render();
+}
+for(const button of $('filters').children)button.onclick=()=>setList(button.dataset.list);
+const inviteURL='https://tree-token.xyz/community/';
+const inviteParams=new URLSearchParams({url:inviteURL,text:'🌱 Join me in the TREE Community on Sui! Show off your NFTrees, meet Arcade players and create your free profile.'});
+$('inviteX').href='https://twitter.com/intent/tweet?'+inviteParams;
+$('inviteTelegram').href='https://t.me/share/url?'+inviteParams;
+$('copyInvite').onclick=async()=>{
+ try{
+  await navigator.clipboard.writeText(inviteURL);
+  $('inviteStatus').textContent='Community link copied.';
+ }catch{$('inviteStatus').textContent=inviteURL}
+};
