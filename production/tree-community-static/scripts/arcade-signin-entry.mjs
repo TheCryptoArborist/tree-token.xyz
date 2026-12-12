@@ -70,23 +70,35 @@ if(identity){
  badge.href='/community/';
  badge.style.cssText='color:#a4f5be;font-weight:700;display:inline-block;padding:6px 0;overflow-wrap:anywhere';
  document.querySelector('#arcade-signin-entry > div').append(badge);
- let last;
- async function update(){
-   const address=identity.hidden?'':identity.title.toLowerCase();
-   if(address===last)return;
-   last=address;
-   badge.textContent='TREE Community →';
-   if(!/^0x[a-f0-9]{64}$/.test(address))return;
-   try{
-     const response=await fetch('https://nftree.net/.netlify/functions/tree-community');
-     if(!response.ok)return;
-     const data=await response.json();
-     if(last!==address)return;
-     const match=data.members.find(row=>row.address===address);
-     if(match)badge.textContent='✓ '+match.name;
-     else if(data.open)badge.textContent='Join TREE Community →';
-   }catch{}
+ const earned=document.getElementById('growth-badges');
+ let last,member,official,sequence=0;
+ function renderMember(){
+   const count=identity.classList.contains('is-signed-in')?earned?.querySelectorAll('.growth-badge').length:0;
+   badge.textContent=[member?'TREE member · '+member.nickname:official?'TREE Community':'Join TREE Community →',
+     member?.holder?'TREE holder':'',official?'✓ '+official:'',member&&count?count+' earned badge'+(count===1?'':'s'):''].filter(Boolean).join(' · ');
+   if(member?.avatar){
+    const img=document.createElement('img');
+    img.src='https://nftree.net/api/nftree-artwork?id='+member.avatar;
+    img.alt='';img.style.cssText='width:34px;height:34px;border-radius:9px;vertical-align:middle;margin-right:8px';
+    img.onerror=()=>img.remove();badge.prepend(img);
+   }
  }
- new MutationObserver(update).observe(identity,{attributes:true,attributeFilter:['hidden','title']});
+ function update(){
+   const address=identity.hidden?'':identity.title.toLowerCase();
+   if(address===last){renderMember();return}
+   last=address;member=null;official='';renderMember();
+   const token=++sequence;
+   if(!/^0x[a-f0-9]{64}$/.test(address))return;
+   function read(path,set){
+    fetch('https://nftree.net/.netlify/functions/'+path).then(r=>r.ok?r.json():null).then(data=>{
+     if(token!==sequence||!data)return;
+     set(data);renderMember();
+    }).catch(()=>{});
+   }
+   read('tree-members?owner='+address,data=>member=data.member);
+   read('tree-community',data=>official=data.members.find(row=>row.address===address)?.name);
+ }
+ new MutationObserver(update).observe(identity,{attributes:true,attributeFilter:['hidden','title','class']});
+ if(earned)new MutationObserver(renderMember).observe(earned,{childList:true});
  update();
 }
