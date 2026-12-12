@@ -124,3 +124,27 @@ dialog::backdrop{background:#000b}
 #invite{border-top:1px solid var(--edge);padding:22px 0 0;overflow-wrap:anywhere}
 #invite h2{font-size:21px;color:var(--gold)}
 #inviteStatus{color:var(--mint)}
+
+#milestones{margin-top:14px;font-size:13px;color:#d3e9ee}
+#growth{width:100%;height:9px;accent-color:var(--mint);display:block;margin:7px 0}
+#steps{display:grid;grid-template-columns:10% 15% 25% 50%;text-align:right;color:#a5bfc8}
+#steps .reached{color:var(--mint)}
+#exhibit{margin:26px 0}
+#exhibit small{color:var(--mint);letter-spacing:.15em;text-transform:uppercase;font-weight:800}
+#exhibit h2{margin:4px 0 14px}
+#exhibits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+#exhibits article{border-radius:18px;padding:14px;background:linear-gradient(120deg,#180e2b,#071e1f);border:1px solid #384450;min-width:0}
+#exhibits article:only-child{display:grid;grid-template-columns:minmax(160px,32%) 1fr;align-items:center;gap:5%}
+#exhibits .portrait,.folio figure .portrait{border:2px solid var(--tier);box-shadow:0 0 20px color-mix(in srgb,var(--tier) 22%,transparent)}
+#exhibits .portrait{display:block;aspect-ratio:1;width:100%;border-radius:12px;object-fit:contain;background:#040911}
+#exhibits article div{padding:16px 4px 6px;overflow-wrap:anywhere}
+#exhibits strong,.folio .tier{color:var(--tier);font-weight:800}
+#exhibits strong{letter-spacing:.1em;text-transform:uppercase}
+#exhibits h3{font-size:clamp(20px,2.3vw,32px);margin:6px 0}
+#exhibits article div a{display:block;color:var(--mint);padding:8px 0}
+#exhibits article div a:last-child{color:var(--gold)}
+.folio .tier{display:block;margin:12px 0 20px}
+#editor #badges label{display:flex;gap:10px;align-items:center}
+#editor #badges input{width:20px;height:20px;margin:0;accent-color:var(--mint)}
+#arcadePanel a{color:var(--mint)}
+@media(max-width:600px){#exhibits article:only-child{display:block}}

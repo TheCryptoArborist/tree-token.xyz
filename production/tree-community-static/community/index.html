@@ -33,9 +33,14 @@
 <div id="result" role="status"></div></div></div></section>
 <section id="pulse" hidden>
 <div><small>Community snapshot</small><div id="metrics"></div>
+<div id="milestones" hidden><label for="growth"></label><progress id="growth" max="100"></progress><div id="steps"></div></div>
 <details class="founders"><summary>How to earn Founding Member</summary>
 <p>The first 100 wallets to publish a TREE profile earn this badge. Editing, leaving or rejoining keeps your original place. The badge is for recognition only.</p></details></div>
 <a id="spot" hidden><small>Member spotlight · Today</small><strong id="spotName"></strong><span>View profile →</span></a>
+</section>
+<section id="exhibit" hidden aria-label="NFTree collector spotlight">
+<small>Collector spotlight</small><h2>NFTrees of the day</h2>
+<div id="exhibits"></div>
 </section>
 <div class="grid links">
 <a href="https://nftree.net/grove"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4z M4 16l5-5 4 4 3-3 4 4 M15 8h1"/></svg><b>My NFTrees →</b><span>Show your art and share a gallery.</span></a>
@@ -69,6 +74,10 @@
 <div class="actions"><button type="button" id="loadArt">Choose an NFTree</button><button type="button" id="clearArt" hidden>Use initial</button></div>
 <div id="chosen"></div><div id="choices"></div>
 <p id="artStatus" role="status"></p>
+<details id="arcadePanel"><summary>Share Arcade achievements</summary>
+<p>Optional. Sign in at the <a href="/play/" target="_blank" rel="noopener">TREE Arcade ↗</a> with this wallet first. Only checked badges appear on your profile after you sign. Uncheck and save to remove them.</p>
+<button id="importBadges" type="button">Load earned badges</button>
+<div id="badges"></div><p id="badgeStatus" role="status"></p></details>
 <p id="consent">Your wallet address, name, holder badge and selected art will be public. Sign a message to save. No payment or transaction.</p>
 <div class="actions"><button class="primary" id="save">Sign and join</button><button type="button" id="cancel">Cancel</button></div>
 <button type="button" id="leave" hidden>Leave TREE Community</button>

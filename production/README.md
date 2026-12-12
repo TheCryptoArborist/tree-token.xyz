@@ -1,3 +1,13 @@
+# TREE collector showcase — December 11, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-showcase-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48919496157)
+
+Locked deployment `6b1cb1c8892ebf12d54a8506` from `3d83c9fca3a8cc8eed68d53e6002f47e819ab36f` preserved 1063 unrelated paths, 69 backend records and 5 schedules. Only community HTML, CSS and hub script changed. Candidate and canonical checks cover the spotlight, earned badge presentation and milestone display.
+
+NFTree.net supplies exact collection rarity, profile choices and cumulative founding progress. Each day up to three public wallets rotate through the spotlight. Arcade badge labels reflect voluntary member-signed selections, with no effect on verified achievements or reward eligibility. The Arcade session stays on tree-token.xyz.
+
+---
+
 # TREE member recognition — December 11, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-welcome-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48918334937)

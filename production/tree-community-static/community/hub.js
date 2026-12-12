@@ -62,14 +62,16 @@ function render(){
 async function directory(){
  const version=++listVersion;
  try{
-  const rows=[];let cursor='',recent=[];
+  const rows=[];let cursor='',recent=[],progress;
   do{
    const page=await read('tree-members?after='+cursor);
    if(version!==listVersion)return;
-   if(!cursor)recent=page.latest||[];
+   if(!cursor){recent=page.latest||[];progress=page.milestone}
    rows.push(...page.members);cursor=page.next;
   }while(cursor);
   latest=recent.map(owner=>rows.find(m=>m.owner===owner)).filter(Boolean);
+  milestones(progress);
+  if(requested===null)showCollectors(rows,version);
   snapshot(rows);
   members=rows.sort((a,b)=>a.nickname.localeCompare(b.nickname));
   $('stats').textContent=members.length+' public profile'+(members.length===1?'':'s');
@@ -117,6 +119,10 @@ async function edit(){
  const data=await profile(owner);
  if(token!==generation||account()!==owner)return;
  revision=data.revision;
+ $('arcadePanel').open=!!data.member?.arcade?.length;
+ $('badgeStatus').textContent='';
+ $('badges').replaceChildren();
+ for(const id of data.member?.arcade||[])offerAward(id,true);
  $('account').textContent=owner;
  $('nickname').value=data.member?.nickname||'';
  selected(data.member?.avatar||'','Current NFTree');
@@ -177,8 +183,9 @@ async function submit(action){
   $('feedback').textContent='Choose a 2–24 character name without staff titles. Start and end with a letter or number.';return;
  }
  const body={owner,nickname,avatar:action==='leave'?'':avatar,revision,issuedAt:Date.now(),action};
+ if(action==='publish')body.arcade=[...$('badges').querySelectorAll('input:checked')].map(input=>input.value);
  const purpose=action==='publish'?'Publish my wallet, display name and selected artwork in the public TREE directory, gallery and arcade.':'Remove my public TREE membership and display name.';
- const message=new TextEncoder().encode(['TREE Community | tree-token.xyz',purpose,'No transaction or transfer is authorized.',JSON.stringify(body)].join('\n'));
+ const message=new TextEncoder().encode(['TREE Community | tree-token.xyz',purpose,...(body.arcade?['Public Arcade badges: '+(body.arcade.join(', ')||'none')]:[]),'No transaction or transfer is authorized.',JSON.stringify(body)].join('\n'));
  busy=true;
  const controls=[...$('membership').elements];controls.forEach(c=>c.disabled=true);
  try{
@@ -205,6 +212,7 @@ if(requested!==null){
  $('memberPage').hidden=false;
  showMember(requested.toLowerCase());
 }
+const awardLabels={seedling:'TREE Spark',sapling:'NFTree Scout','deep-roots':'TREE FORCE Vanguard','full-canopy':'Thickquidity Legend','arcade-passport':'Arcade Passport'};
 directory();readNames();
 
 function profileLink(owner){
@@ -246,6 +254,18 @@ async function showMember(owner){
    if(label){const mark=elem('span',label);if(label==='Founding Member')mark.className='founder';marks.append(mark)}
   }
   info.append(marks);
+  if(m.highlight){
+   const link=artLink(owner,m.highlight);
+   link.className='tier';
+   link.textContent=m.highlight.rarity+' collector · '+m.highlight.name+' ↗';
+   info.append(link);
+  }
+  const shared=(m.arcade||[]).filter(id=>Object.hasOwn(awardLabels,id));
+  if(shared.length){
+   const list=elem('div','');list.className='actions marks';
+   for(const id of shared)list.append(elem('span','★ '+awardLabels[id]));
+   info.append(elem('small','Arcade · Shared by player'),list);
+  }
   if(m.bio)info.append(elem('p',m.bio));
   info.append(elem('p',m.count==null?'Collection unavailable. Try again later.':
     (m.partial?'Partial scan · ':'')+m.count+' NFTree'+(m.count===1?'':'s')+' found'));
@@ -260,8 +280,8 @@ async function showMember(owner){
   panel.append(info);
   const art=elem('figure','');
   for(const tree of m.featured||[]){
-   const a=elem('a',tree.name+' · '+tree.rarity);
-   a.href=gallery+'?art='+tree.id;
+   const a=artLink(owner,tree);
+   a.textContent=tree.name+' · '+tree.rarity;
    a.prepend(portrait(tree.id));art.append(a);
   }
   if(art.childElementCount)panel.append(art);
@@ -339,4 +359,80 @@ $('copyInvite').onclick=async()=>{
   await navigator.clipboard.writeText(inviteURL);
   $('inviteStatus').textContent='Community link copied.';
  }catch{$('inviteStatus').textContent=inviteURL}
+};
+
+function milestones(progress){
+ $('milestones').hidden=!Number.isInteger(progress);
+ if($('milestones').hidden)return;
+ const goals=[10,25,50,100];
+ const next=goals.find(n=>n>progress);
+ $('growth').value=progress;
+ $('milestones').querySelector('label').textContent=next
+  ?progress+' of '+next+' founding wallets · '+(next-progress)+' to go'
+  :'100 founding wallets reached · Welcome to TREE!';
+ $('steps').replaceChildren(...goals.map(goal=>{
+  const step=elem('span',(progress>=goal?'✓ ':'')+goal);
+  if(progress>=goal)step.className='reached';
+  return step;
+ }));
+}
+function artLink(owner,art){
+ const link=elem('a','');
+ link.href='https://nftree.net/grove/'+owner+'?art='+art.id;
+ link.style.setProperty('--tier',({'One of One':'#8effdc',Mythic:'#ff91db',Legendary:'#ffcf64',Epic:'#ca9bff',Rare:'#75cfff'})[art.rarity]||'#ced7ed');
+ return link;
+}
+async function showCollectors(rows,version){
+ $('exhibit').hidden=true;
+ $('exhibits').replaceChildren();
+ if(!rows.length)return;
+ // Rotate by wallet, limiting work per visitor even in a large directory.
+ const day=Math.floor(Date.now()/86400000);
+ const candidates=Array.from({length:Math.min(3,rows.length)},(_,i)=>rows[(day+i)%rows.length]);
+ const picks=await Promise.all(candidates.map(async row=>{
+  try{
+   const {member}=await read('tree-members?profile=1&owner='+row.owner);
+   if(member?.owner===row.owner&&member.highlight)return member;
+  }catch{/* Skip unavailable scans. */}
+ }));
+ if(version!==listVersion)return;
+ const tiers=['One of One','Mythic','Legendary','Epic','Rare','Common'];
+ const collectors=picks.filter(Boolean).sort((a,b)=>tiers.indexOf(a.highlight.rarity)-tiers.indexOf(b.highlight.rarity));
+ for(const m of collectors.slice(0,3)){
+  const art=m.highlight,card=elem('article',''),link=artLink(m.owner,art);
+  const media=portrait(art.id);media.alt=art.name;link.setAttribute('aria-label','Open '+art.name);link.append(media);
+  const caption=elem('div',''),label=elem('strong',art.rarity);
+  caption.append(label,elem('h3',art.name));
+  const credit=elem('a',m.nickname+' →');credit.href=memberLink(m.owner);
+  caption.append(credit);
+  const view=artLink(m.owner,art);view.textContent='View artwork ↗';caption.append(view);
+  card.style.setProperty('--tier',link.style.getPropertyValue('--tier'));
+  card.append(link,caption);$('exhibits').append(card);
+ }
+ $('exhibit').hidden=!$('exhibits').childElementCount;
+}
+function offerAward(id,checked){
+ if(!Object.hasOwn(awardLabels,id)||$('badges').querySelector('input[value="'+id+'"]'))return;
+ const label=elem('label',awardLabels[id]),box=document.createElement('input');
+ box.type='checkbox';box.value=id;box.checked=checked;label.prepend(box);$('badges').append(label);
+}
+$('importBadges').onclick=async()=>{
+ const token=generation,owner=active;
+ if(!owner||account()!==owner||busy)return;
+ const status=$('badgeStatus');
+ status.textContent='Checking this wallet’s Arcade badges…';
+ try{
+  // Session stays on the Arcade origin. Never send credentials to the profile service.
+  const key='tree-arcade:daily-growth:session:v1';
+  const session=JSON.parse(localStorage.getItem(key)||sessionStorage.getItem(key)||'null');
+  if(session?.version!==1||session.wallet!==owner||!session.token||!(Date.parse(session.expiresAt)>Date.now()))throw Error();
+  const response=await fetch('/api/arcade-growth?action=status',{credentials:'omit',cache:'no-store',redirect:'error',mode:'same-origin',headers:{Authorization:'Bearer '+session.token},signal:AbortSignal.timeout(14000)});
+  if(!response.ok)throw Error();
+  const data=await response.json();
+  if(!data.authenticated||data.progress?.wallet!==owner||!Array.isArray(data.progress.badges))throw Error();
+  if(token!==generation||account()!==owner||busy)return;
+  const earned=data.progress.badges.map(b=>b.id.replace(/^\d{4}-\d{2}-/,'')).filter(id=>Object.hasOwn(awardLabels,id));
+  for(const id of earned)offerAward(id,false);
+  status.textContent=earned.length?'Choose the badges you want to share.':'No supported badges earned yet.';
+ }catch{if(token===generation)status.textContent='Sign in to the Arcade with this wallet and try again.'}
 };
