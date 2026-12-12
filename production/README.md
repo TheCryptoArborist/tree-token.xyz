@@ -1,3 +1,494 @@
+# Current production — isolated read-only settlement verifier, December 11, 2026
+
+Locked deploy `6b1c6064dc9f894d935c9d7a`: **1,061 static paths, 69 functions,
+five schedules**. Source `e2aff53`; workflow `48871615899` succeeded.
+Only the new `canopy-settlement-verifier` function was added. All existing 68
+functions, every static path, schedules, runtime and site settings were preserved.
+Tournament payments remain closed. No database writes, transfers or grants.
+
+Candidate and canonical Netlify checks both passed: secret required, POST denied,
+recent USDC facts agree between sources, amount/recipient/sender/time mismatches
+rejected, and actual historical notFound fallback retrieves the old transaction
+and rejects it as non-USDC. Probe closes automatically at epoch ms 1797025377852.
+
+[Release](../docs/canopy-crown/netlify-settlement-verifier-release-20261211.json),
+[inventory](../docs/canopy-crown/netlify-settlement-verifier-inventory-20261211.json),
+[scope](../docs/canopy-crown/NETLIFY-SETTLEMENT-VERIFIER-20261211.md).
+Capture a fresh full inventory before the next release.
+
+---
+
+# Current production — organizer test save response fix, December 11, 2026
+
+Locked deploy `6b1c53c22e253684d12838bd`. Source `629d685`; successful workflow
+`48862143080`. 1,029 static paths, 68 functions, five schedules.
+Only the isolated test backend changed to accept successful empty commit responses.
+All other functions, static files and configuration preserved. Saved decisions
+remain unchanged. Four service/transport tests passed. Signed-out live check passed.
+
+[Release](../docs/canopy-crown/settlement-empty-response-release-20261211.json),
+[inventory](../docs/canopy-crown/settlement-empty-response-inventory-20261211.json),
+[cause and checks](../docs/canopy-crown/SETTLEMENT-EMPTY-RESPONSE-FIX-20261211.md).
+Capture a fresh full inventory before the next release.
+
+---
+
+# Current production — organizer database test, December 11, 2026
+
+Locked deploy `6b1c513cfa3b844f57c253c5`: **1,029 static paths,
+68 functions and five schedules**. Source `8a487cc`; workflow `48860246075`.
+Separate page: https://tree-token.xyz/canopy-settlement-test/
+Uses the existing wallet modules bundled into the page and direct function route.
+Added isolated organizer test tables and handler; all prior site files, functions,
+schedules and configuration preserved. No real funds, official ledger writes or
+reward grants. Earlier release caught and corrected API routing and module packaging.
+
+Local service/SQL and desktop/mobile tests passed; live fresh signed-out checks
+passed at 1440 and 390 pixels, with no page errors or overflow. Invalid sessions
+return 401. Real organizer-wallet acceptance remains for Peter.
+
+[Release](../docs/canopy-crown/settlement-test-release-20261211.json),
+[inventory](../docs/canopy-crown/settlement-test-inventory-20261211.json),
+[test scope](../docs/canopy-crown/SETTLEMENT-TEST-20261211.md).
+Capture a fresh full inventory before the next release.
+
+---
+
+# Current production — organizer practice page, December 11, 2026
+
+Locked deploy `6b1b54be908e17c8933062f6`: **1,023 static paths, 67 functions,
+five schedules**. Source `2678dc0`; successful workflow `48692095948`.
+Added four new static paths for browser-only organizer practice. Existing static
+files, backend functions, schedules and runtime configuration preserved.
+Main Profile Studio remains v21 with the approved earned Crown cosmetics.
+
+Practice: https://tree-token.xyz/canopy-organizer-rehearsal/
+Live desktop/mobile checks passed: review blocking, tie ordering, wrong-amount
+and duplicate rejection, and browser persistence after refresh. Synthetic data
+stays in one isolated localStorage key; no API writes, transfers or real rewards.
+This does not complete hosted SQL or chain-adapter acceptance.
+
+[Release](../docs/canopy-crown/organizer-practice-release-20261211.json),
+[inventory](../docs/canopy-crown/organizer-practice-inventory-20261211.json),
+[live checks](../docs/canopy-crown/organizer-practice-live-checks-20261211.json).
+The archived release report retains its script's older date label; workflow ID,
+source and deployment ID identify this release. Capture a fresh full live
+inventory before the next release.
+
+---
+
+# Current production — earned Crown cosmetics in Profile Studio, December 10, 2026
+
+Locked deploy `6b1b2219adbec6b008fe884a`: **1,019 static paths, 67 functions,
+five schedules**. Source `4d010d3`; successful workflow `48658401734`.
+Main Studio now uses tree-profile-studio-v21.js, built from verified v20 plus
+the authenticated Crown adapter. Approved canonical frame assets published.
+Contender badge hidden from Studio presentation; legacy grant records retained.
+Contender gets approved bottom ribbons; Champion gets its belt, no ribbons,
+and an optional small badge. Other Studio cosmetics use their original ribbon
+module and wallet bridge. No grants, backend, environment or schedule changes.
+
+26 targeted tests passed (official reader, persisted lifecycle, selection,
+wallet rules, existing Studio access). Desktop/mobile fixtures passed including
+NFT badge, Crown frame/badge export, frame switching, service failure/sign-out.
+Live fresh signed-out Chromium: no Crown choices, ordinary ribbon controls work,
+no page errors/overflow. Workspace browser needed ignoreHTTPSErrors for its
+certificate trust; canonical fetch checks passed in release.
+
+Studio: https://tree-token.xyz/play/profile-studio/
+[Release](../docs/canopy-crown/profile-live-release-20261210.json),
+[inventory](../docs/canopy-crown/profile-live-inventory-20261210.json).
+Capture a fresh full live inventory before the next release. The v20 baseline is
+historical; future builds must preserve v21 and any newer published changes.
+
+---
+
+# Current production — Contender title frame, December 10, 2026
+
+Locked deploy `6b1b1da6153712dc15fe8853`: **1,017 static paths, 67 functions,
+five schedules**. Source `7b18bd6`; workflow `48654922183`.
+Demo Contender frame now reads CANOPY CROWN ’89 CONTENDER across the top.
+Separate Contender badge removed from demo catalog and controls; Champion
+optional badge preserved. Optional bottom ribbons preserved. Image edit:
+generated_images/exec-d76179c6-5ba7-4626-a5a7-d1f25bbaad7a.png copied to demo
+contender-title.png, transparent RGBA 1254-square. Desktop/mobile, all six
+ribbons, exports and tier switching passed. Unrelated site inventory preserved.
+This approval demo does not yet change the official earned reward artwork.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-contender-title-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-contender-title-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
+# Current production — Christmas and New Year ribbons, December 10, 2026
+
+Locked deploy `6b1b1c072cab760c82e0f2b7`: **1,016 static paths, 67 functions,
+five schedules**. Source `c29791f`; workflow `48653647510`.
+Removed Thanksgiving from the demo and added Happy New Year. Christmas uses
+tree/gift emoji ends; New Year uses fireworks/party-popper ends. Other ribbons
+retain the Arborwing/Canopy Tyrant. All six styles checked at desktop/mobile,
+PNG exports and Champion exclusion passed. Emoji appearance follows platform fonts.
+Only demo ribbons.mjs changed; all unrelated site inventory preserved.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-holiday-ribbon-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-holiday-ribbon-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
+# Current production — Contender ship/boss ribbons, December 10, 2026
+
+Locked deploy `6b1b1ae0de3ddf7ec32f0453`: **1,016 static paths, 67 functions,
+five schedules**. Source `0d75964`; successful workflow `48652761034`.
+Demo ribbon has curved ends over the lower leaves, final Arborwing ship crop
+on the left and exact Canopy Tyrant drawing geometry from r25-game.mjs on the
+right. All six ribbon styles checked at 1440 and 390 pixels, PNG exports and
+Champion exclusion passed. Only demo ribbons.mjs changed; unrelated site
+files, all functions, schedules and settings preserved.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-contour-ribbon-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-contour-ribbon-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
+# Current production — TreeForce ’89 ribbon artwork, December 10, 2026
+
+Locked deploy `6b1b176b8ff0c5aec3ba0973`: **1,016 static paths, 67 functions,
+five schedules**. Source `3ae8911`; successful workflow `48649940641`.
+The demo ribbon ends now display the Tree Hero cropped at render time from
+/assets/tree-force-89-logo-black.webp. Original artwork bytes unchanged.
+Desktop/mobile, PNG export and Champion ribbon exclusion checks passed.
+Only demo ribbons.mjs changed; full unrelated site preservation verified.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-treeforce-ribbon-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-treeforce-ribbon-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
+# Current production — website artwork on Contender ribbons, December 10, 2026
+
+Locked deploy `6b1b10956e418c15157aed81`: **1,016 static paths, 67 functions,
+five schedules**. Source `696126c`; successful workflow `48644420129`.
+Only the demo ribbons.mjs changed: replaced drawn circuit leaves with the
+existing /assets/arboretum-home/emblem.webp, rendered in round end mounts.
+Raised curved text within the ribbon. Existing asset bytes remain unchanged.
+Desktop/mobile, PNG export and Champion ribbon exclusion checks passed.
+Complete unrelated site preservation verified.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-site-emblem-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-site-emblem-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
+# Current production — refined Contender ribbons, December 10, 2026
+
+Locked deploy `6b1b0d8def86d682cd2a8588`: **1,016 static paths, 67 functions,
+five schedules**. Source `cad2eda`; successful workflow `48641999617`.
+Only the isolated demo's ribbons.mjs changed: shorter tucked tails and larger
+lettering (single-line 60 to 70). Desktop/mobile switching and PNG export checks
+passed. All other files, functions, schedules and site settings preserved.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-ribbon-refinement-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-ribbon-refinement-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
+# Current production — Contender bottom ribbons, December 10, 2026
+
+Locked deploy `6b1b0af096b5ea57c9e329ef`: **1,016 static paths, 67 functions,
+five schedules**. Source `6fecfef`; successful workflow `48639770320`.
+The isolated artwork demo fits advertising ribbons along the Contender bottom
+rim and clears/hides ribbons on Champion to preserve its championship belt.
+Desktop (1440) and mobile (390) switching, exports, no overflow, no wallet/API
+requests, and no storage writes passed. Full existing site preservation verified.
+Official rewards and main Profile Studio remain unchanged.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-bottom-ribbons-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-bottom-ribbons-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
+# Current production — Champion bottom-rim belt, December 10, 2026
+
+Locked deploy `6b1b08ba9463b0190d322016`: **1,015 static paths, 67 functions,
+five schedules**. Source `360a0d8`; successful workflow `48637971667`.
+Demo Champion frame now uses `champion-belt-rim.png`: compact CHAMPION belt and
+small green tree side plates integrated into the bottom rim, with clear portrait
+opening. Smaller optional badges still default off. Official art, Contender,
+main Studio, all functions and schedules remain unchanged. Desktop/mobile and
+PNG export checks passed; complete unrelated site preservation verified.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-belt-rim-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-belt-rim-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
+# Current production — open Champion frame and optional badges, December 10, 2026
+
+Locked deploy `6b1b070c67298a179cf893c0`: **1,014 static paths, 67 functions,
+five schedules**. Source `53ae18d`; successful workflow `48636567700`.
+Updated three demo files and added demo-only `champion-open.png`. The Champion
+belt is removed; gold laurels, purple accents and a small crown remain. Both
+tiers default to no badge; Show badge adds a smaller 180-pixel movable badge.
+Official reward artwork, main Profile Studio, all functions and schedules are
+unchanged. Desktop/mobile toggles and exports passed.
+
+Review: https://tree-token.xyz/canopy-artwork-demo/
+[Release](../docs/canopy-crown/artwork-open-frame-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-open-frame-inventory-20261210.json).
+Capture a fresh full live inventory before the next release.
+
+---
+
+# Current production — controlled Crown artwork demo, December 10, 2026
+
+Locked deploy `6b1b0336dad4fa4947fed88f`: **1,013 static paths, 67 functions,
+five schedules**. Source `80d96ce`; workflow `48633356241`.
+Added only three files under `/canopy-artwork-demo/`. All prior 1,010 static files,
+67 backend/provider records, five schedules and settings were preserved.
+No database, grant, wallet, environment or backend changes.
+
+Demo: https://tree-token.xyz/canopy-artwork-demo/
+Static Contender/Champion buttons select their artwork in a copy of the v20
+Studio. No wallet connects, session reads, API calls or browser storage writes.
+Photo and frame PNG downloads passed at 1440 and 390 pixels. Main Profile Studio
+and the authenticated reward reader remain unchanged. Peter's empty-reward
+acceptance on the authenticated preview is complete; demo art acceptance pending.
+
+[Release](../docs/canopy-crown/artwork-demo-release-20261210.json),
+[inventory](../docs/canopy-crown/artwork-demo-inventory-20261210.json),
+[verification](../docs/canopy-crown/ARTWORK-DEMO-20261210.md).
+Capture a fresh full live inventory before the next release.
+
+---
+
+# Current production — isolated Crown Profile Studio preview, December 10, 2026
+
+Locked deploy `6b1b000b68cc4855e8aeca32`: **1,010 static paths, 67 functions,
+five schedules**. Source `5520c31`; successful workflow `48630628406`.
+Added seven isolated static paths and the read-only `canopy-crown-rewards` function.
+All 1,003 prior paths, 66 prior backend/provider records, schedules and settings
+were preserved. Existing Profile Studio stays unchanged; preview derives from
+its verified published v20 source, retaining photo/ribbon/badge controls.
+
+Preview: https://tree-token.xyz/canopy-profile-review/
+Reader: `/.netlify/functions/canopy-crown-rewards` (GET, authenticated, no-store).
+Official empty ledger installed additively on the existing main database. No
+entries, rewards or funds were created. Browser database access is denied.
+Real-wallet empty-state acceptance remains pending; nine access tests and
+1440/390 browser fixtures passed. Signed-out/invalid-session denial and mutation
+blocking passed on the published endpoint. Exact deployed package is archived
+under `production/canopy-crown-functions/canopy-crown-rewards.zip`, SHA256
+`dd5fb56fb035ea41eb083a2514399f70722a7a7d560f773a811f7ac237a1b010`.
+
+[Release](../docs/canopy-crown/profile-review-release-20261210.json),
+[inventory](../docs/canopy-crown/profile-review-inventory-20261210.json),
+[ledger](../docs/canopy-crown/OFFICIAL-LEDGER-20261210.md).
+Capture a fresh full live inventory before any later release.
+
+---
+
+# Current production — isolated test decisions, December 10, 2026
+
+Locked deploy `6b1af227e5f07c23dd0713d0`: **1,003 static paths, 66 functions,
+five schedules**. Source `5474ead`; successful workflow `48618867716`.
+Only the score-test app, stylesheet and isolated score-test function changed.
+All other static files, 65 function/provider records, schedules and settings were
+preserved. No environment changes or secret reads.
+
+Organizers can approve matched test runs or reject test attempts with a required
+reason and saved decision history. These are isolated test decisions; official
+results, registration, payments, payouts and rewards remain closed. Existing
+attempts and the December 11, 11:33 AM Central test expiry are preserved.
+The additive server-only rehearsal writer v2 was applied without changing v1.
+Owner review acceptance remains pending; the assistant made no review decisions.
+
+21 targeted tests and desktop/mobile browser fixtures passed. Published asset,
+signed-out access and forbidden official-action checks passed. Exact deployed
+ZIP: `production/canopy-crown-functions/canopy-score-test.zip`, SHA256
+`e245918a2fdb4133a02698f5b4ebf79f189a5166fc49bdbac648840e0f2120b4`.
+
+[Release](../docs/canopy-crown/test-review-release-20261210.json),
+[inventory](../docs/canopy-crown/test-review-inventory-20261210.json),
+[verification and owner steps](../docs/canopy-crown/TEST-REVIEW-20261210.md).
+Capture a fresh live inventory before the next release.
+
+---
+
+# Current production — saved test results and navigation, December 10, 2026
+
+Locked deploy `6b1aef2f88e5a5cb564ee3b5`: **1,003 static paths, 66 functions,
+five schedules**. Source `534ccce`; successful workflow `48616345191`.
+Four static files changed: the canonical wallet-review app and the score-test
+HTML, app and stylesheet. Every backend/provider record, schedule, other static
+file and setting was preserved. No database writes or game code changes.
+
+Verified organizers now have **Open test run** in the Organizer panel. Test
+results show the latest attempt first, collapsed earlier history, save and
+verification times, and recording receipts. Completion brings verification into
+view. Read-only hosted inspection confirmed Peter's fresh 43,099-point attempt
+was saved and matched; the earlier 4,739-point mismatch remains a separate record.
+Desktop/mobile navigation, sign-out, saved-result and focus checks passed. All
+four published assets were checked after deployment.
+
+[Release](../docs/canopy-crown/results-clarity-release-20261210.json),
+[inventory](../docs/canopy-crown/results-clarity-inventory-20261210.json),
+[verification](../docs/canopy-crown/RESULTS-CLARITY-20261210.md).
+Capture a fresh live inventory before the next release.
+
+---
+
+# Current production — Auto Fire recorder fix, December 10, 2026
+
+Locked deploy `6b1ae61e585fd3adcfe32f59`: **1,003 static paths, 66 functions,
+five schedules**. Source `6718221`. Only the isolated score-test app and recorder
+changed, with one new HUD recorder module and the updated score-test handler.
+All other files, 65 function/provider records and five schedules were preserved.
+The existing test window and database records are retained.
+
+Canvas Auto Fire, Fire and Shield now use recorded ordered actions. Two local
+fresh Auto Fire attempts matched 600 and 500 points. Fourteen focused tests
+passed. Peter's original 4,739-point recording is preserved, with its original
+mismatch; missing Auto Fire input cannot be guessed into the record.
+
+Workflow `48608636945` published and captured the full live inventory, then its
+last invalid-session probe timed out. Independent follow-up probes passed:
+page 200, signed-out and invalid-session 401, forbidden finalize 409. This is
+recorded as a failed workflow with completed publication and passed follow-up,
+not a fully green CI run. No restoration or second deployment was performed.
+
+[Release and follow-up](../docs/canopy-crown/hud-fix-release-20261210.json),
+[full inventory](../docs/canopy-crown/hud-fix-inventory-20261210.json),
+[regression](../docs/canopy-crown/hud-autofire-browser-20261210.json).
+Exact deployed ZIP remains `production/canopy-crown-functions/canopy-score-test.zip`,
+SHA256 `510868847106524a88c3d0100318f72fd78855001cc159247967981eabb38f02`.
+Capture a fresh live inventory before any subsequent release.
+
+---
+
+# Current production — organizer score test, December 10, 2026
+
+Locked deploy `6b1ae2672506ead911decb9e`: **1,002 static paths, 66 backend functions,
+five schedules**. Source `fb58d5a`; workflow run `48605456475`. Added only the
+isolated https://tree-token.xyz/canopy-score-test/ route and owner-only test handler.
+All 951 existing files, 65 backend/provider records, schedules and settings were
+preserved. No environment changes. The canonical wallet review stays read-only.
+
+The handler closes December 11 at 11:33 AM Central (17:33:10 UTC). It uses the
+existing Arcade session/organizer checks and a separate server-only rehearsal
+ledger in the existing main Supabase project. Official registration, payments,
+results approval, payouts and awards remain disabled. Actual owner gameplay
+acceptance is pending; local browser/SQL verification and 21 tests passed.
+
+[Release](../docs/canopy-crown/organizer-score-release-20261210.json),
+[full inventory](../docs/canopy-crown/organizer-score-inventory-20261210.json),
+[database checks](../docs/canopy-crown/organizer-score-database-20261210.json).
+Exact deployed ZIP: `production/canopy-crown-functions/canopy-score-test.zip`,
+SHA256 `1f15aa9e636eaa1340cc3709c556e6c9d9940ef06ef6e7af30fbdd33d0ec08bf`.
+Capture a fresh inventory before any subsequent release; never restore an older
+deploy or broadly rebuild the other games.
+
+---
+
+# Canopy existing-site database connection — December 10, 2026
+
+Published locked deploy `6b1ad934aa9c6a6325c3ae79`: **951 static paths, 65 backend records, five schedules**. The organizer reader now uses the existing Arcade database connection and the isolated, empty, server-read-only `private.canopy_crown_site_review_ledger`. The two unused CROWN staging settings retain their values and secret protection with Builds-only scope; existing shared settings were untouched. This avoids invalidating every existing function. Only the tournament reader and `/canopy-wallet-review/app.mjs` changed; all 64 other backend/provider/runtime records, all five schedules and all 950 other static paths were verified unchanged. Source `b0380ca`; [release evidence](../docs/canopy-crown/site-connection-release-20261210.json), [full inventory](../docs/canopy-crown/site-connection-inventory-20261210.json), [database checks](../docs/canopy-crown/site-review-database-check-20261210.json), [live UI checks](../docs/canopy-crown/site-connection-live-browser-20261210.json). Thirteen tests passed. The exact deployed reader ZIP is archived in `production/canopy-crown-functions/canopy-wallet-review.zip`; [final read-only checks](../docs/canopy-crown/site-connection-final-check-20261210.json) confirm the archive hash, locked release, protected unused secret, blocked writes and rejected invalid sessions. UI checks use mocked wallet sessions; owner real-wallet organizer acceptance remains pending. Registration, payments, scoring, payouts and rewards remain disabled. No support contact or new hosting service was needed. Capture fresh inventory before future releases.
+
+---
+
+# Canopy organizer access status — December 10, 2026 UTC
+
+Published locked deploy `6b1abcb4f3db0ba3ad8f632f`: **951 static paths, 65 backend records, five schedules**. Organizer access now explains missing/expired sign-in, a signed-in account without permission, loading, and service failures instead of showing the same restriction message. Direct Sign in opens the existing on-page dialog; Check access again retries the read-only status. Read-only database diagnostics confirmed the previously approved wallet remains enabled in both projects but had no active production session at inspection; its latest session expiry was past. No grants, sessions, or tournament records were changed by that inspection. Only the app bundle changed from fresh baseline `6b1abaf8f13d218ff1c6c253`; all other files and backend/settings records were preserved. Source `8788312`; [release evidence](../docs/canopy-crown/organizer-status-release-20261210.json), [live desktop/mobile recovery checks](../docs/canopy-crown/organizer-status-browser-20261210.json). Browser checks use mocked wallet/auth responses; real owner reauthentication remains to be confirmed. Capture fresh inventory before future releases.
+
+---
+
+# Canopy wallet menu clarity — December 10, 2026 UTC
+
+Published locked deploy `6b1abaf8f13d218ff1c6c253`: **951 static paths, 65 backend records, five schedules**. An active session shows Signed in, Switch wallet/account, and Sign out. Account choices open explicitly; the sign-in action is hidden and guarded for an active session, and returns for an unsigned account or expired session. Only the review app bundle changed from fresh baseline `6b1ab99e78ec57534574eca5`; all other files, backend packages and configuration were preserved. Source `5e5b9cf`; [release evidence](../docs/canopy-crown/wallet-menu-release-20261210.json), [live desktop/mobile checks](../docs/canopy-crown/wallet-menu-browser-20261210.json). Eleven targeted tests passed; browser checks use mocked wallet/auth responses. Capture fresh inventory before future releases.
+
+---
+
+# Canopy wallet sign-out — December 10, 2026 UTC
+
+Published locked deploy `6b1ab99e78ec57534574eca5`: **951 static paths, 65 backend records, five schedules**. The top-right wallet menu now includes explicit Sign out. It immediately clears shared local and legacy session storage, invalidates pending private reads, removes organizer access, and calls the existing Arcade logout endpoint. Storage failure and server-revocation failure have distinct messages; progress is preserved. Only `/canopy-wallet-review/app.mjs` changed from fresh baseline `6b1ab636c48c0981f398be14`; all other site files and backend/configuration records were preserved. Source `d756a76`; [release evidence](../docs/canopy-crown/signout-release-20261210.json), [live desktop/mobile checks](../docs/canopy-crown/signout-browser-20261210.json). Eleven targeted tests passed. Browser wallet/auth responses are mocked; no owner session was signed out by the checks. Capture fresh inventory before future releases.
+
+---
+
+# Canopy festive header and safe status — December 10, 2026 UTC
+
+Published locked deploy `6b1ab636c48c0981f398be14`: **951 static paths, 65 backend records, five schedules**. Wallet sign-in is now in the desktop/mobile header, showing the abbreviated connected address. Brighter evergreen panels, USDC marks, neon lights, holly and restrained sparkle preserve the large prize amount. Seasonal elements disappear at January 1, 2027 midnight Central (`06:00 UTC`), with steady decoration for reduced motion. Initial HTML now has pending dates, read-only status and closed registration controls; failed status requests time out and offer a retry. Three review files changed, one logo added; all other paths and backend/settings records preserved from fresh baseline `6b1ab4f1bdeaa13f2d41849f`. Source `ae22a7c`; [release evidence](../docs/canopy-crown/festive-review-release-20261210.json), [browser checks](../docs/canopy-crown/festive-review-browser-20261210.json). USDC artwork source: [cryptocurrency-icons USDC SVG](https://github.com/spothq/cryptocurrency-icons/blob/master/svg/color/usdc.svg). Capture fresh inventory before future releases.
+
+---
+
+# Canopy on-page wallet sign-in — December 10, 2026 UTC
+
+Published locked deploy `6b1ab42d386767d709ebd7ca`: **950 static paths, 65 backend records, five schedules**. The tournament sign-in button opens a local dialog with installed Sui wallets, explicit account selection and a message-signing action using the existing Arcade API and unmodified wallet adapter. No redirect to Arcade. Validated sessions reuse the established shared storage key and original server expiry; cancellation/account changes do not replace existing saved login. Only review app/style changed; all other static files and all backends/configuration were preserved. Source `c7d2f42`; [release evidence](../docs/canopy-crown/inline-signin-release-20261210.json), [browser evidence](../docs/canopy-crown/inline-signin-browser-20261210.json). Eight targeted tests passed. Browser wallet/auth responses are mocked; owner real-wallet approval remains pending. Tournament actions remain disabled. Capture fresh inventory before future releases.
+
+---
+
+# Canopy staging-record review — December 10, 2026 UTC
+
+Published locked deploy `6b1ab1610b8b540c27aa1124`: **950 static paths, 65 backend records, five schedules**. The read-only organizer desk now reads the existing preview tournament ledger after server session/role checks, and rechecks authorization after reading. Only review JavaScript and the isolated `canopy-wallet-review` package changed. All other paths, backend packages, schedules and settings were preserved. No migration, record write or action enablement. Source `48070f5`; [evidence](../docs/canopy-crown/staging-record-review-release-20261210.json), [verification and remaining acceptance](../docs/canopy-crown/STAGING-RECORD-REVIEW-20261210.md). Capture fresh inventory before future releases.
+
+---
+
+# Homepage holiday decorations — December 10, 2026 UTC
+
+Published locked deploy `6b1aaf7f8c2e832b3177ddbe`: **950 static paths, 65 backend records, five schedules**. Main homepage panels have decorative red/green neon strings and holly accents. The isolated overlay is noninteractive, respects reduced motion and removes itself at January 1, 2027 00:00 Central (`06:00 UTC`), including open/resumed pages. One freshly captured homepage HTML received two asset references; two assets were added. All 947 other existing static paths, backend packages, schedules and site settings were preserved. Source `c8bf1d3`; [release evidence](../docs/homepage-holiday-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48561741997). Capture fresh inventory before future releases.
+
+---
+
+# Seasonal wallet-panel lights — December 10, 2026 UTC
+
+Published locked deploy `6b1aada05946900014e25cfc`: **948 static paths, 65 backend records, five schedules**. Red and green decorative lights frame the Arcade wallet panel with a gentle alternating glow. Reduced-motion users see steady lights. Decorations remove themselves at January 1, 2027 00:00 Central (`06:00 UTC`), including already-open tabs and resumed pages. Only the wallet-panel presentation module and stylesheet changed; wallet/session behavior, other static paths and all backend/configuration records were preserved. Source `439f26b`; [release evidence](../docs/canopy-crown/holiday-lights-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48560182244). Capture fresh inventory before future releases.
+
+---
+
+# Direct Arcade wallet panel — December 10, 2026 UTC
+
+Published locked deploy `6b1aa6147996d6a01bb4d8f1`: **948 static paths, 65 backend records, five schedules**. The original wallet controls, identity and status now sit in a shared panel above Arcade tabs. Connecting opens the existing picker without switching to Daily; Daily has one attendance card. Canopy sign-in targets the wallet panel, with a return link; old `?canopy=signin#daily` links are redirected within the page to the wallet panel. Existing wallet/session handlers and automatic free attendance behavior are unchanged. Only three static files changed; every other path and all backend/configuration records were preserved. Source `b587ee5`; [release evidence](../docs/canopy-crown/direct-wallet-panel-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48554185327). Tournament remains read-only. Capture fresh inventory before future releases.
+
+---
+
+# Arcade and Canopy sign-in navigation — December 10, 2026 UTC
+
+Published locked deploy `6b1aa0efd3f6d193548ce798`: **948 static paths, 65 backend records, five schedules**. Tree Arcade now has a prominent Wallet sign-in panel; the Canopy review has a large gold sign-in link that opens the existing Arcade Daily wallet controls and provides a return link. No wallet or backend code changed. Three existing static paths changed, two were added, and every other path, backend record, schedule and site setting was preserved. Source `de8db4d`; [release evidence](../docs/canopy-crown/signin-navigation-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48550323375). Tournament remains read-only. Capture fresh inventory before future releases.
+
+---
+
+# Canopy organizer read-only panel — December 10, 2026 UTC
+
+Published locked deploy `6b1a3d67bb0547f806668794`: **946 static paths, 65 backend records, five schedules**. https://tree-token.xyz/canopy-wallet-review/ now checks the existing organizer allowlist through a session-bound, server-only RPC. Authorized wallets see the read-only desk; every tournament action remains disabled and stored tournament records are explicitly not connected. Only review HTML, bundled review JavaScript and `canopy-wallet-review` were updated; all 944 other static paths and 64 other backend records, schedules and site configuration were preserved. Source `f1e0bf3`; [release evidence](../docs/canopy-crown/organizer-review-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48482388631). 218 tests and mocked-wallet access/disconnect/reload browser checks passed. Actual owner organizer-panel acceptance is pending. Capture fresh inventory before future releases.
+
+---
+
+# Canopy entry-label readability — December 10, 2026 UTC
+
+Published locked deploy `6b1a312fce112780e9d93ee4`: **946 static paths, 65 backend records, five schedules**. On https://tree-token.xyz/canopy-wallet-review/ the three entry facts now use bold 18px type, higher contrast, 48px panels and full-width mobile stacking. Only `/canopy-wallet-review/style.css` changed; the other 945 paths and all backend/runtime/configuration were preserved. [Release evidence](../docs/canopy-crown/entry-label-release-20261210.json), [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48475752745). Source `10b5fe4`. Capture a fresh inventory before later releases.
+
+---
+
+# Canopy wallet read-only review — December 10, 2026 UTC
+
+Published ready, locked deploy `6b1a2c417daf00061cdb31bf`: **946 static paths, 65 backend records, five schedules**. Review: https://tree-token.xyz/canopy-wallet-review/ . Adds nine isolated review files and one read-only session-check function. All 937 preceding paths, 64 existing backend records, runtime configuration, environment settings and schedules were preserved from freshly captured `6b1a01c3ce2aa9ed717aa43d`. No tournament launch, database changes, payments, scoring or rewards enabled. Source `780d858`; [workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48473115320), [release evidence](../docs/canopy-crown/canonical-wallet-release-20261210.json). Complete before/after inventory is retained in that workflow's `canopy-wallet-canonical` artifact. Desktop/mobile signed-out checks passed; actual owner wallet sign-in remains pending. Capture a fresh inventory before any subsequent release.
+
+---
+
 # Approved title-screen polish — published November 28, 2026
 
 Current ready, locked deploy `6b0b32405c4857e5a6fe90df`: **848 static paths, 62 backend records, five schedules**. Main game: https://tree-token.xyz/play/treeforce89/ . Larger approved hero, crisp title, subtle motion and readable responsive wallet panel. One main HTML changed; five static paths added; all 842 other prior paths and complete backend/runtime preserved. Six uploads (2,011,906 bytes) in one deployment; existing art reused. Source `fe94139f`; [workflow 46183820431](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/46183820431), [release evidence](../docs/treeforce89-title-polish.md). Four candidate/live viewport checks passed, including reduced motion. Capture a fresh complete inventory before later releases.

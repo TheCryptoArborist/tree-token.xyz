@@ -1,0 +1,26 @@
+✔ persisted cancel: full refunds, retained contender, no champion, immutable lifecycle (1297.729035ms)
+✔ persisted no-eligible-scores: full refunds, retained contender, no champion, immutable lifecycle (994.854785ms)
+✔ cancellation refuses unresolved entry payments even when caller claims reconciliation (0.673664ms)
+✔ run-bound capability records evidence after session expiry without authorizing a new run (28.185767ms)
+✔ reject forged capabilities, injected trust fields and foreign origins; public response hides secrets (2.4845ms)
+✔ production capability gates cannot be opened by client payload (1.917166ms)
+✔ prize records: verified transfer, invalid effects, duplicate receipt rollback, retry and reload (1779.283417ms)
+✔ refund records: verified transfer, invalid effects, duplicate receipt rollback, retry and reload (744.840928ms)
+✔ approved economics at all tier edges sum exactly, reserve is not counted twice (2.155865ms)
+✔ independent inclusive starts/exclusive ends preserve the last registration minute (0.290457ms)
+✔ confirmed entry is idempotent; returning wallet restores two distinct Contender rewards (2.517359ms)
+✔ pre-cutoff receipt can reconcile after cutoff; late transaction cannot (0.432251ms)
+✔ fresh game-over and campaign accepted, best and earliest tie retained, arbitrary high scores not clamped (13.68537ms)
+✔ reject wrong build, holder loss, fabricated/continued/debug/cross-event proof and late evidence (1.279456ms)
+✔ final snapshots survive lifecycle change; four rewards; settlement must have verified transaction (1.065113ms)
+✔ no scores refunds, cancellation retains Contender, unauthorized admin and stale version rejected (0.507074ms)
+✔ overlapping outages union then round once; public view hides private destinations (0.575727ms)
+✔ chain receipt adapter enforces actual effects, sender, asset, recipient, amount and memo (1.881413ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2631.543005

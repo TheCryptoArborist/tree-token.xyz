@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-07",
+  "scope": "Local Chromium with persisted PGlite SQL fixture",
+  "organizerOnlyButton": true,
+  "requestFields": [
+    "expectedVersion",
+    "runId"
+  ],
+  "matchedScore": 11945,
+  "persistedAcrossReload": true,
+  "approvalRemainsDisabled": true,
+  "errors": []
+}

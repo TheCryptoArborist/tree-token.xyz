@@ -1,0 +1,104 @@
+{
+  "checkedAt": "2026-12-11T20:32:06.410Z",
+  "scope": "Read-only Sui mainnet; historical facts are not tournament payouts. Duplicate/retry checks use disposable in-memory and local SQL obligations.",
+  "sdk": "@mysten/sui 2.26.1",
+  "reader": "netlify/lib/arcade-monthly-core.ts:readRecoveryTransaction",
+  "verifier": "scripts/canopy-crown/payments.mjs:verifyTransfer",
+  "endpoint": "https://fullnode.mainnet.sui.io:443",
+  "transfer": {
+    "digest": "2wxXcbVf7X1eV3Pba3dVH9qS3yd3UvfACuajzt7t82mx",
+    "sender": "0x8fca3977d84d0cc1a293c14f7d339a35ce6cd7f6165f5702369c3992dd2d1ea2",
+    "recipient": "0x078c1158478743b702c0067a8502ab4a8b33bba10eefeb1a341e553b79da7bf5",
+    "amountUnits": "48581153",
+    "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+    "paidAt": "2026-12-08T13:00:20.423Z",
+    "checkpoint": "353717024",
+    "balanceChanges": [
+      {
+        "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+        "address": "0x078c1158478743b702c0067a8502ab4a8b33bba10eefeb1a341e553b79da7bf5",
+        "amount": "48581153"
+      },
+      {
+        "coinType": "0x0000000000000000000000000000000000000000000000000000000000000002::sui::SUI",
+        "address": "0x8fca3977d84d0cc1a293c14f7d339a35ce6cd7f6165f5702369c3992dd2d1ea2",
+        "amount": "-1422631"
+      },
+      {
+        "coinType": "0xdba34672e30cb065b1f93e3ab55318768fd6fef66c15942c9f7cb846e2f900e7::usdc::USDC",
+        "address": "0x8fca3977d84d0cc1a293c14f7d339a35ce6cd7f6165f5702369c3992dd2d1ea2",
+        "amount": "-48581153"
+      }
+    ]
+  },
+  "nonUsdc": {
+    "digest": "HQpNcniPDEC3FP5hob5Mq51kd5Bhcao31RmW2UQtANwn",
+    "paidAt": "2026-12-09T17:25:24.214Z",
+    "checkpoint": "354139558"
+  },
+  "unavailable": {
+    "digest": "6VhmPjKGe8V6MfBTwYsHUDHB7ayKsXq8SH8dChfvXMfo",
+    "result": "notFound"
+  },
+  "checks": [
+    {
+      "name": "Actual historical USDC transfer matches its own facts",
+      "passed": true
+    },
+    {
+      "name": "Wrong amount",
+      "rejected": true,
+      "code": "wrong-transfer"
+    },
+    {
+      "name": "Wrong recipient",
+      "rejected": true,
+      "code": "wrong-transfer"
+    },
+    {
+      "name": "Wrong sender",
+      "rejected": true,
+      "code": "wrong-sender"
+    },
+    {
+      "name": "Unrelated transfer cannot satisfy tournament funding wallet",
+      "rejected": true,
+      "code": "wrong-sender"
+    },
+    {
+      "name": "Transfer predates finalized obligation",
+      "rejected": true,
+      "code": "payment-outside-window"
+    },
+    {
+      "name": "Exclusive end boundary",
+      "rejected": true,
+      "code": "payment-outside-window"
+    },
+    {
+      "name": "Wrong digest",
+      "rejected": true,
+      "code": "payment-not-verified"
+    },
+    {
+      "name": "Existing non-USDC transaction",
+      "rejected": true,
+      "code": "wrong-transfer"
+    },
+    {
+      "name": "Same actual digest cannot pay another obligation",
+      "rejected": true,
+      "code": "payment-used"
+    },
+    {
+      "name": "Same obligation retry is idempotent",
+      "passed": true
+    },
+    {
+      "name": "Actual digest uniqueness and atomic rollback in disposable local SQL",
+      "passed": true
+    }
+  ],
+  "noFundsSent": true,
+  "noHostedWrites": true
+}

@@ -1,0 +1,221 @@
+{
+  "gameSha256": "bc63ee83d3c33bb39fb369848799535c1cb9f42f93b16f93a534d5d647735b77",
+  "baseEngineSha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+  "outputSha256": "424318a39a3eb3bf3a75483b20667e32f65ef96af7917ec3cf3c550fc4b5d29a",
+  "roundPresentationSha256": "b4ad61a098912fa66a9825175e95207c4b57a95541431b9e64a43389e6cd3cd0",
+  "methods": [
+    {
+      "name": "update",
+      "sha256": "b325aeb3a169ab924dfb1335ec45407e959923eb3af78ab52a1806d8162fa953"
+    },
+    {
+      "name": "updateEnemies",
+      "sha256": "53f57f5c41617e8d66353f7762953f6d135307e42cee2dfb20bfe5995f5f8406"
+    },
+    {
+      "name": "beginFormationDive",
+      "sha256": "298f6ecb4ef58916b604fecae8d5a7b3126b7a513976669336d677c99b1fe1fb"
+    },
+    {
+      "name": "primeDive",
+      "sha256": "f6a3bf9a7c1c83fa493ec5b97d2de12ad66a27f28760f6bda2b7b5f579653867"
+    },
+    {
+      "name": "executeDive",
+      "sha256": "b3ece82b40efb18bdcbb93b1eed55395d9ebc48543167c999331cc105d1a5815"
+    },
+    {
+      "name": "returnToFormation",
+      "sha256": "ae33768f444865931a2f7b0a5e42396e8245699ddedd018ce8a1b83f2eb56656"
+    },
+    {
+      "name": "formationFire",
+      "sha256": "098bc53b03854f7a5d427ef7386a0e204001479dda7f9c1326e08fddb806a9c6"
+    },
+    {
+      "name": "fire",
+      "sha256": "219ab160eeb57c733fbfe1b38dd6bae674a8f12b2412ba96d2223f57e290779c"
+    },
+    {
+      "name": "bindCollisions",
+      "sha256": "af0d763e4f6d0db2b71402eb19fffa489e060b0bfd526d285881aa56181c9368"
+    },
+    {
+      "name": "hitEnemy",
+      "sha256": "09338ffc7802c52a67e171aa99eaee692d8b91cd9d570ad1b3798fa09930feed"
+    },
+    {
+      "name": "damagePlayer",
+      "sha256": "22711605aa9d1f55a4b9161292d955a5486f4763825ee85837dbf5bb52382367"
+    },
+    {
+      "name": "addBossDamage",
+      "sha256": "e9b8ecf4a350d0956f76c2a701def720d4bdc261f3e5315b1b979ff6ab414f8f"
+    },
+    {
+      "name": "clearTouchState",
+      "sha256": "4aa32195c075d42a49d125af2e1b47dcda1cc1ab5a649111cd9fbeb37bef6afb"
+    },
+    {
+      "name": "updateFireHud",
+      "sha256": "2001f67439164dcc76a5e995b695e37d0306b2e9e6e86dc33d91741f922d381e"
+    },
+    {
+      "name": "addGrowth",
+      "sha256": "941ab70e18a6dec71248df2419e42098c9ef1a4b308de9a406c34336ac61cd94"
+    },
+    {
+      "name": "maybeDropGrowthSeed",
+      "sha256": "29ca06ab40c730c6a8d13272f86b69f38ee7b8a56a118650e610cdb7f1906c15"
+    },
+    {
+      "name": "maybeDropWeaponCore",
+      "sha256": "cdc7b5b5f1ac7f3b29cff9e8dadc573d91d7f4fee6e9a37a393050a8723e00a1"
+    },
+    {
+      "name": "pickupGlow",
+      "sha256": "463fe545b0a09359a9e71aedbc27c28d016cad66823f87cd7e3cc4cb98b5061e"
+    },
+    {
+      "name": "decoratePickup",
+      "sha256": "18cd79b3d97371a10ebac09824a5710d936466f77e12cb692b11d520763c2b3b"
+    },
+    {
+      "name": "maybeDropVictoryTurbo",
+      "sha256": "fb9139c7912b3092f1b052883db5e825b842daa5a54aa69235097c5cbcfce7bb"
+    },
+    {
+      "name": "maybeDropBoom",
+      "sha256": "7acd43f4384f8f15263bf35cc6cdfa52e4f6148891b1de8b4ca16ede61933ea3"
+    },
+    {
+      "name": "updatePickups",
+      "sha256": "38f8ccee11b2a7cd0728afc51068c249900dfc6ef052cea9c0ff0dff310e263d"
+    },
+    {
+      "name": "collectPickup",
+      "sha256": "9a92da224c2608442abcf11df9b1319cf23a91d31f0447f14898e2e230d5155c"
+    },
+    {
+      "name": "collectGrowthSeed",
+      "sha256": "05e1fcf1900b0ce149b1cfcebaa65752e7870f5f0d71b7494f35b8fd93e5b6ab"
+    },
+    {
+      "name": "collectWeaponCore",
+      "sha256": "168760b98b81bacef459e63e0d0c2214c73728e576756d3fe46c178f1f25546a"
+    },
+    {
+      "name": "collectVictoryTurbo",
+      "sha256": "b6e659b805cf300c0dd0c00b7add6056fabd7a40d17022505ffb45f5d4f97b06"
+    },
+    {
+      "name": "collectBoom",
+      "sha256": "34319ee6a0103670060f02521b47716fde944eb53a5f232873a8be16803c915d"
+    },
+    {
+      "name": "grow",
+      "sha256": "4a95ad2e8260012ba4e6bd566eea30a21b19f2be60f922fad487e3533ae5aa76"
+    },
+    {
+      "name": "prune",
+      "sha256": "2169df4b38ca5de2cd737b283cbdb08621d44395a258b54edbb8856343c06eac"
+    },
+    {
+      "name": "scorePrune",
+      "sha256": "fb744194c2ac4773805bfc30c479f5ebe3105848d2a8a57f2a2f8dd2eef7c22b"
+    },
+    {
+      "name": "updateShield",
+      "sha256": "0007a6820efd63e09f425a191687aad73e49bfed5a20828da493ab25633150a0"
+    },
+    {
+      "name": "beginRootSnare",
+      "sha256": "66c8934bcbbd530cc90b8df7cddb0eaea22925b950ca4a01dd4f0658a6f98311"
+    },
+    {
+      "name": "updateCapture",
+      "sha256": "f2dc0cc4f56c716efc7a04e929a82a68099208f749549d6702a2db9164524be9"
+    },
+    {
+      "name": "capturePlayer",
+      "sha256": "8e4898a3106e15e3c9ea5ef386dbdd3da4c42f48b55d2b7d5b7dfb1c84f346e3"
+    },
+    {
+      "name": "scheduleCaptorRaid",
+      "sha256": "37421b027200e675daf36f52d76a559e5bb1a04462548b6edab4853d09d710a4"
+    },
+    {
+      "name": "captorRaid",
+      "sha256": "cf3679471079e52de0a321b3de068f4a707b7598f965ad1892045cd47a35ef0e"
+    },
+    {
+      "name": "corruptCapturedWing",
+      "sha256": "40e686eede4fe3a6a77f774282f94e76fe04ff9addfdc61d10f6734134c0e399"
+    },
+    {
+      "name": "rescueCapturedWing",
+      "sha256": "98916bb56af08c042b22d4284fda8cf0bf1c30209c1087415c74cd645dd280e2"
+    },
+    {
+      "name": "roundSequence",
+      "sha256": "f8c8669356f52a0894448965a814e1a6a54d8de2c39344d96b3e7dd2d750daff"
+    },
+    {
+      "name": "showBonusIntro",
+      "sha256": "6828747f191b83c9278816f92f72baf99ad732eb039c8254aacc10790a1b8239"
+    },
+    {
+      "name": "updateBonusIntro",
+      "sha256": "752696e6286cd5698fbd0ad8b417fe788e7bad311f9842cb0e5883a9628e5a5c"
+    },
+    {
+      "name": "startChallenge",
+      "sha256": "4f3cad6166dc3ac9748118aae8bd8f1b1b7a0837ce65350454ec9b39af064083"
+    },
+    {
+      "name": "updateChallenge",
+      "sha256": "ee09e389bbe969ae140120e4f964e8dc6816e94287720419b1422dfae13d481d"
+    },
+    {
+      "name": "finishChallenge",
+      "sha256": "b5c3bab05881f7299d9f3ccd270291d1d9a7b61f4e6d19df1f5d590c54dd53ec"
+    },
+    {
+      "name": "startWindfall",
+      "sha256": "f92ba6a917303e695cc2da44d3397a876454a198ced005c9bc8abc53827691c1"
+    },
+    {
+      "name": "updateWindfall",
+      "sha256": "fe1647080222077cbfb2e645f9c991b8ad68044ae5c470ce3a7ddf72621aa304"
+    },
+    {
+      "name": "touchWindfall",
+      "sha256": "32eafa3df6ee2a1f1ce3ee97f3c884b24b4ba56ed121a56a2ae3672d40b15a34"
+    },
+    {
+      "name": "finishWindfall",
+      "sha256": "1bd22bceeee945bff743347fec07b0746c2153194b2fd27592e96fdb7c0e4604"
+    },
+    {
+      "name": "bindInput",
+      "sha256": "bb229db96fa51226ae1d86f1aeff48c80f9146e28f5c0d27b1875877f7d51e66"
+    },
+    {
+      "name": "togglePause",
+      "sha256": "f7c72fd813c419753b790dae199f705dd048fefc7f1d997601fe89b19c51fd02"
+    },
+    {
+      "name": "autoPause",
+      "sha256": "b7925303603234c7266929d98632db9b712cfcdfdfb249ec8e831318f6fd11ef"
+    },
+    {
+      "name": "toggleAutoFire",
+      "sha256": "e36885cc71f7a9c330034dc89af377e4784dca5468cac6ae25d4499dd80d0ea9"
+    },
+    {
+      "name": "updateAutoHud",
+      "sha256": "db44c6b3017e0cb6e66bb3d24d2b5bc2022a9d3a254f24f02f510a95a3c415c6"
+    }
+  ],
+  "published": false
+}

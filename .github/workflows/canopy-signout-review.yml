@@ -1,0 +1,44 @@
+name: Canopy wallet sign-out
+on:
+  push:
+    branches: [dev/canopy-crown-89]
+    paths:
+      - '.github/workflows/canopy-signout-review.yml'
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
+      - run: node --test tests/canopy-crown-signout.test.mjs tests/canopy-crown-inline-signin.test.mjs tests/canopy-crown-session.test.mjs
+      - run: node scripts/canopy-crown/build-hosted-wallet-review.mjs
+      - name: Publish authorized review and verify preservation
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          CANOPY_PUBLISH_SIGNOUT_REVIEW: approved
+        run: node scripts/canopy-crown/release-signout-review.mjs
+      - name: Print sanitized report
+        if: always()
+        run: |
+          if test -f .netlify/canopy-signout-review/report.json; then cat .netlify/canopy-signout-review/report.json; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canopy-signout-review
+          path: |
+            .netlify/canopy-signout-review/report.json
+            .netlify/canopy-signout-review/baseline.json
+            .netlify/canopy-signout-review/published-inventory.json
+          include-hidden-files: true
+          if-no-files-found: ignore

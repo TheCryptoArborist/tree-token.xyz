@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "c8bf1d315ceebe942e389be615e3548affec6db7",
+  "scope": "Homepage-only decorative neon lights and holly; midnight Central Jan 1 2027 expiry; original functionality preserved.",
+  "baselineId": "6b1aada05946900014e25cfc",
+  "baselinePaths": 948,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1aaf7f8c2e832b3177ddbe",
+  "url": "https://tree-token.xyz/",
+  "staticAssetsVerified": 3,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "changedPaths": [
+    "/index.html"
+  ],
+  "addedPaths": [
+    "/scripts/homepage-holiday.mjs",
+    "/styles/homepage-holiday.css"
+  ],
+  "existingSitePreserved": true
+}

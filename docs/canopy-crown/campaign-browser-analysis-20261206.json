@@ -1,0 +1,303 @@
+{
+  "mode": "campaign",
+  "checkedPreterminalTicks": 18417,
+  "terminalTick": 18418,
+  "maxPositionError": 6.721171164729148e-12,
+  "result": {
+    "eventId": "canopy-crown-89-2026-12",
+    "runId": "12345678-abcd-4abc-8abc-123456789abc",
+    "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+    "seed": 123,
+    "score": 110696,
+    "wave": 9,
+    "kills": 234,
+    "shotsFired": 1051,
+    "shotsHit": 306,
+    "startingLives": 3,
+    "continues": 0,
+    "terminal": "campaign-complete",
+    "trusted": false,
+    "reviewOnly": true
+  },
+  "terminalTime": 306966.6666666667,
+  "browser": "156.0.8078.79",
+  "schedulerVersion": "canopy-fixed60-prototype-1",
+  "engineSha256": "5045df1e4bc7ea997bfbd689661c2317c5a96f3f69612cfbcbabddc5fb437bea",
+  "traceSha256": "26e3d52ed9c43f0326e23c306cce0655d9036a0c9d476051eb8f5d9ff5f7e5ad",
+  "verdict": "Fresh input-only automated campaign matches browser through earned victory; not human playability or official acceptance",
+  "date": "2026-12-06",
+  "scope": "Fresh input-only automated campaign through all ten earned clears and victory",
+  "renderer": 1,
+  "fixtureSha256": "38150895ba8aae139f082efe8a88de28272077c8bce91abe39fc6d1133e6a6da",
+  "rawTraceBytes": 21326616,
+  "compressedTraceBytes": 2633543,
+  "appliedInputCount": 61394,
+  "inputSequenceSha256": "8a7e6806bf0261c08ff00741ae3c5341cf4dcd3c9f6ddc6c3f0114135f4a0eab",
+  "stages": [
+    0,
+    1,
+    2
+  ],
+  "maxBossCount": 1,
+  "transitions": [
+    {
+      "tick": 1,
+      "wave": 1,
+      "phase": "combat",
+      "clearedWaves": 0,
+      "score": 0,
+      "lives": 3,
+      "stage": 0
+    },
+    {
+      "tick": 1026,
+      "wave": 1,
+      "phase": "clear",
+      "clearedWaves": 1,
+      "score": 1530,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 1170,
+      "wave": 2,
+      "phase": "combat",
+      "clearedWaves": 1,
+      "score": 1530,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 2747,
+      "wave": 2,
+      "phase": "clear",
+      "clearedWaves": 2,
+      "score": 6304,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 2855,
+      "wave": 2,
+      "phase": "intro",
+      "clearedWaves": 2,
+      "score": 6304,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 3101,
+      "wave": 2,
+      "phase": "challenge",
+      "clearedWaves": 2,
+      "score": 6304,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 4315,
+      "wave": 3,
+      "phase": "combat",
+      "clearedWaves": 2,
+      "score": 20304,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 6177,
+      "wave": 3,
+      "phase": "clear",
+      "clearedWaves": 3,
+      "score": 28221,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 6285,
+      "wave": 4,
+      "phase": "combat",
+      "clearedWaves": 3,
+      "score": 28221,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 7481,
+      "wave": 4,
+      "phase": "clear",
+      "clearedWaves": 4,
+      "score": 38997,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 7589,
+      "wave": 4,
+      "phase": "intro",
+      "clearedWaves": 4,
+      "score": 38997,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 7835,
+      "wave": 4,
+      "phase": "windfall",
+      "clearedWaves": 4,
+      "score": 38997,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 9060,
+      "wave": 5,
+      "phase": "combat",
+      "clearedWaves": 4,
+      "score": 39797,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 10426,
+      "wave": 5,
+      "phase": "clear",
+      "clearedWaves": 5,
+      "score": 47173,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 10534,
+      "wave": 6,
+      "phase": "combat",
+      "clearedWaves": 5,
+      "score": 47173,
+      "lives": 3,
+      "stage": 1
+    },
+    {
+      "tick": 11999,
+      "wave": 6,
+      "phase": "clear",
+      "clearedWaves": 6,
+      "score": 53922,
+      "lives": 2,
+      "stage": 1
+    },
+    {
+      "tick": 12107,
+      "wave": 6,
+      "phase": "intro",
+      "clearedWaves": 6,
+      "score": 53922,
+      "lives": 2,
+      "stage": 1
+    },
+    {
+      "tick": 12238,
+      "wave": 6,
+      "phase": "challenge",
+      "clearedWaves": 6,
+      "score": 53922,
+      "lives": 2,
+      "stage": 1
+    },
+    {
+      "tick": 13454,
+      "wave": 7,
+      "phase": "combat",
+      "clearedWaves": 6,
+      "score": 67922,
+      "lives": 2,
+      "stage": 1
+    },
+    {
+      "tick": 14345,
+      "wave": 7,
+      "phase": "clear",
+      "clearedWaves": 7,
+      "score": 78856,
+      "lives": 2,
+      "stage": 2
+    },
+    {
+      "tick": 14453,
+      "wave": 8,
+      "phase": "combat",
+      "clearedWaves": 7,
+      "score": 78856,
+      "lives": 2,
+      "stage": 2
+    },
+    {
+      "tick": 15353,
+      "wave": 8,
+      "phase": "clear",
+      "clearedWaves": 8,
+      "score": 88583,
+      "lives": 2,
+      "stage": 2
+    },
+    {
+      "tick": 15461,
+      "wave": 8,
+      "phase": "intro",
+      "clearedWaves": 8,
+      "score": 88583,
+      "lives": 2,
+      "stage": 2
+    },
+    {
+      "tick": 15592,
+      "wave": 8,
+      "phase": "windfall",
+      "clearedWaves": 8,
+      "score": 88583,
+      "lives": 2,
+      "stage": 2
+    },
+    {
+      "tick": 16817,
+      "wave": 9,
+      "phase": "combat",
+      "clearedWaves": 8,
+      "score": 89383,
+      "lives": 2,
+      "stage": 2
+    },
+    {
+      "tick": 17608,
+      "wave": 9,
+      "phase": "clear",
+      "clearedWaves": 9,
+      "score": 99696,
+      "lives": 2,
+      "stage": 1
+    },
+    {
+      "tick": 17716,
+      "wave": 10,
+      "phase": "combat",
+      "clearedWaves": 9,
+      "score": 99696,
+      "lives": 2,
+      "stage": 1
+    },
+    {
+      "tick": 18201,
+      "wave": 10,
+      "phase": "clear",
+      "clearedWaves": 10,
+      "score": 110696,
+      "lives": 2,
+      "stage": 2
+    }
+  ],
+  "limitations": [
+    "One seed and automated path; not all-path parity",
+    "Synthetic mouse/touch callbacks include full-width movement within a tick; not human or native-device acceptance",
+    "Fixed-scheduler prototype; original r25 feel acceptance remains open",
+    "No authenticated official input protocol or bounded server executor",
+    "No deployment or official score acceptance"
+  ]
+}

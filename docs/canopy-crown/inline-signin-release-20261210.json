@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "c7d2f427b1c8c076cf8114158b922b4acd311659",
+  "scope": "On-page tournament wallet chooser using existing adapter and shared challenge/session API; all backend packages preserved.",
+  "baselineId": "6b1ab1610b8b540c27aa1124",
+  "baselinePaths": 950,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1ab42d386767d709ebd7ca",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 2,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "changedPaths": [
+    "/canopy-wallet-review/app.mjs",
+    "/canopy-wallet-review/style.css"
+  ],
+  "addedPaths": [],
+  "existingSitePreserved": true
+}

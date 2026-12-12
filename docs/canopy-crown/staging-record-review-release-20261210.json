@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "48070f5d09c5e84640752638e3f61848a215d971",
+  "scope": "Organizer-only read connection to existing staging tournament ledger. No writes, live entries, payments or scoring.",
+  "baselineId": "6b1aaf7f8c2e832b3177ddbe",
+  "baselinePaths": 950,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "packageSha256": "18e4451a0cc952769b6b0f0ef7024d6cf080639e51b0023e6f93155947b16b2d",
+  "candidateId": "6b1ab1610b8b540c27aa1124",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 1,
+  "existingFunctionsPreserved": 64,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "changedPaths": [
+    "/canopy-wallet-review/app.mjs"
+  ],
+  "updatedFunction": "canopy-wallet-review",
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "existingSessionRpcReachable": true,
+  "existingSitePreserved": true
+}

@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-10",
+  "scope": "Real read-only handler/UI with mocked wallet, session and saved staging records; no user signatures",
+  "emptyConnectionIdentified": true,
+  "savedRunDisplayed": true,
+  "stagingVersionDisplayed": true,
+  "signedOutSafe": true,
+  "identitySelectorHidden": true,
+  "playerCannotSeeOrganizer": true,
+  "organizerVisibleAfterServerCheck": true,
+  "organizerActionsDisabled": true,
+  "disconnectHidesPrivateView": true,
+  "sharedSessionPreserved": true,
+  "sameWalletRestores": true,
+  "navigationRestoresProvider": true,
+  "errors": []
+}

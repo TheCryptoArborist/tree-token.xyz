@@ -1,0 +1,233 @@
+{
+  "date": "2026-12-06",
+  "scope": "Controlled cleared-wave states, original roundSequence and complete subsequent transition paths",
+  "scenarios": [
+    {
+      "mode": "clear-regular",
+      "checkedPreterminalTicks": 764,
+      "terminalTick": 765,
+      "maxPositionError": 1.1718571004216928e-13,
+      "result": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 0,
+        "wave": 1,
+        "kills": 0,
+        "shotsFired": 0,
+        "shotsHit": 0,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "game-over",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "terminalTime": 12750,
+      "browser": "156.0.8078.79",
+      "schedulerVersion": "canopy-fixed60-prototype-1",
+      "engineSha256": "a73c60b7de68feba47ba4f56fe0cf42c8aa84fd9490383332885794a15ad4f75",
+      "traceSha256": "418ee2bd4de539bc93576cda16a37fc85f4c4d73bb3ebcb62d5fcbbfc816135b",
+      "verdict": "Controlled clear-state transition matches derived replay; not earned clears or complete campaign acceptance",
+      "fixtureSha256": "c4914320c5872bba35c428c6e06b2563b3fc2ebd6f9d1f22b3144756c9730c45",
+      "renderer": 1,
+      "phases": [
+        {
+          "tick": 1,
+          "state": [
+            "clear",
+            0
+          ]
+        },
+        {
+          "tick": 144,
+          "state": [
+            "combat",
+            1
+          ]
+        }
+      ],
+      "maxEscaped": 0,
+      "maxRows": 0,
+      "bonusLives": []
+    },
+    {
+      "mode": "clear-challenge",
+      "checkedPreterminalTicks": 2453,
+      "terminalTick": 2454,
+      "maxPositionError": 1.2710574864626038e-13,
+      "result": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 0,
+        "wave": 2,
+        "kills": 0,
+        "shotsFired": 0,
+        "shotsHit": 0,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "game-over",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "terminalTime": 40900,
+      "browser": "156.0.8078.79",
+      "schedulerVersion": "canopy-fixed60-prototype-1",
+      "engineSha256": "a73c60b7de68feba47ba4f56fe0cf42c8aa84fd9490383332885794a15ad4f75",
+      "traceSha256": "0e204591eae04f7e7ab9a261813628bd3d0735c87cd35f4997f325cb5cc18959",
+      "verdict": "Controlled clear-state transition matches derived replay; not earned clears or complete campaign acceptance",
+      "fixtureSha256": "22c3552398f20daa9362f3262136f9af4e424dde65fd43c88f16a06ac1c45ce9",
+      "renderer": 1,
+      "phases": [
+        {
+          "tick": 1,
+          "state": [
+            "clear",
+            1
+          ]
+        },
+        {
+          "tick": 108,
+          "state": [
+            "intro",
+            1
+          ]
+        },
+        {
+          "tick": 354,
+          "state": [
+            "challenge",
+            1
+          ]
+        },
+        {
+          "tick": 1829,
+          "state": [
+            "combat",
+            2
+          ]
+        }
+      ],
+      "maxEscaped": 40,
+      "maxRows": 0,
+      "bonusLives": [
+        3
+      ]
+    },
+    {
+      "mode": "clear-windfall",
+      "checkedPreterminalTicks": 1902,
+      "terminalTick": 1903,
+      "maxPositionError": 1.2710574864626038e-13,
+      "result": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 800,
+        "wave": 4,
+        "kills": 0,
+        "shotsFired": 0,
+        "shotsHit": 0,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "game-over",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "terminalTime": 31716.666666666668,
+      "browser": "156.0.8078.79",
+      "schedulerVersion": "canopy-fixed60-prototype-1",
+      "engineSha256": "a73c60b7de68feba47ba4f56fe0cf42c8aa84fd9490383332885794a15ad4f75",
+      "traceSha256": "9be933a1ef42215516a7bbee42136438cc2826cd8c5e53c52c4ef609b17182f1",
+      "verdict": "Controlled clear-state transition matches derived replay; not earned clears or complete campaign acceptance",
+      "fixtureSha256": "58cf90ed74e5dc6d96a9adb200d4458dff8e3323661611b73be95a3db5155e32",
+      "renderer": 1,
+      "phases": [
+        {
+          "tick": 1,
+          "state": [
+            "clear",
+            3
+          ]
+        },
+        {
+          "tick": 108,
+          "state": [
+            "intro",
+            3
+          ]
+        },
+        {
+          "tick": 354,
+          "state": [
+            "windfall",
+            3
+          ]
+        },
+        {
+          "tick": 1579,
+          "state": [
+            "combat",
+            4
+          ]
+        }
+      ],
+      "maxEscaped": 0,
+      "maxRows": 16,
+      "bonusLives": [
+        3
+      ]
+    },
+    {
+      "mode": "clear-victory",
+      "checkedPreterminalTicks": 216,
+      "terminalTick": 217,
+      "maxPositionError": 0,
+      "result": {
+        "eventId": "canopy-crown-89-2026-12",
+        "runId": "12345678-abcd-4abc-8abc-123456789abc",
+        "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+        "seed": 123,
+        "score": 0,
+        "wave": 9,
+        "kills": 0,
+        "shotsFired": 0,
+        "shotsHit": 0,
+        "startingLives": 3,
+        "continues": 0,
+        "terminal": "campaign-complete",
+        "trusted": false,
+        "reviewOnly": true
+      },
+      "terminalTime": 3616.6666666666665,
+      "browser": "156.0.8078.79",
+      "schedulerVersion": "canopy-fixed60-prototype-1",
+      "engineSha256": "d68daafa1c2ebeb4d59c0c58f3f7f32908de6398a263d4be6883b0346fb60b87",
+      "traceSha256": "fe027f139d711fa402c265c576f4bd325daf720f5ca7a5656a1d6adb98674e81",
+      "verdict": "Controlled clear-state transition matches derived replay; not earned clears or complete campaign acceptance",
+      "fixtureSha256": "2de546cb3b4b43ca237ac68f0478f65b65a7f1578294dd1cfa6b072b29c08c6f",
+      "renderer": 1,
+      "phases": [
+        {
+          "tick": 1,
+          "state": [
+            "clear",
+            9
+          ]
+        }
+      ],
+      "maxEscaped": 0,
+      "maxRows": 0,
+      "bonusLives": []
+    }
+  ],
+  "limitations": [
+    "Clears are prepared, not earned through prior combat",
+    "Bonus rounds have no player input; no perfect-bonus claim",
+    "Final-clear test validates reporting, not actual boss defeat or a full campaign",
+    "Canvas Chromium only; physical hardware and official acceptance remain open"
+  ]
+}

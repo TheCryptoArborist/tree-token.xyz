@@ -1,0 +1,105 @@
+{
+  "mode": "earned-run",
+  "checkedPreterminalTicks": 5042,
+  "terminalTick": 5043,
+  "maxPositionError": 1.7288250917028502e-13,
+  "result": {
+    "eventId": "canopy-crown-89-2026-12",
+    "runId": "12345678-abcd-4abc-8abc-123456789abc",
+    "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+    "seed": 123,
+    "score": 11945,
+    "wave": 2,
+    "kills": 36,
+    "shotsFired": 137,
+    "shotsHit": 53,
+    "startingLives": 3,
+    "continues": 0,
+    "terminal": "game-over",
+    "trusted": false,
+    "reviewOnly": true
+  },
+  "terminalTime": 84050,
+  "browser": "156.0.8078.79",
+  "schedulerVersion": "canopy-fixed60-prototype-1",
+  "engineSha256": "faab1346ece02a3268122a888f430d1181be20c6fbb0d569dcb203910b9b1f58",
+  "traceSha256": "14078a805670717531a6c74657701f220820aa0d97f195d72fea6e71c5bc080c",
+  "verdict": "Input-only fresh attempt earns two clears and challenge completion before wave-three loss; not full campaign or official acceptance",
+  "date": "2026-12-06",
+  "scope": "Fresh seed-123 input-only run; two earned combat clears, full Challenge, wave-three loss",
+  "renderer": 1,
+  "fixtureSha256": "3b2f5b5333e56f24ffe34c91bc832d260d9eeace485d373846d607353e700532",
+  "appliedInputCount": 451,
+  "maxStage": 1,
+  "transitions": [
+    {
+      "tick": 1,
+      "wave": 1,
+      "phase": "combat",
+      "clearedWaves": 0,
+      "score": 0,
+      "lives": 3,
+      "stage": 0
+    },
+    {
+      "tick": 1296,
+      "wave": 1,
+      "phase": "clear",
+      "clearedWaves": 1,
+      "score": 1540,
+      "lives": 3,
+      "stage": 0
+    },
+    {
+      "tick": 1440,
+      "wave": 2,
+      "phase": "combat",
+      "clearedWaves": 1,
+      "score": 1540,
+      "lives": 3,
+      "stage": 0
+    },
+    {
+      "tick": 2480,
+      "wave": 2,
+      "phase": "clear",
+      "clearedWaves": 2,
+      "score": 5985,
+      "lives": 2,
+      "stage": 1
+    },
+    {
+      "tick": 2588,
+      "wave": 2,
+      "phase": "intro",
+      "clearedWaves": 2,
+      "score": 5985,
+      "lives": 2,
+      "stage": 1
+    },
+    {
+      "tick": 2834,
+      "wave": 2,
+      "phase": "challenge",
+      "clearedWaves": 2,
+      "score": 5985,
+      "lives": 2,
+      "stage": 1
+    },
+    {
+      "tick": 4310,
+      "wave": 3,
+      "phase": "combat",
+      "clearedWaves": 2,
+      "score": 7485,
+      "lives": 2,
+      "stage": 1
+    }
+  ],
+  "limitations": [
+    "Prescribed keyboard callback inputs, not human or native DOM keyboard evidence",
+    "Fixed scheduler prototype; original r25 feel acceptance remains open",
+    "Earned later waves, Windfall, boss defeat and campaign victory not covered",
+    "No production deployment or official score acceptance"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "ae22a7c8180d304988770be650bff2088b14edaa",
+  "scope": "Header wallet access, brighter panels, seasonal decor, USDC logo and safe loading/error states; all backend packages preserved.",
+  "baselineId": "6b1ab4f1bdeaa13f2d41849f",
+  "baselinePaths": 950,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1ab636c48c0981f398be14",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 4,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "changedPaths": [
+    "/canopy-wallet-review/index.html",
+    "/canopy-wallet-review/app.mjs",
+    "/canopy-wallet-review/style.css"
+  ],
+  "addedPaths": [
+    "/canopy-wallet-review/branding/usdc.svg"
+  ],
+  "existingSitePreserved": true
+}

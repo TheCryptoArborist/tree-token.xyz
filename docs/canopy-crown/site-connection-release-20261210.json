@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "b0380ca17199630da570c756087f2d3555616bb8",
+  "scope": "Read-only isolated tournament ledger uses existing Arcade database connection; shared settings and all other backend packages preserved.",
+  "environmentVerification": "No broad environment listing. Only two unused CROWN staging settings move from Functions to Builds; values and secret protection preserved. Shared settings untouched.",
+  "baselineId": "6b1abcb4f3db0ba3ad8f632f",
+  "baselinePaths": 951,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "packageSha256": "bf73a681dc49726345ad99a2337db48da629ac681670e3c04674c279c032ef64",
+  "stagingSettings": [
+    {
+      "key": "CROWN_STAGING_SUPABASE_URL",
+      "previousScopes": [
+        "functions"
+      ],
+      "scopes": [
+        "builds"
+      ],
+      "valuesPreserved": true
+    },
+    {
+      "key": "CROWN_STAGING_SUPABASE_SECRET_KEY",
+      "previousScopes": [
+        "functions"
+      ],
+      "scopes": [
+        "builds"
+      ],
+      "valuesPreserved": true
+    }
+  ],
+  "candidateId": "6b1ad934aa9c6a6325c3ae79",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 1,
+  "existingFunctionsPreserved": 64,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "changedPaths": [
+    "/canopy-wallet-review/app.mjs"
+  ],
+  "updatedFunction": "canopy-wallet-review",
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "existingSessionRpcReachable": true,
+  "existingSitePreserved": true
+}

@@ -1,0 +1,37 @@
+name: Publish isolated read-only settlement verifier
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test tests/canopy-crown-settlement-verifier-probe.test.mjs tests/canopy-crown-settlement-history.test.mjs
+      - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
+      - run: node scripts/canopy-crown/package-settlement-verifier.mjs
+      - name: Publish isolated test and verify full preservation
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          CANOPY_PUBLISH_SETTLEMENT_VERIFIER: approved
+        run: node scripts/canopy-crown/release-settlement-verifier.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canopy-settlement-verifier
+          path: |
+            .netlify/canopy-settlement-verifier/report.json
+            .netlify/canopy-settlement-verifier/baseline.json
+            .netlify/canopy-settlement-verifier/published-inventory.json
+          include-hidden-files: true
+          if-no-files-found: ignore
