@@ -89,3 +89,27 @@ dialog::backdrop{background:#000b}
 #nsRows:empty:after{content:"No matching names."}
 #people:empty{display:none}
 @media(max-width:700px){#nsRows{grid-template-columns:1fr}.actions{gap:8px}}
+
+#pulse:not([hidden]),#memberBody .folio{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:20px 0}
+#pulse>*,.folio{border:1px solid #29504e;border-radius:20px;background:linear-gradient(130deg,#09251f,#07131e 70%,#191631);padding:clamp(16px,3vw,32px)}
+#pulse small,#memberBody small{color:var(--mint);font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:11px}
+#metrics{display:flex;gap:20px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+#pulse strong{display:block;color:var(--gold);font-size:26px;overflow-wrap:anywhere}
+#spot:not([hidden]){position:relative;background:radial-gradient(circle at 90%,#08634e66,transparent 45%),linear-gradient(125deg,#201832,#051819);padding-right:120px}
+#spot:hover{border-color:var(--mint)}
+#spot .portrait{position:absolute;right:14px;top:50%;transform:translateY(-50%);width:90px;aspect-ratio:1;border:1px solid #ffd473;border-radius:12px;object-fit:contain}
+#memberPage{margin:26px 0;overflow-wrap:anywhere}
+.back,#result a{color:var(--mint)}
+#memberBody .folio{align-items:center;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);background:radial-gradient(circle at 100% 0,#124c40,transparent 45%),linear-gradient(125deg,#211337,#080f19)}
+.folio h1{color:var(--gold);font-size:clamp(28px,4vw,52px);line-height:1.1;margin:12px 0}
+.folio .identity .portrait{width:72px;height:72px;object-fit:contain;border-radius:18px}
+.folio p{color:#c8d8df;margin:12px 0}
+.folio .actions{flex-wrap:wrap;gap:9px;margin:14px 0}
+.folio .marks span{border:1px solid #31786b;color:#88f6c6;border-radius:24px;font-size:13px;padding:5px 10px}
+.folio figure{margin:0;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.folio figure a:first-child{grid-column:span 2}
+.folio figure a{color:var(--gold);font-size:14px;text-align:center}
+.folio figure .portrait{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#050911;border:1px solid #e8c06a;border-radius:12px;margin-bottom:6px;box-shadow:0 0 30px #1be9a31c}
+.folio figure a:first-child .portrait{max-height:390px}
+.folio canvas{display:block;width:min(100%,360px);margin:12px 0;border-radius:12px}
+@media(max-width:760px){#pulse:not([hidden]),#memberBody .folio{grid-template-columns:minmax(0,1fr)}.folio .identity{flex-wrap:wrap}}

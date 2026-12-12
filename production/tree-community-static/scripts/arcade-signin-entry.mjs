@@ -74,8 +74,9 @@ if(identity){
  let last,member,official,sequence=0;
  function renderMember(){
    const count=identity.classList.contains('is-signed-in')?earned?.querySelectorAll('.growth-badge').length:0;
+   badge.href=member?'/community/?member='+last:'/community/';
    badge.textContent=[member?'TREE member · '+member.nickname:official?'TREE Community':'Join TREE Community →',
-     member?.holder?'TREE holder':'',official?'✓ '+official:'',member&&count?count+' earned badge'+(count===1?'':'s'):''].filter(Boolean).join(' · ');
+     member?.holder?'TREE holder':'',member?.count>0?'NFTree collector':'',official?'✓ '+official:'',member&&count?count+' earned badge'+(count===1?'':'s'):'',member?'View player profile →':''].filter(Boolean).join(' · ');
    if(member?.avatar){
     const img=document.createElement('img');
     img.src='https://nftree.net/api/nftree-artwork?id='+member.avatar;
@@ -95,7 +96,7 @@ if(identity){
      set(data);renderMember();
     }).catch(()=>{});
    }
-   read('tree-members?owner='+address,data=>member=data.member);
+   read('tree-members?profile=1&owner='+address,data=>member=data.member);
    read('tree-community',data=>official=data.members.find(row=>row.address===address)?.name);
  }
  new MutationObserver(update).observe(identity,{attributes:true,attributeFilter:['hidden','title','class']});
