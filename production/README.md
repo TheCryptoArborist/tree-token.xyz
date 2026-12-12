@@ -1,3 +1,13 @@
+# TREE member recognition — December 11, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-welcome-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48918334937)
+
+Locked deployment `6b1caf18db57f9aef5f89c64` from `ef7b987f7f66ef658146e6527d790cdf4736d5ff` preserved 1062 unrelated paths, 69 backend records and 5 schedules. Community HTML, CSS, hub script and the Arcade identity display changed. Candidate and canonical checks include the membership filters, profile card, invitation destinations and banner.
+
+[Community direction](../docs/tree-community-direction.md) documents the founding member criteria. NFTree.net supplies the registration order. The directory and cards use the public founding flag. No new wallet permissions apply.
+
+---
+
 # TREE Community wallpaper — December 11, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-wallpaper-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48913904420)
