@@ -15,7 +15,7 @@
 <body>
 <header><div class="wrap row">
 <a class="brand" href="/"><img src="/assets/tree-token-logo-official.webp" width="46" height="46" alt=""><span>THICKQUIDITY<small>TREE ON SUI</small></span></a>
-<nav><a href="/">Home</a><a href="/dapp/">Command Center</a><a href="/play/">Arcade</a><a href="https://nftree.net/grove">My NFTrees</a></nav>
+<nav><a href="/">Home</a><a href="/dapp/">Command Center</a><a href="/play/">Arcade</a><a href="/community/#challenges">Challenges</a><a href="https://nftree.net/grove">My NFTrees</a></nav>
 <a class="tag" href="https://suins.io/communities/treeonsui">SuiNS →</a></div></header>
 <main class="wrap">
 <section id="memberPage" hidden aria-live="polite"><a class="back" href="/community/">← TREE Community</a><div id="memberBody">Loading profile…</div></section>
@@ -31,6 +31,25 @@
 <p id="notice" role="status">Free with a Sui wallet. No SuiNS name required.</p>
 <p id="nsStatus"></p><details><summary>Look up a Sui address</summary><form id="manual"><input id="address" aria-label="Public Sui address" placeholder="0x…" required pattern="0x[a-fA-F0-9]{64}"><button>Look up</button></form></details>
 <div id="result" role="status"></div></div></div></section>
+<section id="challenges" aria-labelledby="challengeTitle">
+<small id="season"></small>
+<h2 id="challengeTitle">Monthly challenges</h2>
+<p>Choose one or try both. Badges are for recognition and reset each month at midnight UTC.</p>
+<div class="challengeGrid">
+<article><img src="/assets/arcade-growth/nftree-scout.webp" width="74" height="74" alt="">
+<h3>Gallery Curator</h3><p>Choose an NFTree of any rarity as your profile picture and enter this month’s public showcase. Keep it in your wallet to display your badge.</p>
+<button type="button" id="showArt">Enter an NFTree</button>
+<a href="https://nftree.net/mint#mint">Buy an NFTree →</a>
+</article>
+<article><img src="/assets/arcade-growth/tree-force-vanguard.webp" width="74" height="74" alt="">
+<h3>Arcade Explorer</h3><p>Check in on three different days and get one game credited to your Arcade Passport this month. Your progress is private.</p>
+<button type="button" id="checkProgress">Check my progress</button>
+<a href="/play/#arcade-signin-entry">Open Arcade →</a>
+<div id="challengeProgress" role="status"></div>
+</article>
+</div>
+<div id="monthlyArt" hidden><div class="monthHead"><h3>Community showcase</h3><button id="moreArt" type="button">Next entries →</button></div><div id="entries"></div></div>
+</section>
 <section id="pulse" hidden>
 <div><small>Community snapshot</small><div id="metrics"></div>
 <div id="milestones" hidden><label for="growth"></label><progress id="growth" max="100"></progress><div id="steps"></div></div>
@@ -105,6 +124,8 @@
 <div class="actions"><button type="button" id="loadArt">Choose an NFTree</button><button type="button" id="clearArt" hidden>Use initial</button></div>
 <div id="chosen"></div><div id="choices"></div>
 <p id="artStatus" role="status"></p>
+<label id="curatorChoice"><input type="checkbox" id="enterArt"><span>Feature my selected NFTree in this month’s public showcase</span></label>
+<p id="curatorHint">Sign to enter. Uncheck and save to withdraw.</p>
 <label id="playerOption"><input type="checkbox" id="playerIdentity"><span>Show my TREE player profile</span></label>
 <p>Display your name, NFTree avatar, collector tier, founding badge, verified SuiNS name and profile link on your Garden Battles results and in your Grove Chess Hall. Uncheck and sign to turn this off.</p>
 <label id="standingsOption"><input type="checkbox" id="standings"><span>Show my profile on Garden Battles leaderboards</span></label>

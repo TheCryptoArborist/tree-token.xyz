@@ -71,6 +71,7 @@ async function directory(){
   }while(cursor);
   latest=recent.map(owner=>rows.find(m=>m.owner===owner)).filter(Boolean);
   milestones(progress);
+  if(requested===null){entryPage=0;showMonthly(rows.slice(),version)}
   if(requested===null)startFeed(rows,joins||recent.map(owner=>({owner})),version);
   snapshot(rows);
   members=rows.sort((a,b)=>a.nickname.localeCompare(b.nickname));
@@ -115,6 +116,7 @@ function account(){
  return state.connected?state.address.toLowerCase():'';
 }
 function changed(){
+ clearProgress();
  if(!active||account()===active)return;
  generation++;active='';$('editor').close();
  $('result').textContent='Wallet changed. Reopen your profile to continue.';
@@ -127,6 +129,7 @@ async function edit(){
  const data=await profile(owner);
  if(token!==generation||account()!==owner)return;
  revision=data.revision;
+ $('enterArt').checked=data.member?.showcaseMonth===currentMonth&&currentMonth===monthKey();
  $('shareGames').checked=data.member?.activity===true;
  $('standings').checked=data.member?.standings===true;
  $('playerIdentity').checked=data.member?.player===true;
@@ -142,6 +145,11 @@ async function edit(){
  $('leave').hidden=!data.member;
  $('save').textContent=data.member?'Sign and save':'Sign and join';
  $('editor').showModal();
+ if(entering){
+  entering=false;
+  $('loadArt').focus();
+  $('curatorChoice').scrollIntoView({block:'center'});
+ }
 }
 $('communityURL').onclick=event=>event.target.select();
 $('copyCommunity').onclick=async()=>{
@@ -220,8 +228,12 @@ async function submit(action){
  if(action==='publish')body.player=$('playerIdentity').checked;
  if(action==='publish')body.standings=$('standings').checked;
  if(action==='publish')body.activity=$('shareGames').checked;
+ if(action==='publish'){
+  if($('enterArt').checked&&!avatar){$('feedback').textContent='Choose an NFTree or uncheck the monthly showcase.';return}
+  body.showcaseMonth=$('enterArt').checked?currentMonth:'';
+ }
  const purpose=action==='publish'?'Publish my wallet, display name and selected artwork in the public TREE directory, gallery and arcade.':'Remove my public TREE membership and display name.';
- const message=new TextEncoder().encode(['TREE Community | tree-token.xyz',purpose,...(body.arcade?['Public Arcade badges: '+(body.arcade.join(', ')||'none')]:[]),...(body.player!==undefined?['Show TREE player identity in Garden Battles and Grove Chess: '+(body.player?'yes':'no')]:[]),...(body.standings!==undefined?['Link my public Garden Bot, PvP and Overall standings to my TREE profile: '+(body.standings?'yes':'no')]:[]),...(body.activity!==undefined?['Share my Garden Battles wins and badges in the public TREE Community feed: '+(body.activity?'yes':'no')]:[]),'No transaction or transfer is authorized.',JSON.stringify(body)].join('\n'));
+ const message=new TextEncoder().encode(['TREE Community | tree-token.xyz',purpose,...(body.arcade?['Public Arcade badges: '+(body.arcade.join(', ')||'none')]:[]),...(body.player!==undefined?['Show TREE player identity in Garden Battles and Grove Chess: '+(body.player?'yes':'no')]:[]),...(body.standings!==undefined?['Link my public Garden Bot, PvP and Overall standings to my TREE profile: '+(body.standings?'yes':'no')]:[]),...(body.activity!==undefined?['Share my Garden Battles wins and badges in the public TREE Community feed: '+(body.activity?'yes':'no')]:[]),...(body.showcaseMonth!==undefined?['Feature my selected NFTree in the public TREE monthly showcase (UTC): '+(body.showcaseMonth||'off')]:[]),'No transaction or transfer is authorized.',JSON.stringify(body)].join('\n'));
  busy=true;
  const controls=[...$('membership').elements];controls.forEach(c=>c.disabled=true);
  try{
@@ -271,12 +283,16 @@ function trophyTile(tile,image,title,description){
 function trophyRoom(member){
  const shared=[...new Set(member.arcade||[])].filter(id=>Object.hasOwn(awardLabels,id));
  const art=member.highlight;
- if(!member.founding&&!art&&!shared.length)return;
+ if(!member.founding&&!art&&!shared.length&&member.showcaseMonth!==currentMonth)return;
  const room=elem('section','');room.id='trophies';
  const heading=elem('h2','Trophy room');heading.id='trophyTitle';
  room.setAttribute('aria-labelledby',heading.id);
  room.append(heading);
  const honors=elem('div','');honors.className='trophyGrid';
+ if(member.showcaseMonth===monthKey()&&member.avatar){
+  const tile=trophyTile(artLink(member.owner,{id:member.avatar}),portrait(member.avatar),'Gallery Curator',monthLabel+' showcase');
+  tile.classList.add('curatorAward');honors.append(tile);
+ }
  if(member.founding){
   const seal=elem('span','100');seal.className='seal';seal.setAttribute('aria-hidden','true');
   honors.append(trophyTile(elem('div',''),seal,'Founding Member','One of the first 100 TREE members'));
@@ -383,6 +399,102 @@ $('refreshFeed').onclick=async()=>{
  await directory();
  $('refreshFeed').disabled=false;
 };
+
+const monthKey=()=>new Date().toISOString().slice(0,7);
+const currentMonth=monthKey();
+const monthLabel=new Date(currentMonth+'-01T00:00:00Z').toLocaleDateString('en-US',{month:'long',year:'numeric',timeZone:'UTC'});
+$('season').textContent=monthLabel+' · TREE Community';
+$('curatorHint').textContent=monthLabel+' · Sign to enter. Uncheck and save to withdraw.';
+$('challenges').hidden=requested!==null;
+let entering=false,entryPage=0,entryTicket=0;
+$('showArt').onclick=()=>{entering=true;$('connect').click()};
+$('connect').addEventListener('pointerdown',()=>{entering=false});
+function showMonthly(rows,version){
+ const ticket=++entryTicket;
+ const selected=rows.filter(m=>m.showcaseMonth===currentMonth&&m.avatar);
+ const start=entryPage*3;
+ $('monthlyArt').hidden=!selected.length;
+ $('moreArt').hidden=selected.length<=3;
+ $('moreArt').onclick=()=>{
+  entryPage=(entryPage+1)%Math.ceil(selected.length/3);
+  showMonthly(rows,version);
+ };
+ const shelf=$('entries');
+ shelf.replaceChildren();
+ for(const m of selected.slice(start,start+3)){
+  const place=elem('div','Checking artwork…');shelf.append(place);
+  read('tree-members?profile=1&owner='+m.owner).then(({member})=>{
+   if(ticket!==entryTicket||version!==listVersion)return;
+   if(member?.owner!==m.owner||!member.avatar||member.showcaseMonth!==monthKey()||currentMonth!==monthKey()){
+    place.remove();if(!shelf.childElementCount)$('monthlyArt').hidden=selected.length<=3;return;
+   }
+   const link=artLink(m.owner,{id:member.avatar});
+   link.append(portrait(member.avatar));
+   link.setAttribute('aria-label','View '+member.nickname+'’s NFTree');
+   const name=elem('a',member.nickname);name.href=memberLink(member.owner);
+   place.replaceChildren(link,name,elem('small','Gallery Curator'));
+  }).catch(()=>{place.textContent='Artwork unavailable. Refresh to retry.'});
+ }
+}
+const sessionKey='tree-arcade:daily-growth:session:v1';
+const progress=$('challengeProgress');
+let requestId=0,expiryCheck;
+function arcadeSession(){
+ try{
+  const s=JSON.parse(localStorage.getItem(sessionKey)||sessionStorage.getItem(sessionKey)||'null');
+  if(s?.version===1&&/^0x[a-f0-9]{64}$/.test(s.wallet)&&/^[a-f0-9]{64}$/.test(s.token)&&Date.parse(s.expiresAt)>Date.now())return s;
+ }catch{}
+}
+function clearProgress(){
+ ++requestId;clearInterval(expiryCheck);progress.replaceChildren();
+}
+window.addEventListener('storage',e=>{if(!e.key||e.key===sessionKey)clearProgress()});
+window.addEventListener('pagehide',clearProgress);
+$('checkProgress').onclick=async()=>{
+ clearProgress();
+ const session=arcadeSession(),ticket=requestId;
+ if(!session){progress.textContent='Sign in to the Arcade, then come back and check again.';return}
+ const valid=()=>{
+  const s=arcadeSession();
+  return s?.wallet===session.wallet&&s.token===session.token&&currentMonth===monthKey();
+ };
+ progress.textContent='Checking your Arcade Passport…';
+ expiryCheck=setInterval(()=>{if(!valid())clearProgress()},1000);
+ try{
+  const response=await fetch('/api/arcade-growth?action=status',{mode:'same-origin',redirect:'error',cache:'no-store',credentials:'omit',headers:{Authorization:'Bearer '+session.token},signal:AbortSignal.timeout(14000)});
+  if(!response.ok)throw Error();
+  const {authenticated,progress:data}=await response.json();
+  if(ticket!==requestId)return;
+  if(!valid()||!authenticated||data?.wallet!==session.wallet||data.monthKey!==currentMonth||data.passport?.monthKey!==currentMonth||
+    !Number.isInteger(data.checkedInDays)||data.checkedInDays<0||!Array.isArray(data.passport.completedGameIds)||!Array.isArray(data.passport.enabledGames))throw Error();
+  const days=Math.min(data.checkedInDays,3);
+  const played=data.passport.completedGameIds.some(id=>typeof id==='string'&&id&&data.passport.enabledGames.some(game=>game.id===id));
+  progress.replaceChildren(elem('p',short(session.wallet)+' · '+days+'/3 days · '+Number(played)+'/1 game'));
+  const bar=elem('progress','');bar.max=4;bar.value=days+Number(played);bar.setAttribute('aria-label','Arcade Explorer progress');
+  progress.append(bar);
+  if(played&&days===3)progress.append(elem('strong','★ Arcade Explorer · '+monthLabel));
+ }catch{if(ticket===requestId){clearProgress();progress.textContent='Could not confirm progress. Check your Arcade sign-in and try again.'}}
+};
+function rollover(){
+ if(monthKey()===currentMonth)return;
+ clearProgress();entryTicket++;
+ $('monthlyArt').hidden=true;
+ $('enterArt').checked=false;
+ $('enterArt').disabled=true;
+ $('challenges').replaceChildren(elem('h2','A new challenge month has started'));
+ const refresh=elem('a','Refresh challenges →');refresh.href='/community/#challenges';
+ refresh.onclick=e=>{e.preventDefault();location.reload()};
+ $('challenges').append(refresh);
+ document.querySelectorAll('.curatorAward').forEach(node=>node.remove());
+}
+function scheduleMonthEnd(){
+ const now=new Date();
+ const wait=Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,1)-now.getTime()+100;
+ setTimeout(()=>{if(currentMonth===monthKey())scheduleMonthEnd();else rollover()},Math.min(2147483647,wait));
+}
+scheduleMonthEnd();
+window.addEventListener('pageshow',rollover);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)rollover()});
 
 directory();readNames();
 
