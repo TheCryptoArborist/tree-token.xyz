@@ -1,3 +1,13 @@
+# TREE wallet help — December 12, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-wallet-help-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48977749192)
+
+Locked deployment `6b1d46f4859993f28fea7989` from `c566e5b3834c8b0ae012f735d54bb495fac7d959` preserved 1064 unrelated paths, 69 backend records and 5 schedules. Only the Community page, styling and wallet picker changed.
+
+The no-wallet dialog offers a fixed Slush link, copy and manual selection, and a retry for newly detected wallets. Connecting and signing remain separate. Desktop and mobile browser checks do not simulate the native iOS app handoff.
+
+---
+
 # TREE leaderboard profiles — December 12, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-standings-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48977300549)

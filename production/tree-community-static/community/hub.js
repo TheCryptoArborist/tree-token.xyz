@@ -134,6 +134,30 @@ async function edit(){
  $('save').textContent=data.member?'Sign and save':'Sign and join';
  $('editor').showModal();
 }
+$('communityURL').onclick=event=>event.target.select();
+$('copyCommunity').onclick=async()=>{
+ const field=$('communityURL');
+ try{
+  await navigator.clipboard.writeText(field.value);
+  $('copyFeedback').textContent='Copied. Paste the link in your wallet browser.';
+ }catch{
+  field.focus();field.select();field.setSelectionRange(0,field.value.length);
+  $('copyFeedback').textContent='Press and hold the link, then choose Copy.';
+ }
+};
+function picker(options,failed=false){
+ const missing=!options.length;
+ $('walletTitle').textContent=missing?'Open in a Sui wallet':'Choose a Sui wallet';
+ $('walletIntro').hidden=missing;
+ $('walletHelp').hidden=$('retryWallet').hidden=!missing;
+ $('walletWhy').textContent=failed?'Wallet detection could not load. Check your connection or open this link in your wallet.':'No Sui wallet detected. Browsers inside apps like Messenger may not see your wallet.';
+ $('copyFeedback').textContent='';
+ $('wallets').replaceChildren(...options);
+ if(!$('picker').open)$('picker').showModal();
+ else if(missing)$('copyFeedback').textContent=failed?'Wallet detection unavailable.':'Still no wallet detected.';
+ else options[0].focus();
+}
+$('retryWallet').onclick=()=>$('connect').click();
 $('connect').onclick=async()=>{
  if(busy)return;
  try{
@@ -155,10 +179,8 @@ $('connect').onclick=async()=>{
    current.onclick=()=>{$('picker').close();edit().catch(()=>{$('result').textContent='Could not load profile.'})};
    options.unshift(current);
   }
-  $('wallets').replaceChildren(...options);
-  if(!options.length)$('wallets').textContent='Open this page in a Sui wallet browser or install a compatible wallet.';
-  $('picker').showModal();
- }catch{$('result').textContent='Wallet connection unavailable.'}
+  picker(options);
+ }catch{picker([],true)}
 };
 $('clearArt').onclick=()=>selected('','');
 $('loadArt').onclick=async()=>{

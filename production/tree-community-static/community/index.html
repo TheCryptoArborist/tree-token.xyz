@@ -64,7 +64,27 @@
 <span id="inviteStatus" role="status"></span></section>
 <footer><nav><a href="https://x.com/thickquidity">X →</a><a href="https://t.me/thickquidity">Telegram →</a><a href="https://www.youtube.com/@thecryptoarborist">YouTube →</a><a href="/rewards/">NFTree Rewards</a></nav></footer>
 </main>
-<dialog id="picker"><h2>Choose a Sui wallet</h2><p>Read-only lookup. No signature or payment required.</p><div id="wallets"></div><form method="dialog"><button>Close</button></form></dialog>
+<dialog id="picker" aria-labelledby="walletTitle">
+<h2 id="walletTitle">Choose a Sui wallet</h2>
+<p id="walletIntro">Connecting lets you view your profile. Joining requires a free message signature.</p>
+<div id="wallets"></div>
+<section id="walletHelp" hidden>
+<p id="walletWhy">No Sui wallet detected. Browsers inside apps like Messenger may not see your wallet.</p>
+<a class="pill" id="openSlush" rel="noreferrer" href="https://my.slush.app/browse/https://tree-token.xyz/community/">Open in Slush ↗</a>
+<p>Using another wallet or still in Messenger?</p>
+<ol>
+<li>Copy the Community link below.</li>
+<li>Open your Sui wallet’s browser and paste the link.</li>
+<li>Tap <strong>Join or edit profile</strong> and choose your wallet.</li>
+</ol>
+<input id="communityURL" aria-label="Community link" readonly value="https://tree-token.xyz/community/">
+<button id="copyCommunity" type="button">Copy Community link</button>
+<div id="copyFeedback" role="status"></div>
+<p>On desktop, unlock your Sui wallet extension and retry.</p>
+<p>Joining requires a free message signature. Never enter a recovery phrase here.</p>
+</section>
+<form method="dialog"><button id="retryWallet" type="button" hidden>Retry wallet detection</button><button>Close</button></form>
+</dialog>
 <dialog id="editor" aria-labelledby="editorTitle">
 <form id="membership">
 <small>TREE Community</small><h2 id="editorTitle">Your profile</h2>

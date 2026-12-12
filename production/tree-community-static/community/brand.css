@@ -151,3 +151,17 @@ dialog::backdrop{background:#000b}
 
 #editor #playerOption,#editor #standingsOption{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--mint);cursor:pointer}
 #editor #playerIdentity,#editor #standings{flex:none;width:20px;height:20px;margin:0;accent-color:var(--mint)}
+
+#picker{width:min(440px,92vw);max-height:88vh;max-height:88dvh;overflow:auto;padding:20px;overscroll-behavior:contain}
+#picker h2{font-size:clamp(21px,5vw,28px);line-height:1.15;margin:0 0 10px}
+#picker p,#walletHelp ol{font-size:15px;margin:10px 0;color:#c2d4df}
+#walletHelp ol{padding-left:22px}
+#walletHelp li+li{margin-top:4px}
+#walletHelp li::marker,#copyFeedback{color:var(--mint);font-weight:700}
+#openSlush,#communityURL,#copyCommunity{display:block;width:100%;min-height:44px;text-align:center}
+#openSlush{background:linear-gradient(110deg,#27f0a6,#21d6cc);color:#001414}
+#communityURL{font:16px system-ui;padding:9px 4px;cursor:text}
+#copyCommunity{margin-top:6px;color:var(--mint);border-color:#299175}
+#copyFeedback{font-size:14px;margin:6px 0}
+#picker form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#picker form button{padding-inline:10px;min-height:44px}
