@@ -76,7 +76,7 @@ if(identity){
    const count=identity.classList.contains('is-signed-in')?earned?.querySelectorAll('.growth-badge').length:0;
    badge.href=member?'/community/?member='+last:'/community/';
    badge.textContent=[member?'TREE member · '+member.nickname:official?'TREE Community':'Join TREE Community →',
-     member?.holder?'TREE holder':'',member?.count>0?'NFTree collector':'',official?'✓ '+official:'',member&&count?count+' earned badge'+(count===1?'':'s'):'',member?'View player profile →':''].filter(Boolean).join(' · ');
+     member?.founding?'Founding Member':'',member?.holder?'TREE holder':'',member?.count>0?'NFTree collector':'',official?'✓ '+official:'',member&&count?count+' earned badge'+(count===1?'':'s'):'',member?'View player profile →':''].filter(Boolean).join(' · ');
    if(member?.avatar){
     const img=document.createElement('img');
     img.src='https://nftree.net/api/nftree-artwork?id='+member.avatar;
