@@ -223,3 +223,19 @@ header nav{flex-wrap:wrap}
 #editor #curatorChoice{display:flex;align-items:center;gap:10px;color:var(--gold);font-weight:700}
 #editor #enterArt{margin:0;width:20px;height:20px;flex:none;accent-color:var(--mint)}
 @media(max-width:720px){.challengeGrid,#entries{grid-template-columns:minmax(0,1fr)}.challengeGrid img{width:52px;height:52px}header nav{justify-content:center;gap:8px 14px}}
+
+#dashboard{padding:clamp(16px,3vw,28px);border:1px solid #347664;border-radius:22px;background:radial-gradient(ellipse at 0 0,#0b533f70,transparent 62%),linear-gradient(115deg,#061b20,#181228);margin:18px 0;scroll-margin-top:12px;overflow-wrap:anywhere}
+.dashHead,.dashLinks,#dashAwards{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dashHead{justify-content:space-between}
+#dashboard small,#dashWho,.dashLinks a{color:var(--mint)}
+#dashboard h2{margin:2px 0;font-size:clamp(21px,3vw,30px)}
+#dashboard .identity{min-width:0;gap:12px}
+#dashArt:empty,#dashAwards:empty{display:none}
+#dashNote{margin:10px 0;color:#c5d6e3}
+#dashStats:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#dashStats div{background:#040c1777;border-radius:12px;padding:12px;color:#c9d7e0;font-size:14px}
+#dashStats strong{display:block;color:var(--gold);font-size:24px}
+#dashAwards span{color:#ffe292;font-size:14px;margin-top:12px}
+.dashLinks{border-top:1px solid #314452;padding-top:12px;margin-top:16px;gap:10px 22px;font-size:14px}
+#dashboard button:disabled{opacity:.8}
+@media(max-width:540px){#daily{width:100%}#dashStats div{font-size:12px;padding:8px}#dashStats strong{font-size:20px}.dashLinks{display:grid;grid-template-columns:1fr 1fr}}

@@ -1,3 +1,23 @@
+# TREE Dashboard session fallback — December 12, 2026
+
+[Storage release](tree-dashboard-storage-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48997708477)
+
+Locked release `6b1d7650270a6ab193804b81` from `549a61939e18278fa4c57aa8fda1aa4ef0a58425` preserved 1066 unrelated static paths, all 69 backend records and five schedules. The Community script and active Daily Growth and monthly scripts are in `production/tree-community-static/`. Preserve the historical Arcade preview runtime separately. The browser check covers an older stored wallet, a failed persistent write, a tab-only sign-in, and reload with access to local storage blocked. The one-hour server expiry and wallet checks still apply.
+
+---
+
+# TREE Dashboard and buying choices — December 12, 2026
+
+[My TREE Dashboard](https://tree-token.xyz/community/#dashboard) · [Release record](tree-dashboard-release-20261212.json) · [TREE workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48996809756) · [Canopy Breaker](canopy-breaker-player-20261212.json) · [Game workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48997263225)
+
+Locked TREE release `6b1d7442a6bc2b17eb68ab82` from `01be299d0ae0bd570961da2b0cc78bf1debf176e` preserves 1,060 unrelated paths, all 69 backend records and five schedules. The game under /play/canopy-breaker/ is proxied to the separate canopy-breaker project. Its locked release `6b1d75351132a1b7392d0268` from `565f6c8` preserves the access function and game logic. The NFTree shop was released from nftree_landing commit `fedf6c6`.
+
+The private dashboard shares Daily Growth sign-in, attendance and monthly badge data with Arcade. Monthly streaks use consecutive UTC check-in dates in the current calendar, allowing today until midnight. Reward qualification and public profile publication are separate. Test with scripts/test-tree-dashboard-tabs.mjs and scripts/test-tree-dashboard-players.mjs in a Playwright environment. LIVE=1 loads public modules with simulated player and attendance fixtures.
+
+Navigation verification at 320, 390 and 1280 pixels confirmed the homepage invitation lands on the dashboard, the mobile Command Center displays Community without horizontal scrolling and TradePort links point to the same NFTree collection. The sales pool and TradePort are distinct paths. TREE FORCE results and Canopy Breaker verified sessions use the same opted-in player display as Grove Chess. No real purchases, wallet signatures or game records were used in these tests.
+
+---
+
 # TREE member avatars — December 12, 2026
 
 [Community activity](https://tree-token.xyz/community/#activity) · [Release record](tree-avatars-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48986852492)

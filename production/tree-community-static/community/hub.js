@@ -137,6 +137,7 @@ function account(){
 }
 function changed(){
  clearProgress();
+ if(!signing&&!restoring&&account()&&arcadeSession())queueMicrotask(()=>{if(!signing)dashboard()});
  if(!active||account()===active)return;
  generation++;active='';$('editor').close();
  $('result').textContent='Wallet changed. Reopen your profile to continue.';
@@ -194,8 +195,14 @@ function picker(options,failed=false){
  else if(missing)$('copyFeedback').textContent=failed?'Wallet detection unavailable.':'Still no wallet detected.';
  else options[0].focus();
 }
-$('retryWallet').onclick=()=>$('connect').click();
-$('connect').onclick=async()=>{
+let dailyPicker=false;
+$('retryWallet').onclick=()=>chooseWallet(dailyPicker);
+$('connect').onclick=()=>chooseWallet(false);
+$('joinDash').onclick=e=>{e.preventDefault();$('connect').click()};
+async function chooseWallet(checkIn){
+ dailyPicker=checkIn;
+ $('walletIntro').textContent=checkIn?'Sign in to Daily Growth and check in for free. No transaction or payment.':'Connecting lets you view your profile. Joining requires a free message signature.';
+ const proceed=checkIn?signDaily:edit;
  if(busy)return;
  try{
   if(!bridge){
@@ -206,14 +213,32 @@ $('connect').onclick=async()=>{
    const button=elem('button',wallet.name);
    button.onclick=async()=>{
     $('picker').close();
-    try{await bridge.connectWallet(wallet.id);await edit()}
+    try{
+     await bridge.connectWallet(wallet.id);
+     const accounts=bridge.getAvailableAccounts?.(wallet.id)||[];
+     if(accounts.length>1){
+      picker(accounts.map(({address})=>{
+       const pick=elem('button',short(address));
+       pick.onclick=async()=>{
+        $('picker').close();
+        try{
+         bridge.selectAccount({walletId:wallet.id,address});
+         if(account()!==address)throw Error();
+         await proceed();
+        }catch{note.textContent='Reconnect the chosen wallet and try again.'}
+       };
+       return pick;
+      }));
+      $('walletTitle').textContent='Choose your Sui account';
+     }else await proceed();
+    }
     catch{$('result').textContent='Could not open profile. Check your connection and try again.'}
    };
    return button;
   });
   if(account()){
    const current=elem('button','Continue with '+short(account()));
-   current.onclick=()=>{$('picker').close();edit().catch(()=>{$('result').textContent='Could not load profile.'})};
+   current.onclick=()=>{$('picker').close();proceed().catch(()=>{$('result').textContent='Could not load profile.'})};
    options.unshift(current);
   }
   picker(options);
@@ -460,49 +485,178 @@ const sessionKey='tree-arcade:daily-growth:session:v1';
 const progress=$('challengeProgress');
 let requestId=0,expiryCheck;
 function arcadeSession(){
- try{
-  const s=JSON.parse(localStorage.getItem(sessionKey)||sessionStorage.getItem(sessionKey)||'null');
-  if(s?.version===1&&/^0x[a-f0-9]{64}$/.test(s.wallet)&&/^[a-f0-9]{64}$/.test(s.token)&&Date.parse(s.expiresAt)>Date.now())return s;
- }catch{}
+ let shared;
+ for(const name of ['localStorage','sessionStorage']){
+  try{
+   const s=JSON.parse(window[name].getItem(sessionKey)||'null');
+   if(s?.version!==1||!/^0x[a-f0-9]{64}$/.test(s.wallet)||!/^[a-f0-9]{64}$/.test(s.token)||!(Date.parse(s.expiresAt)>Date.now()))continue;
+   if(name==='sessionStorage'&&s.tabOnly)return s;
+   shared??=s;
+  }catch{/* Browser settings can block either storage independently. */}
+ }
+ return shared;
 }
+function saveDailySession(session){
+ // Only an explicit successful sign-in replaces the old identity.
+ const raw=JSON.stringify(session);
+ try{
+  localStorage.setItem(sessionKey,raw);
+  if(localStorage.getItem(sessionKey)!==raw)throw Error();
+ }catch{
+  sessionStorage.setItem(sessionKey,JSON.stringify({...session,tabOnly:true}));
+  return;
+ }
+ try{sessionStorage.removeItem(sessionKey)}catch{}
+}
+const daily=$('daily'),note=$('dashNote'),attendanceKey='tree-arcade:attendance-updated';
+const todayUTC=()=>new Date().toISOString().slice(0,10);
+const matchesWallet=s=>bridge&&account()===s.wallet;
+let restoring=false;
+async function restoreDaily(){
+ if(requested!==null||restoring)return;
+ const saved=arcadeSession();
+ if(!saved||bridge&&account())return dashboard();
+ restoring=true;
+ try{
+  if(!bridge){
+   bridge=await import('/assets/arcade/arcade-growth-wallet.js');
+   bridge.subscribeWalletState(changed);
+  }
+  if(!account()&&saved.walletId&&bridge.restoreWallet)
+   await bridge.restoreWallet({id:saved.walletId,address:saved.wallet});
+ }catch{/* Leave the signed session available for explicit reconnect. */}
+ finally{restoring=false}
+ return dashboard();
+}
+let signing=false;
 function clearProgress(){
  ++requestId;clearInterval(expiryCheck);progress.replaceChildren();
+ for(const id of ['dashWho','dashArt','dashStats','dashAwards'])$(id).replaceChildren();
+ $('dashStats').hidden=true;
+ daily.disabled=false;
+ daily.textContent='Sign in & check in';
+ note.textContent='NFTree holders get one free daily check-in across Community and Arcade. Sign a message to begin.';
 }
-window.addEventListener('storage',e=>{if(!e.key||e.key===sessionKey)clearProgress()});
-window.addEventListener('pagehide',clearProgress);
-$('checkProgress').onclick=async()=>{
+async function growth(action,body,token){
+ const headers={Accept:'application/json'};
+ if(token)headers.Authorization='Bearer '+token;
+ if(body)headers['Content-Type']='application/json';
+ const response=await fetch('/api/arcade-growth?action='+action,{method:body?'POST':'GET',body:body?JSON.stringify(body):undefined,headers,
+  mode:'same-origin',redirect:'error',cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(20000)});
+ const payload=await response.json();
+ if(!response.ok||payload.status!=='ok')throw Object.assign(Error(),{code:payload.error,http:response.status});
+ return payload;
+}
+async function signDaily(){
+ if(signing)return;
+ if(account()&&arcadeSession()?.wallet===account()&&daily.dataset.renew!=='yes')return dashboard(true);
+ signing=true;
+ const wallet=account(),ticket=requestId,previous=arcadeSession()?.token;
+ const valid=()=>ticket===requestId&&account()===wallet&&previous===arcadeSession()?.token;
+ try{
+  if(!wallet)throw Error();
+  delete daily.dataset.renew;
+  daily.disabled=true;
+  note.textContent='Approve the free Daily Growth sign-in message in your wallet.';
+  const {challenge:c}=await growth('challenge',{wallet});
+  if(!valid()||c?.wallet!==wallet||!c.challengeId||typeof c.message!=='string'||!c.message||!(Date.parse(c.expiresAt)>Date.now()))throw Error();
+  const {signature}=await bridge.signPersonalMessage({message:new TextEncoder().encode(c.message)});
+  if(!valid()||!signature)throw Error();
+  const {session:s,progress:data}=await growth('session',{wallet,challengeId:c.challengeId,signature});
+  if(!valid()||s?.wallet!==wallet||data?.wallet!==wallet||!(/^[a-f0-9]{64}$/).test(s.token)||!(Date.parse(s.expiresAt)>Date.now()))throw Error();
+  const {walletId,walletName}=bridge.getWalletState();
+  saveDailySession({version:1,wallet,token:s.token,expiresAt:s.expiresAt,walletId,walletName});
+  if(arcadeSession()?.token!==s.token)throw Error();
+  await dashboard(true);
+ }catch(error){
+  if(ticket===requestId){daily.disabled=false;note.textContent=error.code==='nftree-required'?'Use a wallet holding an eligible NFTree to save Daily Growth.':'Sign-in did not finish. Check your wallet and try again.'}
+ }finally{signing=false}
+}
+function showDaily(data,session,valid){
+ const done=data.today.checkedIn;
+ const days=new Set(data.calendar.filter(d=>d.checkedIn===true).map(d=>d.dateKey));
+ let streak=0;
+ for(let day=Number(data.dateKey.slice(-2))-(done?0:1);day>0&&days.has(currentMonth+'-'+String(day).padStart(2,'0'));day--)streak++;
+ const metric=(n,label)=>{const box=elem('div',label);box.prepend(elem('strong',n));return box};
+ const stats=$('dashStats');
+ stats.replaceChildren(metric(streak,'Day streak this month'),metric(data.checkedInDays,'Check-ins this month'),metric(data.passport.completedGameIds.length+'/'+data.passport.enabledGames.length,'Passport games'));
+ stats.hidden=false;
+ const labels=new Set(data.badges.map(b=>awardLabels[b.id.replace(/^\d{4}-\d{2}-/,'')]||b.label).filter(Boolean));
+ $('dashAwards').replaceChildren(...[...labels].map(label=>elem('span','★ '+label)));
+ const who=$('dashWho');
+ who.textContent=short(session.wallet);
+ publicProfile(session.wallet).then(({member:m})=>{
+  if(!valid()||m?.owner!==session.wallet)return;
+  $('dashArt').replaceChildren(memberAvatar(m,64));
+  const link=elem('a',[m.nickname,m.nameStatus==='verified'&&m.suinsName||official(m.owner),short(m.owner)].filter(Boolean).join(' · '));
+  link.href=memberLink(m.owner);who.replaceChildren(link);
+ }).catch(()=>{});
+ note.textContent=done?'Checked in across TREE. Your next check-in opens at 00:00 UTC.':'Check in once for Community and Arcade. No payment required.';
+ daily.textContent=done?'Checked in ✓':'Check in today';
+ daily.disabled=done;
+}
+async function dashboard(save=false){
+ if(requested!==null||currentMonth!==monthKey())return;
  clearProgress();
- const session=arcadeSession(),ticket=requestId;
- if(!session){progress.textContent='Sign in to the Arcade, then come back and check again.';return}
- const matchesWallet=()=>!bridge||(!account()&&!active)||account()===session.wallet;
- if(!matchesWallet()){
-  progress.textContent='Your Community and Arcade wallets differ. Sign in to the Arcade with the same wallet.';
+ const session=arcadeSession(),ticket=requestId,date=todayUTC();
+ if(!session){progress.textContent='Sign in above to see your progress.';return}
+ if(!bridge||!account()){
+  daily.textContent='Reconnect wallet';
+  note.textContent=progress.textContent='Reconnect your Arcade wallet to see private progress.';
+  return;
+ }
+ if(!matchesWallet(session)){
+  note.textContent=progress.textContent='Your Community and Arcade wallets differ. Sign in with the same wallet.';
   return;
  }
  const valid=()=>{
   const s=arcadeSession();
-  return matchesWallet()&&s?.wallet===session.wallet&&s.token===session.token&&currentMonth===monthKey();
+  return ticket===requestId&&matchesWallet(session)&&s?.wallet===session.wallet&&s.token===session.token&&currentMonth===monthKey()&&date===todayUTC();
  };
- progress.textContent='Checking your Arcade Passport…';
- expiryCheck=setInterval(()=>{if(!valid())clearProgress()},1000);
+ daily.disabled=true;
+ note.textContent=save?'Saving your check-in…':'Loading Daily Growth…';
+ expiryCheck=setInterval(()=>{if(!valid())dashboard()},1000);
  try{
-  const response=await fetch('/api/arcade-growth?action=status',{mode:'same-origin',redirect:'error',cache:'no-store',credentials:'omit',headers:{Authorization:'Bearer '+session.token},signal:AbortSignal.timeout(14000)});
-  if(!response.ok)throw Error();
-  const {authenticated,progress:data}=await response.json();
-  if(ticket!==requestId)return;
-  if(!valid()||!authenticated||data?.wallet!==session.wallet||data.monthKey!==currentMonth||data.passport?.monthKey!==currentMonth||
-    !Number.isInteger(data.checkedInDays)||data.checkedInDays<0||!Array.isArray(data.passport.completedGameIds)||!Array.isArray(data.passport.enabledGames))throw Error();
+  const payload=await growth(save?'check-in':'status',save?{}:undefined,session.token);
+  if(!valid())return;
+  const data=payload.progress;
+  if((!save&&!payload.authenticated)||payload.authenticated===false||data?.wallet!==session.wallet||data.dateKey!==date||data.monthKey!==currentMonth||data.passport?.monthKey!==currentMonth||
+    typeof data.today?.checkedIn!=='boolean'||!Array.isArray(data.calendar)||!Array.isArray(data.badges)||!Number.isInteger(data.checkedInDays)||data.checkedInDays<0||
+    !Array.isArray(data.passport.completedGameIds)||!Array.isArray(data.passport.enabledGames))throw Error();
+  showDaily(data,session,valid);
+  if(save&&data.today.checkedIn)try{localStorage.setItem(attendanceKey,String(Date.now()))}catch{}
   const days=Math.min(data.checkedInDays,3);
   const played=data.passport.completedGameIds.some(id=>typeof id==='string'&&id&&data.passport.enabledGames.some(game=>game.id===id));
   progress.replaceChildren(elem('p',short(session.wallet)+' · '+days+'/3 days · '+Number(played)+'/1 game'));
   const bar=elem('progress','');bar.max=4;bar.value=days+Number(played);bar.setAttribute('aria-label','Arcade Explorer progress');
   progress.append(bar);
   if(played&&days===3)progress.append(elem('strong','★ Arcade Explorer · '+monthLabel));
- }catch{if(ticket===requestId){clearProgress();progress.textContent='Could not confirm progress. Check your Arcade sign-in and try again.'}}
+ }catch(error){if(ticket===requestId){
+  clearProgress();
+  if(error.http===401||error.code==='nftree-required'){
+   daily.dataset.renew='yes';
+   note.textContent=error.http===401?'Session expired. Sign in again.':'Use a wallet holding an eligible NFTree to save Daily Growth.';
+   return;
+  }
+  daily.textContent='Refresh progress';
+  note.textContent=progress.textContent='Could not confirm progress. Refresh or sign in again in the Arcade.';
+ }}
+}
+daily.onclick=()=>{
+ if(daily.disabled||signing)return;
+ if(daily.textContent==='Refresh progress')return dashboard();
+ const current=arcadeSession();
+ if(current&&matchesWallet(current)&&daily.dataset.renew!=='yes')return dashboard(true);
+ chooseWallet(true);
 };
+$('checkProgress').onclick=()=>dashboard();
+window.addEventListener('storage',e=>{if(!e.key||[sessionKey,attendanceKey].includes(e.key))restoreDaily()});
+window.addEventListener('pagehide',clearProgress);
+window.addEventListener('pageshow',e=>{if(e.persisted)restoreDaily()});
+if(requested===null){$('dashboard').hidden=false;if(arcadeSession())restoreDaily()}
 function rollover(){
  if(monthKey()===currentMonth)return;
- clearProgress();entryTicket++;
+ clearProgress();entryTicket++;daily.disabled=true;note.textContent='Refresh the page for the new month.';
  $('monthlyArt').hidden=true;
  $('enterArt').checked=false;
  $('enterArt').disabled=true;
@@ -738,8 +892,7 @@ $('importBadges').onclick=async()=>{
  status.textContent='Checking this wallet’s Arcade badges…';
  try{
   // Session stays on the Arcade origin. Never send credentials to the profile service.
-  const key='tree-arcade:daily-growth:session:v1';
-  const session=JSON.parse(localStorage.getItem(key)||sessionStorage.getItem(key)||'null');
+  const session=arcadeSession();
   if(session?.version!==1||session.wallet!==owner||!session.token||!(Date.parse(session.expiresAt)>Date.now()))throw Error();
   const response=await fetch('/api/arcade-growth?action=status',{credentials:'omit',cache:'no-store',redirect:'error',mode:'same-origin',headers:{Authorization:'Bearer '+session.token},signal:AbortSignal.timeout(14000)});
   if(!response.ok)throw Error();
@@ -755,7 +908,7 @@ $('importBadges').onclick=async()=>{
   }
   const seasonal=await import('/scripts/arcade-seasonal-data.js').catch(()=>null);
   if(request!==badgeRequest||token!==generation||account()!==owner||busy||!$('editor').open)return;
-  const current=JSON.parse(localStorage.getItem(key)||sessionStorage.getItem(key)||'null');
+  const current=arcadeSession();
   if(current?.token!==session.token||current.wallet!==owner||!(Date.parse(current.expiresAt)>Date.now()))throw Error();
   myTrophies(earned,seasonal);
   for(const {id} of earned)offerAward(id,false);

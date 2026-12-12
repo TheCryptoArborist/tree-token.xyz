@@ -15,7 +15,7 @@
 <body>
 <header><div class="wrap row">
 <a class="brand" href="/"><img src="/assets/tree-token-logo-official.webp" width="46" height="46" alt=""><span>THICKQUIDITY<small>TREE ON SUI</small></span></a>
-<nav><a href="/">Home</a><a href="/dapp/">Command Center</a><a href="/play/">Arcade</a><a href="/community/#challenges">Challenges</a><a href="https://nftree.net/grove">My NFTrees</a></nav>
+<nav><a href="/">Home</a><a href="/dapp/">Command Center</a><a href="/play/">Arcade</a><a href="/community/#dashboard">My TREE</a><a href="https://nftree.net/grove">My NFTrees</a></nav>
 <a class="tag" href="https://suins.io/communities/treeonsui">SuiNS →</a></div></header>
 <main class="wrap">
 <section id="memberPage" hidden aria-live="polite"><a class="back" href="/community/">← TREE Community</a><div id="memberBody">Loading profile…</div></section>
@@ -31,6 +31,16 @@
 <p id="notice" role="status">Free with a Sui wallet. No SuiNS name required.</p>
 <p id="nsStatus"></p><details><summary>Look up a Sui address</summary><form id="manual"><input id="address" aria-label="Public Sui address" placeholder="0x…" required pattern="0x[a-fA-F0-9]{64}"><button>Look up</button></form></details>
 <div id="result" role="status"></div></div></div></section>
+<section id="dashboard" aria-labelledby="dashTitle" hidden>
+ <div class="dashHead">
+  <div class="identity"><div id="dashArt"></div><div><small>DAILY GROWTH · UTC</small><h2 id="dashTitle">My TREE Dashboard</h2><div id="dashWho"></div></div></div>
+  <button class="primary" id="daily">Sign in &amp; check in</button>
+ </div>
+ <p id="dashNote" role="status">NFTree holders get one free daily check-in across Community and Arcade. Sign a message to begin.</p>
+ <div id="dashStats" hidden></div>
+ <div id="dashAwards"></div>
+ <div class="dashLinks"><a id="joinDash" href="#connect">Join or edit profile</a><a href="#challenges">Monthly challenges</a><a href="/play/">Play Arcade</a><a href="https://nftree.net/grove">My NFTrees</a><a href="https://nftree.net/mint#mint">Buy a surprise NFTree</a><a href="https://www.tradeport.xyz/sui/collection/0xf6c6d439ea0da2f3e9ba79e4992a7a4c113215fbf54c442ac9020c315f953705::collection::NFT?tab=items" target="_blank" rel="noopener noreferrer">Choose on TradePort</a></div>
+</section>
 <section id="challenges" aria-labelledby="challengeTitle">
 <small id="season"></small>
 <h2 id="challengeTitle">Monthly challenges</h2>
@@ -39,7 +49,7 @@
 <article><img src="/assets/arcade-growth/nftree-scout.webp" width="74" height="74" alt="">
 <h3>Gallery Curator</h3><p>Choose an NFTree of any rarity as your profile picture and enter this month’s public showcase. Keep it in your wallet to display your badge.</p>
 <button type="button" id="showArt">Enter an NFTree</button>
-<a href="https://nftree.net/mint#mint">Buy an NFTree →</a>
+<a href="https://nftree.net/mint#mint">Buy from sales pool →</a>
 </article>
 <article><img src="/assets/arcade-growth/tree-force-vanguard.webp" width="74" height="74" alt="">
 <h3>Arcade Explorer</h3><p>Check in on three different days and get one game credited to your Arcade Passport this month. Your progress is private.</p>
