@@ -36,7 +36,7 @@ returns jsonb language plpgsql security invoker set search_path='' as $$
 declare current_row private.canopy_crown_state; receipt jsonb; eid text := 'canopy-crown-89-2026-12';
 begin
  perform pg_advisory_xact_lock(hashtextextended(eid,0));
- if p_action in ('reconcile-payment','verify-score','review','disqualify','finalize','settle','retry-awards','incident','cancel','review-notice') and not exists(select 1 from private.arcade_event_organizers where wallet=p_actor and enabled) then raise exception 'organizer-required'; end if;
+ if p_action in ('search-payments','reconcile-payment','verify-score','review','disqualify','finalize','settle','retry-awards','incident','cancel','review-notice') and not exists(select 1 from private.arcade_event_organizers where wallet=p_actor and enabled) then raise exception 'organizer-required'; end if;
  select * into current_row from private.canopy_crown_state where event_id=eid for update;
  if (found and current_row.version<>p_expected_version) or (not found and p_expected_version<>0) then raise exception 'version-conflict'; end if;
  if p_state->>'id' is distinct from eid or (p_state->>'version')::integer is distinct from p_expected_version+1 or p_state->'terms' is distinct from private.arcade_event_terms_v2() then raise exception 'invalid-state'; end if;

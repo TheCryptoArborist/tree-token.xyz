@@ -8,7 +8,7 @@ import {
 } from "./domain.mjs";
 const sha = (value) => createHash("sha256").update(value).digest("hex");
 const adminActions = [
-  "reconcile-payment",
+  "search-payments", "reconcile-payment",
   "verify-score",
   "review",
   "disqualify",
@@ -20,6 +20,7 @@ const adminActions = [
   "review-notice",
 ];
 const fields = {
+  "search-payments": ["intentId","expectedVersion"],
   "reconcile-payment": ["intentId", "digest", "reason", "expectedVersion"],
   "verify-score": ["runId", "expectedVersion"],
   intent: [],
@@ -158,6 +159,16 @@ export function createService(deps) {
         );
         requireThat(intent, "intent-not-found", 404);
         ctx.payment = await deps.verifyPayment(intent, state, b.digest);
+      }
+      if (action === "search-payments") {
+        requireThat(deps.capabilities.reconciliation && deps.searchPayments, "payment-reconciliation-closed", 409);
+        requireThat(state.status === "scheduled" && b.expectedVersion === state.version, "version-conflict", 409);
+        const intent = state.intents.find(i => i.id === b.intentId);
+        requireThat(intent, "intent-not-found", 404);
+        requireThat(now >= Date.parse(intent.expiresAt), "checkout-still-open", 409);
+        ctx.search = await deps.searchPayments(intent);
+        const current = await deps.authenticate(req, origin);
+        requireThat(current?.wallet === auth.wallet && await deps.isOrganizer(current, origin), "organizer-required", 403);
       }
       if (action === "reconcile-payment") {
         requireThat(deps.capabilities.reconciliation && deps.verifyReconciliation,

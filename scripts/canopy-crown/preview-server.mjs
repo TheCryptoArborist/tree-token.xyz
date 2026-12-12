@@ -7,6 +7,7 @@ import { PGlite } from "../../vendor/arcade-events/node_modules/@electric-sql/pg
 import { createService } from "./service.mjs";
 import { CrownStore } from "./store.mjs";
 import { CrownError, initialState } from "./domain.mjs";
+import { verifyReconciliation } from "./reconciliation.mjs";
 import { verifyEntry, verifyTransfer } from "./payments.mjs";
 import { TERMS } from "../arcade-events/core.mjs";
 const root = path.resolve(import.meta.dirname, "../.."),
@@ -121,7 +122,7 @@ const service = createService({
   origins,
   clock: () => now,
   preview: true,
-  capabilities: { payments: !winnerVerifier, scoring: recordedGame || !winnerVerifier, awards: !winnerVerifier, winnerVerification: !!winnerVerifier },
+  capabilities: { reconciliation: !winnerVerifier, payments: !winnerVerifier, scoring: recordedGame || !winnerVerifier, awards: !winnerVerifier, winnerVerification: !!winnerVerifier },
   winnerVerifier,
   replayProfile: recordedGame ? winnerVerifier.profile : undefined,
   store,
@@ -199,7 +200,7 @@ const service = createService({
           sender: s.recipient,
           recipient: p.wallet,
           amountUnits: p.amountUnits,
-          notBefore: Date.parse(s.final?.finalizedAt || s.cancelledAt),
+          notBefore: Date.parse(p.createdAt || s.final?.finalizedAt || s.cancelledAt),
           notAfter: now + 1,
           now,
         },
@@ -207,8 +208,16 @@ const service = createService({
       ),
     };
   },
-  reconcilePending: async (s) =>
-    s.intents.filter((i) => i.status === "pending").map((i) => i.id),
+  searchPayments: async i => ({
+    intentId:i.id, wallet:i.wallet, through:new Date(now).toISOString(),
+    beforeCheckpoint:123457, source:"Simulation",
+    digests:i.wallet === wallets.alice ? [digest(i.id)] : [],
+  }),
+  verifyReconciliation: async (i,s,d) => {
+    if (d !== digest(i.id)) throw new CrownError("fixture-digest-required");
+    return verifyReconciliation(fixtureTx({digest:d,sender:i.wallet,recipient:s.recipient,
+      amount:TERMS.entryFeeUnits,memo:i.memo,at:Date.parse(i.createdAt)}),i,s,d,now,x=>x);
+  },
   deliverAwards: async (grants) => grants.map((g) => g.id),
 });
 const mime = {

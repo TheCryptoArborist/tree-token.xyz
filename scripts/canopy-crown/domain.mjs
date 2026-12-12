@@ -149,6 +149,8 @@ function obligation(s, wallet, kind, amount) {
 }
 function hasUnresolvedPayments(s) {
   return s.intents.some(i => i.status === "pending" ||
+    i.search?.digests.some(d => !s.entries.some(e => e.digest === d) &&
+      !s.paymentReviews?.some(r => r.digest === d)) ||
     (i.status === "extra-payment" && !(s.paymentReviews || []).some(r =>
       r.intentId === i.id && r.digest === i.digest && r.outcome === "refund")));
 }
@@ -183,7 +185,7 @@ export function transition(input, action, b, ctx) {
     { wallet, now, id, organizer = false } = ctx;
   requireThat(walletOK(wallet) && Number.isFinite(now), "invalid-session", 401);
   const admin = [
-    "reconcile-payment",
+    "search-payments", "reconcile-payment",
     "verify-score",
     "review",
     "disqualify",
@@ -256,6 +258,7 @@ export function transition(input, action, b, ctx) {
       409,
     );
     if (ownEntry()) {
+      requireThat(i.status === "pending", "organizer-review-required", 409);
       i.status = "extra-payment";
       i.digest = b.digest;
       i.paidAt = p.paidAt;
@@ -282,6 +285,20 @@ export function transition(input, action, b, ctx) {
       receipts.push({ digest: b.digest, kind: "entry" });
       result = { entry };
     }
+  } else if (action === "search-payments") {
+    const i = s.intents.find(i => i.id === b.intentId);
+    const proof = ctx.search;
+    requireThat(s.status === "scheduled" && i && proof?.intentId === i.id &&
+      proof.wallet === i.wallet && now >= time(i.expiresAt) &&
+      time(proof.through) > time(i.expiresAt) &&
+      Number.isSafeInteger(proof.beforeCheckpoint) && proof.beforeCheckpoint > 0 &&
+      Array.isArray(proof.digests) && (!i.search || (proof.beforeCheckpoint >= i.search.beforeCheckpoint &&
+        i.search.digests.every(d => proof.digests.includes(d)))), "incomplete-payment-history", 409);
+    i.search = {...proof, checkedBy:wallet, checkedAt:stamp(now)};
+    if (["pending","no-payment"].includes(i.status))
+      i.status = proof.digests.some(d => !s.entries.some(e => e.digest === d) &&
+        !s.paymentReviews?.some(r => r.digest === d)) ? "pending" : "no-payment";
+    result = {search:i.search};
   } else if (action === "reconcile-payment") {
     requireThat(s.status === "scheduled", "event-locked", 409);
     requireThat(typeof b.reason === "string" && b.reason.trim().length >= 5,
@@ -319,7 +336,7 @@ export function transition(input, action, b, ctx) {
         kind:"refund", amountUnits:p.amountUnits, status:"unpaid", digest:null,
         sourceDigest:p.digest, createdAt:stamp(now)});
     }
-    if (i.status === "pending") Object.assign(i, {
+    if (["pending","no-payment"].includes(i.status) || acceptsEntry) Object.assign(i, {
       status: acceptsEntry ? "confirmed" : "extra-payment", digest:p.digest, paidAt:p.paidAt,
     });
     const review = {...p, outcome, reason:b.reason.trim(), reviewedAt:stamp(now), reviewedBy:wallet};
@@ -667,6 +684,7 @@ export function publicView(s, now, wallet = null, admin = false) {
     ...(admin
       ? {
           organizer: {
+            paymentsPending: hasUnresolvedPayments(s),
             entries: s.entries,
             intents: s.intents,
             runs: s.runs.map(({ capabilityHash, evidence, ...r }) => r),

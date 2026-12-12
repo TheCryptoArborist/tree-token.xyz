@@ -1,3 +1,4 @@
+import { searchPayments } from "../../scripts/canopy-crown/payment-search.mjs";
 import { verifyReconciliation } from "../../scripts/canopy-crown/reconciliation.mjs";
 import { readSettlementTransaction } from '../../scripts/canopy-crown/settlement-history.mjs';
 import { createSessionAccess } from "../../scripts/canopy-crown/session-access.mjs";
@@ -80,6 +81,7 @@ export default createService({
       Date.now(),
       decode,
     ),
+  searchPayments,
   verifyReconciliation: async (i: any, s: any, d: string) =>
     verifyReconciliation(await readRecoveryTransaction(client(), d), i, s, d, Date.now(), decode),
   // No approved deterministic package or isolated executor is configured yet.

@@ -610,3 +610,9 @@ input, select { background: #071b12; border-color: #93b78c88; color: #edf5df; bo
 @media(prefers-reduced-motion:reduce){.crown-holiday-frame::after{animation:none;opacity:.6}}
 
 .prize .crown-holiday-top .crown-holiday-bulb:nth-child(n+13),.prize .crown-holiday-bottom .crown-holiday-bulb:nth-child(n+13){display:none;}
+
+#payment-list .record { display: grid; gap: .7rem; grid-template-columns: minmax(0, 1fr); overflow-wrap: anywhere; }
+#payment-list .record p { margin: 0; }
+#payment-list input { width: 100%; min-width: 0; }
+#payment-list button { justify-self: start; }
+#payment-list [role="alert"]:empty { display: none; }

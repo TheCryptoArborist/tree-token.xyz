@@ -385,3 +385,9 @@ These completed items do not substitute for the integration and acceptance tasks
 
 See [implementation and limits](PAYMENT-RECONCILIATION-20261211.md). No deployment,
 real funds or hosted tournament data changes occurred in this step.
+
+## December 12 — organizer payment review
+
+- [x] Add private organizer search, receipt verification and saved history. Test the existing-ledger upgrade in disposable SQL. All 28 targeted tests passed. Mobile and desktop rehearsal confirmed persistence and wallet-switch clearing.
+- [x] Search Sui mainnet sender history through a fixed checkpoint after checkout expiry. Record the search boundary and potential native USDC receipts. Require memo verification before accepting a transfer. Missing or incomplete history keeps the checkout unresolved. The live read-only check returned zero matching receipts before checkpoint 355022335. Positive matches in the organizer rehearsal were simulated.
+- [ ] Before live use, apply and verify payment-review-upgrade.sql on the intended ledger, test the hosted organizer workflow and qualify discovery with a known incoming tournament transfer. Production reconciliation stays disabled. Searches cover up to 100 sender transactions and fail closed beyond that limit. Transfers after the saved checkpoint require a new search. Unbound transfers and receipts discovered after event lock still need review.

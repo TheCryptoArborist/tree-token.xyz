@@ -147,6 +147,72 @@ const click = (id, fn) =>
       }
     }
   });
+function paymentReview(admin) {
+  const list = $("payment-list"), feedback = $("payment-feedback");
+  list.replaceChildren();
+  const enabled = !!view.capabilities?.reconciliation;
+  $("payment-review").hidden = !enabled;
+  if (!enabled) return;
+  const version = view.version, locked = view.status !== "scheduled";
+  $("cancel").disabled = locked || admin.paymentsPending;
+  list.append(el("p", admin.paymentsPending
+    ? "Payments need review before finalization or cancellation."
+    : "No outstanding payments in the current records."));
+  for (const i of admin.intents) {
+    const box = el("div", undefined, "record");
+    box.append(el("strong", i.status === "no-payment" ? "No payment found" : i.status),
+      el("p", i.wallet, "wallet"), el("p", "Checkout opened " + date(i.createdAt) + " · expires " + date(i.expiresAt)));
+    if (i.search) box.append(el("p", i.search.source + " · checked through " + date(i.search.through) +
+      " · before checkpoint " + i.search.beforeCheckpoint));
+    const search = el("button","Search payment history");
+    const open = Date.parse(view.serverNow) < Date.parse(i.expiresAt);
+    search.disabled = locked || open;
+    box.append(search);
+    if (open) box.append(el("p","Search becomes available after checkout expires."));
+    const digest = el("input"), reason = el("input"), verify = el("button","Verify and save receipt");
+    for (const [input,label] of [[digest,"Transaction ID"],[reason,"Review reason (at least 5 characters)"]]) {
+      input.placeholder = label;
+      input.setAttribute("aria-label",label);
+      input.disabled = locked;
+    }
+    for (const d of i.search?.digests || []) {
+      if (admin.entries.some(e => e.digest === d) || admin.paymentReviews?.some(r => r.digest === d)) continue;
+      const use = el("button","Use this transaction","secondary");
+      use.onclick = () => {digest.value = d; reason.focus();};
+      box.append(el("p",d,"wallet"),use);
+    }
+    if (i.status === "extra-payment") digest.value = i.digest;
+    verify.disabled = locked;
+    const error = el("p");
+    error.setAttribute("role","alert");
+    async function save(action, fields) {
+      search.disabled = verify.disabled = true;
+      error.textContent = "Checking payment…";
+      try {
+        const response = await mutate(action,{intentId:i.id,expectedVersion:version,...fields});
+        if (response) feedback.textContent = response.search
+          ? "History check saved. " + response.search.digests.length + " possible transfers found."
+          : response.paymentReview.outcome === "entry" ? "Entry verified and saved." : "Manual refund recorded as unpaid. No funds sent.";
+      } catch (e) {
+        error.textContent = "Check failed. Refresh before retrying. Do not pay again. " + e.message;
+        search.disabled = open;
+        verify.disabled = false;
+      }
+    }
+    search.onclick = () => save("search-payments",{});
+    verify.onclick = () => {
+      if (!digest.value.trim() || reason.value.trim().length < 5) {
+        error.textContent = "Enter a transaction ID and a review reason of at least five characters.";
+        return;
+      }
+      save("reconcile-payment",{digest:digest.value.trim(),reason:reason.value.trim()});
+    };
+    if (!locked) box.append(digest,reason,verify,error);
+    for (const r of admin.paymentReviews?.filter(r=>r.intentId===i.id) || [])
+      box.append(el("p",r.outcome + " · " + money(r.amountUnits) + " USDC · " + r.reason),el("p",r.digest,"wallet"));
+    list.append(box);
+  }
+}
 function renderPrizeSummary(view) {
   const e = view.economics;
   renderPrizeMeter($("prize-meter"), view);
@@ -256,10 +322,11 @@ function render() {
   $("admin").hidden = !admin;
   $("admin-lock").hidden = !!admin;
   if (!admin) {
-    for (const id of ["reviews", "settlements", "admin-records", "accounting"])
+    for (const id of ["payment-list", "payment-feedback", "reviews", "settlements", "admin-records", "accounting"])
       $(id).replaceChildren();
     return;
   }
+  paymentReview(admin);
   const adminEconomics=admin.economics||e;
   $("accounting").textContent =
     `${adminEconomics.entries} paid entries · ${money(adminEconomics.revenueUnits)} USDC fees · ${money(adminEconomics.prizePoolUnits)} pool · ${money(adminEconomics.guaranteeTopUpUnits)} reserve contribution · ${money(adminEconomics.organizerNetBeforeCostsUnits)} organizer net before costs`;
@@ -318,7 +385,7 @@ function render() {
     }
     $("reviews").append(box);
   }
-  $("finalize").disabled =
+  $("finalize").disabled = admin.paymentsPending ||
     view.status !== "scheduled" ||
     view.windows.competition ||
     Date.parse(view.serverNow) < Date.parse(view.endsAt);
@@ -373,6 +440,8 @@ function render() {
   );
 }
 async function restoreWallet() {
+  $("payment-list").replaceChildren();
+  $("payment-feedback").textContent = "";
   epoch++;
   $("admin").hidden=true;$("organizer-access-status").hidden=true;$("play-panel").hidden=true;$("wallet").textContent="Checking wallet session…";
   organizerAccessMessage('Checking wallet session and organizer access…');
