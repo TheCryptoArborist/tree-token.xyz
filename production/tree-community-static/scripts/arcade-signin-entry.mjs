@@ -1,3 +1,4 @@
+import {memberAvatar} from '/scripts/tree-avatar.js';
 // Presentation only. Move the original controls; keep wallet/session handlers intact.
 function mountWalletPanel(){
  const byId=id=>document.getElementById(id);
@@ -77,11 +78,9 @@ if(identity){
    badge.href=member?'/community/?member='+last:'/community/';
    badge.textContent=[member?'TREE member · '+member.nickname:official?'TREE Community':'Join TREE Community →',
      member?.founding?'Founding Member':'',member?.holder?'TREE holder':'',member?.count>0?'NFTree collector':'',official?'✓ '+official:'',member&&count?count+' earned badge'+(count===1?'':'s'):'',member?'View player profile →':''].filter(Boolean).join(' · ');
-   if(member?.avatar){
-    const img=document.createElement('img');
-    img.src='https://nftree.net/api/nftree-artwork?id='+member.avatar;
-    img.alt='';img.style.cssText='width:34px;height:34px;border-radius:9px;vertical-align:middle;margin-right:8px';
-    img.onerror=()=>img.remove();badge.prepend(img);
+   if(member){
+    const img=memberAvatar(member,34);
+    img.style.marginRight='8px';badge.prepend(img);
    }
  }
  function update(){
