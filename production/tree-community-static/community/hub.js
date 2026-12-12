@@ -239,6 +239,71 @@ if(requested!==null){
  showMember(requested.toLowerCase());
 }
 const awardLabels={seedling:'TREE Spark',sapling:'NFTree Scout','deep-roots':'TREE FORCE Vanguard','full-canopy':'Thickquidity Legend','arcade-passport':'Arcade Passport'};
+const trophyArt={
+ seedling:'tree-spark',sapling:'nftree-scout','deep-roots':'tree-force-vanguard','full-canopy':'thickquidity-legend'
+};
+const trophyGoals={seedling:3,sapling:7,'deep-roots':14,'full-canopy':21};
+function medal(id,src){
+ const image=new Image(84,84);
+ image.alt='';image.loading='lazy';
+ const fallback=id==='arcade-passport'?'/assets/tree-command-logo-v2-512.png':'/assets/arcade-growth/'+trophyArt[id]+'.webp';
+ image.onerror=()=>{if(src){src=null;image.src=fallback}else image.remove()};
+ image.src=src||fallback;
+ return image;
+}
+function trophyTile(tile,image,title,description){
+ tile.className='trophy';
+ const copy=elem('span','');
+ copy.append(elem('strong',title),elem('span',description));
+ tile.append(image,copy);
+ return tile;
+}
+function trophyRoom(member){
+ const shared=[...new Set(member.arcade||[])].filter(id=>Object.hasOwn(awardLabels,id));
+ const art=member.highlight;
+ if(!member.founding&&!art&&!shared.length)return;
+ const room=elem('section','');room.id='trophies';
+ const heading=elem('h2','Trophy room');heading.id='trophyTitle';
+ room.setAttribute('aria-labelledby',heading.id);
+ room.append(heading);
+ const honors=elem('div','');honors.className='trophyGrid';
+ if(member.founding){
+  const seal=elem('span','100');seal.className='seal';seal.setAttribute('aria-hidden','true');
+  honors.append(trophyTile(elem('div',''),seal,'Founding Member','One of the first 100 TREE members'));
+ }
+ if(art){
+  const tile=artLink(member.owner,art);
+  honors.append(trophyTile(tile,portrait(art.id),art.rarity+' collector',art.name+' →'));
+ }
+ if(honors.childElementCount)room.append(honors);
+ if(shared.length){
+  const badges=elem('div','');badges.className='trophyGrid';
+  for(const id of shared){
+   const goal=trophyGoals[id];
+   badges.append(trophyTile(elem('div',''),medal(id),'★ '+awardLabels[id],
+    goal?goal+' check-in days in a month':'Complete the monthly Arcade Passport'));
+  }
+  room.append(elem('h3','Arcade badges shared by '+member.nickname),badges);
+ }
+ return room;
+}
+// Dated unlocks stay in the editor. The signed public selection contains category IDs only.
+function myTrophies(earned,seasonal){
+ const shelf=$('earnedShelf');
+ shelf.replaceChildren();
+ const seen=new Set();
+ for(const {id,month} of earned){
+  const key=month+'-'+id;
+  if(seen.has(key))continue;
+  seen.add(key);
+  const item=seasonal?.collections[month]?.items[seasonal.ranks.indexOf(id)];
+  const date=month?new Intl.DateTimeFormat('en',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(month+'-01T00:00:00Z')):'';
+  shelf.append(trophyTile(elem('div',''),medal(id,item&&seasonal.artURL(item[1])),
+   item?.[0]||awardLabels[id],[item&&awardLabels[id],date].filter(Boolean).join(' · ')));
+ }
+ $('earnedPanel').hidden=!seen.size;
+}
+
 directory();readNames();
 
 function profileLink(owner){
@@ -286,12 +351,6 @@ async function showMember(owner){
    link.textContent=m.highlight.rarity+' collector · '+m.highlight.name+' ↗';
    info.append(link);
   }
-  const shared=(m.arcade||[]).filter(id=>Object.hasOwn(awardLabels,id));
-  if(shared.length){
-   const list=elem('div','');list.className='actions marks';
-   for(const id of shared)list.append(elem('span','★ '+awardLabels[id]));
-   info.append(elem('small','Arcade · Shared by player'),list);
-  }
   if(m.bio)info.append(elem('p',m.bio));
   info.append(elem('p',m.count==null?'Collection unavailable. Try again later.':
     (m.partial?'Partial scan · ':'')+m.count+' NFTree'+(m.count===1?'':'s')+' found'));
@@ -313,6 +372,8 @@ async function showMember(owner){
   if(art.childElementCount)panel.append(art);
   else panel.style.gridTemplateColumns='minmax(0,1fr)';
   body.replaceChildren(panel);
+  const trophies=trophyRoom(m);
+  if(trophies)body.append(trophies);
   const share=elem('div','');share.className='actions';
   const url='https://tree-token.xyz'+memberLink(owner);
   const copy=elem('button','Copy profile link');
@@ -442,9 +503,21 @@ function offerAward(id,checked){
  const label=elem('label',awardLabels[id]),box=document.createElement('input');
  box.type='checkbox';box.value=id;box.checked=checked;label.prepend(box);$('badges').append(label);
 }
+let badgeRequest=0;
+function clearShelf(){
+ badgeRequest++;
+ $('earnedPanel').hidden=true;
+ $('earnedShelf').replaceChildren();
+}
+$('editor').addEventListener('close',clearShelf);
+window.addEventListener('storage',event=>{
+ if(!event.key||event.key==='tree-arcade:daily-growth:session:v1')clearShelf();
+});
 $('importBadges').onclick=async()=>{
  const token=generation,owner=active;
  if(!owner||account()!==owner||busy)return;
+ clearShelf();
+ const request=badgeRequest;
  const status=$('badgeStatus');
  status.textContent='Checking this wallet’s Arcade badges…';
  try{
@@ -456,9 +529,20 @@ $('importBadges').onclick=async()=>{
   if(!response.ok)throw Error();
   const data=await response.json();
   if(!data.authenticated||data.progress?.wallet!==owner||!Array.isArray(data.progress.badges))throw Error();
-  if(token!==generation||account()!==owner||busy)return;
-  const earned=data.progress.badges.map(b=>b.id.replace(/^\d{4}-\d{2}-/,'')).filter(id=>Object.hasOwn(awardLabels,id));
-  for(const id of earned)offerAward(id,false);
-  status.textContent=earned.length?'Choose the badges you want to share.':'No supported badges earned yet.';
- }catch{if(token===generation)status.textContent='Sign in to the Arcade with this wallet and try again.'}
+  const earned=[];
+  for(const badge of data.progress.badges){
+   if(typeof badge?.id!=='string')continue;
+   const id=badge.id.replace(/^\d{4}-(?:0[1-9]|1[0-2])-/,'');
+   if(!Object.hasOwn(awardLabels,id))continue;
+   const month=badge.id===id?badge.monthKey:badge.id.slice(0,7);
+   earned.push({id,month:/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)?month:''});
+  }
+  const seasonal=await import('/scripts/arcade-seasonal-data.js').catch(()=>null);
+  if(request!==badgeRequest||token!==generation||account()!==owner||busy||!$('editor').open)return;
+  const current=JSON.parse(localStorage.getItem(key)||sessionStorage.getItem(key)||'null');
+  if(current?.token!==session.token||current.wallet!==owner||!(Date.parse(current.expiresAt)>Date.now()))throw Error();
+  myTrophies(earned,seasonal);
+  for(const {id} of earned)offerAward(id,false);
+  status.textContent=earned.length?'Check the categories you want to share below.':'No supported badges earned yet.';
+ }catch{if(request===badgeRequest&&token===generation)status.textContent='Sign in to the Arcade with this wallet and try again.'}
 };

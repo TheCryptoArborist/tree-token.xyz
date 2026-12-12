@@ -98,10 +98,12 @@
 <p>Display your name, NFTree avatar, collector tier, founding badge, verified SuiNS name and profile link on your Garden Battles results and in your Grove Chess Hall. Uncheck and sign to turn this off.</p>
 <label id="standingsOption"><input type="checkbox" id="standings"><span>Show my profile on Garden Battles leaderboards</span></label>
 <p>Anyone viewing Garden Bot, PvP or Overall can open your profile from your wallet’s past and future standings. Your TREE name, NFTree avatar, rarity and founding status can appear beside your results. Uncheck and sign again to remove the link.</p>
-<details id="arcadePanel"><summary>Share Arcade achievements</summary>
-<p>Optional. Sign in at the <a href="/play/" target="_blank" rel="noopener">TREE Arcade ↗</a> with this wallet first. Only checked badges appear on your profile after you sign. Uncheck and save to remove them.</p>
+<details id="arcadePanel"><summary>My trophy room</summary>
+<p>Optional. Sign in at the <a href="/play/" target="_blank" rel="noopener">TREE Arcade ↗</a> with this wallet first. Only checked badge categories appear on your public profile after you sign. Seasonal artwork and dates stay private. Uncheck and save to remove them.</p>
 <button id="importBadges" type="button">Load earned badges</button>
-<div id="badges"></div><p id="badgeStatus" role="status"></p></details>
+<p id="badgeStatus" role="status"></p>
+<div id="earnedPanel" hidden><h3>Earned in the Arcade · Only you</h3><div id="earnedShelf" class="trophyGrid"></div></div>
+<div id="badges" role="group" aria-label="Public badge categories"></div></details>
 <p id="consent">Your wallet address, name, holder badge and selected art will be public. Sign a message to save. No payment or transaction.</p>
 <div class="actions"><button class="primary" id="save">Sign and join</button><button type="button" id="cancel">Cancel</button></div>
 <button type="button" id="leave" hidden>Leave TREE Community</button>

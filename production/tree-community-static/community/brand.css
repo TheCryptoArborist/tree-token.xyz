@@ -165,3 +165,20 @@ dialog::backdrop{background:#000b}
 #copyFeedback{font-size:14px;margin:6px 0}
 #picker form{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 #picker form button{padding-inline:10px;min-height:44px}
+
+#trophies{margin-top:18px;padding:clamp(14px,3vw,30px);border:1px solid #34504d;border-radius:22px;background:radial-gradient(ellipse at top right,#14413666,transparent 60%),linear-gradient(125deg,#17122d,#07121b)}
+#trophies h2{color:var(--gold);margin:0 0 16px;font-size:clamp(24px,3vw,34px)}
+#trophies h3,#earnedPanel h3{font-size:16px;color:var(--mint);margin:20px 0 12px}
+.trophyGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+.trophy{display:flex;align-items:center;gap:13px;padding:12px;border-radius:16px;background:linear-gradient(115deg,#28203e,#081720);border:1px solid #51486b;min-width:0;overflow-wrap:anywhere}
+.trophy img,.trophy video,.trophy .seal{width:clamp(60px,8vw,84px);height:auto;aspect-ratio:1;flex:none;object-fit:contain;border-radius:10px}
+.trophy .portrait{border:1px solid var(--tier)}
+.trophy .seal{display:grid;place-items:center;color:#ffe498;border-radius:50%;border:4px double #eec674;background:radial-gradient(circle,#533929,#20132d);box-shadow:0 0 16px #eab04724;font:bold 23px Georgia}
+.trophy strong{display:block;color:var(--tier,#ffe499);line-height:1.25;margin-bottom:5px}
+.trophy span span{font-size:14px;color:#c5d4e0;font-weight:400}
+a.trophy:is(:hover,:focus-visible){border-color:var(--tier)}
+#editor #badges:not(:empty)::before{content:'Public badge categories';display:block;margin-top:16px;color:var(--mint);font-weight:700}
+@media(min-width:1100px){
+ #trophies h3+.trophyGrid:has(>:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}
+ #trophies h3+.trophyGrid:has(>:nth-child(5)) .trophy{flex-direction:column;text-align:center}
+}
