@@ -65,7 +65,7 @@ try {
   await page.click('button[data-list=all]');
   assert.equal(await page.locator('#people a').count(),2);
   for(const id of ['inviteX','inviteTelegram'])assert.equal(new URL(await page.locator('#'+id).getAttribute('href')).searchParams.get('url'),'https://tree-token.xyz/community/');
-  await page.click('#spot');
+  await page.click('#people a[data-owner="'+owner+'"]');
   await page.locator('.folio').waitFor();
   assert.equal(await page.locator('.folio figure a').getAttribute('href'),'https://nftree.net/grove/'+owner+'?art='+id);
   await page.getByText('Create member card',{exact:true}).click();
