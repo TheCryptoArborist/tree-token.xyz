@@ -1,3 +1,13 @@
+# TREE trophy rooms — December 12, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-trophies-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48980072489)
+
+Locked deployment `6b1d4caedf0c20ebfd636b6d` from `f52f0006cb4da2bbcb2e7154476a6c8d816822bc` preserved 1064 unrelated paths, 69 backend records and 5 schedules. Only the Community page, styling and profile script changed.
+
+Public trophies use the existing founding flag, current collection highlight and badge categories selected in a signed profile. Arcade badges are player-shared and do not grant rewards. Seasonal badge history stays in the editor and requires a matching Arcade session.
+
+---
+
 # TREE wallet help — December 12, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-wallet-help-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48977749192)
