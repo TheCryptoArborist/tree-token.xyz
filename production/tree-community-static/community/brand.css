@@ -148,3 +148,6 @@ dialog::backdrop{background:#000b}
 #editor #badges input{width:20px;height:20px;margin:0;accent-color:var(--mint)}
 #arcadePanel a{color:var(--mint)}
 @media(max-width:600px){#exhibits article:only-child{display:block}}
+
+#editor #playerOption{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--mint);cursor:pointer}
+#editor #playerIdentity{flex:none;width:20px;height:20px;margin:0;accent-color:var(--mint)}
