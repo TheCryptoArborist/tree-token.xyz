@@ -1,3 +1,13 @@
+# TREE member avatars — December 12, 2026
+
+[Community activity](https://tree-token.xyz/community/#activity) · [Release record](tree-avatars-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48986852492)
+
+Locked deployment `6b1d5d400234c2bcb1306565` from `2cdd9614f0ba1c77baa4cdc82f5a2362ff7fd079` preserved 1062 unrelated paths, 69 backend records and 5 schedules.
+
+Circular member photos use the verified selection, then the highest verified tier, then the first verified NFTree, with TREE branding if unavailable. Artwork remains square. Display defaults do not change signed profiles, challenge entries or sharing permissions. NFTree release 2108d78 includes the Garden Battles player and standings modules built from Garden source 6f04146.
+
+---
+
 # TREE challenge wallet checks — December 12, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-challenges-wallet-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48984601710)
