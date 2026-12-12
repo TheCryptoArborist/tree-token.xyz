@@ -119,6 +119,7 @@ async function edit(){
  const data=await profile(owner);
  if(token!==generation||account()!==owner)return;
  revision=data.revision;
+ $('playerIdentity').checked=data.member?.player===true;
  $('arcadePanel').open=!!data.member?.arcade?.length;
  $('badgeStatus').textContent='';
  $('badges').replaceChildren();
@@ -184,8 +185,9 @@ async function submit(action){
  }
  const body={owner,nickname,avatar:action==='leave'?'':avatar,revision,issuedAt:Date.now(),action};
  if(action==='publish')body.arcade=[...$('badges').querySelectorAll('input:checked')].map(input=>input.value);
+ if(action==='publish')body.player=$('playerIdentity').checked;
  const purpose=action==='publish'?'Publish my wallet, display name and selected artwork in the public TREE directory, gallery and arcade.':'Remove my public TREE membership and display name.';
- const message=new TextEncoder().encode(['TREE Community | tree-token.xyz',purpose,...(body.arcade?['Public Arcade badges: '+(body.arcade.join(', ')||'none')]:[]),'No transaction or transfer is authorized.',JSON.stringify(body)].join('\n'));
+ const message=new TextEncoder().encode(['TREE Community | tree-token.xyz',purpose,...(body.arcade?['Public Arcade badges: '+(body.arcade.join(', ')||'none')]:[]),...(body.player!==undefined?['Show TREE player identity in Garden Battles and Grove Chess: '+(body.player?'yes':'no')]:[]),'No transaction or transfer is authorized.',JSON.stringify(body)].join('\n'));
  busy=true;
  const controls=[...$('membership').elements];controls.forEach(c=>c.disabled=true);
  try{
