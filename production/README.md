@@ -1,3 +1,23 @@
+# TREE challenge wallet checks — December 12, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-challenges-wallet-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48984601710)
+
+Locked deployment `6b1d57cd238473f8affd35ac` from `52f18875c4142acae70835769456aff1f9247aca` preserved 1066 unrelated paths, 69 backend records and 5 schedules. Only the Community script changed.
+
+Challenge progress checks now reject a different connected Community wallet before requesting progress and recheck the wallet before displaying the result. The release test simulates a mismatched account and verifies that no Arcade progress lookup is sent.
+
+---
+
+# TREE monthly challenges — December 12, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-challenges-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48984223619)
+
+Locked deployment `6b1d56f1c45a2b05d5f8ac12` from `c41c6bc348fb1ac227e3ed4a20439c4a3746037f` preserved 1062 unrelated paths, 69 backend records and 5 schedules. Changed Community HTML, styling and profile script, homepage refresh script, and Arcade sign-in entry script.
+
+Gallery Curator requires a signed monthly entry and a currently owned NFTree. Arcade Explorer reads three check-in days and one credited Passport game from a matching Arcade session. No cross-site session transfer or changes to rewards. NFTree.net releases 05b4b71 and 01e7b6e provide signed monthly selections and shop improvements. See [navigation audit](tree-navigation-audit-20261212.md).
+
+---
+
 # TREE Community activity — December 12, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-activity-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48982177447)

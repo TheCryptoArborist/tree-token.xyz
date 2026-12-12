@@ -103,3 +103,27 @@ if(identity){
  if(earned)new MutationObserver(renderMember).observe(earned,{childList:true});
  update();
 }
+
+// Keep the destination accessible when the wallet link becomes a personal profile.
+const arcadeNav=document.querySelector('.suite-header nav');
+if(arcadeNav&&!arcadeNav.querySelector('a[href="/community/"]')){
+ const tab=document.createElement('a');
+ tab.href='/community/';tab.textContent='Community';
+ arcadeNav.querySelector('[aria-current="page"]')?.after(tab);
+ const style=document.createElement('style');
+ style.textContent=`
+ .suite-header nav a[href="/community/"]{color:#68f9c7}
+ @media(max-width:760px){
+ .suite-header .suite-header-inner nav{flex-wrap:wrap;gap:4px;justify-content:center}
+ .suite-header .suite-header-inner nav a{padding-inline:6px;font-size:12px}
+ }`;
+ document.head.append(style);
+}
+const walletPanel=document.querySelector('#arcade-signin-entry > div');
+if(walletPanel){
+ const challenge=document.createElement('a');
+ challenge.href='/community/#challenges';
+ challenge.style.cssText='color:#ffdf75;font-weight:750;display:inline-block;margin-right:14px;padding:6px 0';
+ challenge.textContent='Monthly challenges →';
+ walletPanel.lastElementChild?.before(challenge);
+}
