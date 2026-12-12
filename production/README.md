@@ -1,3 +1,13 @@
+# TREE Community activity — December 12, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-activity-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48982177447)
+
+Locked deployment `6b1d51ee42eec03112a5387b` from `661fe3ffd67501fd63de0c48ada9f1ffc3fe7d27` preserved 1064 unrelated paths, 69 backend records and 5 schedules. Only the Community page, styling and profile script changed.
+
+The feed combines recent public registrations, daily Rare or higher NFTrees and separately authorized Garden achievements. NFTree release 5df4472 leaves legacy join dates blank. Game highlights use the first 100 standings per mode, with a seven-day window for latest ranked wins. Overall badges have no inferred award date.
+
+---
+
 # TREE trophy rooms — December 12, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-trophies-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48980072489)
