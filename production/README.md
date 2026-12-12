@@ -1,3 +1,13 @@
+# TREE player identity — December 12, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-players-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48931442155)
+
+Locked deployment `6b1cceee4fa270628ee3b188` from `62c9704555d78c20f4a2921bcd2b1c534d747b7a` preserved 1062 unrelated paths, 69 backend records and 5 schedules. Changed Community HTML, CSS, profile settings and Grove Chess records. Added the player display module.
+
+Player identity starts off and requires a signed Community preference. NFTree.net supplies the display fields from e7cf1b5. Garden Bot and PvP results and authenticated Grove Hall records retain existing usernames. Guest records and public leaderboard rows remain unchanged. The Arcade session stays on tree-token.xyz.
+
+---
+
 # TREE collector showcase — December 11, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-showcase-release-20261211.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48919496157)
