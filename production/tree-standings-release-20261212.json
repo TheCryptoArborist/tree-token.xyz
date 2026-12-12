@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "mode": "publish",
+  "result": "passed",
+  "checkedAt": "2026-12-12T13:03:29.059Z",
+  "sourceCommit": "da72fd5f74da736fcbe33b285c7a268ea3bf3106",
+  "sourceSHA256": "dba100ecef3098898bb63585217d3a4acc69789a00b4bee4f174a1aca0a4b9fc",
+  "candidateId": "6b1d45c81b687fad1ceff9d9",
+  "baselineId": "6b1cceee4fa270628ee3b188",
+  "url": "https://6b1d45c81b687fad1ceff9d9--tree-token.netlify.app",
+  "canonicalUrl": "https://tree-token.xyz/",
+  "staticPaths": 1067,
+  "preservedStaticPaths": 1064,
+  "changedExistingPaths": [
+    "/community/index.html",
+    "/community/brand.css",
+    "/community/hub.js"
+  ],
+  "addedPaths": [],
+  "functionsPreserved": 69,
+  "schedulesPreserved": 5,
+  "completeBackendRecordsPreserved": true,
+  "protectedConfigurationPreserved": true,
+  "sourceFiles": {
+    "/community/index.html": "production/tree-community-static/community/index.html",
+    "/community/brand.css": "production/tree-community-static/community/brand.css",
+    "/community/hub.js": "production/tree-community-static/community/hub.js"
+  },
+  "technicalVerifiedAt": "2026-12-12T13:02:23.289Z",
+  "browserReviewSHA256": "5fdc31822e2ed537479a90c06ef302d873f456a71cb78e8570a9b84d6aa0abc7",
+  "productionChanged": true,
+  "publishedCandidateVerified": true,
+  "limitations": [
+    "Environment comparisons cover API-visible records and value IDs; masked secret bytes are not readable."
+  ],
+  "browserChecks": [
+    {
+      "validated": true,
+      "candidateId": "6b1d45c81b687fad1ceff9d9",
+      "sourceCommit": "da72fd5f74da736fcbe33b285c7a268ea3bf3106",
+      "origin": "https://6b1d45c81b687fad1ceff9d9--tree-token.netlify.app",
+      "checkedAt": "2026-12-12T13:02:54.713Z",
+      "viewportWidths": [
+        320,
+        390,
+        1280
+      ],
+      "checks": {
+        "homepageLink": true,
+        "commandLink": true,
+        "directory": true,
+        "arcade": true,
+        "mobileLayout": true,
+        "destination": true,
+        "newBadge": true,
+        "reducedMotion": true,
+        "branding": true,
+        "membership": true,
+        "founders": true,
+        "memberCard": true,
+        "spotlight": true,
+        "player": true,
+        "standings": true
+      }
+    },
+    {
+      "validated": true,
+      "candidateId": "6b1d45c81b687fad1ceff9d9",
+      "sourceCommit": "da72fd5f74da736fcbe33b285c7a268ea3bf3106",
+      "origin": "https://tree-token.xyz",
+      "checkedAt": "2026-12-12T13:03:37.969Z",
+      "viewportWidths": [
+        320,
+        390,
+        1280
+      ],
+      "checks": {
+        "homepageLink": true,
+        "commandLink": true,
+        "directory": true,
+        "arcade": true,
+        "mobileLayout": true,
+        "destination": true,
+        "newBadge": true,
+        "reducedMotion": true,
+        "branding": true,
+        "membership": true,
+        "founders": true,
+        "memberCard": true,
+        "spotlight": true,
+        "player": true,
+        "standings": true
+      }
+    }
+  ]
+}

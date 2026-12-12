@@ -1,3 +1,13 @@
+# TREE leaderboard profiles — December 12, 2026
+
+[Community](https://tree-token.xyz/community/) · [Release record](tree-standings-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48977300549)
+
+Locked deployment `6b1d45c81b687fad1ceff9d9` from `da72fd5f74da736fcbe33b285c7a268ea3bf3106` preserved 1064 unrelated paths, 69 backend records and 5 schedules. Only Community HTML, CSS and profile settings changed.
+
+Public Garden leaderboard recognition is a separate signed choice, off by default. NFTree.net release ac6baa2 matches full wallet addresses on Garden Bot, PvP and Overall, with no alias matching or changes to scores. Garden source fd81bcb uses the v16 entries from NFTree e7cf1b5 as build inputs.
+
+---
+
 # TREE player identity — December 12, 2026
 
 [Community](https://tree-token.xyz/community/) · [Release record](tree-players-release-20261212.json) · [Workflow](https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48931442155)
