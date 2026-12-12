@@ -8,22 +8,6 @@ concurrency:
   group: tree-production-preservation-release
   cancel-in-progress: false
 jobs:
-  inspect:
-    if: contains(github.event.head_commit.message, '[review game host]')
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-      - name: Inspect published Canopy Breaker static paths
-        env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          EXPECTED_DEPLOY: 6b1d5d400234c2bcb1306565
-          SOURCE_COMMIT: ${{ github.sha }}
-        run: node scripts/release-tree-dashboard.mjs inspect
   release:
     if: contains(github.event.head_commit.message, '[publish tree dashboard]') && contains(github.event.head_commit.message, '[skip netlify]')
     runs-on: ubuntu-24.04
@@ -43,7 +27,7 @@ jobs:
       - name: Capture and verify preserved candidate
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          EXPECTED_DEPLOY: 6b1d5d400234c2bcb1306565
+          EXPECTED_DEPLOY: 6b1d7442a6bc2b17eb68ab82
           SOURCE_COMMIT: ${{ github.sha }}
         run: |
           node scripts/release-tree-dashboard.mjs candidate
@@ -57,7 +41,7 @@ jobs:
       - name: Publish verified candidate and audit complete inventory
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          EXPECTED_DEPLOY: 6b1d5d400234c2bcb1306565
+          EXPECTED_DEPLOY: 6b1d7442a6bc2b17eb68ab82
           SOURCE_COMMIT: ${{ github.sha }}
           MY_GROVE_VALIDATION_FILE: .netlify/tree-dashboard/browser-review.json
         run: node scripts/release-tree-dashboard.mjs publish

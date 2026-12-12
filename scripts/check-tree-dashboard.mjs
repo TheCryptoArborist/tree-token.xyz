@@ -182,6 +182,23 @@ try {
    await page.evaluate(()=>{window.connected=false;window.changed()});
    assert.equal(await page.innerText('#dashWho'),'');
    checks.dashboard=true;
+   await page.evaluate(()=>{
+    const key='tree-arcade:daily-growth:session:v1';
+    const stale=JSON.parse(localStorage.getItem(key));
+    localStorage.setItem(key,JSON.stringify({...stale,wallet:'0x'+'b'.repeat(64),token:'b'.repeat(64)}));
+    const set=Storage.prototype.setItem;
+    Storage.prototype.setItem=function(k,v){
+     if(this===localStorage)throw new DOMException('Full','QuotaExceededError');
+     set.call(this,k,v);
+    };
+   });
+   await page.click('#daily');await page.click('#wallets button');
+   await page.waitForFunction(()=>document.querySelector('#daily').textContent.includes('Checked in'));
+   await page.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new Error('Unavailable')}}));
+   await page.reload({waitUntil:'domcontentloaded'});
+   await page.waitForFunction(()=>document.querySelector('#daily').textContent.includes('Checked in'));
+   assert.equal(saves,2);assert.equal(signatures,2);
+   checks.storageFallback=true;
   }
 
   if(width===390){

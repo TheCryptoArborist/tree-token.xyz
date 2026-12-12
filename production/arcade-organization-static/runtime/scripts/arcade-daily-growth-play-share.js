@@ -940,7 +940,6 @@ export function createDailyGrowth({
       if (ticket !== epoch || disposed) return;
       if (!sessionIsCurrent()) return;
       acceptEnvelope(payload, session.wallet);
-      try { view.localStorage.setItem('tree-arcade:attendance-updated', String(now())); } catch { /* Storage may be unavailable. */ }
       setNotice('Checked in for today. Your monthly attendance is saved; today’s quest remains optional.', 'success');
     } catch (error) {
       if (ticket === epoch && !disposed) reportError(error);
@@ -1304,10 +1303,6 @@ export function createDailyGrowth({
   }
   on(root, 'arcade-attendance-recovered', () => { if (!state.busy && state.session) void refresh(); });
   on(view, 'storage', (event) => {
-    if (event.key === 'tree-arcade:attendance-updated') {
-      if (!state.busy && state.session && sessionIsCurrent()) void loadStatus();
-      return;
-    }
     if (event.key !== SESSION_KEY || event.storageArea !== storage) return;
     // Storage events can be queued while a tab sleeps. Never echo an old logout
     // over a newer login that another tab has already saved.

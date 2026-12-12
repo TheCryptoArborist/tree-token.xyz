@@ -485,10 +485,28 @@ const sessionKey='tree-arcade:daily-growth:session:v1';
 const progress=$('challengeProgress');
 let requestId=0,expiryCheck;
 function arcadeSession(){
+ let shared;
+ for(const name of ['localStorage','sessionStorage']){
+  try{
+   const s=JSON.parse(window[name].getItem(sessionKey)||'null');
+   if(s?.version!==1||!/^0x[a-f0-9]{64}$/.test(s.wallet)||!/^[a-f0-9]{64}$/.test(s.token)||!(Date.parse(s.expiresAt)>Date.now()))continue;
+   if(name==='sessionStorage'&&s.tabOnly)return s;
+   shared??=s;
+  }catch{/* Browser settings can block either storage independently. */}
+ }
+ return shared;
+}
+function saveDailySession(session){
+ // Only an explicit successful sign-in replaces the old identity.
+ const raw=JSON.stringify(session);
  try{
-  const s=JSON.parse(localStorage.getItem(sessionKey)||sessionStorage.getItem(sessionKey)||'null');
-  if(s?.version===1&&/^0x[a-f0-9]{64}$/.test(s.wallet)&&/^[a-f0-9]{64}$/.test(s.token)&&Date.parse(s.expiresAt)>Date.now())return s;
- }catch{}
+  localStorage.setItem(sessionKey,raw);
+  if(localStorage.getItem(sessionKey)!==raw)throw Error();
+ }catch{
+  sessionStorage.setItem(sessionKey,JSON.stringify({...session,tabOnly:true}));
+  return;
+ }
+ try{sessionStorage.removeItem(sessionKey)}catch{}
 }
 const daily=$('daily'),note=$('dashNote'),attendanceKey='tree-arcade:attendance-updated';
 const todayUTC=()=>new Date().toISOString().slice(0,10);
@@ -547,8 +565,7 @@ async function signDaily(){
   const {session:s,progress:data}=await growth('session',{wallet,challengeId:c.challengeId,signature});
   if(!valid()||s?.wallet!==wallet||data?.wallet!==wallet||!(/^[a-f0-9]{64}$/).test(s.token)||!(Date.parse(s.expiresAt)>Date.now()))throw Error();
   const {walletId,walletName}=bridge.getWalletState();
-  const raw=JSON.stringify({version:1,wallet,token:s.token,expiresAt:s.expiresAt,walletId,walletName});
-  try{localStorage.setItem(sessionKey,raw)}catch{sessionStorage.setItem(sessionKey,raw)}
+  saveDailySession({version:1,wallet,token:s.token,expiresAt:s.expiresAt,walletId,walletName});
   if(arcadeSession()?.token!==s.token)throw Error();
   await dashboard(true);
  }catch(error){
@@ -875,8 +892,7 @@ $('importBadges').onclick=async()=>{
  status.textContent='Checking this wallet’s Arcade badges…';
  try{
   // Session stays on the Arcade origin. Never send credentials to the profile service.
-  const key='tree-arcade:daily-growth:session:v1';
-  const session=JSON.parse(localStorage.getItem(key)||sessionStorage.getItem(key)||'null');
+  const session=arcadeSession();
   if(session?.version!==1||session.wallet!==owner||!session.token||!(Date.parse(session.expiresAt)>Date.now()))throw Error();
   const response=await fetch('/api/arcade-growth?action=status',{credentials:'omit',cache:'no-store',redirect:'error',mode:'same-origin',headers:{Authorization:'Bearer '+session.token},signal:AbortSignal.timeout(14000)});
   if(!response.ok)throw Error();
@@ -892,7 +908,7 @@ $('importBadges').onclick=async()=>{
   }
   const seasonal=await import('/scripts/arcade-seasonal-data.js').catch(()=>null);
   if(request!==badgeRequest||token!==generation||account()!==owner||busy||!$('editor').open)return;
-  const current=JSON.parse(localStorage.getItem(key)||sessionStorage.getItem(key)||'null');
+  const current=arcadeSession();
   if(current?.token!==session.token||current.wallet!==owner||!(Date.parse(current.expiresAt)>Date.now()))throw Error();
   myTrophies(earned,seasonal);
   for(const {id} of earned)offerAward(id,false);

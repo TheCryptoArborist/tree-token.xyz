@@ -14,17 +14,11 @@ import { AUDITED_STALE_DEPLOYS } from './release-stats-market.mjs';
 // The shared guard still requires exact timestamps/state, no build, and no lock.
 for (const [id, record] of [["6b1ad53e7d9c320afa06d7f9",["uploading","2026-12-10T16:37:18.871Z","2026-12-10T16:37:19.574Z","production",null]],["6b1ac5255079bd801e886fe3",["uploading","2026-12-10T15:28:37.720Z","2026-12-10T15:28:38.481Z","production",null]],["6b19b0e30db2be111be7455d",["uploading","2026-12-09T19:49:55.879Z","2026-12-09T19:49:56.612Z","deploy-preview",null]],["6b19b0b90cf6d6155fa24300",["uploading","2026-12-09T19:49:13.496Z","2026-12-09T19:49:14.195Z","deploy-preview",null]],["6b16d25efc1db86a008112b3",["uploading","2026-12-07T15:35:58.342Z","2026-12-07T15:35:59.046Z","deploy-preview",null]]]) AUDITED_STALE_DEPLOYS.set(id, record);
 
-export const REVIEWED_BASELINE = '6b1d5d400234c2bcb1306565';
+export const REVIEWED_BASELINE = '6b1d7442a6bc2b17eb68ab82';
 export const DELIVERY_SOURCES = {
-  "/community/index.html": "production/tree-community-static/community/index.html",
-  "/community/brand.css": "production/tree-community-static/community/brand.css",
   "/community/hub.js": "production/tree-community-static/community/hub.js",
-  "/scripts/arcade-signin-entry.mjs": "production/tree-community-static/scripts/arcade-signin-entry.mjs",
-  "/scripts/homepage-refresh.js": "production/tree-community-static/scripts/homepage-refresh.js",
-  "/dapp/index.html": "production/tree-community-static/dapp/index.html",
-  "/scripts/arcade-daily-growth-play-share.js": "production/arcade-organization-static/runtime/scripts/arcade-daily-growth-play-share.js",
-  "/scripts/arcade-end-share-prompt.js": "production/tree-community-static/scripts/arcade-end-share-prompt.js",
-  "/scripts/breaker-player.js": "production/tree-community-static/scripts/breaker-player.js"
+  "/scripts/arcade-daily-growth-play-share.js": "production/tree-community-static/scripts/arcade-daily-growth-play-share.js",
+  "/scripts/arcade-monthly.js": "production/tree-community-static/scripts/arcade-monthly.js"
 };
 export const SOURCE_PATHS = [...Object.values(DELIVERY_SOURCES), 'scripts/release-tree-dashboard.mjs',
   'scripts/check-tree-dashboard.mjs', '.github/workflows/tree-dashboard.yml',
@@ -34,17 +28,12 @@ export const SOURCE_PATHS = [...Object.values(DELIVERY_SOURCES), 'scripts/releas
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const DIRECTORY = path.join(ROOT, '.netlify/tree-dashboard');
 const originalSHA = {
-  "/community/index.html": "361fa6bc06695ff16558afc48ef395a9d6bf7ff1",
-  "/community/brand.css": "f5adbe65054129c4808b218e57dfe65a18a52b13",
-  "/community/hub.js": "788b92655c20b8b6d1d8144a9a54eb8c224f3e5b",
-  "/scripts/arcade-signin-entry.mjs": "a488b5683e0607e9291fd8703cca0ee202ee473a",
-  "/scripts/homepage-refresh.js": "f9e3ec1d2b325456d2156c12ab608cf66940a4e9",
-  "/dapp/index.html": "de59cc7a6d77be06cf01b6ae57cbe1911fdf61ee",
-  "/scripts/arcade-daily-growth-play-share.js": "f46f76ebb1a7b1bacfabe84137a12be3fd9e58d1",
-  "/scripts/arcade-end-share-prompt.js": "bd8f5095e92c24710efba94580392f6c7186635e"
+  "/community/hub.js": "145a8cf5df8240f6f0215d62c5d6afbba2b25469",
+  "/scripts/arcade-daily-growth-play-share.js": "0bb1a5e835b9029001b5c1da2b6bff46d439732e",
+  "/scripts/arcade-monthly.js": "1b3defc0bbb85265731f46084e367e7ad219defc"
 };
 const CHANGED_PATHS = Object.keys(originalSHA);
-const ADDED_PATHS = ['/scripts/breaker-player.js'];
+const ADDED_PATHS = [];
 const sha = (bytes, algorithm = 'sha1') => crypto.createHash(algorithm).update(bytes).digest('hex');
 const safeId = value => typeof value === 'string' && /^[a-f0-9]{24}$/.test(value);
 const safeCommit = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
@@ -74,7 +63,7 @@ export function validateBrowserReview(review, state, now = Date.now()) {
   assert(Array.isArray(review.viewportWidths)
     && review.viewportWidths.some(w => Number.isInteger(w) && w >= 320 && w <= 430)
     && review.viewportWidths.some(w => Number.isInteger(w) && w >= 1024), 'Review phone and desktop layouts.');
-  for (const key of ['homepageLink', 'commandLink', 'directory','arcade','branding','membership','memberCard','founders','spotlight','player','standings','walletHelp','trophies','activity','challenges','walletMatch','dashboard','avatars', 'mobileLayout', 'destination', 'newBadge', 'reducedMotion'])
+  for (const key of ['homepageLink', 'commandLink', 'directory','arcade','branding','membership','memberCard','founders','spotlight','player','standings','walletHelp','trophies','activity','challenges','walletMatch','dashboard','storageFallback','avatars', 'mobileLayout', 'destination', 'newBadge', 'reducedMotion'])
     assert.equal(review.checks?.[key], true, 'Missing browser evidence: ' + key);
 }
 
@@ -100,7 +89,7 @@ function snapshotDeploy(d) {
 }
 
 export async function main(mode = process.argv[2]) {
-  assert(['candidate', 'verify', 'publish', 'audit', 'inspect'].includes(mode), 'Use candidate, verify, publish, or read-only audit.');
+  assert(['candidate', 'verify', 'publish', 'audit'].includes(mode), 'Use candidate, verify, publish, or read-only audit.');
   assert(!process.env.DEBUG && !process.env.NODE_DEBUG, 'Unset debug logging for authenticated release work.');
   const token = process.env.NETLIFY_AUTH_TOKEN, expected = process.env.EXPECTED_DEPLOY;
   const sourceCommit = process.env.SOURCE_COMMIT;
@@ -201,15 +190,6 @@ export async function main(mode = process.argv[2]) {
     }
   }
 
-  if (mode === 'inspect') {
-    const site=await api('sites/f054a440-1ff7-4fac-85da-3b8b9afcf8b0');
-    const d=await api('deploys/'+site.published_deploy.id);
-    const files=await inventory(d.id);
-    console.log('Breaker delivery',JSON.stringify({id:d.id,locked:d.locked,accountMatches:site.account_id===ACCOUNT_ID,
-     paths:Object.keys(files).length,html:files['/index.html'],functions:d.available_functions?.map(f=>f.n),
-     schedules:d.function_schedules?.length,git:!!site.build_settings?.repo_url,edge:d.edge_functions_present,framework:d.framework}));
-    return;
-  }
   if (mode === 'candidate') {
     assert(!await fs.stat(path.join(DIRECTORY, 'state.json')).catch(() => null), 'Candidate state exists; inspect/verify it instead of creating another.');
     const pending = await activeDeploys(api);
