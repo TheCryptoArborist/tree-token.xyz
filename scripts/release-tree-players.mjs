@@ -261,6 +261,7 @@ export async function main(mode = process.argv[2]) {
       await waitForAllBuilds(api, state.id); await assertBaseline();
       d = await preserveCandidate(); assert(!d.published_at, 'Candidate already published; use read-only audit.');
       await verifyDelivery(originFor(state.id)); await assertBaseline();
+      assert.equal((await activeDeploys(api, state.id)).length, 0, 'A new queued build blocks publication.');
       // This is the sole publication operation. Never unlock or restore a prior deploy.
       await api(`deploys/${state.id}/lock`, 'POST');
     }
