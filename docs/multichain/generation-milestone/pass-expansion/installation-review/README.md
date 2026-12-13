@@ -41,7 +41,7 @@ backups/branches, read application rows or incur charges.
 Current provider documentation says:
 
 - Daily backups are available on paid plans, with retention depending on plan.
-  This project's plan and actual backup availability remain unknown.
+  The dashboard showed Pro and eight physical backups covering December 4–11.
 - Restore to a new project requires a paid plan and physical backups. The provider
   quotes additional project costs before execution; obtain that exact quote and
   approval before creating a target.
@@ -109,10 +109,20 @@ must preserve the then-current whole site; never restore an older deploy over
 concurrent TREE FORCE work. Database restoration first targets a separate isolated
 project, with reconciliation of newer data before any production recovery decision.
 
-## Immediate next actions
+## December 12 handoff during website upgrades
 
-Obtain the non-secret backup status from the project's Database > Backups page:
-backup mode, latest successful timestamp, retention and whether Restore to a New
-Project is available. No password or API key is needed. This is missing information,
-not approval to create or restore a backup. The non-superuser installer
-rehearsal is complete; no hosted changes followed.
+Operator screenshots show the December 11 backup at 05:01:47 UTC as completed.
+The separate-project restore form quoted $9.68 additional monthly compute and
+$0 additional disk, with a 1.5× disk allocation and a spend-cap warning. The
+visible dates do not establish guaranteed retention. No restore was initiated.
+
+Defer the paid copy and production rollout while the site changes. Keep local
+tests and feature work isolated. Before resuming, compare current main and the
+actual published inventory, including authentication, game bundles, routes and
+database changes. Repeat affected tests and refresh the backup and quote.
+
+A read-only catalog check on December 13 at 02:31 UTC found no cron.job table,
+foreign servers or direct outbound trigger matches. One routine matched the
+HTTP/dblink text search. Inspect it and any integrations before cloning.
+This limited check cannot establish isolation of the December 11 backup.
+Keep the restored project disconnected from live clients and services.

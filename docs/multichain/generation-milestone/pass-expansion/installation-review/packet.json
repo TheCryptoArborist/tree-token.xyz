@@ -2,7 +2,7 @@
   "reviewDate": "2026-12-10",
   "targetProject": "lehswszuekjqottolmsf",
   "scope": "inactive additive schema only; no login or host deployment",
-  "status": "blocked-on-backup-and-provider-evidence",
+  "status": "awaiting-recovery-and-provider-evidence",
   "readyForInstallationApproval": false,
   "applied": false,
   "files": [
@@ -20,9 +20,7 @@
     }
   ],
   "unknown": [
-    "project backup identifier and timestamp",
-    "project backup mode and retention",
-    "isolated restore capability and cost",
+    "provider backup ID and guaranteed retention",
     "verified restore result and operator",
     "provider login/pooler/TLS configuration",
     "approved installation window"
@@ -35,5 +33,14 @@
     "createRole": true,
     "bypassRls": true,
     "evidence": "local-installer/README.md"
+  },
+  "dashboardEvidence": {
+    "source": "Operator screenshots",
+    "latestShownUTC": "2026-12-11T05:01:47Z",
+    "physicalBackupsShown": 8,
+    "status": "COMPLETED",
+    "restoreToNewProjectOffered": true,
+    "quotedMonthlyUSD": 9.68,
+    "restoreVerified": false
   }
 }
