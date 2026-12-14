@@ -1,0 +1,43 @@
+name: Seasonal Arcade wallet lights
+on:
+  push:
+    branches: [dev/canopy-crown-89]
+    paths:
+      - '.github/workflows/canopy-holiday-lights.yml'
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
+      - run: node scripts/canopy-crown/build-hosted-wallet-review.mjs
+      - name: Publish authorized review and verify preservation
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          CANOPY_PUBLISH_HOLIDAY_LIGHTS: approved
+        run: node scripts/canopy-crown/release-holiday-lights.mjs
+      - name: Print sanitized report
+        if: always()
+        run: |
+          if test -f .netlify/canopy-holiday-lights/report.json; then cat .netlify/canopy-holiday-lights/report.json; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canopy-holiday-lights
+          path: |
+            .netlify/canopy-holiday-lights/report.json
+            .netlify/canopy-holiday-lights/baseline.json
+            .netlify/canopy-holiday-lights/published-inventory.json
+          include-hidden-files: true
+          if-no-files-found: ignore

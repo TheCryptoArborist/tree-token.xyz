@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "4d010d37757bd00ac8037dc2a3524040fd7bb672",
+  "scope": "Approved earned cosmetics in main Profile Studio. Existing session bridge and official reward reader preserved. No grants or function changes.",
+  "environmentVerification": "No environment changes or secret reads.",
+  "baselineId": "6b1b1da6153712dc15fe8853",
+  "baselinePaths": 1017,
+  "baselineFunctions": 67,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1b2219adbec6b008fe884a",
+  "url": "https://tree-token.xyz/play/profile-studio/",
+  "staticAssetsVerified": 5,
+  "existingFunctionsPreserved": 67,
+  "schedulesPreserved": 5,
+  "staticOnly": true,
+  "changedPaths": [
+    "/play/profile-studio/index.html",
+    "/scripts/tree-profile-studio-v21.js",
+    "/scripts/canopy-crown/approved-ribbons.mjs",
+    "/assets/profile-studio/canopy-crown-89/contender.png",
+    "/assets/profile-studio/canopy-crown-89/champion.png"
+  ],
+  "publishedLocked": true,
+  "existingSitePreserved": true
+}

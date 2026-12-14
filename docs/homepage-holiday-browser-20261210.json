@@ -1,0 +1,28 @@
+{
+  "candidate": false,
+  "cutoff": "2027-01-01T00:00:00-06:00",
+  "viewports": [
+    {
+      "width": 390,
+      "panels": 7,
+      "videoControls": true,
+      "arboretumDisclosure": true,
+      "mobileMenu": true,
+      "linksAndMarketNodes": true,
+      "noOverflow": true,
+      "midnightRemovalPreservesControls": true
+    },
+    {
+      "width": 1440,
+      "panels": 7,
+      "videoControls": true,
+      "arboretumDisclosure": true,
+      "mobileMenu": false,
+      "linksAndMarketNodes": true,
+      "noOverflow": true,
+      "midnightRemovalPreservesControls": true
+    }
+  ],
+  "reducedMotion": true,
+  "absentAfterCutoff": true
+}

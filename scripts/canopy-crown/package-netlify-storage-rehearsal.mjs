@@ -1,0 +1,14 @@
+import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';import {randomBytes,createHash} from 'node:crypto';import {gunzipSync,gzipSync} from 'node:zlib';
+const root=path.resolve('.netlify/canopy-netlify-storage-rehearsal');fs.mkdirSync(root,{recursive:true});
+const {replayWorkerProfile}=await import('./replay-worker-package.mjs');
+const {BASE_ENGINE}=await import('./game-runtime.mjs');
+const token=randomBytes(32).toString('hex'),player=randomBytes(32).toString('hex');
+const config={secretHash:createHash('sha256').update(token).digest('hex'),playerHash:createHash('sha256').update(player).digest('hex'),rehearsalId:crypto.randomUUID(),profile:{protocol:'canopy-ordered-input-candidate-1',engineSha256:BASE_ENGINE,packageSha256:replayWorkerProfile().packageSha256},expiresAt:Date.now()+86400000};
+fs.writeFileSync(path.join(root,'test-token'),token,{mode:0o600});fs.writeFileSync(path.join(root,'player-token'),player,{mode:0o600});
+const entry=path.join(root,'canopy-storage-rehearsal.mjs');
+fs.writeFileSync(entry,`import {createStorageRehearsal} from ${JSON.stringify(path.resolve('scripts/canopy-crown/netlify-storage-rehearsal.mjs'))};export default createStorageRehearsal(${JSON.stringify(config)});`);
+const {zipFunction}=await import(pathToFileURL(path.resolve('vendor/arcade-monthly/node_modules/@netlify/zip-it-and-ship-it/dist/main.js')));
+const built=await zipFunction(entry,root,{basePath:path.resolve('.'),repositoryRoot:path.resolve('.'),config:{'*':{nodeBundler:'esbuild',nodeVersion:'22.x'}}});
+const bytes=fs.readFileSync(built.path);
+const manifest={name:built.name,path:built.path,sha256:createHash('sha256').update(bytes).digest('hex'),sha1:createHash('sha1').update(bytes).digest('hex'),bytes:bytes.length,runtimeVersion:built.runtimeVersion,invocationMode:built.invocationMode,buildData:built.buildData};
+fs.writeFileSync(path.join(root,'package.json'),JSON.stringify(manifest,null,2)+'\n');console.log(JSON.stringify(manifest));

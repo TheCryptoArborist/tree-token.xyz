@@ -1,0 +1,16 @@
+{
+  "scope": "Local browser/SQL, actual canvas Auto Fire click; mocked session",
+  "claimed": 500,
+  "recordedAutoFire": true,
+  "check": {
+    "version": "canopy-winner-check-1",
+    "evidenceHash": "ac54d06147ef9e043b4aa2939be1c095fa9232804f2fc3a801885bbe3953922e",
+    "packageSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "reviewOnly": true,
+    "status": "matched",
+    "reason": null,
+    "computedScore": 500,
+    "terminal": "game-over",
+    "terminalTick": 1502
+  }
+}

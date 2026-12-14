@@ -1,0 +1,31 @@
+✔ transactional ledger rolls back receipt conflicts, rejects stale versions, protects private records and audits once (3906.86018ms)
+✔ minimal staging prerequisites create empty service-only storage without legacy event changes (1285.341499ms)
+✔ persisted results lifecycle: test decisions cannot finalize; ties, disqualification and immutable payout snapshot (2906.259953ms)
+✔ run-bound capability records evidence after session expiry without authorizing a new run (54.880837ms)
+✔ reject forged capabilities, injected trust fields and foreign origins; public response hides secrets (3.165774ms)
+✔ production capability gates cannot be opened by client payload (2.423647ms)
+✔ prize records: verified transfer, invalid effects, duplicate receipt rollback, retry and reload (3416.632778ms)
+✔ refund records: verified transfer, invalid effects, duplicate receipt rollback, retry and reload (1600.319216ms)
+✔ organizer verifies stored evidence, caches result, and does not approve or pay (629.331803ms)
+✔ verification requires organizer, capability flag and current version; client score/evidence fields are refused (18.467026ms)
+✔ forged stored score is rejected and infrastructure failure stays pending for retry (761.328118ms)
+✔ receipt rejects changed binding, malformed compression and attempts to replace stored evidence (7.636708ms)
+✔ mobile initial Auto Fire is replayed as an ordered action, not an assumed device setting (123.461798ms)
+✔ approved economics at all tier edges sum exactly, reserve is not counted twice (1.90333ms)
+✔ independent inclusive starts/exclusive ends preserve the last registration minute (0.250186ms)
+✔ confirmed entry is idempotent; returning wallet restores two distinct Contender rewards (2.316001ms)
+✔ pre-cutoff receipt can reconcile after cutoff; late transaction cannot (0.391028ms)
+✔ fresh game-over and campaign accepted, best and earliest tie retained, arbitrary high scores not clamped (8.619255ms)
+✔ reject wrong build, holder loss, fabricated/continued/debug/cross-event proof and late evidence (1.087775ms)
+✔ final snapshots survive lifecycle change; four rewards; settlement must have verified transaction (1.328517ms)
+✔ no scores refunds, cancellation retains Contender, unauthorized admin and stale version rejected (0.511269ms)
+✔ overlapping outages union then round once; public view hides private destinations (0.580272ms)
+✔ chain receipt adapter enforces actual effects, sender, asset, recipient, amount and memo (1.01801ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5684.70126

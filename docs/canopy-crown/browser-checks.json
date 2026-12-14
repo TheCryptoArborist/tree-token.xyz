@@ -1,0 +1,26 @@
+{
+  "fixtureOnly": true,
+  "viewports": [
+    {
+      "width": 1440,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 390,
+      "noHorizontalOverflow": true
+    },
+    {
+      "width": 375,
+      "noHorizontalOverflow": true
+    }
+  ],
+  "flow": [
+    "eligible entry confirmed",
+    "run ticket + evidence persisted",
+    "second identity isolated",
+    "review → finalized standings → verified manual payout record → awards",
+    "reload restores all four rewards and final standings",
+    "real PNG upload and 1024×1024 export"
+  ],
+  "errors": []
+}

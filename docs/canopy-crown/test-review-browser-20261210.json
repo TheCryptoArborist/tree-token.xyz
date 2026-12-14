@@ -1,0 +1,26 @@
+[
+  {
+    "width": 1440,
+    "latestFirst": true,
+    "earlierMismatchSeparated": true,
+    "recordReceiptVisible": true,
+    "persistsOnRefresh": true,
+    "completionScrollsToVerification": true,
+    "approvalPersistsOnReload": true,
+    "rejectionReasonSaved": true,
+    "unmatchedApprovalDisabled": true,
+    "errors": []
+  },
+  {
+    "width": 390,
+    "latestFirst": true,
+    "earlierMismatchSeparated": true,
+    "recordReceiptVisible": true,
+    "persistsOnRefresh": true,
+    "completionScrollsToVerification": true,
+    "approvalPersistsOnReload": true,
+    "rejectionReasonSaved": true,
+    "unmatchedApprovalDisabled": true,
+    "errors": []
+  }
+]

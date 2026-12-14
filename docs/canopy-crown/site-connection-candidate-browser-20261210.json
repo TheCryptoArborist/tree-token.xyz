@@ -1,0 +1,40 @@
+{
+  "live": false,
+  "scope": "Actual tournament UI with mocked wallet and shared authentication service; no real signature",
+  "viewports": [
+    {
+      "width": 390,
+      "staysOnTournament": true,
+      "accountSelection": true,
+      "cancelThenRetry": true,
+      "sharedSessionSaved": true,
+      "organizerRestoredOnReload": true,
+      "noAutomaticSignatures": true,
+      "expiredSessionExplained": true,
+      "organizerSignInRestoresAccess": true,
+      "activeSessionHasNoSignIn": true,
+      "explicitAccountSwitch": true,
+      "signOutClearsOrganizer": true,
+      "signedOutAfterReload": true,
+      "controlsClosed": true,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "staysOnTournament": true,
+      "accountSelection": true,
+      "cancelThenRetry": true,
+      "sharedSessionSaved": true,
+      "organizerRestoredOnReload": true,
+      "noAutomaticSignatures": true,
+      "expiredSessionExplained": true,
+      "organizerSignInRestoresAccess": true,
+      "activeSessionHasNoSignIn": true,
+      "explicitAccountSwitch": true,
+      "signOutClearsOrganizer": true,
+      "signedOutAfterReload": true,
+      "controlsClosed": true,
+      "errors": []
+    }
+  ]
+}

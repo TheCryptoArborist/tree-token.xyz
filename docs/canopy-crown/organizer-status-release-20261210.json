@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "878831262760d1a9ee8f2cd1856035028bcaeb7c",
+  "scope": "Explicit organizer session, permission and unavailable states with local sign-in and retry; all backend packages preserved.",
+  "baselineId": "6b1abaf8f13d218ff1c6c253",
+  "baselinePaths": 951,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1abcb4f3db0ba3ad8f632f",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 1,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "changedPaths": [
+    "/canopy-wallet-review/app.mjs"
+  ],
+  "addedPaths": [],
+  "existingSitePreserved": true
+}

@@ -1,0 +1,16 @@
+import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';import {randomBytes,createHash} from 'node:crypto';import {gunzipSync,gzipSync} from 'node:zlib';
+const root=path.resolve('.netlify/canopy-netlify-score-probe');fs.mkdirSync(root,{recursive:true});
+const campaign=JSON.parse(gunzipSync(fs.readFileSync('tests/fixtures/canopy-browser/campaign-inputs.json.gz')));
+const evidence=JSON.parse(fs.readFileSync('docs/canopy-crown/campaign-browser-analysis-20261206.json'));
+const loss=JSON.parse(gunzipSync(fs.readFileSync('tests/fixtures/canopy-browser/fixed-earned-run.json.gz')));
+const winning={inputs:campaign,ticks:evidence.terminalTick,claimedScore:evidence.result.score};
+const cases={campaign:winning,loss:{inputs:loss.appliedInputs,ticks:loss.trace.length,claimedScore:loss.result.score},tampered:{...winning,claimedScore:999999},early:{...winning,ticks:10,inputs:campaign.filter(r=>r.tick<=10)},late:{...winning,ticks:winning.ticks+1}};
+const token=randomBytes(32).toString('hex'),secretHash=createHash('sha256').update(token).digest('hex');
+fs.writeFileSync(path.join(root,'test-token'),token,{mode:0o600});
+const entry=path.join(root,'canopy-score-feasibility.mjs');
+fs.writeFileSync(entry,`import {gunzipSync} from 'node:zlib';\nimport {createScoreProbe} from ${JSON.stringify(path.resolve('scripts/canopy-crown/netlify-score-probe.mjs'))};\nconst cases=JSON.parse(gunzipSync(Buffer.from(${JSON.stringify(gzipSync(JSON.stringify(cases)).toString('base64'))},'base64')));\nexport default createScoreProbe({secretHash:${JSON.stringify(secretHash)},cases});\n`);
+const {zipFunction}=await import(pathToFileURL(path.resolve('vendor/arcade-monthly/node_modules/@netlify/zip-it-and-ship-it/dist/main.js')));
+const built=await zipFunction(entry,root,{basePath:path.resolve('.'),repositoryRoot:path.resolve('.'),config:{'*':{nodeBundler:'esbuild',nodeVersion:'22.x'}}});
+const bytes=fs.readFileSync(built.path);
+const manifest={name:built.name,path:built.path,sha256:createHash('sha256').update(bytes).digest('hex'),sha1:createHash('sha1').update(bytes).digest('hex'),bytes:bytes.length,runtimeVersion:built.runtimeVersion,invocationMode:built.invocationMode,buildData:built.buildData};
+fs.writeFileSync(path.join(root,'package.json'),JSON.stringify(manifest,null,2)+'\n');console.log(JSON.stringify(manifest));

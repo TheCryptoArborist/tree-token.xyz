@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "f1e0bf3a17d966a23b4e134b3dc7def2eff1cb85",
+  "scope": "Connect server-verified organizer status to the read-only desk. No tournament record integration or actions.",
+  "baselineId": "6b1a312fce112780e9d93ee4",
+  "baselinePaths": 946,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "packageSha256": "cb7b8fed8a9b2a1b8ac7b3cce237654625601b4724505ebdafd7938513de7779",
+  "candidateId": "6b1a3d67bb0547f806668794",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 2,
+  "existingFunctionsPreserved": 64,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "changedPaths": [
+    "/canopy-wallet-review/index.html",
+    "/canopy-wallet-review/app.mjs"
+  ],
+  "updatedFunction": "canopy-wallet-review",
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "existingSessionRpcReachable": true,
+  "existingSitePreserved": true,
+  "workflow": "https://github.com/TheCryptoArborist/tree-token.xyz/actions/runs/48482388631"
+}

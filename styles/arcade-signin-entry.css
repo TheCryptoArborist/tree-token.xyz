@@ -1,0 +1,39 @@
+#arcade-daily-growth #arcade-signin-entry { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px 28px; padding:24px; margin:0 0 20px; border:1px solid #7f9154; border-radius:12px; background:linear-gradient(120deg,#19392b,#102526); color:#f5f4dc; scroll-margin-top:16px; }
+#arcade-daily-growth #arcade-signin-entry > div:first-child { flex:1 1 420px; min-width:0; }
+#arcade-daily-growth #arcade-signin-entry h2 { margin:0 0 8px; font:800 24px/1.2 system-ui,sans-serif; color:#fff0b5; }
+#arcade-daily-growth #arcade-signin-entry p { margin:0; max-width:680px; font:16px/1.5 system-ui,sans-serif; color:#d9e6dd; }
+#arcade-daily-growth #arcade-signin-entry .arcade-signin-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+#arcade-daily-growth #arcade-signin-entry button { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:12px 20px; border:1px solid #f1d472; border-radius:8px; background:#f1d472; color:#102018; font:800 17px/1.35 system-ui,sans-serif; cursor:pointer; }
+#arcade-daily-growth #arcade-signin-entry button:hover { background:#fff0b5; }
+#arcade-daily-growth #arcade-signin-entry button:disabled { opacity:.6; cursor:wait; }
+#arcade-daily-growth #arcade-signin-entry #growth-sign-out { background:transparent; color:#e0eadf; border-color:#709c83; font-size:15px; }
+#arcade-daily-growth #arcade-signin-entry [hidden] { display:none!important; }
+#arcade-daily-growth #arcade-signin-entry #growth-wallet-identity { margin-top:12px; display:flex; flex-wrap:wrap; gap:8px; color:#a4f0b9; overflow-wrap:anywhere; }
+#arcade-daily-growth #arcade-signin-entry #growth-status { flex-basis:100%; max-width:none; padding:12px 14px; border-radius:8px; background:#091c17; font-size:14px; }
+#arcade-daily-growth #arcade-signin-entry #growth-status.is-error { color:#ffceca; border:1px solid #cc8279; }
+.arcade-canopy-return { display:inline-block; padding:12px; color:#fff0b5!important; border:1px solid #b59b52; border-radius:8px; font:700 16px/1.4 system-ui,sans-serif; text-underline-offset:3px; }
+.arcade-canopy-return[hidden] { display:none!important; }
+#arcade-daily-growth #arcade-signin-entry :is(button,a):focus-visible { outline:3px solid white; outline-offset:4px; }
+/* Daily has one attendance card. Retain hidden original nodes for existing renderers. */
+#arcade-daily-growth.arcade-wallet-panel-ready .growth-strip { display:none!important; }
+#arcade-daily-growth.arcade-wallet-panel-ready #growth-today-panel .arcade-daily-masthead { grid-template-columns:minmax(0,1fr); }
+#arcade-daily-growth.arcade-wallet-panel-ready #growth-check-in-task { width:100%; }
+@media(max-width:600px) { #arcade-daily-growth #arcade-signin-entry { padding:18px; } #arcade-daily-growth #arcade-signin-entry .arcade-signin-actions { width:100%; } #arcade-daily-growth #arcade-signin-entry .arcade-signin-actions > :is(button,a) { flex:1 1 auto; text-align:center; } }
+
+/* Decorative, non-interactive lights stay inside the panel and clear its controls. */
+#arcade-daily-growth #arcade-signin-entry { position:relative; }
+.arcade-holiday-lights { position:absolute; inset:7px; border:1px solid #486045; border-radius:9px; pointer-events:none; user-select:none; }
+.holiday-strand { position:absolute; display:flex; justify-content:space-around; align-items:center; }
+.holiday-top,.holiday-bottom { left:12px; right:12px; height:0; }
+.holiday-top { top:0; }.holiday-bottom { bottom:0; }
+.holiday-left,.holiday-right { top:20px; bottom:20px; width:0; flex-direction:column; }
+.holiday-left { left:0; }.holiday-right { right:0; }
+.holiday-bulb { display:block; flex:none; width:8px; height:12px; border-radius:45% 45% 50% 50%; background:radial-gradient(ellipse at 35% 25%,#fff9 0 12%,transparent 40%),var(--bulb); box-shadow:0 0 6px var(--bulb),0 0 12px var(--bulb); animation:arcade-holiday-glow 2.8s ease-in-out infinite alternate; }
+.holiday-bulb::before { content:''; display:block; width:6px; height:3px; margin:-2px auto 0; border-radius:2px; background:#7c8b64; }
+.holiday-red { --bulb:#ff4050; }.holiday-green { --bulb:#43f57b; animation-delay:-2.8s; }
+.holiday-bottom .holiday-bulb { transform:rotate(180deg); }
+.holiday-left .holiday-bulb { transform:rotate(-90deg); }.holiday-right .holiday-bulb { transform:rotate(90deg); }
+@keyframes arcade-holiday-glow { from { opacity:.35; } to { opacity:1; } }
+@media(max-width:800px) { .holiday-top .holiday-bulb:nth-child(n+13),.holiday-bottom .holiday-bulb:nth-child(n+13) { display:none; } }
+@media(max-width:480px) { .holiday-top .holiday-bulb:nth-child(n+9),.holiday-bottom .holiday-bulb:nth-child(n+9) { display:none; } }
+@media(prefers-reduced-motion:reduce) { .holiday-bulb { animation:none; opacity:.85; } }

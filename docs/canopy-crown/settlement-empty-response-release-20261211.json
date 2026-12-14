@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-11",
+  "sourceCommit": "629d685afaef4b6bab85bb8d246c59c82ed68e44",
+  "scope": "Organizer-only database test using isolated tables and synthetic records; no transfers or grants.",
+  "environmentVerification": "No environment changes or secret reads.",
+  "baselineId": "6b1c513cfa3b844f57c253c5",
+  "baselinePaths": 1029,
+  "baselineFunctions": 68,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1c53c22e253684d12838bd",
+  "url": "https://tree-token.xyz/canopy-settlement-test/",
+  "staticAssetsVerified": 3,
+  "existingFunctionsPreserved": 68,
+  "schedulesPreserved": 5,
+  "addedFunction": "canopy-settlement-test",
+  "signedOutDenied": true,
+  "changedPaths": [
+    "/canopy-settlement-test/index.html",
+    "/canopy-settlement-test/app.mjs",
+    "/canopy-settlement-test/style.css"
+  ],
+  "publishedLocked": true,
+  "existingSitePreserved": true
+}

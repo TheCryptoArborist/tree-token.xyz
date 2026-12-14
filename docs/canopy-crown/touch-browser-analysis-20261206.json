@@ -1,0 +1,96 @@
+{
+  "mode": "touch",
+  "checkedPreterminalTicks": 1702,
+  "terminalTick": 1703,
+  "maxPositionError": 1.7288250917028502e-13,
+  "result": {
+    "eventId": "canopy-crown-89-2026-12",
+    "runId": "12345678-abcd-4abc-8abc-123456789abc",
+    "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+    "seed": 123,
+    "score": 2260,
+    "wave": 0,
+    "kills": 5,
+    "shotsFired": 41,
+    "shotsHit": 6,
+    "startingLives": 3,
+    "continues": 0,
+    "terminal": "game-over",
+    "trusted": false,
+    "reviewOnly": true
+  },
+  "terminalTime": 28383.333333333332,
+  "browser": "156.0.8078.79",
+  "schedulerVersion": "canopy-fixed60-prototype-1",
+  "engineSha256": "9ed99d5e4b6682ff4be0284a2a5a56bf0e71552e1f0985318e4e9878748898cf",
+  "traceSha256": "6cc398f5a70f21b58e5800437101fed28ac830a9549b3fa63568ab60c33b1651",
+  "verdict": "Canvas touch drag/cancel and automatic firing match derived replay; not official acceptance",
+  "fixtureSha256": "aa3553626c7f26bb55f4e4790403885346dff5174419213bdc691ca80a6ff4c0",
+  "renderer": 1,
+  "appliedInputs": [
+    {
+      "tick": 7,
+      "event": {
+        "type": "pointer",
+        "action": "down",
+        "id": 1,
+        "device": "touch",
+        "x": 240,
+        "y": 400,
+        "button": 0
+      }
+    },
+    {
+      "tick": 43,
+      "event": {
+        "type": "pointer",
+        "action": "move",
+        "id": 1,
+        "device": "touch",
+        "x": 100,
+        "y": 400,
+        "button": 0
+      }
+    },
+    {
+      "tick": 73,
+      "event": {
+        "type": "pointer",
+        "action": "move",
+        "id": 1,
+        "device": "touch",
+        "x": 320,
+        "y": 420,
+        "button": 0
+      }
+    },
+    {
+      "tick": 103,
+      "event": {
+        "type": "pointer",
+        "action": "up",
+        "id": 1,
+        "device": "touch",
+        "x": 320,
+        "y": 420,
+        "button": 0
+      }
+    }
+  ],
+  "pointerBridgeSha256": "94dcc39f81f62091fd8ed4e6ceee7c29498d62c845f4580ad5049702839c060f",
+  "initialConfiguration": {
+    "touch": true,
+    "autoFire": true,
+    "guidePreviouslySeen": true
+  },
+  "playerXRange": [
+    100,
+    320
+  ],
+  "limitations": [
+    "Chromium CDP touch input, Canvas renderer; not physical mobile hardware",
+    "Single touch dragging/cancellation with automatic firing",
+    "First-time guide, DOM touchbar actions, multi-touch, controller and WebGL remain open",
+    "Not official score acceptance"
+  ]
+}

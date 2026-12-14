@@ -1,0 +1,128 @@
+{
+  "mode": "focus",
+  "checkedPreterminalTicks": 1442,
+  "terminalTick": 1443,
+  "maxPositionError": 1.7288250917028502e-13,
+  "result": {
+    "eventId": "canopy-crown-89-2026-12",
+    "runId": "12345678-abcd-4abc-8abc-123456789abc",
+    "build": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+    "seed": 123,
+    "score": 900,
+    "wave": 0,
+    "kills": 5,
+    "shotsFired": 39,
+    "shotsHit": 6,
+    "startingLives": 3,
+    "continues": 0,
+    "terminal": "game-over",
+    "trusted": false,
+    "reviewOnly": true
+  },
+  "terminalTime": 24050,
+  "browser": "156.0.8078.79",
+  "schedulerVersion": "canopy-fixed60-prototype-1",
+  "engineSha256": "a1be825d46bbf603cb3da0d1605a778054cfe404f4c6d58efdfa6d97486fe09e",
+  "traceSha256": "c02791a8fc5b428d6a6c1b1c3ccfe1c3558a8c6499221c5d3b3d26b8a34eff9a",
+  "verdict": "Browser keyboard and pause experiment matches derived replay; not official acceptance",
+  "fixtureSha256": "3a71046fa00b2249d4abc8ab39bf05ee8efa414c0d9b19458c9911e3f3116287",
+  "appliedInputs": [
+    {
+      "tick": 6,
+      "event": {
+        "type": "key",
+        "key": "Z",
+        "down": true
+      }
+    },
+    {
+      "tick": 7,
+      "event": {
+        "type": "key",
+        "key": "LEFT",
+        "down": true
+      }
+    },
+    {
+      "tick": 46,
+      "event": {
+        "type": "key",
+        "key": "SPACE",
+        "down": true
+      }
+    },
+    {
+      "tick": 47,
+      "event": {
+        "type": "key",
+        "key": "SPACE",
+        "down": false
+      }
+    },
+    {
+      "tick": 48,
+      "event": {
+        "type": "key",
+        "key": "LEFT",
+        "down": false
+      }
+    },
+    {
+      "tick": 49,
+      "event": {
+        "type": "key",
+        "key": "RIGHT",
+        "down": true
+      }
+    },
+    {
+      "tick": 91,
+      "event": {
+        "type": "pause",
+        "paused": true
+      }
+    },
+    {
+      "tick": 91,
+      "event": {
+        "type": "pause",
+        "paused": false
+      }
+    },
+    {
+      "tick": 91,
+      "event": {
+        "type": "key",
+        "key": "Z",
+        "down": false
+      }
+    },
+    {
+      "tick": 91,
+      "event": {
+        "type": "key",
+        "key": "RIGHT",
+        "down": false
+      }
+    },
+    {
+      "tick": 103,
+      "event": {
+        "type": "key",
+        "key": "Z",
+        "down": true
+      }
+    }
+  ],
+  "keyboardBridgeSha256": "66f1aff6b11639da850ef27a053e55b5e0cf2f03872efc775977dc2e0bce68f6",
+  "playerXRange": [
+    62.33333333333321,
+    244.33333333333337
+  ],
+  "focusCheck": "Injected window blur; asserted frozen tick across 1200 ms, clicked Resume, then asserted Z/right/fireHeld released before fresh Z.",
+  "limitations": [
+    "Injected blur is not an OS focus or tab-switch test",
+    "Browser shield attempt was unavailable at seedling stage; charged shield covered separately by a fixture",
+    "Touch/controller, full campaign, native-r25 comparison and official score protocol remain open"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "date": "2026-12-07",
+  "baseImage": "node@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530",
+  "dockerVersion": "29.9.2",
+  "warnings": [
+    "WARNING: Running in rootless-mode without cgroups. Systemd is required to enable cgroups in rootless-mode."
+  ],
+  "driver": "none",
+  "cgroupVersion": "2",
+  "probe": {
+    "uid": 10001,
+    "memoryMax": "17179869184",
+    "memorySwapMax": "max",
+    "cpuMax": "400000 100000",
+    "pidsMax": "max",
+    "cpuSeconds": 10,
+    "noNewPrivileges": "1",
+    "capabilities": "0000000000000000",
+    "writeError": "EROFS",
+    "networkError": "ENETUNREACH"
+  },
+  "qualified": false,
+  "failures": [
+    "cgroup-enforcement-unavailable",
+    "memory-limit-not-enforced",
+    "swap-limit-not-enforced",
+    "cpu-quota-not-enforced",
+    "process-limit-not-enforced"
+  ],
+  "officialScoringEnabled": false
+}

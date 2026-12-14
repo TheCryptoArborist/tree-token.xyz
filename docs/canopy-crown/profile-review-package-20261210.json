@@ -1,0 +1,12 @@
+{
+  "name": "canopy-crown-rewards",
+  "path": "/home/runner/work/tree-token.xyz/tree-token.xyz/.netlify/canopy-crown-rewards/canopy-crown-rewards.zip",
+  "sha256": "dd5fb56fb035ea41eb083a2514399f70722a7a7d560f773a811f7ac237a1b010",
+  "bytes": 340917,
+  "runtimeVersion": "nodejs22.x",
+  "invocationMode": "stream",
+  "buildData": {
+    "bootstrapVersion": "2.24.0",
+    "runtimeAPIVersion": 2
+  }
+}

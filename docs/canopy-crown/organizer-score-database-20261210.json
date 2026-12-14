@@ -1,0 +1,14 @@
+{
+  "project": "lehswszuekjqottolmsf",
+  "migration": "canopy_crown_owner_score_rehearsal",
+  "table": "private.canopy_crown_owner_rehearsals",
+  "rowsAfterMigration": 0,
+  "rls": true,
+  "anonRead": false,
+  "authenticatedRead": false,
+  "anonExecute": false,
+  "serviceCommitExecute": true,
+  "serviceDelete": false,
+  "existingTablesModified": false,
+  "securityAdvisor": "Informational RLS-enabled-without-policies finding is intentional for this private service-only table; browser roles have no grants."
+}

@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-10",
+  "scope": "Real read-only handler and UI with mocked wallet/session/organizer RPC; no user signatures",
+  "signedOutSafe": true,
+  "identitySelectorHidden": true,
+  "playerCannotSeeOrganizer": true,
+  "organizerVisibleAfterServerCheck": true,
+  "organizerActionsDisabled": true,
+  "disconnectHidesPrivateView": true,
+  "sharedSessionPreserved": true,
+  "sameWalletRestores": true,
+  "navigationRestoresProvider": true,
+  "errors": []
+}

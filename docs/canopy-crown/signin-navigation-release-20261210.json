@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "de8db4de5b1a921f4fa501bf422134c873a6f52e",
+  "scope": "Clear shared sign-in navigation on Arcade and Canopy; existing wallet and backend code preserved.",
+  "baselineId": "6b1a3d67bb0547f806668794",
+  "baselinePaths": 946,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1aa0efd3f6d193548ce798",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 5,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "changedPaths": [
+    "/canopy-wallet-review/app.mjs",
+    "/canopy-wallet-review/style.css",
+    "/play/index.html"
+  ],
+  "addedPaths": [
+    "/scripts/arcade-signin-entry.mjs",
+    "/styles/arcade-signin-entry.css"
+  ],
+  "existingSitePreserved": true
+}

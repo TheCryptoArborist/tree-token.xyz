@@ -1,0 +1,23 @@
+{
+  "candidate": false,
+  "cutoff": "2027-01-01T00:00:00-06:00",
+  "viewports": [
+    {
+      "width": 390,
+      "decorativeLights": true,
+      "animation": true,
+      "walletPickerWorks": true,
+      "noOverflow": true
+    },
+    {
+      "width": 1440,
+      "decorativeLights": true,
+      "animation": true,
+      "walletPickerWorks": true,
+      "noOverflow": true
+    }
+  ],
+  "reducedMotion": true,
+  "removedOnOpenPageAtMidnight": true,
+  "absentOnPostCutoffLoad": true
+}

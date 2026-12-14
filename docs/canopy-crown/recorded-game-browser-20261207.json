@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-07",
+  "scope": "Normal event page and embedded game with persisted PGlite SQL fixture",
+  "organizerOnlyButton": true,
+  "retriedSameEvidence": true,
+  "requestFields": [
+    "expectedVersion",
+    "runId"
+  ],
+  "savedText": "Attempt saved (0 provisional points). Awaiting organizer verification and approval.",
+  "matchedText": "Score matched: 0 points. Approval is separate.",
+  "persistedAcrossReload": true,
+  "approvalRemainsDisabled": true,
+  "errors": []
+}

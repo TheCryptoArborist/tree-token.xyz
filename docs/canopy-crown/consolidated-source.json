@@ -1,0 +1,214 @@
+{
+  "baseEngineSha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+  "sourceBytes": 1295364,
+  "gameBytes": 107198,
+  "rulesBytes": 9234,
+  "phaserBytes": 1198816,
+  "gameSha256": "bc63ee83d3c33bb39fb369848799535c1cb9f42f93b16f93a534d5d647735b77",
+  "rulesSha256": "1e10a44679441b252be483acbc2b1f46f27cb5c594281d7821ae4b9a1e1afa3f",
+  "phaserSha256": "a6ec8a1b8de175e266f3172a25708e8e068521ff7c9aa8cd13f5539c63d5443b",
+  "rules": [
+    {
+      "name": "r",
+      "export": "shieldInvulnerabilityMs",
+      "start": 1199919,
+      "end": 1199924,
+      "sha256": "92c16b330e59d63a934486c5fea6120877a3a1bfd23f2e883051e1d8de1ba573",
+      "astSha256": "25b53d377efd234d7753fdee71efe551d5999c519ba52d505e7ce902fc9044f7"
+    },
+    {
+      "name": "i",
+      "export": "bonusIntroTiming",
+      "start": 1199925,
+      "end": 1199976,
+      "sha256": "5dc40424bd7c23dcefbb849a4c5305059f08fc50cdec7066cbdd3cdad7266faf",
+      "astSha256": "a56ea2d80305dd57276ef842090b46afc589254333649529282f8af10d3e726a"
+    },
+    {
+      "name": "a",
+      "export": "bonusIntroPhase",
+      "start": 1199977,
+      "end": 1200093,
+      "sha256": "025f92379bc1c848477f393dec777b416bcda9c6ebb3bb5f23261eb3fd05a9f7",
+      "astSha256": "412b6264ffb85ef244a67377fa66a1e8cd77021b8fc6946aec8efe11ddf980f6"
+    },
+    {
+      "name": "o",
+      "export": "canopyRushRules",
+      "start": 1200097,
+      "end": 1200202,
+      "sha256": "9198b556893d1341f41d860765fcd2d1dc885ad83402382cd1c4c4612272fec9",
+      "astSha256": "64e58aa1725a392ad0ff1a9f1663eefd10060196cefeea0faba290c6ac50abdc"
+    },
+    {
+      "name": "s",
+      "export": "bonusModeForWave",
+      "start": 1200203,
+      "end": 1200278,
+      "sha256": "58f5681e983ee538bb97ea518c1a69dc39de33faab5319c89f2005562cdd2d66",
+      "astSha256": "83d05384a08de99af69b37dd4a58c42fa16cf3881f5a78b954eee1277d5436a4"
+    },
+    {
+      "name": "c",
+      "export": "rushFlightPath",
+      "start": 1200278,
+      "end": 1200482,
+      "sha256": "09d52758ebc64c102362086067e197164427acd17c2c31d91e07e9ced38902ff",
+      "astSha256": "46db226dca7d50e418afc673abdadd6f65e978304169067eb6d3597608a1d782"
+    },
+    {
+      "name": "l",
+      "export": "rushResult",
+      "start": 1200482,
+      "end": 1200760,
+      "sha256": "ed30d1ac9d37252391e9f48cf931f1f8bf1fd04795613674cd14b19a7bf48823",
+      "astSha256": "2e83677f38ce49639a7cce5b18efc19057dd6c224df110f4ba70b818a566a206"
+    },
+    {
+      "name": "u",
+      "export": "sectorRules",
+      "start": 1200764,
+      "end": 1201113,
+      "sha256": "b0c61fbeaf741417ba9a5b5f085bdcc25a6e873ade395bd89b38397e3a763d2f",
+      "astSha256": "4f72c4265d0b04053f2b9ca30e5dfdbec45ffb782a1e601cd35b310efa6eb97a"
+    },
+    {
+      "name": "d",
+      "export": "sectorForWave",
+      "start": 1201114,
+      "end": 1201174,
+      "sha256": "cde0dcf1a0a86c87271cb00bfc964c8cfbfb6183a880bb16e0bc126a562142a1",
+      "astSha256": "b9af06d99e5fa64d92c820be18cb4a92a6d9b574c06c73befe3b517238bb6b00"
+    },
+    {
+      "name": "h",
+      "export": "weapons",
+      "start": 1203625,
+      "end": 1204323,
+      "sha256": "e328fdb47d0bd77340c28bcd45635a777fa052a1405856ae0ccc50b5213f45e9",
+      "astSha256": "4f4319af796284b8fb99bf59fe32fe70a9b716bd1ed6f277cb1ad2629bbee70d"
+    },
+    {
+      "name": "g",
+      "export": "upgradeWeapon",
+      "start": 1204324,
+      "end": 1204657,
+      "sha256": "db1ce2e8460c152301cc3dea43c52fecf717ae0ad5f7283b3459d8d2ef8b9707",
+      "astSha256": "73efef81a78c71180d61590ae4a2359daa10d58bc1e98757cd5b1e703b23434d"
+    },
+    {
+      "name": "_",
+      "export": "coreDropPity",
+      "start": 1204657,
+      "end": 1204688,
+      "sha256": "87ae42e33c6a762b7cf4fa748bfda175f59f2324cfda4a2c71fb97dc23adba5a",
+      "astSha256": "0147db02c15e6eff51f6a3f45a52fc9d078ad5e7aaacd6c62de34caf04ae9861"
+    },
+    {
+      "name": "v",
+      "export": "heldFireInterval",
+      "start": 1204688,
+      "end": 1204853,
+      "sha256": "16ff4448d8cf91c5ebf1fc74007d24d50a1c8509906f58c5ffdf131d14c7ba7a",
+      "astSha256": "a72b73933afe5a817211d2b74a2a1479e9268ee1f1f19b3c5b305f7025528130"
+    },
+    {
+      "name": "y",
+      "export": "attackType",
+      "start": 1204853,
+      "end": 1205023,
+      "sha256": "24c0da59c8bfa02e57e26ef65516f2c45c8fed2d5bc95de3295f09ae0ca88704",
+      "astSha256": "424a345370fbd594aeb3780fbf0ca287fcf5496aa883bb6a541ee27bd99b6c4a"
+    },
+    {
+      "name": "b",
+      "export": "attackPath",
+      "start": 1205023,
+      "end": 1205600,
+      "sha256": "bd6587b83a1096ce121e122b91cad537e4696102bff37f0d456d4a7b27dc2e7e",
+      "astSha256": "aa332eeb0ec5dd2849026d556711695a668df7d01aefacb9bbd45f1d184c9da0"
+    },
+    {
+      "name": "x",
+      "export": "windfallRules",
+      "start": 1205604,
+      "end": 1205712,
+      "sha256": "97ba19c42afe6d6bfc33a1b35079d13164cf8668a3161deafb4ac456fb07654b",
+      "astSha256": "8702bdae96fb5969c725205c2adec2b6b96201b97bb76622ee79b544e99e32ff"
+    },
+    {
+      "name": "S",
+      "export": "windfallRow",
+      "start": 1205713,
+      "end": 1205893,
+      "sha256": "649ba49a7af9d1a30a9da15ef43f4811353610a074a10ed413cffd4fb7200dbc",
+      "astSha256": "c84d1aee499360c90a4d248c3c998a363b6f539da29bbc0ab890e91392f47585"
+    },
+    {
+      "name": "C",
+      "export": "windfallResult",
+      "start": 1205893,
+      "end": 1206092,
+      "sha256": "31b09e21d1bd6aefc5e3f1ba3597704b175b91fbd9bf740eeeb7b3055dd4d5bc",
+      "astSha256": "813f44908def8e5eeae4ecd491e23136cd5b948db661261d49fc5c1a291be7dd"
+    },
+    {
+      "name": "w",
+      "export": "controllerState",
+      "start": 1206092,
+      "end": 1206386,
+      "sha256": "0bf3cc77b7272d200cd4a1512d64c043508c0b72a453fc295172bb46faab26d2",
+      "astSha256": "966ed4f400ab2de4854a539367dc81cabb61818bd2e83062bc07f5eb2ff90385"
+    },
+    {
+      "name": "A",
+      "export": "growthStages",
+      "start": 1207641,
+      "end": 1207953,
+      "sha256": "e056f34924fe927c945b6ae093313715e68e7422a6fc5c5a3cd9886179bac04d",
+      "astSha256": "7c6f8e00b6ef679d0a0c0be148d910bcb22dfacc8ece4a8880398dcd9d3f7329"
+    },
+    {
+      "name": "M",
+      "export": "combatRules",
+      "start": 1207958,
+      "end": 1208224,
+      "sha256": "f0d5065a172de2fcdab7be1d6909d7f6cecd7a13de53dda99b4d283855f01de2",
+      "astSha256": "1ffb0f6cb448270ef7f7c4d8bc44d60071c14cd6b3f63ca9e6c34cc2ce550b6c"
+    },
+    {
+      "name": "N",
+      "export": "enemyRules",
+      "start": 1208225,
+      "end": 1208460,
+      "sha256": "d42bbba9a3f09a091f6f48ead1106c0c6c5733bf39d08760eaf42c8f6227489a",
+      "astSha256": "135397206d0f4c880ed6ab0b729c50ce4a1714ea51d069cbfcce7e48eedec60f"
+    },
+    {
+      "name": "P",
+      "export": "waves",
+      "start": 1208461,
+      "end": 1210206,
+      "sha256": "d831023b607978fbf097477febf13edfed1f3b8ccd8e9a59720d7d5a5d6cb00d",
+      "astSha256": "e1459f46e9170adb500ff1417405e53cd160c9941006521d710f81556e6b28d6"
+    },
+    {
+      "name": "F",
+      "export": "SeededRandom",
+      "start": 1210207,
+      "end": 1210463,
+      "sha256": "4b995a3955dc74c0693ec75540cc23ec53c429efede17f1ce3ede0f110e88660",
+      "astSha256": "d20a4c5ea5e9d248d5d8c55f2f2c299f38026e3935835be096bd237c285ef4a9"
+    }
+  ],
+  "formattingAstEquivalent": true,
+  "published": false,
+  "deterministic": false,
+  "notes": [
+    "Phaser initializer preserved verbatim in a separate module",
+    "Selected rule declarations preserved structurally and exported with descriptive aliases",
+    "Wallet-entry import replaced by exact captured bundler helpers",
+    "Original regular-game lifecycle remains; do not deploy this baseline as tournament mode",
+    "Phaser clocks, physics, input and presentation callbacks are still coupled"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-07",
+  "scope": "Chromium review UI with mocked wallet provider and session RPC; not real wallet signing",
+  "signedOutSafe": true,
+  "identitySelectorHidden": true,
+  "playerCannotSeeOrganizer": true,
+  "organizerVisibleAfterServerCheck": true,
+  "disconnectHidesPrivateView": true,
+  "sharedSessionPreserved": true,
+  "sameWalletRestores": true,
+  "errors": []
+}

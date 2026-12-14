@@ -1,0 +1,18 @@
+{
+  "date": "2026-12-07",
+  "baseImage": "node@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530",
+  "packageSha256": "f072010403cd9dd7ed6d599d8c62cfbca33a08165db3842353c96d82171bdc9d",
+  "files": 90,
+  "imageId": "sha256:594ba6db727bb453c389a1a3938ffd6df6313ac5ca8febb5b5b1ce80845b39fb",
+  "user": "10001:10001",
+  "entrypoint": [
+    "node",
+    "--permission",
+    "--allow-fs-read=/app",
+    "--max-old-space-size=256",
+    "scripts/canopy-crown/replay-worker-main.mjs"
+  ],
+  "builtLocally": true,
+  "published": false,
+  "hostQualified": false
+}

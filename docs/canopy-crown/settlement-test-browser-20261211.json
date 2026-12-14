@@ -1,0 +1,19 @@
+{
+  "scope": "Actual UI/service and local SQL; wallet bridge mocked",
+  "results": [
+    {
+      "width": 1440,
+      "paidRecordsReloaded": true,
+      "history": 6,
+      "noOverflow": true,
+      "noErrors": true
+    },
+    {
+      "width": 390,
+      "paidRecordsReloaded": true,
+      "history": 6,
+      "noOverflow": true,
+      "noErrors": true
+    }
+  ]
+}

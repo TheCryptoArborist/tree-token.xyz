@@ -1,0 +1,13 @@
+import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';import {createHash} from 'node:crypto';
+import {replayWorkerProfile} from './replay-worker-package.mjs';import {BUILD} from './domain.mjs';
+const root=path.resolve('.netlify/canopy-score-test');fs.mkdirSync(root,{recursive:true});
+const previous=JSON.parse(fs.readFileSync('docs/canopy-crown/organizer-score-package-20261210.json'));
+const opensAt=previous.opensAt,expiresAt=previous.expiresAt,profile={protocol:'canopy-ordered-input-candidate-1',engineSha256:BUILD.engine,packageSha256:replayWorkerProfile().packageSha256};
+const entry=path.join(root,'canopy-score-test.mjs');fs.writeFileSync(entry,`import {createOrganizerScoreRehearsal} from ${JSON.stringify(path.resolve('scripts/canopy-crown/organizer-score-rehearsal.mjs'))};
+import {scoreTestRpc,organizerScoreStores} from ${JSON.stringify(path.resolve('scripts/canopy-crown/organizer-score-storage.mjs'))};
+const rpc=scoreTestRpc();export default createOrganizerScoreRehearsal({rpc,storeForOwner:organizerScoreStores(rpc,${expiresAt}),opensAt:${opensAt},expiresAt:${expiresAt},profile:${JSON.stringify(profile)}});
+export const config={rateLimit:{action:'rate_limit',aggregateBy:['domain','ip'],windowSize:60,windowLimit:30}};`);
+const {zipFunction}=await import(pathToFileURL(path.resolve('vendor/arcade-monthly/node_modules/@netlify/zip-it-and-ship-it/dist/main.js')));
+const built=await zipFunction(entry,root,{basePath:path.resolve('.'),repositoryRoot:path.resolve('.'),config:{'*':{nodeBundler:'esbuild',nodeVersion:'22.x'}}});
+const bytes=fs.readFileSync(built.path),manifest={name:built.name,path:built.path,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,runtimeVersion:built.runtimeVersion,invocationMode:built.invocationMode,buildData:built.buildData??{bootstrapVersion:built.bootstrapVersion,runtimeAPIVersion:built.runtimeAPIVersion},opensAt,expiresAt,profile};
+fs.writeFileSync(root+'/package.json',JSON.stringify(manifest,null,2));console.log(JSON.stringify(manifest));

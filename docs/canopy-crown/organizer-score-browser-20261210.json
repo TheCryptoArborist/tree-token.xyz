@@ -1,0 +1,10 @@
+{
+  "scope": "Local browser and SQL with mocked real-session responses; no physical wallet signature or live writes",
+  "matched": "Score matched: 0 points. Test only.",
+  "persistedAcrossReload": true,
+  "desktopAndMobileLayout": true,
+  "signOutClearsRecords": true,
+  "awards": 0,
+  "payouts": 0,
+  "errors": []
+}

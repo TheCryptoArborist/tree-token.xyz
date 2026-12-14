@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "67182216880798207e84f16517831c53a97aa360",
+  "scope": "Isolated organizer score test; official entries, payments and rewards remain closed.",
+  "environmentVerification": "No environment changes or secret reads.",
+  "baselineId": "6b1ae2672506ead911decb9e",
+  "baselinePaths": 1002,
+  "baselineFunctions": 66,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "packageSha256": "510868847106524a88c3d0100318f72fd78855001cc159247967981eabb38f02",
+  "candidateId": "6b1ae61e585fd3adcfe32f59",
+  "url": "https://tree-token.xyz/canopy-score-test/",
+  "draftAccessBlocked": true,
+  "staticAssetsVerified": 3,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "officialActionsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "failure": "fetch failed"
+}

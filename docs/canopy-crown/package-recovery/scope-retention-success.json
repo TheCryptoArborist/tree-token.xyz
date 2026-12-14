@@ -1,0 +1,17 @@
+{
+  "baseline": "6b1abcb4f3db0ba3ad8f632f",
+  "productionChanged": false,
+  "siteSettingsChanged": false,
+  "uploads": 0,
+  "priorUrlScopeRestored": true,
+  "scopeOnlyValuesPreserved": true,
+  "candidate": "6b1ad7e2d847d04d5b47124a",
+  "requiredFunctions": [],
+  "requiredFiles": 0,
+  "state": "ready",
+  "availableFunctions": 65,
+  "exactFunctionsPreserved": true,
+  "stagingScopesRestored": true,
+  "restorationErrors": [],
+  "liveInventoryPreserved": true
+}

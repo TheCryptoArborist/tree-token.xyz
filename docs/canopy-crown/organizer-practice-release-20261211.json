@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "2678dc05c2e832fc38f076126b6dd586cf50b842",
+  "scope": "Browser-only organizer practice with synthetic records; no wallet, API writes, transfers or grants.",
+  "environmentVerification": "No environment changes or secret reads.",
+  "baselineId": "6b1b2219adbec6b008fe884a",
+  "baselinePaths": 1019,
+  "baselineFunctions": 67,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1b54be908e17c8933062f6",
+  "url": "https://tree-token.xyz/canopy-organizer-rehearsal/",
+  "staticAssetsVerified": 4,
+  "existingFunctionsPreserved": 67,
+  "schedulesPreserved": 5,
+  "staticOnly": true,
+  "changedPaths": [
+    "/canopy-organizer-rehearsal/index.html",
+    "/canopy-organizer-rehearsal/app.mjs",
+    "/canopy-organizer-rehearsal/style.css",
+    "/scripts/canopy-crown/payments.mjs"
+  ],
+  "publishedLocked": true,
+  "existingSitePreserved": true
+}

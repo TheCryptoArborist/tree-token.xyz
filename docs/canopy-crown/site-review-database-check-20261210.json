@@ -1,0 +1,18 @@
+{
+  "project": "lehswszuekjqottolmsf",
+  "migration": "canopy_crown_site_read_only_review",
+  "table": "private.canopy_crown_site_review_ledger",
+  "readRpc": "public.canopy_crown_site_review_read_v1()",
+  "rows": 0,
+  "serverRoleReadResult": null,
+  "rlsEnabled": true,
+  "anonymousExecute": false,
+  "authenticatedExecute": false,
+  "serverExecute": true,
+  "serverRead": true,
+  "serverInsertUpdateDelete": false,
+  "existingObjectsChanged": false,
+  "securityAdvisor": "Only informational RLS-without-policy notice for new private table; intentionally no browser policies. Server SELECT privilege only.",
+  "testsPassed": 13,
+  "realWalletSessionTested": false
+}

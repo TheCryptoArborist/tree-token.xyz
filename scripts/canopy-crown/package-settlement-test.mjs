@@ -1,0 +1,12 @@
+import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';import {createHash} from 'node:crypto';
+const root=path.resolve('.netlify/canopy-settlement-test');fs.mkdirSync(root,{recursive:true});
+const entry=path.join(root,'canopy-settlement-test.mjs');
+fs.writeFileSync(entry,`import {createSettlementTest} from ${JSON.stringify(path.resolve('scripts/canopy-crown/settlement-test.mjs'))};
+import {settlementTestRpc} from ${JSON.stringify(path.resolve('scripts/canopy-crown/settlement-test-storage.mjs'))};
+export default createSettlementTest({rpc:settlementTestRpc()});
+export const config={path:'/api/canopy-settlement-test',method:['GET','POST'],rateLimit:{action:'rate_limit',aggregateBy:['domain','ip'],windowSize:60,windowLimit:30}};
+`);
+const {zipFunction}=await import(pathToFileURL(path.resolve('vendor/arcade-monthly/node_modules/@netlify/zip-it-and-ship-it/dist/main.js')));
+const built=await zipFunction(entry,root,{basePath:path.resolve('.'),repositoryRoot:path.resolve('.'),config:{'*':{nodeBundler:'esbuild',nodeVersion:'22.x'}}});
+const bytes=fs.readFileSync(built.path);const manifest={name:built.name,path:built.path,sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,runtimeVersion:built.runtimeVersion,invocationMode:built.invocationMode,buildData:built.buildData??{bootstrapVersion:built.bootstrapVersion,runtimeAPIVersion:built.runtimeAPIVersion}};
+fs.writeFileSync(root+'/package.json',JSON.stringify(manifest,null,2));console.log(manifest);

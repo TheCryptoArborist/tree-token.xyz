@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-10",
+  "candidate": false,
+  "scope": "Navigation and visual checks only; no wallet signatures",
+  "viewports": [
+    {
+      "width": 390,
+      "homepageSignInVisible": true,
+      "existingControlsReached": true,
+      "tournamentRoundTrip": true,
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "homepageSignInVisible": true,
+      "existingControlsReached": true,
+      "tournamentRoundTrip": true,
+      "noOverflow": true,
+      "errors": []
+    }
+  ]
+}

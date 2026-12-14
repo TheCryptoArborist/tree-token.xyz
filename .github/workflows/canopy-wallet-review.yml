@@ -1,0 +1,43 @@
+name: Prepare read-only Canopy wallet review
+on:
+  push:
+    branches: [dev/canopy-crown-89]
+    paths:
+      - '.github/workflows/canopy-wallet-review.yml'
+      - 'scripts/canopy-crown/deploy-wallet-review.mjs'
+      - 'scripts/canopy-crown/build-hosted-wallet-review.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  review:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
+      - run: node --test tests/canopy-crown-wallet-read.test.mjs tests/canopy-crown-session.test.mjs
+      - run: node scripts/canopy-crown/build-hosted-wallet-review.mjs
+      - run: node scripts/canopy-crown/package-wallet-read-review.mjs
+      - name: Create unpublished review and verify preservation
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/canopy-crown/deploy-wallet-review.mjs
+      - name: Print sanitized report
+        if: always()
+        run: |
+          if test -f .netlify/canopy-wallet-review/report.json; then cat .netlify/canopy-wallet-review/report.json; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canopy-wallet-review
+          path: .netlify/canopy-wallet-review/report.json
+          include-hidden-files: true
+          if-no-files-found: ignore

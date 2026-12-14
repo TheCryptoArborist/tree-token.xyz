@@ -1,0 +1,76 @@
+{
+  "date": "2026-12-11",
+  "sourceCommit": "e2aff53d5975d2d21535110ff716438f4f8dc505",
+  "scope": "Isolated expiring read-only mainnet verifier; fixed historical transactions, no DB writes or transfers.",
+  "environmentVerification": "No environment changes or secret reads.",
+  "baselineId": "6b1c5869593871b487f1b8a7",
+  "baselinePaths": 1061,
+  "baselineFunctions": 68,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1c6064dc9f894d935c9d7a",
+  "draftChecks": {
+    "unauthorizedBlocked": true,
+    "postBlocked": true,
+    "results": [
+      {
+        "case": "recent",
+        "passed": true,
+        "digest": "2wxXcbVf7X1eV3Pba3dVH9qS3yd3UvfACuajzt7t82mx",
+        "agreement": true,
+        "mismatchChecks": {
+          "wrongAmount": true,
+          "wrongRecipient": true,
+          "wrongSender": true,
+          "tooOld": true
+        },
+        "readOnly": true
+      },
+      {
+        "case": "historical",
+        "passed": true,
+        "digest": "6VhmPjKGe8V6MfBTwYsHUDHB7ayKsXq8SH8dChfvXMfo",
+        "usedHistory": true,
+        "nonUsdcRejected": true,
+        "checkpoint": "322303257",
+        "readOnly": true
+      }
+    ]
+  },
+  "staticAssetsVerified": 0,
+  "existingFunctionsPreserved": 68,
+  "schedulesPreserved": 5,
+  "addedFunction": "canopy-settlement-verifier",
+  "liveChecks": {
+    "unauthorizedBlocked": true,
+    "postBlocked": true,
+    "results": [
+      {
+        "case": "recent",
+        "passed": true,
+        "digest": "2wxXcbVf7X1eV3Pba3dVH9qS3yd3UvfACuajzt7t82mx",
+        "agreement": true,
+        "mismatchChecks": {
+          "wrongAmount": true,
+          "wrongRecipient": true,
+          "wrongSender": true,
+          "tooOld": true
+        },
+        "readOnly": true
+      },
+      {
+        "case": "historical",
+        "passed": true,
+        "digest": "6VhmPjKGe8V6MfBTwYsHUDHB7ayKsXq8SH8dChfvXMfo",
+        "usedHistory": true,
+        "nonUsdcRejected": true,
+        "checkpoint": "322303257",
+        "readOnly": true
+      }
+    ]
+  },
+  "expiresAt": 1797025377852,
+  "changedPaths": [],
+  "publishedLocked": true,
+  "existingSitePreserved": true
+}

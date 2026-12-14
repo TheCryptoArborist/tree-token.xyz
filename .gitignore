@@ -45,3 +45,26 @@ Thumbs.db
 /release/treeforce-enemy-animation/
 
 /release/treeforce-impact-effects/
+
+/release/treeforce-title-r25/
+/release/canopy-crown-game/
+
+/release/canopy-crown-playable/
+
+/release/canopy-crown-consolidated/
+
+/release/canopy-browser-probe/
+
+/release/canopy-crown-fixed-probe/
+/release/canopy-fixed-probe/
+
+/release/canopy-worker-image-*/
+
+/release/canopy-crown-recorded/
+
+/release/canopy-wallet-review/
+
+/release/canopy-wallet-hosted/
+
+# Isolated Canopy organizer score-test build output
+/release/canopy-score-test/

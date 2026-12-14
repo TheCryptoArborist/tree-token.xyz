@@ -1,0 +1,21 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';const {chromium}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');const live=process.argv.includes('--live'),origin='https://tree-token.xyz';
+const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});const report={live,viewports:[]};
+async function open(width,{date='2026-12-10T18:00:00Z',reducedMotion='no-preference',fail=false,js=true}={}){
+ const p=await b.newPage({viewport:{width,height:1000},ignoreHTTPSErrors:true,reducedMotion,javaScriptEnabled:js});if(js)await p.clock.install({time:new Date(date)});
+ if(!live){await p.route(origin+'/canopy-wallet-review/',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync('release/canopy-wallet-hosted/index.html','utf8')}));for(const [file,type] of [['app.mjs','text/javascript'],['style.css','text/css'],['branding/usdc.svg','image/svg+xml']])await p.route(origin+'/canopy-wallet-review/'+file+'*',r=>r.fulfill({contentType:type,body:fs.readFileSync('release/canopy-wallet-hosted/'+file,'utf8')}));}
+ if(fail)await p.route('**/.netlify/functions/canopy-wallet-review*',r=>r.fulfill({status:503,json:{error:'service-unavailable'}}));
+ await p.goto(origin+'/canopy-wallet-review/',{waitUntil:'networkidle'});return p;
+}
+try{
+ for(const width of [390,1440]){const p=await open(width);await p.getByText('Wallet review ready.',{exact:false}).waitFor();
+ assert.equal(await p.locator('.arcade-header #crown-signin').count(),1);const rect=await p.locator('#crown-signin').boundingBox();assert(rect.y<200);assert(rect.height>=44);assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ assert.deepEqual(await p.locator('.schedule dd').allTextContents(),Array(4).fill('To be confirmed'));assert.equal(await p.locator('.crown-holiday-frame').count(),2);assert.equal(await p.locator('.usdc-logo').count(),2);assert(await p.locator('.usdc-logo').evaluateAll(ns=>ns.every(n=>n.complete&&n.naturalWidth)));
+ fs.mkdirSync('.netlify/canopy-festive',{recursive:true});await p.screenshot({path:`.netlify/canopy-festive/${live?'live':'candidate'}-${width}.png`});
+ await p.locator('#crown-signin').click();assert(await p.locator('#crown-wallet-dialog').isVisible());assert.equal(new URL(p.url()).pathname,'/canopy-wallet-review/');await p.locator('#crown-wallet-close').click();
+ await p.clock.setSystemTime(new Date('2027-01-01T05:59:59Z'));await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await p.clock.runFor(1100);assert.equal(await p.locator('.crown-holiday-frame,.crown-holiday-panel').count(),0);assert(await p.locator('#crown-signin').isVisible());report.viewports.push({width,headerWalletVisible:true,logosLoaded:true,datesPending:true,noOverflow:true,inlinePicker:true,midnightCleanup:true});await p.close();}
+ const failure=await open(390,{fail:true});await failure.getByText('Tournament status is unavailable.',{exact:false}).waitFor();assert(await failure.locator('#status-retry').isVisible());assert.deepEqual(await failure.locator('.schedule dd').allTextContents(),Array(4).fill('To be confirmed'));await failure.unroute('**/.netlify/functions/canopy-wallet-review*');await failure.locator('#status-retry').click();await failure.getByText('Tournament status checked.',{exact:false}).waitFor();await failure.close();report.failedStatusRecoverable=true;
+ const nojs=await open(390,{js:false});assert.deepEqual(await nojs.locator('.schedule dd').allTextContents(),Array(4).fill('To be confirmed'));assert.equal(await nojs.locator('#phase').textContent(),'Read-only review · tournament not open');assert(await nojs.locator('#register').isHidden());await nojs.close();report.safeInitialHtml=true;
+ const after=await open(390,{date:'2027-01-01T06:00:00Z'});assert.equal(await after.locator('.crown-holiday-frame').count(),0);await after.close();
+ const reduced=await open(390,{reducedMotion:'reduce'});assert.equal(await reduced.locator('.crown-holiday-bulb').first().evaluate(n=>getComputedStyle(n).animationName),'none');await reduced.close();report.reducedMotion=true;
+ fs.writeFileSync('docs/canopy-crown/festive-review-browser-20261210.json',JSON.stringify(report,null,2)+'\n');console.log(report);
+}finally{await b.close();}

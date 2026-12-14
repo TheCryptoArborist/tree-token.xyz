@@ -1,0 +1,41 @@
+name: Test Canopy winner verification on existing Netlify
+on:
+  push:
+    branches: [dev/canopy-crown-89]
+    paths:
+      - '.github/workflows/canopy-netlify-score-feasibility.yml'
+      - 'scripts/canopy-crown/test-netlify-score-probe.mjs'
+permissions:
+  contents: read
+concurrency:
+  group: tree-production-preservation-release
+  cancel-in-progress: false
+jobs:
+  feasibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix vendor/arcade-monthly --ignore-scripts
+      - run: node --test tests/canopy-crown-netlify-probe.test.mjs
+      - run: node scripts/canopy-crown/package-netlify-score-probe.mjs
+      - name: Test unpublished function and verify live preservation
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: node scripts/canopy-crown/test-netlify-score-probe.mjs
+      - name: Print sanitized report only
+        if: always()
+        run: |
+          if test -f .netlify/canopy-netlify-score-probe/report.json; then cat .netlify/canopy-netlify-score-probe/report.json; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: canopy-netlify-score-feasibility
+          path: .netlify/canopy-netlify-score-probe/report.json
+          include-hidden-files: true
+          if-no-files-found: ignore

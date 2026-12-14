@@ -1,0 +1,23 @@
+{
+  "deployId": "6b1ae61e585fd3adcfe32f59",
+  "publishedLockedVerifiedViaNetlify": true,
+  "sourceCommit": "6718221",
+  "workflowRun": 48608636945,
+  "workflowConclusion": "failure after publication: final invalid-session fetch headers timeout",
+  "followUpChecks": {
+    "page": 200,
+    "signedOut": 401,
+    "invalidSession": 401,
+    "finalizeBlocked": 409
+  },
+  "changedPaths": [
+    "/canopy-score-test/app.mjs",
+    "/canopy-score-test/play/treeforce89/assets/recorded-gameplay.mjs",
+    "/canopy-score-test/play/treeforce89/assets/recorded-hud-controls.mjs"
+  ],
+  "preservedOtherFunctions": 65,
+  "schedulesPreserved": 5,
+  "staticPaths": 1003,
+  "packageSha256": "510868847106524a88c3d0100318f72fd78855001cc159247967981eabb38f02",
+  "originalAttemptModified": false
+}

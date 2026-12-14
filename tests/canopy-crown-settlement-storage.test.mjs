@@ -1,0 +1,6 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';
+import {settlementTestRpc} from '../scripts/canopy-crown/settlement-test-storage.mjs';
+const env=k=>k.endsWith('_URL')?'https://lehswszuekjqottolmsf.supabase.co':'synthetic-key';
+test('successful void commit accepts an empty HTTP 204 body',async()=>{const rpc=settlementTestRpc({env,fetchImpl:async()=>new Response(null,{status:204})});assert.equal(await rpc('canopy_settlement_test_commit_v1',{}),null);});
+test('JSON null commit and structured read remain supported',async()=>{const rpc=settlementTestRpc({env,fetchImpl:async url=>Response.json(url.endsWith('commit_v1')?null:{state:{version:1}})});assert.equal(await rpc('canopy_settlement_test_commit_v1',{}),null);assert.deepEqual(await rpc('canopy_settlement_test_read_v1',{}),{state:{version:1}});});
+test('empty read fails closed, conflicts and expired sessions retain their errors',async()=>{for(const [status,body,code,name] of [[204,null,'rehearsal-unavailable','canopy_settlement_test_read_v1'],[409,JSON.stringify({message:'version-conflict'}),'version-conflict','canopy_settlement_test_commit_v1'],[401,JSON.stringify({message:'invalid-session'}),'invalid-session','arcade_growth_read_session_v1']]){const rpc=settlementTestRpc({env,fetchImpl:async()=>new Response(body,{status})});await assert.rejects(rpc(name,{}),e=>e.code===code);}});

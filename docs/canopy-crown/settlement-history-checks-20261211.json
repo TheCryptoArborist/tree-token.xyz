@@ -1,0 +1,16 @@
+{
+  "checkedAt": "2026-12-11T20:37:01.777Z",
+  "readOnly": true,
+  "noHostedWrites": true,
+  "primaryAndHistoryAgree": true,
+  "recentDigest": "2wxXcbVf7X1eV3Pba3dVH9qS3yd3UvfACuajzt7t82mx",
+  "recentUsdcAcceptedAgainstHistoricalFacts": true,
+  "wrongAmountRejected": true,
+  "oldDigest": "6VhmPjKGe8V6MfBTwYsHUDHB7ayKsXq8SH8dChfvXMfo",
+  "primaryUnavailable": true,
+  "oldRetrievedByFallback": true,
+  "oldTimestamp": "2026-09-13T22:08:40.476Z",
+  "oldCheckpoint": "322303257",
+  "oldNonUsdcRejected": true,
+  "scope": "Source candidate only; live tournament remains closed. Public endpoints have no guaranteed availability."
+}

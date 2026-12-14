@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-10",
+  "candidate": false,
+  "browserProxyTlsBypass": true,
+  "viewports": [
+    {
+      "width": 320,
+      "labels": [
+        {
+          "text": "5 USDC entry",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 289.9375,
+          "clipped": false
+        },
+        {
+          "text": "3 lives per run",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 289.9375,
+          "clipped": false
+        },
+        {
+          "text": "Unlimited attempts",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 289.9375,
+          "clipped": false
+        }
+      ],
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "labels": [
+        {
+          "text": "5 USDC entry",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 358,
+          "clipped": false
+        },
+        {
+          "text": "3 lives per run",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 358,
+          "clipped": false
+        },
+        {
+          "text": "Unlimited attempts",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 358,
+          "clipped": false
+        }
+      ],
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "labels": [
+        {
+          "text": "5 USDC entry",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 146.671875,
+          "clipped": false
+        },
+        {
+          "text": "3 lives per run",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 157.171875,
+          "clipped": false
+        },
+        {
+          "text": "Unlimited attempts",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 207.078125,
+          "clipped": false
+        }
+      ],
+      "noOverflow": true,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "labels": [
+        {
+          "text": "5 USDC entry",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 146.671875,
+          "clipped": false
+        },
+        {
+          "text": "3 lives per run",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 157.171875,
+          "clipped": false
+        },
+        {
+          "text": "Unlimited attempts",
+          "font": "18px",
+          "weight": "700",
+          "height": 48,
+          "width": 207.078125,
+          "clipped": false
+        }
+      ],
+      "noOverflow": true,
+      "errors": []
+    }
+  ]
+}

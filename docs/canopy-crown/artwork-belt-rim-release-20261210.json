@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "360a0d8db525626142ade057e86589f62b25268f",
+  "scope": "Static Contender and Champion artwork demo. No wallet access, grants or function changes.",
+  "environmentVerification": "No environment changes or secret reads.",
+  "baselineId": "6b1b070c67298a179cf893c0",
+  "baselinePaths": 1014,
+  "baselineFunctions": 67,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1b08ba9463b0190d322016",
+  "url": "https://tree-token.xyz/canopy-artwork-demo/",
+  "staticAssetsVerified": 4,
+  "existingFunctionsPreserved": 67,
+  "schedulesPreserved": 5,
+  "staticOnly": true,
+  "changedPaths": [
+    "/canopy-artwork-demo/index.html",
+    "/canopy-artwork-demo/studio.mjs",
+    "/canopy-artwork-demo/access.mjs",
+    "/canopy-artwork-demo/champion-belt-rim.png"
+  ],
+  "publishedLocked": true,
+  "existingSitePreserved": true
+}

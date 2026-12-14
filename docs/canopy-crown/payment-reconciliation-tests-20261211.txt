@@ -1,0 +1,33 @@
+✔ missing, failed, wrong memo and wrong sender evidence cannot resolve an intent (3.099306ms)
+✔ delayed receipt creates one entry; separate duplicate, late and incorrect-amount receipts create exact refunds (1.698187ms)
+✔ reconciliation and per-transfer refunds persist atomically and survive reload (3103.705629ms)
+✔ previously recorded extra payment requires review before closeout without consuming its receipt twice (0.753154ms)
+✔ HTTP reconciliation stays closed by default, rejects supplied facts and rechecks organizer access (40.334368ms)
+✔ persisted cancel: full refunds, retained contender, no champion, immutable lifecycle (2537.922325ms)
+✔ persisted no-eligible-scores: full refunds, retained contender, no champion, immutable lifecycle (1143.848249ms)
+✔ cancellation refuses unresolved entry payments even when caller claims reconciliation (0.971973ms)
+✔ persisted results lifecycle: test decisions cannot finalize; ties, disqualification and immutable payout snapshot (3130.417967ms)
+✔ run-bound capability records evidence after session expiry without authorizing a new run (29.074939ms)
+✔ reject forged capabilities, injected trust fields and foreign origins; public response hides secrets (2.594616ms)
+✔ production capability gates cannot be opened by client payload (0.705743ms)
+✔ prize records: verified transfer, invalid effects, duplicate receipt rollback, retry and reload (1152.103893ms)
+✔ refund records: verified transfer, invalid effects, duplicate receipt rollback, retry and reload (816.918573ms)
+✔ approved economics at all tier edges sum exactly, reserve is not counted twice (6.939276ms)
+✔ independent inclusive starts/exclusive ends preserve the last registration minute (0.351299ms)
+✔ confirmed entry is idempotent; returning wallet restores two distinct Contender rewards (2.403439ms)
+✔ pre-cutoff receipt can reconcile after cutoff; late transaction cannot (0.440163ms)
+✔ fresh game-over and campaign accepted, best and earliest tie retained, arbitrary high scores not clamped (9.040499ms)
+✔ reject wrong build, holder loss, fabricated/continued/debug/cross-event proof and late evidence (1.239105ms)
+✔ final snapshots survive lifecycle change; four rewards; settlement must have verified transaction (1.100978ms)
+✔ no scores refunds, cancellation retains Contender, unauthorized admin and stale version rejected (0.526743ms)
+✔ overlapping outages union then round once; public view hides private destinations (0.942529ms)
+✔ chain receipt adapter enforces actual effects, sender, asset, recipient, amount and memo (1.674902ms)
+✔ approved unfilled third-place share rolls to first without refunding other entrants (20.828225ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5413.81168

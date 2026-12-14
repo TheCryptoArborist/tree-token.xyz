@@ -1,0 +1,26 @@
+{
+  "live": true,
+  "viewports": [
+    {
+      "width": 390,
+      "headerWalletVisible": true,
+      "logosLoaded": true,
+      "datesPending": true,
+      "noOverflow": true,
+      "inlinePicker": true,
+      "midnightCleanup": true
+    },
+    {
+      "width": 1440,
+      "headerWalletVisible": true,
+      "logosLoaded": true,
+      "datesPending": true,
+      "noOverflow": true,
+      "inlinePicker": true,
+      "midnightCleanup": true
+    }
+  ],
+  "failedStatusRecoverable": true,
+  "safeInitialHtml": true,
+  "reducedMotion": true
+}

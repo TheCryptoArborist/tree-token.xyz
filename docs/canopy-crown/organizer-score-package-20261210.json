@@ -1,0 +1,19 @@
+{
+  "name": "canopy-score-test",
+  "path": "/home/runner/work/tree-token.xyz/tree-token.xyz/.netlify/canopy-score-test/canopy-score-test.zip",
+  "sha256": "1f15aa9e636eaa1340cc3709c556e6c9d9940ef06ef6e7af30fbdd33d0ec08bf",
+  "bytes": 527262,
+  "runtimeVersion": "nodejs22.x",
+  "invocationMode": "stream",
+  "buildData": {
+    "bootstrapVersion": "2.24.0",
+    "runtimeAPIVersion": 2
+  },
+  "opensAt": 1796923990710,
+  "expiresAt": 1797010390710,
+  "profile": {
+    "protocol": "canopy-ordered-input-candidate-1",
+    "engineSha256": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+    "packageSha256": "9e7e83d3336f5f2b834d7c50382b61305f932d9adb283f51f5bc01242ed8f481"
+  }
+}

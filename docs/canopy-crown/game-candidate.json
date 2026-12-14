@@ -1,0 +1,18 @@
+{
+  "partial": true,
+  "publishable": false,
+  "source": {
+    "revision": "r25",
+    "source": "c5a4e72829716236a6c3896bb7e41cacaef6ff67",
+    "engine": "50eed561fed042484a650584432fbb546c616fc32592dc33b89fb888e418c75a",
+    "entry": "46906d897fc2c1260bedcfc72a6d4e8a2ff82156f5dc49af46c762f06569a1fc"
+  },
+  "engineSha256": "dbeb1dd7ecd2c721ca9a1a82fa004be82f8464c03182245faf4cba03bfd5da97",
+  "patch": "Only branchMount is replaced; all other r25 engine bytes preserved.",
+  "blocked": [
+    "Authoritative replay/evidence validation",
+    "Game entry and wallet bridge",
+    "Canvas art alignment visual review",
+    "Live full inventory composition"
+  ]
+}

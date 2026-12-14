@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "d756a767ea258c19ff32b90b93666d8962f00cd7",
+  "scope": "Explicit shared Arcade sign-out in tournament wallet dialog; all backend packages preserved.",
+  "baselineId": "6b1ab636c48c0981f398be14",
+  "baselinePaths": 951,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1ab99e78ec57534574eca5",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 1,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "changedPaths": [
+    "/canopy-wallet-review/app.mjs"
+  ],
+  "addedPaths": [],
+  "existingSitePreserved": true
+}

@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-10",
+  "sourceCommit": "b587ee51a25a3f1b93335cacb65982257a4a77a2",
+  "scope": "Direct shared wallet controls above Arcade tabs; one Daily check-in card; no wallet or backend behavior changes.",
+  "baselineId": "6b1aa0efd3f6d193548ce798",
+  "baselinePaths": 948,
+  "baselineFunctions": 65,
+  "baselineSchedules": 5,
+  "productionChanged": true,
+  "candidateId": "6b1aa6147996d6a01bb4d8f1",
+  "url": "https://tree-token.xyz/canopy-wallet-review/",
+  "staticAssetsVerified": 3,
+  "existingFunctionsPreserved": 65,
+  "schedulesPreserved": 5,
+  "mutationsBlocked": true,
+  "signedOutStatusPassed": true,
+  "realWalletSignInTested": false,
+  "publishedLocked": true,
+  "liveSignedOutCheckPassed": true,
+  "changedPaths": [
+    "/scripts/arcade-signin-entry.mjs",
+    "/styles/arcade-signin-entry.css",
+    "/canopy-wallet-review/app.mjs"
+  ],
+  "addedPaths": [],
+  "existingSitePreserved": true
+}

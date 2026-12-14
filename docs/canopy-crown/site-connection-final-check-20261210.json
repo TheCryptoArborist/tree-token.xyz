@@ -1,0 +1,28 @@
+{
+  "deployId": "6b1ad934aa9c6a6325c3ae79",
+  "locked": true,
+  "settings": [
+    {
+      "key": "CROWN_STAGING_SUPABASE_URL",
+      "scopes": [
+        "builds"
+      ],
+      "secretProtected": false
+    },
+    {
+      "key": "CROWN_STAGING_SUPABASE_SECRET_KEY",
+      "scopes": [
+        "builds"
+      ],
+      "secretProtected": true
+    }
+  ],
+  "publicStatusPassed": true,
+  "writesBlocked": true,
+  "invalidSessionRejected": true,
+  "archivedPackageMatchesLive": true,
+  "productionChanged": false,
+  "workflowRun": 48599236080,
+  "artifactId": 16430481985,
+  "archive": "production/canopy-crown-functions/canopy-wallet-review.zip"
+}
