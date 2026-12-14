@@ -1,7 +1,7 @@
 -- Existing Crown ledger only. Preserve the function's existing grants.
 do $$ begin
-  if to_regprocedure('public.canopy_crown_commit_v1(integer,jsonb,jsonb,text,text)') is null then
-    raise exception 'missing-crown-ledger';
+  if (select md5(prosrc) from pg_proc where oid='public.canopy_crown_commit_v1(integer,jsonb,jsonb,text,text)'::regprocedure) is distinct from 'c5f383c779c1e507e7e3c377046b5d24' then
+    raise exception 'unexpected-crown-ledger-version';
   end if;
 end $$;
 create or replace function public.canopy_crown_commit_v1(p_expected_version integer,p_state jsonb,p_receipts jsonb,p_actor text,p_action text)
