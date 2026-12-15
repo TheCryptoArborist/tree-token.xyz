@@ -1,0 +1,81 @@
+/* Keep the quest independent of the height of the sharing tools. */
+#growth-today-panel #arcade-daily-participation .arcade-daily-work-grid:has(#result-share-controls:not([hidden])),
+#growth-today-panel #arcade-daily-participation .arcade-daily-work-grid:has(details[open]) {
+  grid-template-columns: minmax(0,1fr);
+  align-items: start;
+}
+#growth-today-panel #arcade-daily-participation #growth-quest-details > summary.growth-task {
+  display:grid;
+  grid-template-columns:64px minmax(0,1fr) auto;
+  align-items:center;
+  gap:12px;
+  padding:16px;
+}
+#growth-today-panel #growth-quest-details > summary .growth-task-art {
+  width:64px; height:72px; object-fit:contain;
+}
+#growth-today-panel #growth-quest-details > summary .growth-task-copy h3 {
+  font-size:clamp(18px,1.45vw,22px); margin:0 0 4px;
+}
+#growth-today-panel #growth-quest-details > summary .growth-task-copy :is(p,.growth-quest-state) {
+  font-size:16px; line-height:1.45;
+}
+#growth-today-panel #growth-quest-details > summary .growth-task-disclosure {
+  grid-column:3; font-size:15px; min-height:44px; align-content:center;
+}
+#growth-today-panel #result-share-controls:not([hidden]) {
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(295px,1fr);
+  gap:20px; align-items:start;
+}
+#growth-today-panel #result-share-controls > * {min-width:0; margin:0; width:100%; box-sizing:border-box}
+#growth-today-panel #result-share-controls .mission-card {padding:18px}
+#growth-today-panel #guided-share-score canvas {display:block; width:100%; height:auto}
+#growth-today-panel #growth-check-in-task #daily-month-link {
+  display:inline-flex; gap:9px; min-height:46px; margin:8px 0 0;
+  padding:4px 14px 4px 8px; border:1px solid #ffe082; border-radius:12px;
+  background:linear-gradient(115deg,#ffe997,#ffc75c); color:#102d2b;
+  text-decoration:none; font:800 16px/1.2 system-ui; box-shadow:0 3px 12px #ffc75c22;
+}
+#growth-today-panel #daily-month-link::before {
+  content:""; flex:none; width:34px; height:34px;
+  background:center/contain no-repeat url('/play/grove-chess/assets/badges/new-growth.svg');
+}
+#daily-month-link svg {display:none}
+#daily-month-link:hover {filter:brightness(1.08)}
+#daily-month-link:focus-visible {outline:3px solid #85ffdd; outline-offset:3px}
+#growth-today-panel #growth-check-in-task .growth-task-copy {min-width:0; flex:1 1 220px}
+#growth-today-panel #growth-check-in-task .daily-reset {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 10px;
+  width:100%; margin-top:7px; color:#d0f7ef; font:600 14px/1.4 system-ui; order:3;
+}
+#growth-check-in-task .daily-reset strong {
+  color:#ffdd83; font:800 21px/1.25 system-ui; font-variant-numeric:tabular-nums;
+}
+#growth-check-in-task .daily-reset[hidden],
+#growth-today-panel:has(.daily-reset:not([hidden])) .forest-clock {display:none!important}
+@media(max-width:900px) {
+  #growth-today-panel #arcade-daily-participation .arcade-daily-work-grid:not(:has(details[open])),
+  #growth-today-panel #result-share-controls:not([hidden]) {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:560px) {
+  #growth-today-panel #arcade-daily-participation #growth-quest-details > summary.growth-task {
+    grid-template-columns:48px minmax(0,1fr); gap:8px 12px; padding:12px;
+  }
+  #growth-today-panel #growth-quest-details > summary .growth-task-art {width:48px;height:56px}
+  #growth-today-panel #growth-quest-details > summary .growth-task-disclosure {grid-column:2}
+}
+@media(min-width:901px) {
+  #growth-today-panel #result-share-controls:not([hidden]):has(.share-card-preview) {
+    row-gap:8px; grid-template-rows:auto auto auto auto auto;
+  }
+  #growth-today-panel #result-share-controls #guided-share-score:has(.share-card-preview) {display:contents}
+  #growth-today-panel #guided-share-score > select {grid-area:1/1; min-width:0; width:100%}
+  #growth-today-panel #guided-share-score > .share-template-choices {grid-area:2/1}
+  #growth-today-panel #guided-share-score > canvas {grid-area:3/1/6/2; align-self:start}
+  #growth-today-panel #guided-share-score > .share-message {grid-area:1/2}
+  #growth-today-panel #guided-share-score > .share-actions {grid-area:2/2}
+  #growth-today-panel #guided-share-score > .growth-small {grid-area:3/2}
+  #growth-today-panel #guided-share-score > .share-status {grid-area:4/2}
+  #growth-today-panel #result-share-controls:has(.share-card-preview) > form {grid-area:5/2}
+}
