@@ -41,6 +41,7 @@ async function run(chain,symbol){
  const route=$('route').textContent
  assert.equal(route,['bsc','robinhood'].includes(chain)?'Blink':'Fast MCTP')
  assert(!$('review'))
+ assert.equal($('action').textContent,'Swap SUI for '+symbol)
  assert($('addresses').textContent.toLowerCase().includes(dest))
  await $('action').onclick()
  assert(prepared,$('note').textContent)

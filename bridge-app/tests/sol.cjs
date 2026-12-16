@@ -21,8 +21,8 @@ $('solWallet').value=provider
 await $('action').onclick();assert($('apps').open);assert(!$('metamask').hidden)
 if(provider==='metamask')assert.equal($('metamask').href,'https://link.metamask.io/dapp/'+url.slice(8)+'&treeWallet=metamask')
 else assert(decodeURIComponent($(provider).href).includes(url));$('closeApps').click()
-let prepared
-const capture=async tx=>{prepared=VersionedTransaction.deserialize(tx.serialize());if(submitted)return {signature};throw Object.assign(Error('declined'),{code:4001})}
+let prepared,requests=0
+const capture=async tx=>{requests++;assert.equal($('action').textContent,'Waiting for wallet…');prepared=VersionedTransaction.deserialize(tx.serialize());if(submitted)return {signature};throw Object.assign(Error('declined'),{code:4001})}
 const wallet={publicKey:key,connect:async()=>({publicKey:key})}
 let change
 if(provider==='metamask'){
@@ -44,13 +44,21 @@ else {wallet.signTransaction=capture;w.solflare=wallet}
 w.ethereum={request:async()=>{throw Error('EVM request')}}
 await $('action').onclick();assert($('disconnect').textContent.includes(key.toString().slice(0,6)))
 $('amount').value=submitted?'5':symbol==='SOL'?'0.1':'10';$('recipient').value=dest;$('amount').oninput()
+assert.equal($('action').textContent,'Getting quote…')
+assert($('action').disabled)
+assert($('addresses').textContent.includes(dest))
 for(let i=0;i<180&&$('note').textContent.includes('Checking');i++)await new Promise(r=>setTimeout(r,100))
 assert(!$('action').disabled,$('note').textContent)
 assert.equal($('route').textContent,'Fast MCTP')
 assert(!$('review'));assert($('tree-fee').textContent.includes('0.1%'));assert($('addresses').textContent.includes(dest))
-assert.equal($('action').textContent,'Continue in wallet')
+assert.equal($('action').textContent,'Swap '+symbol+' for SUI')
 assert(!prepared)
+const swap=$('action').onclick()
+assert($('action').disabled)
+assert.equal($('action').textContent,'Preparing swap…')
 await $('action').onclick()
+await swap
+assert.equal(requests,1,$('note').textContent)
 assert(prepared,$('note').textContent)
 assert(prepared.signatures[0].every(b=>b===0))
 if(symbol==='USDC'){

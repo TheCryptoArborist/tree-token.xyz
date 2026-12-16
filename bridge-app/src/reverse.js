@@ -52,6 +52,8 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
     locked=v
     $('controls').disabled=v
     action.disabled=v||Boolean(account&&!quote?.sender)
+    if(v)action.textContent=account?'Preparing swap…':'Connecting…'
+    else if(!account)action.textContent='Connect Sui wallet'
   }
   function disconnect(){
     off?.()
@@ -69,7 +71,7 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
     quote=null
     $('output').textContent='0'
     $('minimum').textContent=$('route').textContent=note.textContent=''
-    action.textContent=account?'Continue in wallet':'Connect Sui wallet'
+    action.textContent=!account?'Connect Sui wallet':!amount.value?'Enter SUI amount':'Enter an EVM address'
     action.disabled=locked||!!account
     const toChain=network.value,symbol=token.value,blink=isBlink(toChain)
     const toToken=chains[toChain].tokens[symbol].address
@@ -82,12 +84,14 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
         if(dest===ZeroAddress)throw Error()
       }catch{return void(note.textContent='Enter a valid nonzero EVM address.')}
     }
+    if(sender&&dest)$('addresses').textContent='To '+chains[toChain].name+'\n'+dest
     if(!amount.value)return
     try{
       if(!/^\d+(\.\d{0,9})?$/.test(amount.value))throw Error()
       units=parseUnits(amount.value,9)
       if(units<=0n||units>100000000000n)throw Error()
-    }catch{return void(note.textContent='Enter up to 100 SUI with at most 9 decimals.')}
+    }catch{if(sender)action.textContent='Check SUI amount';return void(note.textContent='Enter up to 100 SUI with at most 9 decimals.')}
+    if(sender&&dest)action.textContent='Getting quote…'
     note.textContent='Checking live price…'
     timer=setTimeout(async()=>{
       try{
@@ -105,10 +109,10 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
         $('minimum').textContent='Minimum received '+q.minReceived+' '+symbol+' · 1 SUI ≈ '+format(q.expectedAmountOut/Number(amount.value))+' '+symbol
         $('route').textContent=blink?'Blink':'Fast MCTP'
         note.textContent=dest?'':'Enter your receiving EVM address.'
-        if(bound)$('addresses').textContent='To '+chains[toChain].name+'\n'+dest
+        if(bound)action.textContent='Swap SUI for '+symbol
         action.disabled=locked||!bound
         expiry=setTimeout(()=>{if(!locked&&id===revision)refresh()},60000)
-      }catch(e){if(id===revision)note.textContent=e.message}
+      }catch(e){if(id===revision){note.textContent=e.message;if(sender&&dest)action.textContent='Refresh quote'}}
     },420)
   }
   for(const [key,c] of Object.entries(chains))if(key!=='solana')network.add(new Option(c.name,key))
@@ -168,6 +172,7 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
           throw Error('Unexpected debit in Sui simulation.')
       }
       check()
+      action.textContent='Waiting for wallet…'
       note.textContent='Review the transaction and gas in your wallet.'
       const {digest}=await w.features[feature].signAndExecuteTransaction({account:a,chain,transaction:ready})
       if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(digest))throw Error('Missing transaction digest.')

@@ -133,12 +133,20 @@ const cap=()=>parseUnits(limits[token.value],asset().decimals)
 const limit=()=>limits[token.value]+' '+token.value
 function updateAction(){
   $('limit').textContent=limit()
-  $('addresses').hidden=!current?.bound
-  $('addresses').textContent=current?.bound?'From '+account+'\nTo '+current.dest:''
-  $('warning').hidden=!current?.bound
-  $('warning').textContent=!sol()&&!isNative()?'If required, approve only '+amount.value+' '+token.value+' in your wallet. Then check the fresh quote and continue again to swap.':'Verify the recipient before signing.'
-  action.disabled=busy || Boolean(account && (!current || !current.bound))
-  action.textContent=!account?'Connect Wallet':!amount.value?'Enter '+token.value+' amount':Number(amount.value)>Number(limits[token.value])?'Limit is '+limit():!validSui(recipient.value.trim())?'Enter a Sui address':'Continue in wallet'
+  const dest=recipient.value.trim()
+  const readyAddress=account&&validSui(dest)
+  $('addresses').hidden=!readyAddress
+  $('addresses').textContent=readyAddress?'From '+account+'\nTo '+dest:''
+  $('warning').hidden=!readyAddress
+  $('warning').textContent=!sol()&&!isNative()?'If needed, approve only '+amount.value+' '+token.value+' in your wallet. Then check the new quote and tap Swap.':'Verify the recipient before signing.'
+  action.disabled=busy || Boolean(account && !current?.bound)
+  if(busy)action.textContent=account?'Preparing swap…':'Connecting…'
+  else if(!account)action.textContent='Connect Wallet'
+  else if(!amount.value)action.textContent='Enter '+token.value+' amount'
+  else if(Number(amount.value)>Number(limits[token.value]))action.textContent='Limit is '+limit()
+  else if(!readyAddress)action.textContent='Enter a Sui address'
+  else if(!current?.bound)action.textContent=note.textContent.startsWith('Checking')?'Getting quote…':'Check amount or refresh'
+  else action.textContent='Swap '+token.value+' for SUI'
   $('disconnect').hidden=!account
   $('disconnect').textContent=account?'Disconnect '+account.slice(0,6)+'…'+account.slice(-4):'Disconnect wallet'
   $('solWallet').disabled=$('provider').disabled=!!account
@@ -162,6 +170,7 @@ function refresh(){
     if(units<=0n)throw Error()
   }catch{note.textContent='Enter a positive amount with up to '+decimals+' decimal places.';return}
   note.textContent='Checking live price…'
+  updateAction()
   timer=setTimeout(async()=>{
     try{
       const blink=isBlink(fromChain)
@@ -186,7 +195,7 @@ function refresh(){
       updateAction()
       expiry=setTimeout(()=>{if(!busy && revision===id)refresh()},30000)
     }catch(err){
-      if(id===revision)note.textContent=err.message||'Quote unavailable. Please retry.'
+      if(id===revision){note.textContent=err.message||'Quote unavailable. Please retry.';updateAction()}
     }
   },420)
 }
@@ -326,6 +335,7 @@ async function submitSwap(){
          message.staticAccountKeys[0].toBase58()!==order.account ||
          (directUsdc && !message.staticAccountKeys[1].equals(signers[0].publicKey)) || tx.serialize().length>1232)throw Error('Unsupported Solana transaction. Refresh your quote.')
       if(directUsdc)tx.sign(signers)
+      action.textContent='Waiting for wallet…'
       note.textContent='Review the swap in your Solana wallet.'
       if(wallet.signAndSendTransaction){
         const result=await wallet.signAndSendTransaction(tx,{skipPreflight:false,preflightCommitment:'confirmed'})
@@ -340,8 +350,10 @@ async function submitSwap(){
     }else{
     const target='0x'+network.id.toString(16)
     if(Number(await wallet.request({method:'eth_chainId'}))!==network.id){
+      action.textContent='Switch to '+network.name+' in wallet'
       await wallet.request({method:'wallet_switchEthereumChain',params:[{chainId:target}]})
     }
+    action.textContent='Preparing swap…'
     const provider=new BrowserProvider(wallet)
     if(Number((await provider.getNetwork()).chainId)!==network.id)throw Error('Switch to '+network.name+' and retry.')
     requireFresh()
@@ -354,6 +366,7 @@ async function submitSwap(){
       if(!active || getAddress(active)!==order.account || Number(await wallet.request({method:'eth_chainId'}))!==network.id)
         throw Error('Reconnect your wallet on '+network.name+'.')
       requireFresh()
+      action.textContent=to===targetContract?'Waiting for wallet…':'Approve '+token.value+' in wallet'
       note.textContent=message
       return wallet.request({method:'eth_sendTransaction',params:[{...request,gas:toQuantity(gas*110n/100n)}]})
     }
@@ -381,6 +394,7 @@ async function submitSwap(){
       link.style.overflowWrap='anywhere'
       link.textContent=token.value+' approval on '+network.name+' · '+approval
       $('history').prepend(link)
+      action.textContent='Waiting for approval…'
       note.textContent='Waiting for approval. The swap still needs your confirmation.'
       for(let i=0;i<45;i++){
         if(order!==current)return

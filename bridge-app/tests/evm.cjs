@@ -48,7 +48,7 @@ $('recipient').value='0x12';$('amount').value=amt;$('amount').oninput();assert($
 $('recipient').value=dest;$('amount').oninput();await wait()
 assert.equal($('route').textContent,['bsc','robinhood'].includes(chain)?'Blink':'Fast MCTP')
 assert(!$('review'));assert($('tree-fee').textContent.includes('0.1%'));assert($('addresses').textContent.includes(dest))
-assert.equal($('action').textContent,'Continue in wallet')
+assert.equal($('action').textContent,'Swap '+symbol+' for SUI')
 assert.deepEqual(calls,['eth_requestAccounts'])
 let spender
 if(!native){
