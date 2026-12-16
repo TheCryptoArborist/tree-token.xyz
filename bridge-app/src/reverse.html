@@ -10,7 +10,9 @@
 <fieldset id="controls">
 <div class="box"><div class="row"><label for="amount">From Sui mainnet</label><strong>SUI</strong></div>
 <input id="amount" placeholder="0.00" inputmode="decimal" autocomplete="off"></div>
-<div class="arrow" aria-hidden="true">↓</div>
+<button id="flip" class="arrow" type="button" title="Get SUI" aria-label="Reverse swap direction · Get SUI">
+<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20V4m-4 4 4-4 4 4M17 4v16m-4-4 4 4 4-4"/></svg>
+</button>
 <div class="box"><div class="row"><label for="toChain">Receive on</label><select id="toChain"></select></div>
 <div class="row"><output id="output">0</output><select id="toToken" aria-label="Receive token"></select></div></div>
 <div class="row"><span id="route"></span><button id="refresh">↻ Refresh</button></div>

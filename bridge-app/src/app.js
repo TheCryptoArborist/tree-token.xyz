@@ -101,6 +101,9 @@ wallets.on('register',loadDestinations)
 wallets.on('unregister',loadDestinations)
 for(const [name,c] of Object.entries(chains))chain.add(new Option(c.name,name))
 function changeChain(){
+  $('flip').disabled=sol()
+  $('oneWay').hidden=!sol()
+  $('flip').title=sol()?'Solana is available only as a sending network':'Send from Sui'
   token.replaceChildren(...Object.keys(chains[chain.value].tokens).map(t=>new Option(t,t)))
   $('gas').textContent=token.value
   amount.value=''
@@ -431,14 +434,27 @@ const outboundCopy=['Send from Sui','Choose from 18 swaps to 8 EVM networks. Pay
   'Swap from SUI']
 function direction(out){
   if(busy||reverse.busy()||review.open||$('apps').open||root.hidden===out)return
+  if(out&&sol())return
   amount.value=recipient.value=''
   disconnect()
   reverse.reset()
+  const target=document.querySelector('#reverse')
+  const back=id=>target.shadowRoot.getElementById(id)
+  if(out){
+    back('toChain').value=chain.value
+    back('toChain').onchange()
+    back('toToken').value=token.value
+    back('toToken').onchange()
+  }else{
+    chain.value=back('toChain').value
+    changeChain()
+    token.value=back('toToken').value
+    refresh()
+  }
   root.hidden=out
-  document.querySelector('#reverse').hidden=!out
-  document.querySelector('#inbound').setAttribute('aria-pressed',String(!out))
-  document.querySelector('#outbound').setAttribute('aria-pressed',String(out))
+  target.hidden=!out
   intro.forEach((e,i)=>e.textContent=(out?outboundCopy:original)[i])
+  ;(out?back:$)('flip').focus({preventScroll:true})
 }
-document.querySelector('#inbound').onclick=()=>direction(false)
-document.querySelector('#outbound').onclick=()=>direction(true)
+$('flip').onclick=()=>direction(true)
+document.querySelector('#reverse').shadowRoot.getElementById('flip').onclick=()=>direction(false)

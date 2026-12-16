@@ -18,7 +18,14 @@ async function run(chain,symbol){
  [feature]:{signAndExecuteTransaction:async x=>{prepared=x;throw Object.assign(Error('declined'),{code:4001})}}
  }}
  w.dispatchEvent(new w.CustomEvent('wallet-standard:register-wallet',{detail:api=>api.register(wallet)}))
- w.document.querySelector('#outbound').click()
+ const from=id=>w.document.querySelector('#tree-swap').shadowRoot.getElementById(id)
+ from('chain').value='solana';from('chain').onchange()
+ assert(from('flip').disabled)
+ from('chain').value=chain;from('chain').onchange()
+ from('token').value=symbol
+ from('flip').click()
+ assert.equal($('toChain').value,chain)
+ assert.equal($('toToken').value,symbol)
  assert.equal($('toChain').options.length,8)
  $('toChain').value=chain;$('toChain').onchange()
  $('toToken').value=symbol;$('toToken').onchange()
@@ -41,7 +48,10 @@ async function run(chain,symbol){
  assert.equal(prepared.chain,'sui:mainnet')
  assert.equal(prepared.transaction.getData().sender,address)
  assert.equal($('note').textContent,'Cancelled in wallet.')
- w.document.querySelector('#inbound').click()
+ $('flip').click()
+ assert.equal(from('chain').value,chain)
+ assert.equal(from('token').value,symbol)
+ assert.equal($('recipient').value,'')
  assert.equal(w.document.querySelector('#tree-swap').hidden,false)
  console.log('PASS',chain,symbol,route,'10 bps simulated')
  }catch(e){console.log('FAIL',chain,symbol,e.stack.slice(0,370));process.exitCode=1}

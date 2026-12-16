@@ -4,7 +4,7 @@ Continue in TheCryptoArborist/tree-token.xyz on branch feat/tree-sui-bridge. Thi
 
 ## Send from Sui
 
-Select Send from Sui to swap native SUI to any of the 18 EVM assets in src/chains.json. Connect a Sui mainnet Wallet Standard account supporting sui:signAndExecuteTransaction. On mobile use a compatible wallet browser. Enter the receiving EVM address separately. Changing direction clears inputs and local wallet selection. No Solana destination is offered.
+Use the arrows between the swap fields on an EVM pair to swap native SUI to any of the 18 EVM assets in src/chains.json. Connect a Sui mainnet Wallet Standard account supporting sui:signAndExecuteTransaction. On mobile use a compatible wallet browser. Enter the receiving EVM address separately. Changing direction clears inputs and local wallet selection. No Solana destination is offered.
 
 Reverse swaps use a 100 SUI test cap, 1% slippage, a 60-second review window and a 0.1 SUI gas budget ceiling. The SDK prepares a transaction which the Sui mainnet GraphQL service simulates before the wallet prompt. The 12 Fast MCTP pairs use the EVM referral address. The six BNB Smart Chain and Robinhood pairs use Blink with the Sui referral address. All require 10 bps. Actual settlement, wallet compatibility and referral collection remain unverified for reverse swaps. Review on-chain payload validation and pending transaction recovery before production.
 
