@@ -1,0 +1,25 @@
+.bridgeLayout{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,485px);gap:7%;align-items:center;max-width:1050px;margin:clamp(40px,8vh,100px) auto}
+.bridgeIntro a{color:var(--mint);font-size:14px}
+.bridgeMark{margin:38px 0 16px;display:flex;align-items:center;gap:14px;letter-spacing:.16em;font-size:14px;font-weight:850}
+.bridgeMark img{border-radius:16px}
+.bridgeIntro h1{font-size:clamp(52px,6vw,84px);margin:0;line-height:1;color:var(--gold)}
+.bridgeIntro>p{font-size:21px;line-height:1.45;max-width:400px;margin:20px 0 30px}
+.bridgeHelp{border-top:1px solid var(--edge);padding:22px 0;max-width:425px}
+.bridgeHelp h2{font-size:17px;margin:0;color:inherit}
+.bridgeHelp p{font-size:15px;color:#bdcfda;margin:10px 0 14px}
+.bridgeTop{display:flex;align-items:center;justify-content:space-between;margin:0 6px 16px;gap:8px;flex-wrap:wrap}
+.bridgeTop strong{font-size:21px}
+.bridgeTop span{font-size:13px;color:var(--gold)}
+.bridgeCard{min-width:0}
+@media(max-width:760px){
+ .bridgeLayout{display:flex;flex-direction:column;align-items:stretch;max-width:485px;margin:20px auto 36px;gap:0}
+ .bridgeIntro{display:contents}
+ .bridgeMark{margin:16px 0 10px;font-size:12px}
+ .bridgeMark img{width:34px;height:34px;border-radius:8px}
+ .bridgeIntro h1{font-size:40px}
+ .bridgeIntro>p{font-size:16px;margin:8px 0 20px}
+ .bridgeHelp{order:3;margin-top:22px}
+ .bridgeTop strong{font-size:16px}
+ .bridgeTop{margin-bottom:10px}
+ header nav{flex-wrap:wrap}
+}

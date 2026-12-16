@@ -1,0 +1,22 @@
+{
+  "name": "tree-swap",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node tests/evm.cjs && node tests/sol.cjs",
+    "preview": "npm run build && node preview.mjs"
+  },
+  "dependencies": {
+    "@mayanfinance/swap-sdk": "16.2.0",
+    "@solana/web3.js": "1.99.0",
+    "@wallet-standard/app": "1.1.1",
+    "bs58": "6.0.0",
+    "buffer": "6.0.3",
+    "esbuild": "0.28.2",
+    "ethers": "6.17.0"
+  },
+  "devDependencies": {
+    "@metamask/solana-wallet-standard": "1.0.0",
+    "jsdom": "26.1.0"
+  }
+}

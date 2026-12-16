@@ -1,0 +1,139 @@
+{
+  "ethereum": {
+    "name": "Ethereum",
+    "id": 1,
+    "tokens": {
+      "ETH": {
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 18
+      },
+      "USDC": {
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "decimals": 6
+      }
+    }
+  },
+  "base": {
+    "name": "Base",
+    "id": 8453,
+    "tokens": {
+      "ETH": {
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 18
+      },
+      "USDC": {
+        "address": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+        "decimals": 6
+      }
+    }
+  },
+  "arbitrum": {
+    "name": "Arbitrum",
+    "id": 42161,
+    "tokens": {
+      "ETH": {
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 18
+      },
+      "USDC": {
+        "address": "0xaf88d065e77c8cc2239327c5edb3a432268e5831",
+        "decimals": 6
+      }
+    }
+  },
+  "optimism": {
+    "name": "Optimism",
+    "id": 10,
+    "tokens": {
+      "ETH": {
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 18
+      },
+      "USDC": {
+        "address": "0x0b2c639c533813f4aa9d7837caf62653d097ff85",
+        "decimals": 6
+      }
+    }
+  },
+  "polygon": {
+    "name": "Polygon",
+    "id": 137,
+    "tokens": {
+      "POL": {
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 18
+      },
+      "USDC": {
+        "address": "0x3c499c542cef5e3811e1192ce70d8cc03d5c3359",
+        "decimals": 6
+      }
+    }
+  },
+  "avalanche": {
+    "name": "Avalanche",
+    "id": 43114,
+    "tokens": {
+      "AVAX": {
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 18
+      },
+      "USDC": {
+        "address": "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e",
+        "decimals": 6
+      }
+    }
+  },
+  "bsc": {
+    "name": "BNB Smart Chain",
+    "id": 56,
+    "tokens": {
+      "BNB": {
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 18
+      },
+      "USDT": {
+        "address": "0x55d398326f99059ff775485246999027b3197955",
+        "decimals": 18
+      },
+      "USDC": {
+        "address": "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+        "decimals": 18
+      }
+    }
+  },
+  "robinhood": {
+    "name": "Robinhood Chain",
+    "id": 4663,
+    "tokens": {
+      "ETH": {
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 18
+      },
+      "WETH": {
+        "address": "0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73",
+        "decimals": 18
+      },
+      "USDG": {
+        "address": "0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168",
+        "decimals": 6
+      }
+    }
+  },
+  "solana": {
+    "name": "Solana",
+    "tokens": {
+      "SOL": {
+        "address": "0x0000000000000000000000000000000000000000",
+        "decimals": 9
+      },
+      "USDC": {
+        "address": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+        "decimals": 6
+      },
+      "USDT": {
+        "address": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+        "decimals": 6
+      }
+    }
+  }
+}

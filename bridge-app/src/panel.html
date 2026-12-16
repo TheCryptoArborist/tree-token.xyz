@@ -1,0 +1,67 @@
+<style>
+:host{display:block;color:#f5fbfa;font:14px/1.5 Inter,system-ui;--accent:var(--mint,#29f6b5);--line:#243e4b;--muted:#b4c6d3}
+*{box-sizing:border-box}
+fieldset,dialog{background:#07131c;border:1px solid var(--line);padding:18px;border-radius:22px;color:inherit;margin:0;min-width:0}
+button,select,input{font:inherit;color:inherit;cursor:pointer;background:#102633;border:1px solid var(--line);border-radius:12px;padding:10px;min-width:0;max-width:100%}
+input{cursor:text;width:100%}button:hover,select:hover{border-color:var(--accent)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.box{background:#0c1e29;border-radius:16px;padding:14px}
+label,.muted,#details{color:var(--muted);font-size:13px}
+#amount,#output{background:none;font-size:clamp(22px,6vw,29px);border:none;padding:6px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#amount{flex:1}#token{font-weight:600}
+#chain{max-width:75%;padding:6px 8px}
+.arrow{margin:-9px auto;position:relative;border:4px solid #07131c;background:#163744;border-radius:50%;width:37px;text-align:center;color:var(--accent);font-size:19px}
+#rate,#disconnect,#refresh,#suiWallet{background:transparent;border:none;color:var(--accent);font-size:13px;padding:5px 0}
+#details{padding:9px 2px 0}
+#recipient{font:16px monospace}#provider,#solWallet{max-width:46%}#disconnect{overflow-wrap:anywhere}.row{flex-wrap:wrap}#amount{min-width:75px}
+#recipientLabel{margin:14px 0 7px}
+#action,#confirm{background:var(--accent);color:#0b2922;font-weight:700;padding:13px;font-size:15px}
+#action{width:100%;margin-top:10px}
+button:disabled{opacity:.55;cursor:default}
+#note{color:#ffda91;overflow-wrap:anywhere;margin-top:8px}
+#history a{display:block;color:var(--accent);padding:8px}
+#tree-fee{font-size:12px;color:var(--muted);margin:12px 0 0}
+dialog{margin:auto;width:min(410px,94%)}dialog::backdrop{background:#000a}
+#addresses{white-space:pre-line;overflow-wrap:anywhere;font:13px monospace;color:var(--muted)}
+h2{margin-top:0}
+#apps a[hidden]{display:none}#apps a{display:block;color:var(--accent);background:#102633;border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:14px;text-decoration:none;font-weight:600}
+#apps a::after{content:"";float:right;width:7px;height:7px;margin:6px 3px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#apps a:hover{border-color:var(--accent)}
+#apps button{margin-top:6px}
+#apps{max-height:90dvh;overflow:auto}
+</style>
+<fieldset id="controls">
+<div class="box">
+<div class="row"><label for="chain">From</label><select id="chain"></select></div>
+<div class="row"><input id="amount" aria-label="Amount to send" inputmode="decimal" autocomplete="off" placeholder="0.00"><select id="token" aria-label="Source token"></select></div>
+</div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="box">
+<div class="row"><span class="muted">Receive on Sui</span><button id="refresh">↻ Refresh</button></div>
+<div class="row"><output id="output">0</output><strong style="color:#8ed6ff;font-size:18px">SUI</strong></div>
+</div>
+<div id="details" hidden>
+<div class="row"><button id="rate" title="Flip rate"></button><span id="route"></span></div>
+<div class="row"><span>Minimum received</span><span id="minimum"></span></div>
+</div>
+<div class="row" id="recipientLabel"><label for="recipient">Your Sui mainnet address</label><select id="suiWallet" aria-label="Connect a Sui wallet" hidden></select></div>
+<input id="recipient" autocomplete="off" spellcheck="false" placeholder="0x…">
+<div class="row"><select id="solWallet" hidden aria-label="Solana wallet"><option value="metamask">MetaMask</option><option value="phantom">Phantom</option><option value="solflare">Solflare</option></select><select id="provider" hidden aria-label="EVM wallet"></select><button id="disconnect" hidden>Disconnect wallet</button></div>
+<div id="note" role="status"></div>
+<button id="action">Connect Wallet</button>
+<p id="tree-fee">Test limit <span id="limit"></span> per swap. Tree fee 0.1%. Mayan fees and network costs also apply. Keep <span id="gas"></span> on the source network for gas.</p>
+</fieldset>
+<div id="history"></div>
+<div class="muted" style="text-align:center;margin-top:12px">Powered by Mayan · SDK <span id="version"></span></div>
+<dialog id="review" aria-label="Review swap"><h2>Review swap</h2><strong id="summary"></strong><p id="addresses"></p><p id="terms"></p><p id="warning"></p><div class="row"><button id="cancel">Cancel</button><button id="confirm">Continue in wallet</button></div></dialog>
+
+<dialog id="apps" aria-labelledby="appTitle">
+<h2 id="appTitle">Open Tree in your wallet</h2>
+<p id="appPair"></p>
+<a id="metamask" rel="noreferrer">Open MetaMask</a>
+<a id="phantom" rel="noreferrer">Open Phantom</a>
+<a id="solflare" hidden rel="noreferrer">Open Solflare</a>
+<p class="muted">In the wallet browser, tap Connect Wallet and approve the connection. Enter the amount and recipient there.</p>
+<p class="muted">If your app doesn’t open, visit this page from a wallet browser that supports the selected network.</p>
+<button id="closeApps">Cancel</button>
+</dialog>
