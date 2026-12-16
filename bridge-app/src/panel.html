@@ -33,7 +33,9 @@ h2{margin-top:0}
 #apps{max-height:90dvh;overflow:auto}
 .receipt{position:relative;margin-bottom:16px;padding:20px 16px 16px;border:2px solid var(--accent);border-radius:20px;background:linear-gradient(145deg,#103e39,#071d25);box-shadow:0 6px 22px #0003;overflow-wrap:anywhere}
 .receipt h2{display:flex;gap:9px;align-items:center;font-size:clamp(19px,5vw,25px);line-height:1.2;color:var(--accent);margin:0 30px 14px 0}
-.receipt svg{flex:none}
+.receipt h2 span:first-child{flex:none;color:var(--accent)}
+.receipt[data-state=warning]{--accent:#ffd58b}
+.receipt[data-state=complete] p{color:var(--accent);font-size:18px;font-weight:700}
 .receipt button{position:absolute;right:4px;top:5px;width:44px;height:44px;background:transparent;font-size:24px;line-height:1;border:0;color:#bedad7}
 .receipt strong{font-size:16px}
 .receipt p{margin:5px 0 16px;color:#d1e6e6}
@@ -67,7 +69,7 @@ h2{margin-top:0}
 <button id="action">Connect Wallet</button>
 <p id="tree-fee">Test limit <span id="limit"></span> per swap. Tree fee 0.1%. Slippage 1%. Mayan fees and network costs also apply. Keep <span id="gas"></span> on the source network for gas.</p>
 </fieldset>
-<div id="history"></div>
+<div id="history" aria-live="polite"></div>
 <div class="muted" style="text-align:center;margin-top:12px">Powered by Mayan · SDK <span id="version"></span></div>
 
 

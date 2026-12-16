@@ -1,5 +1,79 @@
-// Keep the latest submission prominent until dismissed or a new swap starts.
-// The tracker stays in this tab's history even after the banner closes.
+const explorer='https://explorer.mayan.finance/tx/'
+const api='https://explorer-api.mayan.finance/v3/swap/trx/'
+const lifetime=24*60*60*1000
+
+function amount(value,symbol){
+  return /^\d{1,30}(\.\d{1,30})?$/.test(String(value)) && /^[A-Za-z0-9._-]{1,18}$/.test(symbol||'')
+    ? value+' '+symbol : ''
+}
+
+// Mayan documents clientStatus as the cross-chain settlement signal.
+// Source confirmation, an estimate, or a missing record cannot confirm delivery.
+function watch(hash,started,render,finish){
+  let timer,checking=false,errors=0,done=false
+  const age=()=>Date.now()-started
+  const wake=()=>{
+    clearTimeout(timer)
+    if(!document.hidden&&!checking&&!done)timer=setTimeout(check,0)
+  }
+  function stop(){
+    done=true
+    clearTimeout(timer)
+    document.removeEventListener('visibilitychange',wake)
+    window.removeEventListener('online',wake)
+    finish()
+  }
+  async function check(){
+    if(done||document.hidden||checking)return
+    if(age()>=lifetime){
+      render('Status unavailable','Automatic tracking ended. Check Mayan before retrying.','warning')
+      return stop()
+    }
+    checking=true
+    const controller=new AbortController()
+    const timeout=setTimeout(()=>controller.abort(),10000)
+    let delay=age()<120000?2000:age()<900000?10000:60000
+    try{
+      const response=await fetch(api+encodeURIComponent(hash),{
+        cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal
+      })
+      if(!response.ok){
+        if(response.status===429)delay=Math.max(delay,30000,Math.min(300000,Number(response.headers.get('retry-after'))*1000||0))
+        throw Error('Status not available')
+      }
+      const swap=await response.json()
+      const matches=swap?.sourceTxHash===hash || (/^0x[\da-f]{64}$/i.test(hash)&&swap?.sourceTxHash?.toLowerCase()===hash.toLowerCase())
+      if(!matches)throw Error('Unmatched source')
+      if(swap.clientStatus==='COMPLETED'){
+        const received=amount(swap.toAmount,swap.toTokenSymbol)
+        render('Swap completed',received?'Received '+received+'.':'Mayan confirmed delivery.','complete')
+        return stop()
+      }
+      if(swap.clientStatus==='REFUNDED'){
+        const refund=amount(swap.refundAmount,swap.refundTokenSymbol)
+        render('Swap refunded',refund?'Refunded '+refund+'.':'Mayan confirmed a refund.','warning')
+        return stop()
+      }
+      if(swap.clientStatus!=='INPROGRESS')throw Error('Unrecognized status')
+      errors=0
+      render('Swap in progress','Waiting for delivery. This updates automatically.','pending')
+    }catch{
+      errors++
+      if(errors>=3){
+        delay=Math.max(delay,Math.min(60000,2000*2**Math.min(errors-2,5)))
+        render('Checking status','Delivery is unconfirmed. Retrying automatically. Do not resubmit.','warning')
+      }
+    }finally{
+      clearTimeout(timeout)
+      checking=false
+      if(!done&&!document.hidden)timer=setTimeout(check,delay)
+    }
+  }
+  document.addEventListener('visibilitychange',wake)
+  window.addEventListener('online',wake)
+  timer=setTimeout(check,2000)
+}
+
 export function submissionNotice($){
   const region=document.createElement('div')
   region.setAttribute('role','status')
@@ -8,27 +82,58 @@ export function submissionNotice($){
   const dismiss=()=>region.replaceChildren()
   $('controls').addEventListener('input',dismiss)
   $('flip').addEventListener('click',dismiss)
-  return (hash,description)=>{
-    const url='https://explorer.mayan.finance/tx/'+encodeURIComponent(hash)
+  // Keep only pending public IDs and timestamps in this tab, separately per direction.
+  const reverse=!!$('toChain')
+  const key='tree.bridge.pending.'+(reverse?'out':'in')
+  const valid=reverse?/^[1-9A-HJ-NP-Za-km-z]{32,44}$/:/^(0x[\da-fA-F]{64}|[1-9A-HJ-NP-Za-km-z]{64,88})$/
+  const pending=new Map()
+  function save(){
+    try{
+      if(pending.size)sessionStorage.setItem(key,JSON.stringify([...pending].slice(-10)))
+      else sessionStorage.removeItem(key)
+    }catch{}
+  }
+  function show(hash,description,started=Date.now(),restored=false){
+    if(pending.has(hash))return
+    pending.set(hash,started)
+    if(!restored)save()
     const card=document.createElement('section')
     card.className='receipt'
     card.innerHTML=`
-      <button type="button" aria-label="Dismiss submission message">×</button>
-      <h2><svg width="28" height="28" aria-hidden="true" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="14" cy="14" r="12"/><path d="m8 14 4 4 8-8"/></svg>Swap submitted</h2>
+      <button type="button" aria-label="Dismiss swap status">×</button>
+      <h2><span aria-hidden="true"></span><span></span></h2>
       <strong></strong>
-      <p>Delivery is pending. Follow your swap below.</p>
+      <p></p>
       <a target="_blank" rel="noopener noreferrer">Track on Mayan Explorer <span aria-hidden="true">↗</span></a>`
     card.querySelector('strong').textContent=description
     const link=card.querySelector('a')
-    link.href=url
+    link.href=explorer+encodeURIComponent(hash)
     const saved=link.cloneNode(false)
-    saved.textContent=description+' · Mayan Explorer ↗'
     $('history').prepend(saved)
     card.querySelector('button').onclick=()=>{
       dismiss()
       $('amount').focus()
     }
+    function render(title,message,state){
+      if(card.querySelector('p').textContent===message)return
+      card.dataset.state=state
+      card.querySelector('h2 span').textContent=state==='complete'?'✓':state==='warning'?'!':'⇅'
+      card.querySelector('h2 span:last-child').textContent=title
+      card.querySelector('p').textContent=message
+      saved.textContent=title+' · '+description+(state==='complete'||title==='Swap refunded'?' · '+message:'')+' · Mayan Explorer ↗'
+    }
+    render(restored?'Checking status':'Swap submitted','Waiting for Mayan. This updates automatically.','pending')
     region.replaceChildren(card)
-    card.scrollIntoView?.({block:'center',behavior:'instant'})
+    if(!restored)card.scrollIntoView?.({block:'center',behavior:'instant'})
+    watch(hash,started,render,()=>{pending.delete(hash);save()})
   }
+  try{
+    const entries=JSON.parse(sessionStorage.getItem(key)||'[]')
+    for(const [hash,time] of entries.slice(-10)){
+      if(typeof hash==='string'&&valid.test(hash)&&Number.isFinite(time)&&time<=Date.now()&&Date.now()-time<lifetime)
+        show(hash,'Swap '+hash.slice(0,7)+'…'+hash.slice(-5),time,true)
+    }
+    save()
+  }catch{}
+  return show
 }

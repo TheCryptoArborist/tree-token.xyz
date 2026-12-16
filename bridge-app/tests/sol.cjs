@@ -76,7 +76,7 @@ assert.equal(prepared.message.staticAccountKeys[0].toString(),key.toString())
 const panel=$('controls').getRootNode()
 const card=panel.querySelector('.receipt')
 if(submitted){
- assert.equal(card.querySelector('h2').textContent,'Swap submitted')
+ assert.equal(card.querySelector('h2 span:last-child').textContent,'Swap submitted')
  assert.match(card.textContent,/5 USDC on Solana → SUI/)
  const track=card.querySelector('a')
  assert.equal(track.href,'https://explorer.mayan.finance/tx/'+signature)
