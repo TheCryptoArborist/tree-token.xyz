@@ -7,7 +7,9 @@ import {createSwapFromSolanaInstructions, fetchQuote, getSdkVersion, getSwapFrom
 import {BrowserProvider, getAddress, parseUnits, toQuantity, Interface, ZeroAddress} from 'ethers'
 import {getWallets} from '@wallet-standard/app'
 import chains from './chains.json'
-import template from './panel.html'
+import panelTemplate from './panel.html'
+import sceneStyles from './living.css'
+const template=panelTemplate.replace('</style>',()=>sceneStyles+'</style>')
 
 const root = document.querySelector('#tree-swap')
 const status = document.querySelector('#tree-status')
@@ -466,6 +468,10 @@ function direction(out){
   }
   root.hidden=out
   target.hidden=!out
+  const banner=document.querySelector('.livingBanner .livingScene')
+  const visible=out?target:root
+  banner.dataset.direction=out?'out':'in'
+  banner.dataset.state=visible.shadowRoot.querySelector('.receipt')?.dataset.state||'idle'
   listTokens(chains,out)
   intro.forEach((e,i)=>e.textContent=(out?outboundCopy:original)[i])
   ;(out?back:$)('flip').focus({preventScroll:true})

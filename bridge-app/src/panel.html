@@ -34,6 +34,7 @@ h2{margin-top:0}
 .receipt{--tone:var(--gold,#ffe05e);position:relative;overflow-wrap:anywhere;padding:20px;margin-bottom:18px;border:1px solid #306456;border-radius:24px;background:radial-gradient(ellipse at top right,#35205b55,transparent 65%),linear-gradient(125deg,#0b3029,#07151e 62%,#151329);box-shadow:0 12px 38px #0004;text-align:center}
 .receipt[data-state=complete]{--tone:var(--accent);border-color:#299d7b}
 .receipt[data-state=warning]{--tone:#ffbd84;border-color:#916738}
+.receipt .livingScene{margin:0 0 12px;border-radius:14px}
 .receipt h2{display:flex;gap:10px;align-items:center;font-size:clamp(19px,5vw,24px);line-height:1.2;margin:0 26px 18px 0;text-align:left}
 .receipt h2 span:first-child{display:grid;place-items:center;width:32px;height:32px;border:1px solid currentColor;border-radius:50%;color:var(--tone);background:#07141dc9;font-size:20px;flex:none}
 .receipt .dismiss{position:absolute;right:6px;top:12px;width:44px;height:44px;background:transparent;font-size:23px;line-height:1;border:0;color:#bedad7}
@@ -46,7 +47,10 @@ h2{margin-top:0}
 .receipt[data-state=complete] p{color:var(--tone);font-weight:800;font-size:19px}
 .receipt a:not([hidden]),.receipt .done:not([hidden]){display:block;width:100%;padding:12px 6px;font-weight:750;font-size:15px;border-radius:12px;text-decoration:none;text-align:center}
 .receipt .explorer{color:var(--accent);border:1px solid #286857;background:#06181d}
-.receipt .getTree{color:var(--gold,#ffe05e)}
+.receipt .getTree{color:var(--gold,#ffe05e);margin-top:10px;border:1px solid #66562d;background:linear-gradient(120deg,#302619,#14162c)}
+.receipt .getTree small{display:block;color:#cfdbdf;font-weight:500;margin:3px 0 10px}
+.receipt .getTree span{display:inline-block;padding:9px 20px;color:#241a04;background:var(--gold,#ffe05e);border-radius:12px;font-weight:850}
+.receipt .getTree:hover span{background:#ffefab}
 .receipt .done{background:linear-gradient(110deg,#27f0a6,#21d6cc);color:#001414;border:0;box-shadow:0 0 22px #22eeac22;margin-top:6px}
 .receipt a:hover{text-decoration:underline}
 .receipt :focus-visible{outline:3px solid #fff;outline-offset:2px}

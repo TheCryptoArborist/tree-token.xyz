@@ -41,3 +41,7 @@ The current tab stores up to ten pending transaction IDs and timestamps per dire
 ## Presentation checks
 
 Run node tests/branding.cjs and node tests/status.cjs after building. The navigation is a local adaptation of the homepage component with canonical links for staging. Reconcile future updates with the shared site navigation and avoid mounting two headers. The ten local PNGs use the logo URLs from Mayan token metadata in src/tokens/sources.json. Allow bundled data images plus https://tree-token.xyz for the shared header assets. Done closes the receipt. The optional TREE link opens the separate Sui swap page and passes no wallet or transaction data.
+
+## The Living Bridge
+
+Deploy both living-bridge.webp and living-mobile.webp with the complete dist/bridge/ directory. The responsive picture uses the mobile composition up to 600 CSS pixels. The scene in the receipt mirrors the banner. The beam follows the direction of the pending swap, and Mayan COMPLETED lights the golden canopy. Checking and refund states do not trigger the completion effect. The operating system's reduced-motion setting disables the movement. Get TREE opens the existing /dapp/#swap in a separate tab and never initiates a purchase.

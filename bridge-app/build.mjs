@@ -14,6 +14,8 @@ const fragment=tag=>{
   return html
 }
 await writeFile(out+'index.html',template.replace('<!--header-->',()=>fragment('header')).replace('<!--footer-->',()=>fragment('footer')))
-await copyFile('src/bridge.css',out+'bridge.css')
+const scene=await readFile('src/living.css','utf8')
+await writeFile(out+'bridge.css',(await readFile('src/bridge.css','utf8'))+scene)
+for(const art of ['living-bridge.webp','living-mobile.webp'])await copyFile('src/'+art,out+art)
 await copyFile('MAYAN-LICENSE.txt',out+'MAYAN-LICENSE.txt')
-await build({entryPoints:['src/app.js'],outfile:out+'bridge.js',bundle:true,loader:{'.html':'text','.png':'dataurl'},platform:'browser',target:'es2022',minify:true,legalComments:'linked'})
+await build({entryPoints:['src/app.js'],outfile:out+'bridge.js',bundle:true,loader:{'.html':'text','.css':'text','.png':'dataurl'},platform:'browser',target:'es2022',minify:true,legalComments:'linked'})

@@ -1,0 +1,24 @@
+.livingScene{position:relative;overflow:hidden;isolation:isolate;aspect-ratio:3/1;pointer-events:none;--portal-x:75.3%;--portal-y:45%;--tree-x:92%;--tree-y:22%}
+.livingScene picture,.livingScene img,.livingScene svg{position:absolute;inset:0;display:block;width:100%;height:100%}
+.livingScene .smallBeam{display:none}
+.livingScene path{fill:none;stroke:#f7ffea;stroke-width:9;stroke-linecap:round;stroke-dasharray:4 96;opacity:0;filter:drop-shadow(0 0 7px #fff) drop-shadow(0 0 15px #2dffbe)}
+.livingScene i{display:block;position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);mix-blend-mode:screen;opacity:0}
+.portalLight{top:var(--portal-y);left:var(--portal-x);width:21%;background:radial-gradient(circle,#75fbff77,#00abff55 30%,transparent 66%)}
+.crownLight{top:var(--tree-y);left:var(--tree-x);width:26%;background:radial-gradient(circle,#fffbb1e0,#ffbe3599 20%,#ffd44466 36%,transparent 68%)}
+.livingScene[data-state=pending] .portalLight{opacity:.85}
+.livingScene[data-state=complete] .crownLight{opacity:.82}
+@media(max-width:600px){
+ .livingScene{aspect-ratio:1672/941;--portal-x:70.8%;--portal-y:48%;--tree-x:89.5%;--tree-y:29%}
+ .livingScene .wideBeam{display:none}
+ .livingScene .smallBeam{display:block}
+ .livingScene .crownLight{width:34%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .livingScene[data-state=pending] path{animation:treeCrossing 2.6s ease-in-out infinite}
+ .livingScene[data-state=pending][data-direction=out] path{animation-direction:reverse}
+ .livingScene[data-state=pending] .portalLight{animation:treePortal 2.6s ease-in-out infinite}
+ .livingScene[data-state=complete] .crownLight{animation:treeBloom 2s ease-out}
+ @keyframes treeCrossing{0%{stroke-dashoffset:4;opacity:0}12%,80%{opacity:1}96%,100%{stroke-dashoffset:-96;opacity:0}}
+ @keyframes treePortal{0%,100%{opacity:.35}78%{opacity:1}}
+ @keyframes treeBloom{0%{opacity:0;transform:translate(-50%,-50%) scale(.25)}42%{opacity:1;transform:translate(-50%,-50%) scale(1.35)}100%{opacity:.82}}
+}

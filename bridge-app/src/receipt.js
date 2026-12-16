@@ -80,7 +80,17 @@ export function submissionNotice($){
   region.setAttribute('role','status')
   region.setAttribute('aria-atomic','true')
   $('controls').before(region)
-  const dismiss=()=>region.replaceChildren()
+  const banner=document.querySelector('.livingBanner .livingScene')
+  const host=region.getRootNode().host
+  function light(state){
+    if(!banner||host?.hidden)return
+    banner.dataset.direction=reverse?'out':'in'
+    banner.dataset.state=state
+  }
+  const dismiss=()=>{
+    region.replaceChildren()
+    light('idle')
+  }
   $('controls').addEventListener('input',dismiss)
   $('flip').addEventListener('click',dismiss)
   // Keep only pending public IDs and timestamps in this tab, separately per direction.
@@ -111,8 +121,16 @@ export function submissionNotice($){
       <strong></strong>
       <p></p>
       <a class="explorer" target="_blank" rel="noopener noreferrer">Track on Mayan Explorer ↗</a>
-      <a class="getTree" hidden href="https://tree-token.xyz/dapp/#swap" target="_blank" rel="noopener noreferrer">Swap SUI for TREE ↗</a>
+      <a class="getTree" hidden href="https://tree-token.xyz/dapp/#swap" target="_blank" rel="noopener noreferrer">
+        <b>Ready to swap SUI for TREE?</b><small>Keep some SUI for gas.</small><span>Get TREE ↗</span>
+      </a>
       <button class="done" type="button" hidden>Done</button>`
+    const scene=banner?.cloneNode(true)
+    if(scene){
+      scene.setAttribute('aria-hidden','true')
+      scene.dataset.direction=reverse?'out':'in'
+      card.querySelector('h2').after(scene)
+    }
     const journey=card.querySelector('.journey')
     const summary=card.querySelector('strong')
     summary.textContent=description
@@ -146,6 +164,8 @@ export function submissionNotice($){
       if(card.querySelector('p').textContent===message)return
       const terminal=state==='complete'||title==='Swap refunded'
       card.dataset.state=state
+      if(scene)scene.dataset.state=state
+      if(region.firstChild===card)light(state)
       card.querySelector('.done').hidden=!terminal
       card.querySelector('.getTree').hidden=!(state==='complete'&&!reverse&&swap?.toTokenSymbol==='SUI')
       link.textContent=terminal?'View on Mayan Explorer ↗':'Track on Mayan Explorer ↗'
@@ -156,6 +176,7 @@ export function submissionNotice($){
     }
     render(restored?'Checking status':'Swap submitted','Waiting for Mayan. This updates automatically.','pending')
     region.replaceChildren(card)
+    light(card.dataset.state)
     if(!restored)card.scrollIntoView?.({block:'center',behavior:'instant'})
     watch(hash,started,render,()=>{pending.delete(hash);save()})
   }

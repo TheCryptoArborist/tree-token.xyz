@@ -20,11 +20,22 @@ try{
  menu.click()
  assert(!nav.classList.contains('open'))
  function check(out){
+  const banner=doc.querySelector('.livingBanner')
+  assert.equal(banner.querySelector('figcaption').textContent,'Many Chains. One Ecosystem. Grow with TREE.')
+  const scene=banner.querySelector('.livingScene')
+  assert.equal(scene.querySelectorAll('svg path').length,2)
+  if(out)assert.equal(scene.dataset.direction,'out')
+  for(const file of ['living-mobile.webp','living-bridge.webp']){
+    assert(scene.innerHTML.includes(file))
+    assert(fs.statSync('dist/bridge/'+file).size>1000)
+  }
   const chips=[...doc.querySelectorAll('#bridgeTokens li')]
   const symbols=Object.entries(require('../src/chains.json')).filter(([id])=>!out||id!=='solana').flatMap(([,c])=>Object.keys(c.tokens))
   assert.deepEqual(new Set(chips.map(e=>e.textContent)),new Set(symbols))
   for(const chip of chips)assert(chip.querySelector('img').src.startsWith('data:image/png;base64,'))
   assert.equal(doc.querySelector('#treeNext').hidden,out)
+  assert.equal(doc.querySelector('#treeNext b').textContent,'Ready to swap SUI for TREE?')
+  assert.equal(doc.querySelector('#treeNext').href,'https://tree-token.xyz/dapp/#swap')
  }
  check(false)
  doc.querySelector('#tree-swap').shadowRoot.getElementById('flip').click()

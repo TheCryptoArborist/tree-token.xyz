@@ -5,7 +5,7 @@ const source=require('esbuild').buildSync({entryPoints:['src/receipt.js'],bundle
 const hash='0x'+'a'.repeat(64)
 const other='0x'+'b'.repeat(64)
 const key='tree.bridge.pending.in'
-const dom=new JSDOM('<fieldset id="controls"><input id="amount"><button id="flip"></button></fieldset><div id="history"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'https://tree.test'})
+const dom=new JSDOM('<figure class="livingBanner"><div class="livingScene"></div></figure><fieldset id="controls"><input id="amount"><button id="flip"></button></fieldset><div id="history"></div>',{runScripts:'outside-only',pretendToBeVisual:true,url:'https://tree.test'})
 const w=dom.window
 const $=id=>w.document.getElementById(id)
 let tasks=new Map(),seq=0,answer
@@ -17,6 +17,7 @@ w.fetch=async(url,opts)=>{
  return {ok:!!answer,json:async()=>answer,status:404}
 }
 const start=()=>w.eval(source+'; receipt.submissionNotice')( $ )
+const banner=w.document.querySelector('.livingScene')
 const show=start()
 const card=()=>w.document.querySelector('.receipt')
 async function tick(data){
@@ -30,6 +31,8 @@ async function tick(data){
  assert.equal(card().querySelectorAll('.journey img').length,2)
  assert(card().querySelector('.done').hidden)
  assert(card().querySelector('.getTree').hidden)
+ assert.equal(banner.dataset.state,'pending')
+ assert.equal(card().querySelector('.livingScene').dataset.state,'pending')
  assert.match(card().textContent,/Swap submitted/)
  await tick(null)
  await tick({clientStatus:'COMPLETED',sourceTxHash:other})
@@ -43,8 +46,10 @@ async function tick(data){
  assert.match($('history').textContent,/Received 9.123456789 SUI/)
  assert.match(card().textContent,/Second swap/)
  assert(!card().textContent.includes('completed'))
+ assert.equal(banner.dataset.state,'pending')
  await tick({clientStatus:'REFUNDED',sourceTxHash:other,refundAmount:'4.98',refundTokenSymbol:'USDC'})
  assert.match(card().textContent,/Refunded 4.98 USDC/)
+ assert.equal(banner.dataset.state,'warning')
  assert.equal(tasks.size,0)
  assert.equal(w.sessionStorage.getItem(key),null)
  w.sessionStorage.setItem(key,JSON.stringify([[hash,Date.now()]]))
@@ -53,10 +58,13 @@ async function tick(data){
  assert.match(card().textContent,/Checking status/)
  await tick({clientStatus:'COMPLETED',sourceTxHash:hash,toAmount:'1.2345',toTokenSymbol:'USDC'})
  assert.match(card().textContent,/Swap completed/)
+ assert.equal(banner.dataset.state,'complete')
+ assert.equal(card().querySelector('.livingScene').dataset.state,'complete')
  assert.match(card().textContent,/Received 1.2345 USDC/)
  assert(card().querySelector('.getTree').hidden)
  card().querySelector('.done').click()
  assert(!card())
+ assert.equal(banner.dataset.state,'idle')
  show(hash,'5 USDC on Solana → SUI',{from:'USDC',to:'SUI',source:'Solana',target:'Sui'})
  await tick({clientStatus:'COMPLETED',sourceTxHash:hash,toAmount:'9.123',toTokenSymbol:'SUI'})
  assert(!card().querySelector('.done').hidden)
@@ -64,6 +72,7 @@ async function tick(data){
  assert.equal(card().querySelector('.getTree').href,'https://tree-token.xyz/dapp/#swap')
  card().querySelector('.done').click()
  assert(!card())
+ assert.equal(banner.dataset.state,'idle')
  assert.match($('history').textContent,/Received 9.123 SUI/)
  assert.equal(tasks.size,0)
  assert.equal(w.sessionStorage.getItem(key),null)
