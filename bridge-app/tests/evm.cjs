@@ -46,6 +46,7 @@ await $('action').onclick()
 $('recipient').value=dest;$('amount').value='999999';$('amount').oninput();assert($('action').disabled)
 $('recipient').value='0x12';$('amount').value=amt;$('amount').oninput();assert($('action').disabled)
 $('recipient').value=dest;$('amount').oninput();await wait()
+assert.equal($('route').textContent,['bsc','robinhood'].includes(chain)?'Blink':'Fast MCTP')
 await $('action').onclick();assert($('review').open);assert($('terms').textContent.includes('0.1%'));assert($('addresses').textContent.includes(dest));$('cancel').click();assert.deepEqual(calls,['eth_requestAccounts'])
 let spender
 if(!native){

@@ -45,10 +45,18 @@ await $('action').onclick();assert($('disconnect').textContent.includes(key.toSt
 $('amount').value=symbol==='SOL'?'0.1':'10';$('recipient').value=dest;$('amount').oninput()
 for(let i=0;i<180&&$('note').textContent.includes('Checking');i++)await new Promise(r=>setTimeout(r,100))
 assert(!$('action').disabled,$('note').textContent)
+assert.equal($('route').textContent,symbol==='USDC'?'Blink':'Fast MCTP')
 await $('action').onclick();assert($('review').open);assert($('terms').textContent.includes('0.1%'));assert(!$('warning').textContent.includes('first approve'))
 $('cancel').click();assert(!prepared)
 await $('action').onclick();await $('confirm').onclick()
 assert(prepared,$('note').textContent);assert.equal(prepared.message.staticAccountKeys[0].toString(),key.toString())
+if(symbol!=='USDC'){
+ const fee='6f1020c2fd6c91129f7cb5e0d651295e87f7245f96b7d090715c89b38197e77f0a'
+ assert(prepared.message.compiledInstructions.some(ix=>{
+  const data=Buffer.from(ix.data).toString('hex')
+  return data.includes(dest.slice(2)) && data.includes(fee)
+ }),'Missing Fast MCTP Sui recipient or 10 bps referral')
+}
 assert.equal($('note').textContent,'Cancelled in wallet.')
 if(change){change();assert($('disconnect').hidden)}
 $('chain').value='base';$('chain').onchange();assert($('disconnect').hidden)

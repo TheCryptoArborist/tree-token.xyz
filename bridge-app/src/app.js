@@ -123,7 +123,7 @@ $('rate').onclick=()=>{inverse=!inverse;rate()}
 const limits={SOL:"0.2",ETH:'0.01',WETH:'0.01',BNB:'0.05',AVAX:'3',POL:'300',USDC:'10',USDT:'10',USDG:'10'}
 const asset=()=>chains[chain.value].tokens[token.value]
 const isNative=()=>asset().address===ZeroAddress
-const isBlink=()=>['bsc','robinhood','solana'].includes(chain.value)
+const isBlink=(network=chain.value,symbol=token.value)=>['bsc','robinhood'].includes(network) || (network==='solana' && symbol==='USDC')
 const cap=()=>parseUnits(limits[token.value],asset().decimals)
 const limit=()=>limits[token.value]+' '+token.value
 function updateAction(){
@@ -156,7 +156,7 @@ function refresh(){
   note.textContent='Checking live price…'
   timer=setTimeout(async()=>{
     try{
-      const blink=['robinhood','bsc','solana'].includes(fromChain)
+      const blink=isBlink(fromChain,symbol)
       const bound=!!(account && dest && units<=cap())
       const quotes=await fetchQuote({
         fromChain,fromToken:address,amountIn64:units.toString(),toChain:'sui',toToken:sui,slippageBps:100,
@@ -302,6 +302,15 @@ $('confirm').onclick=async()=>{
         return (await Promise.all(batches)).flat()
       }
       const {instructions,lookupTables,signers}=await createSwapFromSolanaInstructions(order.q,account,order.dest,referrers,rpc)
+      if(order.q.type==='FAST_MCTP'){
+        // SDK 16.2.0 FastMctpOrderLedgerLayout. The CPI proxy preserves instruction data.
+        const ledger=instructions.find(ix=>ix.programId.toBase58()===addresses.CPI_PROXY_PROGRAM_ID &&
+          ix.keys[0]?.pubkey.toBase58()===addresses.FAST_MCTP_PROGRAM_ID && ix.data.length===180)
+        const bytes=ledger && Buffer.from(ledger.data)
+        if(!bytes || bytes.subarray(8,40).toString('hex')!==order.dest.slice(2).toLowerCase() ||
+           bytes.subarray(135,167).toString('hex')!==suiReferrer.slice(2).toLowerCase() || bytes[167]!==10)
+          throw Error('Could not verify the Fast MCTP recipient and fee. No transaction requested.')
+      }
       const {blockhash}=await rpc.getLatestBlockhash()
       requireFresh()
       if(!solConnected || wallet.publicKey?.toString()!==account || signers.length || !instructions.length)
