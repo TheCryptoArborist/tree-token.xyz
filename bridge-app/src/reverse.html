@@ -1,0 +1,29 @@
+<style>
+#sender,#summary,#minimum{overflow-wrap:anywhere}
+#sender{font:13px monospace;color:var(--accent)}
+#toChain,#wallet{max-width:100%}
+#toToken{font-weight:700}
+#output{min-width:0;flex:1}
+#disconnect{margin-top:8px}
+#history a{overflow-wrap:anywhere}
+</style>
+<fieldset id="controls">
+<div class="box"><div class="row"><label for="amount">From Sui mainnet</label><strong>SUI</strong></div>
+<input id="amount" placeholder="0.00" inputmode="decimal" autocomplete="off"></div>
+<div class="arrow" aria-hidden="true">↓</div>
+<div class="box"><div class="row"><label for="toChain">Receive on</label><select id="toChain"></select></div>
+<div class="row"><output id="output">0</output><select id="toToken" aria-label="Receive token"></select></div></div>
+<div class="row"><span id="route"></span><button id="refresh">↻ Refresh</button></div>
+<div id="minimum" class="muted"></div>
+<div id="recipientLabel"><label for="recipient">Your receiving EVM address</label></div>
+<input id="recipient" placeholder="0x…" spellcheck="false" autocomplete="off">
+<div id="recipientLabelWallet"><label for="wallet">Sending wallet</label></div>
+<select id="wallet"></select><div id="sender"></div><button id="disconnect" hidden>Disconnect wallet</button>
+<div id="note" role="status"></div>
+<button id="action">Connect Sui wallet</button>
+<p id="tree-fee">Test limit 100 SUI per swap. Tree fee 0.1%. Slippage 1%. Mayan fees and network costs also apply. Keep SUI for gas.</p>
+</fieldset>
+<div id="history" aria-live="polite"></div>
+<dialog id="review" aria-label="Review swap"><h2>Review swap</h2><strong id="summary"></strong><p id="addresses"></p>
+<p>Tree fee 0.1%. Slippage 1%. Review gas costs and the transaction in your wallet. Transfers are irreversible.</p>
+<div class="row"><button id="cancel">Cancel</button><button id="confirm">Continue in wallet</button></div></dialog>

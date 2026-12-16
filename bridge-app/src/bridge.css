@@ -23,3 +23,8 @@
  .bridgeTop{margin-bottom:10px}
  header nav{flex-wrap:wrap}
 }
+.directions{display:flex;border:1px solid var(--edge);border-radius:15px;background:#07131c;padding:4px;margin-bottom:12px}
+.directions button{flex:1;font:600 14px system-ui;cursor:pointer;color:#c6d9df;border:0;border-radius:11px;background:transparent;padding:11px 2px}
+.directions button[aria-pressed=true]{background:var(--mint);color:#06242a}
+.directions button:focus-visible{outline:2px solid var(--gold)}
+#tree-swap[hidden],#reverse[hidden]{display:none}

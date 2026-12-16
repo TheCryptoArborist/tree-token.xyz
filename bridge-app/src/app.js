@@ -421,3 +421,24 @@ const restore=Object.hasOwn(chains,requestedChain) && Object.hasOwn(chains[reque
 if(restore)chain.value=requestedChain
 changeChain()
 if(restore)token.value=requestedToken
+
+import {reversePanel} from './reverse.js'
+const reverse=reversePanel({wallets,chains,referrers,sui,validSui,isBlink,format,styles:template.split('</style>')[0]+'</style>'})
+const intro=['.bridgeIntro h1','.bridgeIntro>p','.bridgeHelp p','.bridgeTop strong'].map(s=>document.querySelector(s))
+const original=intro.map(e=>e.textContent)
+const outboundCopy=['Send from Sui','Choose from 18 swaps to 8 EVM networks. Pay with native SUI.',
+  'Keep SUI for gas. Use a receiving address you control on the selected network. Check the token and network before signing.',
+  'Swap from SUI']
+function direction(out){
+  if(busy||reverse.busy()||review.open||$('apps').open||root.hidden===out)return
+  amount.value=recipient.value=''
+  disconnect()
+  reverse.reset()
+  root.hidden=out
+  document.querySelector('#reverse').hidden=!out
+  document.querySelector('#inbound').setAttribute('aria-pressed',String(!out))
+  document.querySelector('#outbound').setAttribute('aria-pressed',String(out))
+  intro.forEach((e,i)=>e.textContent=(out?outboundCopy:original)[i])
+}
+document.querySelector('#inbound').onclick=()=>direction(false)
+document.querySelector('#outbound').onclick=()=>direction(true)

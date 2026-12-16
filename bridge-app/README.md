@@ -2,6 +2,14 @@
 
 Continue in TheCryptoArborist/tree-token.xyz on branch feat/tree-sui-bridge. This is a review candidate for /bridge/ based on main at b7b7017. The site and dashboard have concurrent work. Reconcile against the latest Community branch before integration. The older tree-bridge repository is a different Axelar project for outbound TREE. Leave its launch lock intact.
 
+## Send from Sui
+
+Select Send from Sui to swap native SUI to any of the 18 EVM assets in src/chains.json. Connect a Sui mainnet Wallet Standard account supporting sui:signAndExecuteTransaction. On mobile use a compatible wallet browser. Enter the receiving EVM address separately. Changing direction clears inputs and local wallet selection. No Solana destination is offered.
+
+Reverse swaps use a 100 SUI test cap, 1% slippage, a 60-second review window and a 0.1 SUI gas budget ceiling. The SDK prepares a transaction which the Sui mainnet GraphQL service simulates before the wallet prompt. The 12 Fast MCTP pairs use the EVM referral address. The six BNB Smart Chain and Robinhood pairs use Blink with the Sui referral address. All require 10 bps. Actual settlement, wallet compatibility and referral collection remain unverified for reverse swaps. Review on-chain payload validation and pending transaction recovery before production.
+
+After npm run build use npm run test:reverse with TREE_SUI_SIMULATION_PAYER set to a public Sui mainnet address holding at least 10 SUI plus gas. This uses 10 SUI for each unsigned simulation and a mock wallet that declines the request. No secret keys are needed. Run the inbound suite separately with npm test.
+
 ## Review the user journey
 
 1. Add **Get SUI** to the dashboard’s buying choices in the current Community layout. The preview script demonstrates an entry in .dashLinks. Confirm the placement with the Community owner before changing shared navigation.
@@ -17,9 +25,9 @@ Run npm test after building with TREE_SIMULATION_PAYER set to a funded public So
 
 ## Current evidence and release work
 
-- Mayan 16.2.0 routes 21 source pairs on nine networks into native SUI. See src/chains.json. Per-swap test caps remain in src/app.js. Review limits, 1% slippage and gas disclosures with the owner. UI caps are not on-chain enforcement.
+- Mayan 16.2.0 routes 21 inbound pairs and 18 reverse pairs. See src/chains.json. Per-swap test caps remain in src/app.js. Review limits, 1% slippage and gas disclosures with the owner. UI caps are not on-chain enforcement.
 - Live Ethereum ETH, Base USDC and Solana SOL swaps paid the Sui referral address. Earlier Solana USDC swaps used Blink. Their voucher status is unresolved. Solana USDC on Fast MCTP has passed an RPC simulation. Verify real wallet signing and settlement separately. Test mobile return paths, real wallet prompts, account switching, stale quotes, cancellations, errors, recovery after reload and accessibility before release.
-- Keep 10 bps on all routes. Fast MCTP uses the Sui address on 15 routes, including SOL, Solana USDT and Solana USDC. There is no Blink fallback for Solana. Blink uses the EVM address on six BNB Smart Chain and Robinhood Chain routes. The public recipients are in src/index.html. Confirm them independently before release.
+- For the 21 inbound pairs keep 10 bps on all routes. Fast MCTP uses the Sui address on 15 routes, including SOL, Solana USDT and Solana USDC. There is no Blink fallback for Solana. Blink uses the EVM address on six BNB Smart Chain and Robinhood Chain routes. The public recipients are in src/index.html. Confirm them independently before release.
 - The owner already emailed Mayan. Do not resend. There is no API key in this build. Confirm Blink attribution and voucher redemption with Mayan for the six remaining routes and the prior Solana test where the sender was also the referrer. See https://docs.mayan.finance/architecture/blink#referrer-fees . Do not assume recorded fees are claimable. Keep credentials out of this public repository, browser bundles, URLs shown to users and logs. Plan server-side authenticated quoting with allowlisted inputs and rate limits if required. Verify fee accrual and redemption before enabling Blink in production.
 - Review wallet payload validation, third-party dependencies, RPC availability and privacy, and the site security policy before launch. The widget currently links out for tracking. Add resilient pending, failed and refund states and duplicate submission protection before wider use.
 - Follow AGENTS.md, docs/tree-community-direction.md and the latest production/README.md. Capture the current locked Netlify inventory and preserve all unrelated files, functions, configurations and schedules. Coordinate one release with the Community work, wait for queued builds, verify the new inventory and test the canonical origin. This branch neither modifies shared site files nor deploys the bridge.
