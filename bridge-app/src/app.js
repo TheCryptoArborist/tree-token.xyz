@@ -123,7 +123,7 @@ $('rate').onclick=()=>{inverse=!inverse;rate()}
 const limits={SOL:"0.2",ETH:'0.01',WETH:'0.01',BNB:'0.05',AVAX:'3',POL:'300',USDC:'10',USDT:'10',USDG:'10'}
 const asset=()=>chains[chain.value].tokens[token.value]
 const isNative=()=>asset().address===ZeroAddress
-const isBlink=(network=chain.value,symbol=token.value)=>['bsc','robinhood'].includes(network) || (network==='solana' && symbol==='USDC')
+const isBlink=(network=chain.value)=>['bsc','robinhood'].includes(network)
 const cap=()=>parseUnits(limits[token.value],asset().decimals)
 const limit=()=>limits[token.value]+' '+token.value
 function updateAction(){
@@ -156,7 +156,7 @@ function refresh(){
   note.textContent='Checking live price…'
   timer=setTimeout(async()=>{
     try{
-      const blink=isBlink(fromChain,symbol)
+      const blink=isBlink(fromChain)
       const bound=!!(account && dest && units<=cap())
       const quotes=await fetchQuote({
         fromChain,fromToken:address,amountIn64:units.toString(),toChain:'sui',toToken:sui,slippageBps:100,
@@ -311,13 +311,19 @@ $('confirm').onclick=async()=>{
            bytes.subarray(135,167).toString('hex')!==suiReferrer.slice(2).toLowerCase() || bytes[167]!==10)
           throw Error('Could not verify the Fast MCTP recipient and fee. No transaction requested.')
       }
+      const directUsdc=token.value==='USDC' && order.q.type==='FAST_MCTP'
       const {blockhash}=await rpc.getLatestBlockhash()
       requireFresh()
-      if(!solConnected || wallet.publicKey?.toString()!==account || signers.length || !instructions.length)
+      if(!solConnected || wallet.publicKey?.toString()!==account || signers.length!==(directUsdc?1:0) || !instructions.length)
         throw Error('Check your Solana wallet and refresh the quote.')
       const message=MessageV0.compile({payerKey:new PublicKey(account),recentBlockhash:blockhash,instructions,addressLookupTableAccounts:lookupTables})
       const tx=new VersionedTransaction(message)
-      if(message.header.numRequiredSignatures!==1 || tx.serialize().length>1232)throw Error('Unsupported Solana transaction. Refresh your quote.')
+      // Mayan creates a fresh CCTP message account for a direct USDC order.
+      // Only that account may partially sign. The connected wallet remains fee payer.
+      if(message.header.numRequiredSignatures!==1+signers.length ||
+         message.staticAccountKeys[0].toBase58()!==order.account ||
+         (directUsdc && !message.staticAccountKeys[1].equals(signers[0].publicKey)) || tx.serialize().length>1232)throw Error('Unsupported Solana transaction. Refresh your quote.')
+      if(directUsdc)tx.sign(signers)
       note.textContent='Review the swap in your Solana wallet.'
       if(wallet.signAndSendTransaction){
         const result=await wallet.signAndSendTransaction(tx,{skipPreflight:false,preflightCommitment:'confirmed'})

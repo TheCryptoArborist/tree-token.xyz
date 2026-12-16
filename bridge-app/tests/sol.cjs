@@ -10,7 +10,7 @@ const rpc=async (u,o)=>{
 Object.assign(w,{fetch:rpc,Request,Response,Headers,TextEncoder,TextDecoder,Uint8Array,ArrayBuffer,structuredClone})
 w.HTMLDialogElement.prototype.showModal=function(){this.open=true}
 w.HTMLDialogElement.prototype.close=function(){this.open=false}
-const key=symbol==='SOL'?new PublicKey(process.env.TREE_SIMULATION_PAYER):Keypair.generate().publicKey,dest='0x'+require('crypto').randomBytes(32).toString('hex')
+const key=(symbol==='SOL'|| (symbol==='USDC' && process.env.SIMULATE_USDC && provider==='metamask'))?new PublicKey(process.env.TREE_SIMULATION_PAYER):Keypair.generate().publicKey,dest='0x'+require('crypto').randomBytes(32).toString('hex')
 const $=id=>w.document.querySelector('#tree-swap').shadowRoot.getElementById(id)
 try{
 w.eval(fs.readFileSync('dist/bridge/bridge.js','utf8'))
@@ -45,12 +45,26 @@ await $('action').onclick();assert($('disconnect').textContent.includes(key.toSt
 $('amount').value=symbol==='SOL'?'0.1':'10';$('recipient').value=dest;$('amount').oninput()
 for(let i=0;i<180&&$('note').textContent.includes('Checking');i++)await new Promise(r=>setTimeout(r,100))
 assert(!$('action').disabled,$('note').textContent)
-assert.equal($('route').textContent,symbol==='USDC'?'Blink':'Fast MCTP')
+assert.equal($('route').textContent,'Fast MCTP')
 await $('action').onclick();assert($('review').open);assert($('terms').textContent.includes('0.1%'));assert(!$('warning').textContent.includes('first approve'))
 $('cancel').click();assert(!prepared)
 await $('action').onclick();await $('confirm').onclick()
-assert(prepared,$('note').textContent);assert.equal(prepared.message.staticAccountKeys[0].toString(),key.toString())
-if(symbol!=='USDC'){
+assert(prepared,$('note').textContent)
+assert(prepared.signatures[0].every(b=>b===0))
+if(symbol==='USDC'){
+ assert.equal(prepared.signatures.length,2)
+ const crypto=require('node:crypto')
+ const pubkey=crypto.createPublicKey({key:Buffer.concat([Buffer.from('302a300506032b6570032100','hex'),prepared.message.staticAccountKeys[1].toBuffer()]),type:'spki',format:'der'})
+ assert(crypto.verify(null,prepared.message.serialize(),pubkey,prepared.signatures[1]))
+ if(process.env.SIMULATE_USDC && provider==='metamask'){
+  const res=await fetch('https://solana-rpc.publicnode.com',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'simulateTransaction',params:[Buffer.from(prepared.serialize()).toString('base64'),{encoding:'base64',sigVerify:false,replaceRecentBlockhash:true}]})})
+  const data=await res.json()
+  console.log('RPC simulation',data.error||data.result.value.err,data.result?.value.logs?.slice(-3))
+  assert.equal(data.result.value.err,null)
+ }
+}
+assert.equal(prepared.message.staticAccountKeys[0].toString(),key.toString())
+{
  const fee='6f1020c2fd6c91129f7cb5e0d651295e87f7245f96b7d090715c89b38197e77f0a'
  assert(prepared.message.compiledInstructions.some(ix=>{
   const data=Buffer.from(ix.data).toString('hex')
