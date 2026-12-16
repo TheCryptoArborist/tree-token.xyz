@@ -1,0 +1,12 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {NETWORKS,REFERENCE,quoteTickets,earnableTickets,fundingPhase,estimateBuyback,prizeShares,previewRound} from './model.mjs';
+test('four independent configurations are disabled',()=>{assert.deepEqual(Object.keys(NETWORKS),['sui','bnb','base','robinhood']);for(const chain of Object.keys(NETWORKS))assert.equal(previewRound(chain).liveEntriesEnabled,false)});
+test('historical purchase discount',()=>{assert.equal(quoteTickets(1),2500);assert.equal(quoteTickets(5),10000);assert.equal(quoteTickets(10),20000)});
+test('five purchased unlock two earned, no recursive bonus',()=>{assert.equal(earnableTickets(4,0),0);assert.equal(earnableTickets(5,0),2);assert.equal(earnableTickets(5,2),0);assert.equal(earnableTickets(10,2),2)});
+test('midpoint and full funding',()=>{assert.equal(fundingPhase(438749),'INITIAL');assert.equal(fundingPhase(438750),'COMMUNITY');assert.equal(fundingPhase(877500),'FULL')});
+test('illustrative stage-based buyback crossing',()=>{assert.deepEqual(estimateBuyback(438000,2500),{first:750,second:1750,buybackCents:425})});
+test('prizes conserve integer cents',()=>{assert.deepEqual(prizeShares(REFERENCE.initialPrizeCents),[202500,40500,33750,27000,20250,13500]);for(const n of [1,99,100,337501])assert.equal(prizeShares(n).reduce((a,b)=>a+b,0),n)});
+test('free and trade tickets never increase funding',()=>{const r=previewRound('base',{gross:438750,purchased:180,earned:72,tradeTickets:3});assert.equal(r.ticketCount,255);assert.equal(r.grossCents,438750);assert.equal(r.prizeSettlementCents,null)});
+test('deadline and target are settlement triggers not live settlement',()=>{assert.equal(previewRound('sui',{deadlineReached:true}).settlementDue,true);assert.equal(previewRound('bnb',{gross:877500,purchased:351}).settlementDue,true)});
+test('invalid inputs rejected',()=>{assert.throws(()=>quoteTickets(0));assert.throws(()=>previewRound('bad'));assert.throws(()=>previewRound('sui',{tradeTickets:1}));assert.throws(()=>previewRound('sui',{earned:1}));assert.throws(()=>estimateBuyback(877000,1000))});
