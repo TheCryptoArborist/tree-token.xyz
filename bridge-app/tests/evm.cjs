@@ -47,10 +47,12 @@ $('recipient').value=dest;$('amount').value='999999';$('amount').oninput();asser
 $('recipient').value='0x12';$('amount').value=amt;$('amount').oninput();assert($('action').disabled)
 $('recipient').value=dest;$('amount').oninput();await wait()
 assert.equal($('route').textContent,['bsc','robinhood'].includes(chain)?'Blink':'Fast MCTP')
-await $('action').onclick();assert($('review').open);assert($('terms').textContent.includes('0.1%'));assert($('addresses').textContent.includes(dest));$('cancel').click();assert.deepEqual(calls,['eth_requestAccounts'])
+assert(!$('review'));assert($('tree-fee').textContent.includes('0.1%'));assert($('addresses').textContent.includes(dest))
+assert.equal($('action').textContent,'Continue in wallet')
+assert.deepEqual(calls,['eth_requestAccounts'])
 let spender
 if(!native){
-await $('action').onclick();await $('confirm').onclick()
+await $('action').onclick()
 assert(tx,$('note').textContent.slice(0,180))
 assert.equal(tx.to.toLowerCase(),t.address.toLowerCase());assert.equal(Number(tx.chainId),c.id)
 assert.equal(tx.data.slice(0,10),'0x095ea7b3');assert.equal(BigInt('0x'+tx.data.slice(-64)),units)
@@ -58,7 +60,7 @@ spender='0x'+tx.data.slice(34,74)
 assert.equal(calls.filter(x=>x==='eth_sendTransaction').length,1)
 await wait()
 }
-await $('action').onclick();await $('confirm').onclick()
+await $('action').onclick()
 assert.equal($('note').textContent,'Cancelled in wallet.')
 assert.equal(Number(tx.chainId),c.id);assert.equal(BigInt(tx.value),native?units:0n)
 if(spender)assert.equal(tx.to.toLowerCase(),spender)

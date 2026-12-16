@@ -20,7 +20,7 @@ const panel = root.attachShadow({mode:'open'})
 panel.innerHTML = template
 const $ = id => panel.getElementById(id)
 const chain = $('chain'), token = $('token'), amount = $('amount'), recipient = $('recipient')
-const action = $('action'), note = $('note'), review = $('review')
+const action = $('action'), note = $('note')
 $('version').textContent = getSdkVersion().replaceAll('_','.')
 status.hidden = true
 const format = n => Number(n).toLocaleString('en-US',{maximumSignificantDigits:8})
@@ -131,8 +131,12 @@ const cap=()=>parseUnits(limits[token.value],asset().decimals)
 const limit=()=>limits[token.value]+' '+token.value
 function updateAction(){
   $('limit').textContent=limit()
+  $('addresses').hidden=!current?.bound
+  $('addresses').textContent=current?.bound?'From '+account+'\nTo '+current.dest:''
+  $('warning').hidden=!current?.bound
+  $('warning').textContent=!sol()&&!isNative()?'If required, approve only '+amount.value+' '+token.value+' in your wallet. Then check the fresh quote and continue again to swap.':'Verify the recipient before signing.'
   action.disabled=busy || Boolean(account && (!current || !current.bound))
-  action.textContent=!account?'Connect Wallet':!amount.value?'Enter '+token.value+' amount':Number(amount.value)>Number(limits[token.value])?'Limit is '+limit():!validSui(recipient.value.trim())?'Enter a Sui address':'Review swap'
+  action.textContent=!account?'Connect Wallet':!amount.value?'Enter '+token.value+' amount':Number(amount.value)>Number(limits[token.value])?'Limit is '+limit():!validSui(recipient.value.trim())?'Enter a Sui address':'Continue in wallet'
   $('disconnect').hidden=!account
   $('disconnect').textContent=account?'Disconnect '+account.slice(0,6)+'…'+account.slice(-4):'Disconnect wallet'
   $('solWallet').disabled=$('provider').disabled=!!account
@@ -141,7 +145,6 @@ function refresh(){
   const id=++revision
   clearTimeout(timer); clearTimeout(expiry)
   current=null
-  review.close()
   $('output').textContent='0'
   $('details').hidden=true
   note.textContent=''
@@ -240,15 +243,10 @@ function openWalletLinks(){
   $('apps').showModal()
 }
 action.onclick=async()=>{
+  if(busy)return
   if(account){
     if(!current?.bound || Date.now()>=current.expires){refresh();return}
-    const {q,dest}=current
-    $('summary').textContent=amount.value+' '+token.value+' on '+chains[chain.value].name+' → '+format(q.expectedAmountOut)+' SUI'
-    $('addresses').textContent='From '+account+'\n\nTo '+dest
-    $('terms').textContent='Minimum '+q.minReceived+' SUI · 1% slippage · 0.1% Tree fee. Network gas is extra.'
-    $('warning').textContent=!sol() && !isNative()?'Verify your Sui address. If needed, first approve only '+amount.value+' '+token.value+' for Mayan on '+chains[chain.value].name+'. Then review the refreshed quote and confirm the swap separately.':'This sends real funds. Verify your full Sui address. No token approval is needed.'
-    review.showModal()
-    return
+    return submitSwap()
   }
   lock(true)
   try{
@@ -275,9 +273,7 @@ action.onclick=async()=>{
   }catch(err){note.textContent=err.message}
   finally{lock(false)}
 }
-$('cancel').onclick=()=>review.close()
-$('confirm').onclick=async()=>{
-  review.close()
+async function submitSwap(){
   const order=current
   if(!order?.bound || busy)return
   lock(true)
@@ -433,7 +429,7 @@ const outboundCopy=['Send from Sui','Choose from 18 swaps to 8 EVM networks. Pay
   'Keep SUI for gas. Use a receiving address you control on the selected network. Check the token and network before signing.',
   'Swap from SUI']
 function direction(out){
-  if(busy||reverse.busy()||review.open||$('apps').open||root.hidden===out)return
+  if(busy||reverse.busy()||$('apps').open||root.hidden===out)return
   if(out&&sol())return
   amount.value=recipient.value=''
   disconnect()

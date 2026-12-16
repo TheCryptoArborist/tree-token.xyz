@@ -46,9 +46,10 @@ $('amount').value=symbol==='SOL'?'0.1':'10';$('recipient').value=dest;$('amount'
 for(let i=0;i<180&&$('note').textContent.includes('Checking');i++)await new Promise(r=>setTimeout(r,100))
 assert(!$('action').disabled,$('note').textContent)
 assert.equal($('route').textContent,'Fast MCTP')
-await $('action').onclick();assert($('review').open);assert($('terms').textContent.includes('0.1%'));assert(!$('warning').textContent.includes('first approve'))
-$('cancel').click();assert(!prepared)
-await $('action').onclick();await $('confirm').onclick()
+assert(!$('review'));assert($('tree-fee').textContent.includes('0.1%'));assert($('addresses').textContent.includes(dest))
+assert.equal($('action').textContent,'Continue in wallet')
+assert(!prepared)
+await $('action').onclick()
 assert(prepared,$('note').textContent)
 assert(prepared.signatures[0].every(b=>b===0))
 if(symbol==='USDC'){

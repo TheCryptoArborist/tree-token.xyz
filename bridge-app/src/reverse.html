@@ -1,5 +1,5 @@
 <style>
-#sender,#summary,#minimum{overflow-wrap:anywhere}
+#sender,#minimum{overflow-wrap:anywhere}
 #sender{font:13px monospace;color:var(--accent)}
 #toChain,#wallet{max-width:100%}
 #toToken{font-weight:700}
@@ -21,11 +21,9 @@
 <input id="recipient" placeholder="0x…" spellcheck="false" autocomplete="off">
 <div id="recipientLabelWallet"><label for="wallet">Sending wallet</label></div>
 <select id="wallet"></select><div id="sender"></div><button id="disconnect" hidden>Disconnect wallet</button>
+<div id="addresses"></div>
 <div id="note" role="status"></div>
 <button id="action">Connect Sui wallet</button>
 <p id="tree-fee">Test limit 100 SUI per swap. Tree fee 0.1%. Slippage 1%. Mayan fees and network costs also apply. Keep SUI for gas.</p>
 </fieldset>
 <div id="history" aria-live="polite"></div>
-<dialog id="review" aria-label="Review swap"><h2>Review swap</h2><strong id="summary"></strong><p id="addresses"></p>
-<p>Tree fee 0.1%. Slippage 1%. Review gas costs and the transaction in your wallet. Transfers are irreversible.</p>
-<div class="row"><button id="cancel">Cancel</button><button id="confirm">Continue in wallet</button></div></dialog>

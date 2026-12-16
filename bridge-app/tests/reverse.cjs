@@ -40,9 +40,9 @@ async function run(chain,symbol){
  assert(!$('action').disabled,$('note').textContent)
  const route=$('route').textContent
  assert.equal(route,['bsc','robinhood'].includes(chain)?'Blink':'Fast MCTP')
- await $('action').onclick()
+ assert(!$('review'))
  assert($('addresses').textContent.toLowerCase().includes(dest))
- await $('confirm').onclick()
+ await $('action').onclick()
  assert(prepared,$('note').textContent)
  assert.equal(prepared.account.address,address)
  assert.equal(prepared.chain,'sui:mainnet')

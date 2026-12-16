@@ -35,7 +35,7 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
   panel.innerHTML=styles+html
   const $=id=>panel.getElementById(id)
   const network=$('toChain'),token=$('toToken'),amount=$('amount'),recipient=$('recipient')
-  const picker=$('wallet'),action=$('action'),review=$('review'),note=$('note')
+  const picker=$('wallet'),action=$('action'),note=$('note')
   let list=[],wallet,account,off,quote,revision=0,timer,expiry,locked=false
   function discover(){
     list=wallets.get().filter(w=>w.chains.includes(chain)&&w.features[feature]&&w.features['standard:connect'])
@@ -63,11 +63,11 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
     const id=++revision
     clearTimeout(timer)
     clearTimeout(expiry)
-    if(review.open)review.close()
+    $('addresses').textContent=''
     quote=null
     $('output').textContent='0'
     $('minimum').textContent=$('route').textContent=note.textContent=''
-    action.textContent=account?'Review swap':'Connect Sui wallet'
+    action.textContent=account?'Continue in wallet':'Connect Sui wallet'
     action.disabled=locked||!!account
     const toChain=network.value,symbol=token.value,blink=isBlink(toChain)
     const toToken=chains[toChain].tokens[symbol].address
@@ -103,6 +103,7 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
         $('minimum').textContent='Minimum received '+q.minReceived+' '+symbol+' · 1 SUI ≈ '+format(q.expectedAmountOut/Number(amount.value))+' '+symbol
         $('route').textContent=blink?'Blink':'Fast MCTP'
         note.textContent=dest?'':'Enter your receiving EVM address.'
+        if(bound)$('addresses').textContent='To '+chains[toChain].name+'\n'+dest
         action.disabled=locked||!bound
         expiry=setTimeout(()=>{if(!locked&&id===revision)refresh()},60000)
       }catch(e){if(id===revision)note.textContent=e.message}
@@ -138,19 +139,13 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
       return
     }
     if(!quote?.sender)return
-    $('summary').textContent=amount.value+' SUI → ≈ '+$('output').textContent+' '+token.value+' on '+chains[network.value].name+' via '+$('route').textContent
-    $('addresses').textContent='From Sui\n'+quote.sender+'\nTo '+chains[network.value].name+'\n'+quote.dest+'\n'+$('minimum').textContent
-    review.showModal()
-  }
-  $('cancel').onclick=()=>review.close()
-  $('confirm').onclick=async()=>{
-    if(locked||!review.open||!quote?.sender)return
     const order=quote,w=wallet,a=account
-    review.close()
     lock(true)
     clearTimeout(expiry)
     const check=()=>{
-      if(order.id!==revision||order.until<Date.now()||account!==a||!w.accounts.some(x=>x.address===order.sender&&x.chains.includes(chain)))
+      if(order.dest!==getAddress(recipient.value.trim())||order.units!==parseUnits(amount.value,9)||order.q.toChain!==network.value||
+         order.q.toToken.contract.toLowerCase()!==chains[network.value].tokens[token.value].address.toLowerCase()||
+         order.id!==revision||order.until<Date.now()||account!==a||!w.accounts.some(x=>x.address===order.sender&&x.chains.includes(chain)))
         throw Error('Quote expired or account changed. Refresh and review again.')
     }
     let result
@@ -188,5 +183,5 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
       note.textContent=result
     }
   }
-  return {busy:()=>locked||review.open,reset(){amount.value=recipient.value='';disconnect()}}
+  return {busy:()=>locked,reset(){amount.value=recipient.value='';disconnect()}}
 }
