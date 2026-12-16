@@ -24,3 +24,20 @@
  header nav{flex-wrap:wrap}
 }
 #tree-swap[hidden],#reverse[hidden]{display:none}
+.bridgeIntro>p{margin:14px 0 18px;color:#d2e1e8}
+#bridgeTokens{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:0;list-style:none;max-width:425px}
+#bridgeTokens li{display:flex;align-items:center;gap:9px;padding:9px 11px;font-size:14px;font-weight:700;background:linear-gradient(120deg,#102529,#0b1320);border:1px solid #243c47;border-radius:14px}
+.coinIcon,.nextCoins img{object-fit:contain;border-radius:50%;background:#091111;flex:none}
+#treeNext:not([hidden]){max-width:425px;display:flex;align-items:center;gap:13px;padding:14px 16px;margin-bottom:20px;border:1px solid #266858;border-radius:18px;background:linear-gradient(115deg,#0a342c,#081922 60%,#201b38)}
+#treeNext:hover{border-color:var(--mint)}
+.nextCoins{display:flex;align-items:center}
+#treeNext b{font-size:16px;color:var(--gold)}
+#treeNext small{display:block;font-size:13px;color:#c0d2dc;margin-top:3px;font-weight:500}
+@media(max-width:760px){
+ #bridgeTokens,#treeNext:not([hidden]){max-width:none}
+ #bridgeTokens{gap:6px;margin-bottom:12px}
+ #bridgeTokens li{gap:6px;font-size:12px;padding:6px}
+ .coinIcon{width:22px;height:22px}
+ #treeNext:not([hidden]){padding:10px;gap:10px;margin-bottom:16px}
+ #treeNext small{font-size:12px}
+}

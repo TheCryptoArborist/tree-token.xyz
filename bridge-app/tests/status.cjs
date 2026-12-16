@@ -1,7 +1,7 @@
 const {JSDOM}=require('jsdom')
 const assert=require('node:assert/strict')
 const fs=require('node:fs')
-const source=fs.readFileSync('src/receipt.js','utf8').replace('export function','function')
+const source=require('esbuild').buildSync({entryPoints:['src/receipt.js'],bundle:true,write:false,globalName:'receipt',loader:{'.png':'dataurl'}}).outputFiles[0].text
 const hash='0x'+'a'.repeat(64)
 const other='0x'+'b'.repeat(64)
 const key='tree.bridge.pending.in'
@@ -16,7 +16,7 @@ w.fetch=async(url,opts)=>{
  assert(url.endsWith(hash)||url.endsWith(other))
  return {ok:!!answer,json:async()=>answer,status:404}
 }
-const start=()=>w.eval(source+'; submissionNotice')( $ )
+const start=()=>w.eval(source+'; receipt.submissionNotice')( $ )
 const show=start()
 const card=()=>w.document.querySelector('.receipt')
 async function tick(data){
@@ -26,7 +26,10 @@ async function tick(data){
  await t.fn()
 }
 ;(async()=>{
- show(hash,'5 USDC on Solana → SUI')
+ show(hash,'5 USDC on Solana → SUI',{from:'USDC',to:'SUI',source:'Solana',target:'Sui'})
+ assert.equal(card().querySelectorAll('.journey img').length,2)
+ assert(card().querySelector('.done').hidden)
+ assert(card().querySelector('.getTree').hidden)
  assert.match(card().textContent,/Swap submitted/)
  await tick(null)
  await tick({clientStatus:'COMPLETED',sourceTxHash:other})
@@ -51,6 +54,17 @@ async function tick(data){
  await tick({clientStatus:'COMPLETED',sourceTxHash:hash,toAmount:'1.2345',toTokenSymbol:'USDC'})
  assert.match(card().textContent,/Swap completed/)
  assert.match(card().textContent,/Received 1.2345 USDC/)
+ assert(card().querySelector('.getTree').hidden)
+ card().querySelector('.done').click()
+ assert(!card())
+ show(hash,'5 USDC on Solana → SUI',{from:'USDC',to:'SUI',source:'Solana',target:'Sui'})
+ await tick({clientStatus:'COMPLETED',sourceTxHash:hash,toAmount:'9.123',toTokenSymbol:'SUI'})
+ assert(!card().querySelector('.done').hidden)
+ assert(!card().querySelector('.getTree').hidden)
+ assert.equal(card().querySelector('.getTree').href,'https://tree-token.xyz/dapp/#swap')
+ card().querySelector('.done').click()
+ assert(!card())
+ assert.match($('history').textContent,/Received 9.123 SUI/)
  assert.equal(tasks.size,0)
  assert.equal(w.sessionStorage.getItem(key),null)
  console.log('PASS indexing delay, wrong hash, retry, progress, concurrent swaps, refund, reload, final amount and polling stop')

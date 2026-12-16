@@ -13,9 +13,9 @@ After npm run build use npm run test:reverse with TREE_SUI_SIMULATION_PAYER set 
 ## Review the user journey
 
 1. Add **Get SUI** to the dashboard’s buying choices in the current Community layout. The preview script demonstrates an entry in .dashLinks. Confirm the placement with the Community owner before changing shared navigation.
-2. Keep users on the canonical origin at /bridge/. The page uses Community’s actual header, footer, official logo and /community/brand.css. The swap panel has its own Shadow DOM styling. Match any newer navigation or theme in the active site work.
+2. Keep users on the canonical origin at /bridge/. The page uses the homepage navigation from src/navigation.js, the Community header as a fallback, its footer, official logo and /community/brand.css. The swap panel has its own Shadow DOM styling. Match any newer navigation or theme in the active site work.
 3. Connect the sending wallet separately. The Sui recipient can be entered or chosen using an available Sui wallet. Community sign-in is not swap authorization. If adding a shortcut to use the active Community account, make it opt-in and show the full address for confirmation. Do not mutate shared wallet state or sign-in tickets, associate trading activity with member profiles, or publish transaction history.
-4. Check the minimum received, fees and full recipient on the form. The Swap button runs the transaction checks and requests wallet confirmation directly. Approval and swap are separate actions. Track a submitted swap on Mayan. Return to My TREE through the header.
+4. Check the minimum received, fees and full recipient on the form. The Swap button runs the transaction checks and requests wallet confirmation directly. Approval and swap are separate actions. Track a submitted swap on Mayan. Return via TREE Community → My Dashboard.
 
 ## Build and test
 
@@ -37,3 +37,7 @@ Run npm test after building with TREE_SIMULATION_PAYER set to a funded public So
 Both directions check [Mayan clientStatus](https://docs.mayan.finance/build/track-transactions) for the matching public transaction ID. The widget checks every two seconds initially and slows down after two minutes. It pauses in hidden tabs and retries temporary errors. COMPLETED displays the actual output when available. REFUNDED displays the refund separately. No lookup failure proves a swap failed.
 
 The current tab stores up to ten pending transaction IDs and timestamps per direction in sessionStorage for reload recovery. Checks stop on settlement or after 24 hours. Dismissing a banner preserves the history link while the page is open. Run node tests/status.cjs for the offline state transitions.
+
+## Presentation checks
+
+Run node tests/branding.cjs and node tests/status.cjs after building. The navigation is a local adaptation of the homepage component with canonical links for staging. Reconcile future updates with the shared site navigation and avoid mounting two headers. The ten local PNGs use the logo URLs from Mayan token metadata in src/tokens/sources.json. Allow bundled data images plus https://tree-token.xyz for the shared header assets. Done closes the receipt. The optional TREE link opens the separate Sui swap page and passes no wallet or transaction data.

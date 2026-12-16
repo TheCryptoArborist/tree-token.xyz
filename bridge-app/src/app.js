@@ -1,3 +1,4 @@
+import './navigation.js'
 import {submissionNotice} from './receipt.js'
 import './polyfills.js'
 import bs58 from 'bs58'
@@ -416,7 +417,7 @@ async function submitSwap(){
     sent=true
     amount.value=''
     refresh()
-    showSubmission(hash,description)
+    showSubmission(hash,description,{from:token.value,to:'SUI',source:network.name,target:'Sui'})
   }catch(err){
     note.textContent=err.code===4001?'Cancelled in wallet.':err.code==='INSUFFICIENT_FUNDS'?'Check your token balance and keep gas funds on the selected network for gas.':err.shortMessage||err.message||'Swap interrupted. Check your wallet before retrying.'
   }finally{
@@ -436,10 +437,12 @@ changeChain()
 if(restore)token.value=requestedToken
 
 import {reversePanel} from './reverse.js'
+import {listTokens} from "./tokens.js"
+listTokens(chains,false)
 const reverse=reversePanel({wallets,chains,referrers,sui,validSui,isBlink,format,styles:template.split('</style>')[0]+'</style>'})
 const intro=['.bridgeIntro h1','.bridgeIntro>p','.bridgeHelp p','.bridgeTop strong'].map(s=>document.querySelector(s))
 const original=intro.map(e=>e.textContent)
-const outboundCopy=['Send from Sui','Choose from 18 swaps to 8 EVM networks. Pay with native SUI.',
+const outboundCopy=['Send from Sui','Send native SUI to 8 EVM networks.',
   'Keep SUI for gas. Use a receiving address you control on the selected network. Check the token and network before signing.',
   'Swap from SUI']
 function direction(out){
@@ -463,6 +466,7 @@ function direction(out){
   }
   root.hidden=out
   target.hidden=!out
+  listTokens(chains,out)
   intro.forEach((e,i)=>e.textContent=(out?outboundCopy:original)[i])
   ;(out?back:$)('flip').focus({preventScroll:true})
 }

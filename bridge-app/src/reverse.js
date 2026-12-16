@@ -176,7 +176,7 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
       note.textContent='Review the transaction and gas in your wallet.'
       const {digest}=await w.features[feature].signAndExecuteTransaction({account:a,chain,transaction:ready})
       if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(digest))throw Error('Missing transaction digest.')
-      showSubmission(digest,description)
+      showSubmission(digest,description,{from:'SUI',to:token.value,source:'Sui',target:chains[network.value].name})
       result=''
     }catch(e){result=e.code===4001?'Cancelled in wallet.':e.message+' Check wallet activity before retrying.'}
     finally{

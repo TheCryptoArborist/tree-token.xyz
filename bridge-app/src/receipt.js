@@ -1,3 +1,4 @@
+import {logo} from './tokens.js'
 const explorer='https://explorer.mayan.finance/tx/'
 const api='https://explorer-api.mayan.finance/v3/swap/trx/'
 const lifetime=24*60*60*1000
@@ -46,17 +47,17 @@ function watch(hash,started,render,finish){
       if(!matches)throw Error('Unmatched source')
       if(swap.clientStatus==='COMPLETED'){
         const received=amount(swap.toAmount,swap.toTokenSymbol)
-        render('Swap completed',received?'Received '+received+'.':'Mayan confirmed delivery.','complete')
+        render('Swap completed',received?'Received '+received+'.':'Mayan confirmed delivery.','complete',swap)
         return stop()
       }
       if(swap.clientStatus==='REFUNDED'){
         const refund=amount(swap.refundAmount,swap.refundTokenSymbol)
-        render('Swap refunded',refund?'Refunded '+refund+'.':'Mayan confirmed a refund.','warning')
+        render('Swap refunded',refund?'Refunded '+refund+'.':'Mayan confirmed a refund.','warning',swap)
         return stop()
       }
       if(swap.clientStatus!=='INPROGRESS')throw Error('Unrecognized status')
       errors=0
-      render('Swap in progress','Waiting for delivery. This updates automatically.','pending')
+      render('Swap in progress','Waiting for delivery. This updates automatically.','pending',swap)
     }catch{
       errors++
       if(errors>=3){
@@ -93,19 +94,39 @@ export function submissionNotice($){
       else sessionStorage.removeItem(key)
     }catch{}
   }
-  function show(hash,description,started=Date.now(),restored=false){
+  function show(hash,description,pair,started=Date.now(),restored=false){
     if(pending.has(hash))return
     pending.set(hash,started)
     if(!restored)save()
     const card=document.createElement('section')
     card.className='receipt'
     card.innerHTML=`
-      <button type="button" aria-label="Dismiss swap status">×</button>
+      <button class="dismiss" type="button" aria-label="Dismiss swap status">×</button>
       <h2><span aria-hidden="true"></span><span></span></h2>
+      <div class="journey" hidden>
+        <div class="origin"></div>
+        <svg width="32" height="18" viewBox="0 0 32 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 9h29m-8-8 8 8-8 8"/></svg>
+        <div class="destination"></div>
+      </div>
       <strong></strong>
       <p></p>
-      <a target="_blank" rel="noopener noreferrer">Track on Mayan Explorer <span aria-hidden="true">↗</span></a>`
-    card.querySelector('strong').textContent=description
+      <a class="explorer" target="_blank" rel="noopener noreferrer">Track on Mayan Explorer ↗</a>
+      <a class="getTree" hidden href="https://tree-token.xyz/dapp/#swap" target="_blank" rel="noopener noreferrer">Swap SUI for TREE ↗</a>
+      <button class="done" type="button" hidden>Done</button>`
+    const journey=card.querySelector('.journey')
+    const summary=card.querySelector('strong')
+    summary.textContent=description
+    function route(from,to,source,target){
+      const left=logo(from),right=logo(to)
+      if(!left||!right)return
+      for(const [selector,icon,symbol,name] of [['.origin',left,from,source],['.destination',right,to,target]]){
+        const network=document.createElement('small')
+        network.textContent=name
+        card.querySelector(selector).replaceChildren(icon,symbol,network)
+      }
+      journey.hidden=false
+    }
+    if(pair)route(pair.from,pair.to,pair.source,pair.target)
     const link=card.querySelector('a')
     link.href=explorer+encodeURIComponent(hash)
     const saved=link.cloneNode(false)
@@ -114,9 +135,20 @@ export function submissionNotice($){
       dismiss()
       $('amount').focus()
     }
-    function render(title,message,state){
+    card.querySelector('.done').onclick=()=>{
+      dismiss()
+      $('controls').focus({preventScroll:true})
+    }
+    function render(title,message,state,swap){
+      if(!pair&&swap){
+        route(swap.fromTokenSymbol,swap.toTokenSymbol,'From','To')
+      }
       if(card.querySelector('p').textContent===message)return
+      const terminal=state==='complete'||title==='Swap refunded'
       card.dataset.state=state
+      card.querySelector('.done').hidden=!terminal
+      card.querySelector('.getTree').hidden=!(state==='complete'&&!reverse&&swap?.toTokenSymbol==='SUI')
+      link.textContent=terminal?'View on Mayan Explorer ↗':'Track on Mayan Explorer ↗'
       card.querySelector('h2 span').textContent=state==='complete'?'✓':state==='warning'?'!':'⇅'
       card.querySelector('h2 span:last-child').textContent=title
       card.querySelector('p').textContent=message
@@ -131,7 +163,7 @@ export function submissionNotice($){
     const entries=JSON.parse(sessionStorage.getItem(key)||'[]')
     for(const [hash,time] of entries.slice(-10)){
       if(typeof hash==='string'&&valid.test(hash)&&Number.isFinite(time)&&time<=Date.now()&&Date.now()-time<lifetime)
-        show(hash,'Swap '+hash.slice(0,7)+'…'+hash.slice(-5),time,true)
+        show(hash,'Swap '+hash.slice(0,7)+'…'+hash.slice(-5),null,time,true)
     }
     save()
   }catch{}
