@@ -1,3 +1,4 @@
+import {submissionNotice} from './receipt.js'
 import './polyfills.js'
 import bs58 from 'bs58'
 import {PublicKey, Connection, VersionedTransaction, MessageV0} from '@solana/web3.js'
@@ -20,6 +21,7 @@ const panel = root.attachShadow({mode:'open'})
 panel.innerHTML = template
 const $ = id => panel.getElementById(id)
 const chain = $('chain'), token = $('token'), amount = $('amount'), recipient = $('recipient')
+const showSubmission=submissionNotice($)
 const action = $('action'), note = $('note')
 $('version').textContent = getSdkVersion().replaceAll('_','.')
 status.hidden = true
@@ -286,6 +288,7 @@ async function submitSwap(){
        order!==current || order.account!==account || Date.now()>=order.expires)
       throw Error('Quote or wallet changed. Refresh and review again.')
   }
+  const description=amount.value+' '+token.value+' on '+network.name+' → SUI'
   let sent=false
   try{
     requireFresh()
@@ -395,14 +398,11 @@ async function submitSwap(){
     requireFresh()
     hash=await send(targetContract,tx.data,tx.value??0n,'Review the swap and gas in your wallet.')
     }
+    if(!sol()&&!/^0x[0-9a-f]{64}$/i.test(hash))throw Error('Missing transaction hash. Check wallet activity before retrying.')
     sent=true
     amount.value=''
     refresh()
-    const link=document.createElement('a')
-    link.href='https://explorer.mayan.finance/tx/'+encodeURIComponent(hash)
-    link.target='_blank';link.rel='noopener noreferrer'
-    link.textContent='Submitted · Track on Mayan Explorer'
-    $('history').prepend(link)
+    showSubmission(hash,description)
   }catch(err){
     note.textContent=err.code===4001?'Cancelled in wallet.':err.code==='INSUFFICIENT_FUNDS'?'Check your token balance and keep gas funds on the selected network for gas.':err.shortMessage||err.message||'Swap interrupted. Check your wallet before retrying.'
   }finally{

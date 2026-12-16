@@ -1,6 +1,7 @@
 const fs=require('fs'),assert=require('assert/strict'),{JSDOM}=require('jsdom')
 const {PublicKey,Keypair,VersionedTransaction}=require('@solana/web3.js')
-async function check(symbol,provider){
+async function check(symbol,provider,submitted=false){
+const signature=require('bs58').default.encode(require('crypto').randomBytes(64))
 const url='https://tree-token.xyz/bridge/?treePair=solana-'+symbol
 const {window:w}=new JSDOM(fs.readFileSync('dist/bridge/index.html','utf8'),{url,runScripts:'outside-only'})
 const rpc=async (u,o)=>{
@@ -21,7 +22,7 @@ await $('action').onclick();assert($('apps').open);assert(!$('metamask').hidden)
 if(provider==='metamask')assert.equal($('metamask').href,'https://link.metamask.io/dapp/'+url.slice(8)+'&treeWallet=metamask')
 else assert(decodeURIComponent($(provider).href).includes(url));$('closeApps').click()
 let prepared
-const capture=async tx=>{prepared=VersionedTransaction.deserialize(tx.serialize());throw Object.assign(Error('declined'),{code:4001})}
+const capture=async tx=>{prepared=VersionedTransaction.deserialize(tx.serialize());if(submitted)return {signature};throw Object.assign(Error('declined'),{code:4001})}
 const wallet={publicKey:key,connect:async()=>({publicKey:key})}
 let change
 if(provider==='metamask'){
@@ -42,7 +43,7 @@ if(provider==='metamask'){
 else {wallet.signTransaction=capture;w.solflare=wallet}
 w.ethereum={request:async()=>{throw Error('EVM request')}}
 await $('action').onclick();assert($('disconnect').textContent.includes(key.toString().slice(0,6)))
-$('amount').value=symbol==='SOL'?'0.1':'10';$('recipient').value=dest;$('amount').oninput()
+$('amount').value=submitted?'5':symbol==='SOL'?'0.1':'10';$('recipient').value=dest;$('amount').oninput()
 for(let i=0;i<180&&$('note').textContent.includes('Checking');i++)await new Promise(r=>setTimeout(r,100))
 assert(!$('action').disabled,$('note').textContent)
 assert.equal($('route').textContent,'Fast MCTP')
@@ -72,6 +73,22 @@ assert.equal(prepared.message.staticAccountKeys[0].toString(),key.toString())
   return data.includes(dest.slice(2)) && data.includes(fee)
  }),'Missing Fast MCTP Sui recipient or 10 bps referral')
 }
+const panel=$('controls').getRootNode()
+const card=panel.querySelector('.receipt')
+if(submitted){
+ assert.equal(card.querySelector('h2').textContent,'Swap submitted')
+ assert.match(card.textContent,/5 USDC on Solana → SUI/)
+ const track=card.querySelector('a')
+ assert.equal(track.href,'https://explorer.mayan.finance/tx/'+signature)
+ assert.equal(track.target,'_blank')
+ assert.equal(card.parentNode.nextElementSibling,$('controls'))
+ card.querySelector('button').click()
+ assert(!panel.querySelector('.receipt'))
+ assert.equal($('history').querySelector('a').href,track.href)
+ console.log('PASS MetaMask 5 USDC submission notice and tracker')
+ return
+}
+assert(!card)
 assert.equal($('note').textContent,'Cancelled in wallet.')
 if(change){change();assert($('disconnect').hidden)}
 $('chain').value='base';$('chain').onchange();assert($('disconnect').hidden)
@@ -79,4 +96,4 @@ console.log('PASS',provider,symbol,prepared.serialize().length,'bytes')
 }finally{w.close()}
 }
 async function run(p){for(const s of ['SOL','USDC','USDT'])try{await check(s,p)}catch(e){console.log('FAIL',p,s,e.stack.slice(0,320));process.exitCode=1}}
-Promise.all(['metamask','phantom','solflare'].map(run))
+Promise.all(['metamask','phantom','solflare'].map(run)).then(()=>check('USDC','metamask',true))

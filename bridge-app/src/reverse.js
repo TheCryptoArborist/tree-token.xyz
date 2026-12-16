@@ -1,3 +1,4 @@
+import {submissionNotice} from './receipt.js'
 import {SuiGraphQLClient} from '@mysten/sui/graphql'
 import {Transaction} from '@mysten/sui/transactions'
 import {getAddress,parseUnits,ZeroAddress} from 'ethers'
@@ -34,6 +35,7 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
   const host=document.querySelector('#reverse'), panel=host.attachShadow({mode:'open'})
   panel.innerHTML=styles+html
   const $=id=>panel.getElementById(id)
+  const showSubmission=submissionNotice($)
   const network=$('toChain'),token=$('toToken'),amount=$('amount'),recipient=$('recipient')
   const picker=$('wallet'),action=$('action'),note=$('note')
   let list=[],wallet,account,off,quote,revision=0,timer,expiry,locked=false
@@ -140,6 +142,7 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
     }
     if(!quote?.sender)return
     const order=quote,w=wallet,a=account
+    const description=amount.value+' SUI → '+token.value+' on '+chains[network.value].name
     lock(true)
     clearTimeout(expiry)
     const check=()=>{
@@ -168,13 +171,8 @@ export function reversePanel({wallets,chains,referrers,sui,validSui,isBlink,form
       note.textContent='Review the transaction and gas in your wallet.'
       const {digest}=await w.features[feature].signAndExecuteTransaction({account:a,chain,transaction:ready})
       if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(digest))throw Error('Missing transaction digest.')
-      const link=document.createElement('a')
-      link.href='https://explorer.mayan.finance/tx/'+digest
-      link.target='_blank'
-      link.rel='noopener noreferrer'
-      link.textContent='Submitted · Track on Mayan Explorer'
-      $('history').prepend(link)
-      result='Submitted. Check the tracker for settlement.'
+      showSubmission(digest,description)
+      result=''
     }catch(e){result=e.code===4001?'Cancelled in wallet.':e.message+' Check wallet activity before retrying.'}
     finally{
       amount.value=''
